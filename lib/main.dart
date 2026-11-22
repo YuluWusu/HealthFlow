@@ -1,26 +1,50 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
 
 import 'data/app_scope.dart';
 import 'data/auth_repository.dart';
 import 'data/auth_scope.dart';
+import 'data/db/app_database.dart';
 import 'data/nutrition_repository.dart';
 import 'data/prefs_nutrition_store.dart';
+import 'data/sqflite_account_store.dart';
+import 'firebase_options.dart';
 import 'screens/main_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'services/audio_service.dart';
+import 'services/firebase_bootstrap.dart';
 import 'services/meal_reminder_service.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Khởi tạo Firebase an toàn (dùng firebase_options.dart vừa sinh ra).
+  try {
+    await FirebaseBootstrap.init(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (_) {
+    await FirebaseBootstrap.init();
+  }
+
+  // Mở cơ sở dữ liệu SQLite dùng chung cho toàn nhóm và seed tài khoản mẫu.
+  Database? database;
+  try {
+    database = await AppDatabase.instance.database;
+    await SqfliteAccountStore(database).ensureDemoSeeded();
+  } catch (e) {
+    debugPrint('Không thể mở SQLite, dùng bộ nhớ tạm: $e');
+  }
+
   await AudioService().init();
   final prefs = await SharedPreferences.getInstance();
   // Đặt lại lịch nhắc ăn/uống theo múi giờ hiện tại; lỗi ở đây không được làm
   // app không mở được.
   MealReminderService().rescheduleAll().catchError((Object _) {});
-  runApp(HealthFlowApp(prefs: prefs));
+  runApp(HealthFlowApp(prefs: prefs, database: database));
 }
 
 /// Ứng dụng HealthFlow.
@@ -28,11 +52,15 @@ Future<void> main() async {
 /// Các repository được tạo một lần ở đây rồi truyền xuống qua [AuthScope] và
 /// [AppScope], nên không màn hình nào phải tự khởi tạo lại dữ liệu.
 class HealthFlowApp extends StatefulWidget {
-  const HealthFlowApp({super.key, this.prefs});
+  const HealthFlowApp({super.key, this.prefs, this.database});
 
-  /// Chỉ dùng để lưu nhật ký dinh dưỡng. Để trống thì lưu trong bộ nhớ tạm
-  /// (dùng cho kiểm thử).
+  /// Chỉ dùng để lưu nhật ký dinh dưỡng (module Dinh dưỡng). Để trống thì lưu
+  /// trong bộ nhớ tạm (dùng cho kiểm thử).
   final SharedPreferences? prefs;
+
+  /// Cơ sở dữ liệu SQLite dùng chung. Để trống khi chạy widget test không có
+  /// plugin nền tảng.
+  final Database? database;
 
   @override
   State<HealthFlowApp> createState() => _HealthFlowAppState();
@@ -41,11 +69,15 @@ class HealthFlowApp extends StatefulWidget {
 class _HealthFlowAppState extends State<HealthFlowApp> {
   late final AuthRepository _auth;
   late final AppData _data;
+  bool _wasLoggedIn = false;
 
   @override
   void initState() {
     super.initState();
-    _auth = AuthRepository();
+    final db = widget.database;
+    _auth = AuthRepository(
+      accountStore: db != null ? SqfliteAccountStore(db) : null,
+    );
     final prefs = widget.prefs;
     _data = AppData(
       nutrition: prefs == null
@@ -55,11 +87,21 @@ class _HealthFlowAppState extends State<HealthFlowApp> {
               prefs: prefs,
             ),
     );
+    _auth.addListener(_onAuthChanged);
     _auth.restoreSession();
+  }
+
+  void _onAuthChanged() {
+    final loggedIn = _auth.isLoggedIn;
+    if (_wasLoggedIn && !loggedIn) {
+      _data.clearAll();
+    }
+    _wasLoggedIn = loggedIn;
   }
 
   @override
   void dispose() {
+    _auth.removeListener(_onAuthChanged);
     _auth.dispose();
     _data.dispose();
     super.dispose();
@@ -83,10 +125,7 @@ class _HealthFlowAppState extends State<HealthFlowApp> {
 }
 
 /// Cổng vào ứng dụng: chưa đăng nhập thì hiện màn hình chào mừng, đã đăng
-/// nhập thì mở thẳng màn hình chính.
-///
-/// Nhờ widget này, màn hình đăng nhập/đăng ký không cần tự điều hướng sau khi
-/// thành công — chỉ cần gọi repository là giao diện tự đổi.
+/// nhập thì mở thẳng màn hình chính (hoặc onboarding nếu mới đăng ký).
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 

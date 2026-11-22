@@ -2,10 +2,8 @@ import '../models/user.dart';
 
 /// Lớp lưu trữ tài khoản.
 ///
-/// Hiện tại dùng [InMemoryAccountStore] (dữ liệu mất khi tắt ứng dụng).
-/// Khi thêm `sqflite`, chỉ cần viết thêm một lớp `SqfliteAccountStore`
-/// implements interface này rồi truyền vào [AuthRepository] — toàn bộ giao
-/// diện phía trên không phải sửa gì.
+/// Hỗ trợ cả [InMemoryAccountStore] (cho kiểm thử nhanh) và
+/// [SqfliteAccountStore] (lưu trữ bền vững trên SQLite `healthflow.db`).
 abstract class AccountStore {
   Future<List<User>> all();
 
@@ -16,9 +14,11 @@ abstract class AccountStore {
   Future<void> insert(User user);
 
   Future<void> update(User user);
+
+  Future<void> delete(String id);
 }
 
-/// Lớp lưu trữ trong bộ nhớ, dùng cho giai đoạn chưa có cơ sở dữ liệu.
+/// Lớp lưu trữ trong bộ nhớ, dùng cho giai đoạn kiểm thử không cần DB.
 class InMemoryAccountStore implements AccountStore {
   /// Khởi tạo kho rỗng.
   InMemoryAccountStore();
@@ -31,10 +31,9 @@ class InMemoryAccountStore implements AccountStore {
   static const String demoEmail = 'minhanh@gmail.com';
   static const String demoPassword = '123456';
 
-  /// Tạo sẵn một tài khoản demo khớp với bản thiết kế (Minh Anh).
-  factory InMemoryAccountStore.withDemoAccount() {
-    final store = InMemoryAccountStore();
-    final demo = User(
+  /// Tạo đối tượng tài khoản demo dùng chung cho cả InMemory và SQLite seed.
+  static User createDemoUser() {
+    return User(
       id: 'user-demo',
       fullName: 'Minh Anh',
       email: demoEmail,
@@ -43,8 +42,17 @@ class InMemoryAccountStore implements AccountStore {
       weightKg: 56.5,
       dailyCalorieGoal: 2000,
       healthGoal: 'Giảm cân',
+      gender: 'female',
+      onboardingDone: true,
+      authProvider: 'password',
       createdAt: DateTime(2026, 9, 5),
     );
+  }
+
+  /// Tạo sẵn một tài khoản demo khớp với bản thiết kế (Minh Anh).
+  factory InMemoryAccountStore.withDemoAccount() {
+    final store = InMemoryAccountStore();
+    final demo = createDemoUser();
     store._usersById[demo.id] = demo;
     store._idByEmail[demo.email.toLowerCase()] = demo.id;
     return store;
@@ -73,5 +81,13 @@ class InMemoryAccountStore implements AccountStore {
   Future<void> update(User user) async {
     _usersById[user.id] = user;
     _idByEmail[user.email.toLowerCase()] = user.id;
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    final removed = _usersById.remove(id);
+    if (removed != null) {
+      _idByEmail.remove(removed.email.toLowerCase());
+    }
   }
 }

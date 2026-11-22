@@ -5,20 +5,24 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../data/app_scope.dart';
+import '../data/app_settings_store.dart';
 import '../data/auth_repository.dart';
 import '../data/auth_scope.dart';
+import '../data/db/app_database.dart';
 import '../models/user.dart';
-import '../theme/app_theme.dart';
 import '../services/audio_service.dart';
+import '../services/firebase_bootstrap.dart';
 import '../services/notification_service.dart';
+import '../services/sync_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/app_card.dart';
 import '../widgets/error_banner.dart';
 import 'health_goal_screen.dart';
+import 'meal_reminder_sheet.dart';
 import 'profile_detail_screen.dart';
 
-/// Màn hình 10 trong bản thiết kế: cài đặt tài khoản.
-///
-/// Gồm thông tin cá nhân, mục tiêu sức khỏe, thông báo, bảo mật và đăng xuất.
+/// Màn hình cài đặt tài khoản, đồng bộ SQLite + Firebase, nhắc nhở và bảo mật.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -28,8 +32,6 @@ class SettingsScreen extends StatelessWidget {
     final user = auth.currentUser;
 
     if (user == null) {
-      // Trường hợp này chỉ xảy ra trong khoảnh khắc đăng xuất, khi AuthGate
-      // chưa kịp thay màn hình.
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       );
@@ -56,7 +58,11 @@ class SettingsScreen extends StatelessWidget {
                   icon: Icons.person_outline_rounded,
                   title: 'Thông tin cá nhân',
                   subtitle: 'Họ tên, email đăng nhập',
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfileDetailScreen())),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ProfileDetailScreen(),
+                    ),
+                  ),
                 ),
                 const Divider(height: 1, indent: 64),
                 SettingsTile(
@@ -64,18 +70,33 @@ class SettingsScreen extends StatelessWidget {
                   title: 'Mục tiêu sức khỏe',
                   subtitle: '${user.healthGoal} · ${user.dailyCalorieGoal} kcal/ngày',
                   iconColor: AppTheme.blue,
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HealthGoalScreen())),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const HealthGoalScreen(),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 20),
-          const _SectionLabel('Quyền ứng dụng'),
+          const _SectionLabel('Đồng bộ & Lưu trữ dữ liệu'),
+          _CloudSyncCard(user: user),
+          const SizedBox(height: 20),
+          const _SectionLabel('Quyền & Nhắc nhở'),
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(
               children: [
                 _NotificationSwitchTile(),
+                const Divider(height: 1, indent: 64),
+                SettingsTile(
+                  icon: Icons.alarm_rounded,
+                  title: 'Nhắc giờ ăn & uống nước',
+                  subtitle: 'Đặt lịch nhắc theo từng bữa hằng ngày',
+                  iconColor: AppTheme.primary,
+                  onTap: () => showMealReminderSheet(context),
+                ),
                 const Divider(height: 1, indent: 64),
                 _SoundSwitchTile(),
               ],
@@ -90,7 +111,9 @@ class SettingsScreen extends StatelessWidget {
                 SettingsTile(
                   icon: Icons.lock_outline_rounded,
                   title: 'Đổi mật khẩu',
-                  subtitle: 'Cập nhật mật khẩu đăng nhập',
+                  subtitle: user.authProvider == 'google'
+                      ? 'Tài khoản đăng nhập qua Google'
+                      : 'Cập nhật mật khẩu đăng nhập',
                   iconColor: AppTheme.purple,
                   showChevron: false,
                   onTap: () => _changePassword(context, user),
@@ -102,6 +125,15 @@ class SettingsScreen extends StatelessWidget {
                   iconColor: AppTheme.blue,
                   showChevron: false,
                   onTap: () => _showHelp(context),
+                ),
+                const Divider(height: 1, indent: 64),
+                SettingsTile(
+                  icon: Icons.delete_forever_outlined,
+                  title: 'Xóa tài khoản',
+                  subtitle: 'Xóa hồ sơ khỏi SQLite và đám mây',
+                  isDestructive: true,
+                  showChevron: false,
+                  onTap: () => _confirmDeleteAccount(context, user),
                 ),
               ],
             ),
@@ -210,7 +242,6 @@ class SettingsScreen extends StatelessWidget {
     nameController.dispose();
   }
 
-
   /// Đổi mật khẩu: phải nhập đúng mật khẩu hiện tại.
   Future<void> _changePassword(BuildContext context, User user) async {
     final auth = AuthScope.of(context, listen: false);
@@ -310,6 +341,84 @@ class SettingsScreen extends StatelessWidget {
     confirmController.dispose();
   }
 
+  Future<void> _confirmDeleteAccount(BuildContext context, User user) async {
+    final auth = AuthScope.of(context, listen: false);
+    final passCtrl = TextEditingController();
+    final needsPassword = user.passwordHash.isNotEmpty;
+    String? errorMsg;
+    var isDeleting = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              title: const Text('Xóa tài khoản'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Thao tác này sẽ xóa tài khoản khỏi thiết bị (SQLite) và Firebase (nếu đang kết nối). Không thể hoàn tác.',
+                    style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                  ),
+                  if (needsPassword) ...[
+                    const SizedBox(height: 12),
+                    _PasswordField(
+                      controller: passCtrl,
+                      label: 'Nhập mật khẩu để xác nhận',
+                    ),
+                  ],
+                  if (errorMsg != null) ...[
+                    const SizedBox(height: 10),
+                    ErrorBanner(message: errorMsg!),
+                  ],
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isDeleting ? null : () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Hủy'),
+                ),
+                TextButton(
+                  onPressed: isDeleting
+                      ? null
+                      : () async {
+                          setDialogState(() {
+                            isDeleting = true;
+                            errorMsg = null;
+                          });
+                          try {
+                            await auth.deleteCurrentAccount(
+                              confirmPassword: needsPassword ? passCtrl.text : null,
+                            );
+                            if (dialogContext.mounted) {
+                              Navigator.of(dialogContext).pop();
+                            }
+                          } on AuthException catch (e) {
+                            setDialogState(() {
+                              errorMsg = e.message;
+                              isDeleting = false;
+                            });
+                          }
+                        },
+                  child: const Text(
+                    'Xóa vĩnh viễn',
+                    style: TextStyle(color: AppTheme.danger),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    passCtrl.dispose();
+  }
+
   Future<void> _showHelp(BuildContext context) async {
     await showDialog<void>(
       context: context,
@@ -382,14 +491,8 @@ class SettingsScreen extends StatelessWidget {
     );
 
     if (confirmed != true) return;
-    // AuthGate lắng nghe thay đổi này và tự đưa người dùng về màn hình chào
-    // mừng, nên không cần điều hướng thủ công.
     await auth.logout();
   }
-
-  // ---------------------------------------------------------------------
-  // Tiện ích dùng chung trong màn hình
-  // ---------------------------------------------------------------------
 
   void _showMessage(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -398,12 +501,269 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-/// Thẻ thông tin người dùng ở đầu màn hình cài đặt, có hỗ trợ avatar.
+/// Thẻ quản lý đồng bộ SQLite cục bộ và Cloud Firestore.
+class _CloudSyncCard extends StatefulWidget {
+  const _CloudSyncCard({required this.user});
+
+  final User user;
+
+  @override
+  State<_CloudSyncCard> createState() => _CloudSyncCardState();
+}
+
+class _CloudSyncCardState extends State<_CloudSyncCard> {
+  SyncLogEntry? _lastLog;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLastLog();
+  }
+
+  Future<void> _loadLastLog() async {
+    final entry = await SyncService.instance.lastSyncForUser(widget.user.id);
+    if (mounted) setState(() => _lastLog = entry);
+  }
+
+  String _formatTime(DateTime time) {
+    final d = time.day.toString().padLeft(2, '0');
+    final m = time.month.toString().padLeft(2, '0');
+    final h = time.hour.toString().padLeft(2, '0');
+    final min = time.minute.toString().padLeft(2, '0');
+    return '$h:$min · $d/$m/${time.year}';
+  }
+
+  Future<void> _backup() async {
+    final auth = AuthScope.of(context, listen: false);
+    final app = AppScope.of(context);
+    final result = await SyncService.instance.syncAllForUser(
+      widget.user,
+      accountStore: auth.accountStore,
+      health: app.health,
+      workout: app.workout,
+      nutrition: app.nutrition,
+    );
+    await _loadLastLog();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(result.message)),
+    );
+  }
+
+  Future<void> _restore() async {
+    final app = AppScope.of(context);
+    final result = await SyncService.instance.restoreForUser(
+      widget.user,
+      health: app.health,
+      workout: app.workout,
+      nutrition: app.nutrition,
+    );
+    await _loadLastLog();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(result.message)),
+    );
+  }
+
+  Future<void> _showSyncHistory() async {
+    final logs = await SyncService.instance.recentLogs(widget.user.id);
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Nhật ký đồng bộ (SQLite sync_logs)',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 10),
+                if (logs.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 20),
+                    child: Center(
+                      child: Text(
+                        'Chưa có lần đồng bộ nào.',
+                        style: TextStyle(color: AppTheme.textSecondary),
+                      ),
+                    ),
+                  )
+                else
+                  Flexible(
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: logs.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (_, i) {
+                        final log = logs[i];
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(
+                            log.isCloud
+                                ? Icons.cloud_done_rounded
+                                : Icons.storage_rounded,
+                            color: log.status == 'error'
+                                ? AppTheme.danger
+                                : (log.isCloud ? AppTheme.primary : AppTheme.blue),
+                          ),
+                          title: Text(
+                            '${log.action == 'backup' ? 'Sao lưu' : 'Khôi phục'} · ${log.itemCount} mục',
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          subtitle: Text(
+                            '${log.message}\n${_formatTime(log.createdAt)}',
+                            style: const TextStyle(fontSize: 11.5),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: SyncService.instance,
+      builder: (context, _) {
+        final sync = SyncService.instance;
+        final isDbOpen = AppDatabase.instance.isOpen;
+        final isCloudReady = FirebaseBootstrap.isAvailable;
+        final isCloudUser = isCloudReady && FirebaseBootstrap.auth?.currentUser != null;
+
+        final lastTime = sync.lastSyncedAt ?? _lastLog?.createdAt;
+        final statusText = isCloudUser
+            ? 'Đã kết nối Cloud Firestore'
+            : (isCloudReady
+                ? 'Firebase sẵn sàng (đăng nhập Cloud để đồng bộ)'
+                : 'SQLite cục bộ · Chờ cấu hình Firebase');
+
+        return AppCard(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: isCloudUser ? AppTheme.lightGreen : AppTheme.lightBlue,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        isCloudUser
+                            ? Icons.cloud_done_rounded
+                            : Icons.storage_rounded,
+                        color: isCloudUser ? AppTheme.primary : AppTheme.blue,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            statusText,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            'SQLite: ${isDbOpen ? 'healthflow.db' : 'RAM'}'
+                            '${lastTime != null ? ' · Gần nhất: ${_formatTime(lastTime)}' : ''}',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1, indent: 64),
+              SettingsTile(
+                icon: Icons.cloud_upload_outlined,
+                title: 'Sao lưu dữ liệu ngay',
+                subtitle: 'Lưu SQLite và đồng bộ lên Cloud Firestore',
+                iconColor: AppTheme.primary,
+                showChevron: false,
+                trailing: sync.isSyncing
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : null,
+                onTap: sync.isSyncing ? null : _backup,
+              ),
+              const Divider(height: 1, indent: 64),
+              SettingsTile(
+                icon: Icons.cloud_download_outlined,
+                title: 'Khôi phục từ đám mây',
+                subtitle: 'Kéo hồ sơ & nhật ký từ Firebase về máy',
+                iconColor: AppTheme.blue,
+                showChevron: false,
+                onTap: sync.isSyncing ? null : _restore,
+              ),
+              const Divider(height: 1, indent: 64),
+              SettingsTile(
+                icon: Icons.history_rounded,
+                title: 'Lịch sử đồng bộ (SQLite)',
+                subtitle: _lastLog != null
+                    ? _lastLog!.message
+                    : 'Xem log các lần sao lưu / khôi phục',
+                iconColor: AppTheme.purple,
+                onTap: _showSyncHistory,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Thẻ thông tin người dùng ở đầu màn hình cài đặt, có hỗ trợ avatar và huy hiệu nguồn đăng nhập.
 class _ProfileHeader extends StatelessWidget {
   final User user;
   final VoidCallback onEdit;
 
   const _ProfileHeader({required this.user, required this.onEdit});
+
+  String get _providerLabel {
+    switch (user.authProvider) {
+      case 'google':
+        return 'Google';
+      case 'firebase':
+        return 'Firebase Cloud';
+      default:
+        return 'SQLite Local';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -419,8 +779,16 @@ class _ProfileHeader extends StatelessWidget {
                   radius: 32,
                   backgroundColor: AppTheme.lightGreen,
                   backgroundImage: user.avatarPath != null && user.avatarPath!.isNotEmpty
-                      ? ResizeImage(FileImage(File(user.avatarPath!)), width: 150) as ImageProvider
-                      : ResizeImage(AssetImage(user.gender == 'female' ? 'assets/images/auth/female.jpg' : 'assets/images/auth/male.jpg'), width: 150),
+                      ? ResizeImage(FileImage(File(user.avatarPath!)), width: 150)
+                          as ImageProvider
+                      : ResizeImage(
+                          AssetImage(
+                            user.gender == 'female'
+                                ? 'assets/images/auth/female.jpg'
+                                : 'assets/images/auth/male.jpg',
+                          ),
+                          width: 150,
+                        ),
                 ),
                 Positioned(
                   right: 0,
@@ -465,21 +833,47 @@ class _ProfileHeader extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppTheme.lightGreen,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    user.healthGoal,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.primary,
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.lightGreen,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        user.healthGoal,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.primary,
+                        ),
+                      ),
                     ),
-                  ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.lightBlue,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        _providerLabel,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.blue,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -577,7 +971,9 @@ class _ProfileHeader extends StatelessWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Không thể truy cập thư viện ảnh. Vui lòng kiểm tra quyền trong cài đặt thiết bị.')),
+        const SnackBar(
+          content: Text('Không thể truy cập thư viện ảnh. Vui lòng kiểm tra quyền trong cài đặt thiết bị.'),
+        ),
       );
     }
   }
@@ -598,7 +994,9 @@ class _ProfileHeader extends StatelessWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Không thể truy cập camera. Vui lòng kiểm tra quyền trong cài đặt thiết bị.')),
+        const SnackBar(
+          content: Text('Không thể truy cập camera. Vui lòng kiểm tra quyền trong cài đặt thiết bị.'),
+        ),
       );
     }
   }
@@ -614,7 +1012,7 @@ class _ProfileHeader extends StatelessWidget {
   }
 }
 
-/// Switch tile cho âm thanh
+/// Switch tile cho âm thanh.
 class _SoundSwitchTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -647,7 +1045,7 @@ class _SoundSwitchTile extends StatelessWidget {
   }
 }
 
-/// Switch tile cho thông báo với chức năng thực sự (#4)
+/// Switch tile cho thông báo, lưu bền vững vào SQLite `app_settings`.
 class _NotificationSwitchTile extends StatefulWidget {
   @override
   State<_NotificationSwitchTile> createState() => _NotificationSwitchTileState();
@@ -656,6 +1054,20 @@ class _NotificationSwitchTile extends StatefulWidget {
 class _NotificationSwitchTileState extends State<_NotificationSwitchTile> {
   bool _value = false;
   bool _isRequesting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedState();
+  }
+
+  Future<void> _loadSavedState() async {
+    final saved = await AppSettingsStore.instance
+        .getBool(AppSettingsStore.keyNotificationsEnabled);
+    if (mounted && saved != null) {
+      setState(() => _value = saved);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -691,11 +1103,13 @@ class _NotificationSwitchTileState extends State<_NotificationSwitchTile> {
       final granted = await service.requestPermission();
 
       if (granted && mounted) {
+        await AppSettingsStore.instance
+            .setBool(AppSettingsStore.keyNotificationsEnabled, true);
         setState(() {
           _value = true;
           _isRequesting = false;
         });
-        
+
         await service.showNotification(
           id: 0,
           title: 'HealthFlow xin chào!',
@@ -708,15 +1122,21 @@ class _NotificationSwitchTileState extends State<_NotificationSwitchTile> {
             _isRequesting = false;
           });
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Vui lòng cấp quyền thông báo trong cài đặt hệ thống để tiếp tục.')),
+            const SnackBar(
+              content: Text('Vui lòng cấp quyền thông báo trong cài đặt hệ thống để tiếp tục.'),
+            ),
           );
         }
       }
     } else {
+      await AppSettingsStore.instance
+          .setBool(AppSettingsStore.keyNotificationsEnabled, false);
       setState(() => _value = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đã tắt thông báo. Bạn có thể bật lại bất cứ lúc nào.')),
+          const SnackBar(
+            content: Text('Đã tắt thông báo. Bạn có thể bật lại bất cứ lúc nào.'),
+          ),
         );
       }
     }
@@ -740,33 +1160,6 @@ class _SectionLabel extends StatelessWidget {
           fontWeight: FontWeight.bold,
           color: AppTheme.textSecondary,
         ),
-      ),
-    );
-  }
-}
-
-/// Ô nhập số có sẵn biểu tượng và bàn phím số.
-class _NumberField extends StatelessWidget {
-  final TextEditingController controller;
-  final String label;
-  final IconData icon;
-  final bool allowDecimal;
-
-  const _NumberField({
-    required this.controller,
-    required this.label,
-    required this.icon,
-    this.allowDecimal = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      keyboardType: TextInputType.numberWithOptions(decimal: allowDecimal),
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon, size: 20),
       ),
     );
   }
@@ -802,44 +1195,6 @@ class _PasswordFieldState extends State<_PasswordField> {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Ô chỉ đọc, dùng để hiển thị email không cho sửa.
-class _ReadOnlyField extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _ReadOnlyField({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textSecondary,
-          ),
-        ),
-        const SizedBox(height: 7),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          decoration: BoxDecoration(
-            color: AppTheme.background,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Text(
-            value,
-            style: const TextStyle(fontSize: 14, color: AppTheme.textSecondary),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -890,8 +1245,7 @@ class _HelpRow extends StatelessWidget {
   }
 }
 
-/// Giữ thông báo lỗi của hộp thoại, giúp `StatefulBuilder` chỉ cần vẽ lại
-/// phần nội dung khi lỗi thay đổi.
+/// Giữ thông báo lỗi của hộp thoại.
 class _DialogController {
   String? message;
 

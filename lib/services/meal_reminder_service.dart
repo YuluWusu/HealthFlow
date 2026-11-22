@@ -1,5 +1,4 @@
-import 'package:shared_preferences/shared_preferences.dart';
-
+import '../data/app_settings_store.dart';
 import '../models/nutrition.dart';
 import 'notification_service.dart';
 
@@ -118,10 +117,8 @@ class ReminderConfig {
   }
 }
 
-/// Lưu cấu hình nhắc nhở và đồng bộ với lịch thông báo của hệ thống.
-///
-/// Mỗi bữa (và nhắc uống nước) có một giờ riêng cùng công tắc bật/tắt. Mặc
-/// định tất cả đều tắt cho tới khi người dùng tự bật.
+/// Lưu cấu hình nhắc nhở vào bảng SQLite `app_settings` và đồng bộ với lịch
+/// thông báo của hệ thống.
 class MealReminderService {
   MealReminderService._();
 
@@ -131,11 +128,10 @@ class MealReminderService {
 
   static const _prefix = 'meal_reminder_';
 
-  Future<ReminderConfig> _read(
-    SharedPreferences prefs,
-    ReminderKind kind,
-  ) async {
-    return ReminderConfig.decode(prefs.getString('$_prefix${kind.name}')) ??
+  Future<ReminderConfig> _read(ReminderKind kind) async {
+    final raw =
+        await AppSettingsStore.instance.getString('$_prefix${kind.name}');
+    return ReminderConfig.decode(raw) ??
         ReminderConfig(
           enabled: false,
           hour: kind.defaultHour,
@@ -144,9 +140,8 @@ class MealReminderService {
   }
 
   Future<Map<ReminderKind, ReminderConfig>> load() async {
-    final prefs = await SharedPreferences.getInstance();
     return {
-      for (final kind in ReminderKind.values) kind: await _read(prefs, kind),
+      for (final kind in ReminderKind.values) kind: await _read(kind),
     };
   }
 
@@ -159,8 +154,8 @@ class MealReminderService {
 
   /// Lưu cấu hình của [kind] rồi đặt hoặc huỷ lịch tương ứng.
   Future<void> save(ReminderKind kind, ReminderConfig config) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('$_prefix${kind.name}', config.encode());
+    await AppSettingsStore.instance
+        .setString('$_prefix${kind.name}', config.encode());
     await _apply(kind, config);
   }
 

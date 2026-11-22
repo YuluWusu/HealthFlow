@@ -2,16 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../data/auth_repository.dart';
 import '../data/auth_scope.dart';
+import '../services/firebase_bootstrap.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/error_banner.dart';
 import 'login_screen.dart';
 
-/// Màn hình 2 trong bản thiết kế: đăng ký tài khoản.
+/// Màn hình đăng ký tài khoản.
 ///
-/// Sau khi đăng ký thành công, tài khoản được đăng nhập luôn và ứng dụng tự
-/// chuyển vào màn hình chính (nhờ AuthGate ở gốc).
+/// Sau khi đăng ký thành công, tài khoản được đăng nhập luôn và chuyển sang
+/// màn hình thiết lập thông tin ban đầu (`OnboardingScreen`) qua `AuthGate`.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -80,150 +81,146 @@ class _RegisterScreenState extends State<RegisterScreen> {
               padding: const EdgeInsets.fromLTRB(26, 16, 26, 26),
               child: Form(
                 key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Tạo tài khoản',
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Bắt đầu hành trình sống khỏe cùng HealthFlow',
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 26),
-                AppTextField(
-                  label: 'Họ và tên',
-                  hint: 'Nhập họ và tên',
-                  icon: Icons.person_outline_rounded,
-                  controller: _nameController,
-                  keyboardType: TextInputType.name,
-                  enabled: !_isSubmitting,
-                  onChanged: _clearServerError,
-                  validator: _validateName,
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  label: 'Email',
-                  hint: 'Nhập email của bạn',
-                  icon: Icons.mail_outline_rounded,
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  enabled: !_isSubmitting,
-                  onChanged: _clearServerError,
-                  validator: _validateEmail,
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  label: 'Mật khẩu',
-                  hint: 'Ít nhất 6 ký tự',
-                  icon: Icons.lock_outline_rounded,
-                  controller: _passwordController,
-                  isPassword: true,
-                  enabled: !_isSubmitting,
-                  onChanged: _clearServerError,
-                  validator: _validatePassword,
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  label: 'Nhập lại mật khẩu',
-                  hint: 'Nhập lại mật khẩu',
-                  icon: Icons.lock_reset_rounded,
-                  controller: _confirmController,
-                  isPassword: true,
-                  enabled: !_isSubmitting,
-                  textInputAction: TextInputAction.done,
-                  onChanged: _clearServerError,
-                  onFieldSubmitted: (_) => _submit(),
-                  validator: _validateConfirm,
-                ),
-                const SizedBox(height: 14),
-                _buildTermsCheckbox(),
-                if (_serverError != null) ...[
-                  const SizedBox(height: 12),
-                  ErrorBanner(message: _serverError!),
-                ],
-                const SizedBox(height: 22),
-                PrimaryButton(
-                  label: 'Đăng ký',
-                  isLoading: _isSubmitting,
-                  onPressed: _submit,
-                ),
-                const SizedBox(height: 22),
-                const _OrDivider(),
-                const SizedBox(height: 18),
-                Row(
-                  children: [
-                    Expanded(
-                      child: SocialButton(
-                        label: 'Google',
-                        icon: Icons.g_mobiledata_rounded,
-                        iconColor: const Color(0xFFDB4437),
-                        onPressed: _isSubmitting
-                            ? null
-                            : () => _showMessage(
-                                  'Đăng ký bằng Google sẽ được bổ sung sau.',
-                                ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: SocialButton(
-                        label: 'Apple',
-                        icon: Icons.apple_rounded,
-                        iconColor: AppTheme.textPrimary,
-                        onPressed: _isSubmitting
-                            ? null
-                            : () => _showMessage(
-                                  'Đăng ký bằng Apple sẽ được bổ sung sau.',
-                                ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Text(
-                      'Đã có tài khoản? ',
+                      'Tạo tài khoản',
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Bắt đầu hành trình sống khỏe cùng HealthFlow',
                       style: TextStyle(
                         fontSize: 13.5,
                         color: AppTheme.textSecondary,
                       ),
                     ),
-                    GestureDetector(
-                      onTap: _isSubmitting
-                          ? null
-                          : () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const LoginScreen(),
-                                ),
-                              ),
-                      child: const Text(
-                        'Đăng nhập',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.primary,
+                    const SizedBox(height: 26),
+                    AppTextField(
+                      label: 'Họ và tên',
+                      hint: 'Nhập họ và tên',
+                      icon: Icons.person_outline_rounded,
+                      controller: _nameController,
+                      keyboardType: TextInputType.name,
+                      enabled: !_isSubmitting,
+                      onChanged: _clearServerError,
+                      validator: _validateName,
+                    ),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      label: 'Email',
+                      hint: 'Nhập email của bạn',
+                      icon: Icons.mail_outline_rounded,
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      enabled: !_isSubmitting,
+                      onChanged: _clearServerError,
+                      validator: _validateEmail,
+                    ),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      label: 'Mật khẩu',
+                      hint: 'Ít nhất 6 ký tự',
+                      icon: Icons.lock_outline_rounded,
+                      controller: _passwordController,
+                      isPassword: true,
+                      enabled: !_isSubmitting,
+                      onChanged: _clearServerError,
+                      validator: _validatePassword,
+                    ),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      label: 'Nhập lại mật khẩu',
+                      hint: 'Nhập lại mật khẩu',
+                      icon: Icons.lock_reset_rounded,
+                      controller: _confirmController,
+                      isPassword: true,
+                      enabled: !_isSubmitting,
+                      textInputAction: TextInputAction.done,
+                      onChanged: _clearServerError,
+                      onFieldSubmitted: (_) => _submit(),
+                      validator: _validateConfirm,
+                    ),
+                    const SizedBox(height: 14),
+                    _buildTermsCheckbox(),
+                    if (_serverError != null) ...[
+                      const SizedBox(height: 12),
+                      ErrorBanner(message: _serverError!),
+                    ],
+                    const SizedBox(height: 22),
+                    PrimaryButton(
+                      label: 'Đăng ký',
+                      isLoading: _isSubmitting,
+                      onPressed: _submit,
+                    ),
+                    const SizedBox(height: 22),
+                    const _OrDivider(),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SocialButton(
+                            label: 'Google',
+                            icon: Icons.g_mobiledata_rounded,
+                            iconColor: const Color(0xFFDB4437),
+                            onPressed: _isSubmitting ? null : _handleGoogleSignUp,
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: SocialButton(
+                            label: 'Apple',
+                            icon: Icons.apple_rounded,
+                            iconColor: AppTheme.textPrimary,
+                            onPressed: _isSubmitting
+                                ? null
+                                : () => _showMessage(
+                                      'Đăng ký Apple chỉ hỗ trợ trên thiết bị iOS/macOS.',
+                                    ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          'Đã có tài khoản? ',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: AppTheme.textSecondary,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: _isSubmitting
+                              ? null
+                              : () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => const LoginScreen(),
+                                    ),
+                                  ),
+                          child: const Text(
+                            'Đăng nhập',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.primary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-        ),
         ],
       ),
     );
@@ -337,27 +334,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
         confirmPassword: _confirmController.text,
       );
       if (mounted) {
-        await showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (context) => AlertDialog(
-            title: const Text('Đăng ký thành công'),
-            content: const Text('Tài khoản của bạn đã được tạo thành công. Vui lòng đăng nhập để tiếp tục.'),
-            actions: [
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-                child: const Text('Đăng nhập ngay'),
-              ),
-            ],
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Tạo tài khoản thành công! Hãy thiết lập hồ sơ của bạn.'),
           ),
         );
-        if (mounted) {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (_) => const LoginScreen()),
-          );
-        }
+        // Quay về AuthGate ở gốc để tự chuyển sang OnboardingScreen.
+        Navigator.of(context).popUntil((route) => route.isFirst);
       }
     } on AuthException catch (error) {
       if (!mounted) return;
@@ -368,6 +351,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
+  }
+
+  Future<void> _handleGoogleSignUp() async {
+    if (_isSubmitting) return;
+    final auth = AuthScope.of(context, listen: false);
+    if (FirebaseBootstrap.isAvailable) {
+      setState(() {
+        _isSubmitting = true;
+        _serverError = null;
+      });
+      try {
+        await auth.signInWithGoogle();
+        if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+      } on AuthException catch (e) {
+        if (mounted) setState(() => _serverError = e.message);
+      } finally {
+        if (mounted) setState(() => _isSubmitting = false);
+      }
+      return;
+    }
+
+    _showMessage(
+      'Chưa gắn google-services.json từ Firebase Console. Bạn có thể bấm Google ở màn Đăng nhập để thử chế độ Demo.',
+    );
   }
 
   void _showMessage(String message) {

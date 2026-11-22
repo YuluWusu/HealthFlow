@@ -3,14 +3,15 @@ import '../utils/sha256.dart';
 /// Tài khoản người dùng của ứng dụng HealthFlow.
 ///
 /// [toMap] / [fromMap] được viết theo đúng dạng bản ghi của `sqflite`
-/// (kiểu dữ liệu chỉ gồm int, double, String, null) nên khi chuyển sang
-/// SQLite chỉ cần đổi lớp lưu trữ, không phải sửa model này.
+/// (kiểu dữ liệu chỉ gồm int, double, String, null) nên lưu trực tiếp
+/// xuống SQLite và có [toFirestoreMap] / [fromFirestoreMap] để đồng bộ lên
+/// Cloud Firestore mà không gửi `password_hash`.
 class User {
   final String id;
   final String fullName;
   final String email;
 
-  /// Mật khẩu đã băm, không bao giờ lưu mật khẩu gốc.
+  /// Mật khẩu đã băm (dùng cho chế độ offline/local), không bao giờ lưu mật khẩu gốc.
   final String passwordHash;
 
   final double heightCm;
@@ -33,6 +34,12 @@ class User {
   /// Đường dẫn tệp ảnh đại diện trên thiết bị (null nếu chưa đặt ảnh).
   final String? avatarPath;
 
+  /// Đánh dấu tài khoản đã hoàn thành thiết lập ban đầu (onboarding) hay chưa.
+  final bool onboardingDone;
+
+  /// Nhà cung cấp đăng nhập: `'password'`, `'google'`, `'firebase'`.
+  final String authProvider;
+
   final DateTime createdAt;
 
   const User({
@@ -47,6 +54,8 @@ class User {
     this.gender = 'male',
     this.targetWeightKg,
     this.avatarPath,
+    this.onboardingDone = false,
+    this.authProvider = 'password',
     required this.createdAt,
   });
 
@@ -75,6 +84,7 @@ class User {
   }
 
   User copyWith({
+    String? id,
     String? fullName,
     String? email,
     String? passwordHash,
@@ -88,9 +98,11 @@ class User {
     // Đặt `true` để xóa cân nặng mong muốn (truyền `null` thì giữ nguyên).
     bool clearTargetWeight = false,
     String? avatarPath,
+    bool? onboardingDone,
+    String? authProvider,
   }) {
     return User(
-      id: id,
+      id: id ?? this.id,
       fullName: fullName ?? this.fullName,
       email: email ?? this.email,
       passwordHash: passwordHash ?? this.passwordHash,
@@ -104,6 +116,8 @@ class User {
       avatarPath: avatarPath != null
           ? (avatarPath.isEmpty ? null : avatarPath)
           : this.avatarPath,
+      onboardingDone: onboardingDone ?? this.onboardingDone,
+      authProvider: authProvider ?? this.authProvider,
       createdAt: createdAt,
     );
   }
@@ -121,16 +135,42 @@ class User {
       'gender': gender,
       'target_weight_kg': targetWeightKg,
       'avatar_path': avatarPath,
+      'onboarding_done': onboardingDone ? 1 : 0,
+      'auth_provider': authProvider,
       'created_at': createdAt.millisecondsSinceEpoch,
     };
   }
 
+  /// Dữ liệu gửi lên Cloud Firestore (không gửi `password_hash`).
+  Map<String, Object?> toFirestoreMap() {
+    return {
+      'id': id,
+      'full_name': fullName,
+      'email': email.trim().toLowerCase(),
+      'height_cm': heightCm,
+      'weight_kg': weightKg,
+      'daily_calorie_goal': dailyCalorieGoal,
+      'health_goal': healthGoal,
+      'gender': gender,
+      'target_weight_kg': targetWeightKg,
+      'onboarding_done': onboardingDone,
+      'auth_provider': authProvider,
+      'created_at': createdAt.millisecondsSinceEpoch,
+      'updated_at': DateTime.now().millisecondsSinceEpoch,
+    };
+  }
+
   factory User.fromMap(Map<String, Object?> map) {
+    final rawOnboarding = map['onboarding_done'];
+    final onboardingDone = rawOnboarding is bool
+        ? rawOnboarding
+        : ((rawOnboarding as num?)?.toInt() ?? 0) == 1;
+
     return User(
       id: map['id'] as String,
       fullName: map['full_name'] as String,
       email: map['email'] as String,
-      passwordHash: map['password_hash'] as String,
+      passwordHash: map['password_hash'] as String? ?? '',
       heightCm: (map['height_cm'] as num?)?.toDouble() ?? 165,
       weightKg: (map['weight_kg'] as num?)?.toDouble() ?? 55,
       dailyCalorieGoal: (map['daily_calorie_goal'] as num?)?.toInt() ?? 2000,
@@ -138,8 +178,42 @@ class User {
       gender: map['gender'] as String? ?? 'male',
       targetWeightKg: (map['target_weight_kg'] as num?)?.toDouble(),
       avatarPath: map['avatar_path'] as String?,
+      onboardingDone: onboardingDone,
+      authProvider: map['auth_provider'] as String? ?? 'password',
       createdAt: DateTime.fromMillisecondsSinceEpoch(
         (map['created_at'] as num?)?.toInt() ?? 0,
+      ),
+    );
+  }
+
+  factory User.fromFirestoreMap(
+    Map<String, Object?> map, {
+    String? idOverride,
+    String existingPasswordHash = '',
+    String? existingAvatarPath,
+  }) {
+    final rawOnboarding = map['onboarding_done'];
+    final onboardingDone = rawOnboarding is bool
+        ? rawOnboarding
+        : ((rawOnboarding as num?)?.toInt() ?? 0) == 1;
+
+    return User(
+      id: idOverride ?? (map['id'] as String? ?? ''),
+      fullName: map['full_name'] as String? ?? 'Người dùng',
+      email: map['email'] as String? ?? '',
+      passwordHash: existingPasswordHash,
+      heightCm: (map['height_cm'] as num?)?.toDouble() ?? 165,
+      weightKg: (map['weight_kg'] as num?)?.toDouble() ?? 55,
+      dailyCalorieGoal: (map['daily_calorie_goal'] as num?)?.toInt() ?? 2000,
+      healthGoal: map['health_goal'] as String? ?? 'Giữ dáng',
+      gender: map['gender'] as String? ?? 'male',
+      targetWeightKg: (map['target_weight_kg'] as num?)?.toDouble(),
+      avatarPath: existingAvatarPath,
+      onboardingDone: onboardingDone,
+      authProvider: map['auth_provider'] as String? ?? 'firebase',
+      createdAt: DateTime.fromMillisecondsSinceEpoch(
+        (map['created_at'] as num?)?.toInt() ??
+            DateTime.now().millisecondsSinceEpoch,
       ),
     );
   }
@@ -148,8 +222,7 @@ class User {
 /// Băm mật khẩu bằng SHA-256 kèm "muối" theo email để hai tài khoản dùng
 /// cùng mật khẩu vẫn cho ra giá trị băm khác nhau.
 ///
-/// Lưu ý: cách này phù hợp cho đồ án môn học, chưa phải chuẩn an toàn của
-/// sản phẩm thật (sản phẩm thật nên dùng bcrypt/argon2 phía máy chủ).
+/// Lưu ý: dùng làm lớp xác thực dự phòng khi chạy offline / chưa kết nối Firebase.
 String hashPassword(String rawPassword, String email) {
   final salt = email.trim().toLowerCase();
   return sha256Hex('healthflow::$salt::$rawPassword');

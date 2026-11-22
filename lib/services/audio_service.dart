@@ -1,12 +1,15 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-/// Dịch vụ quản lý âm thanh của ứng dụng
+import '../data/app_settings_store.dart';
+
+/// Dịch vụ quản lý âm thanh của ứng dụng.
+///
+/// Cấu hình bật/tắt âm thanh được lưu bền vững vào bảng SQLite `app_settings`.
 class AudioService extends ChangeNotifier {
   static final AudioService _instance = AudioService._internal();
   factory AudioService() => _instance;
-  
+
   AudioService._internal();
 
   final AudioPlayer _player = AudioPlayer();
@@ -14,12 +17,11 @@ class AudioService extends ChangeNotifier {
 
   bool get soundEnabled => _soundEnabled;
 
-  static const String _keySoundEnabled = 'sound_enabled';
-
   Future<void> init() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      _soundEnabled = prefs.getBool(_keySoundEnabled) ?? true;
+      final saved = await AppSettingsStore.instance
+          .getBool(AppSettingsStore.keySoundEnabled);
+      _soundEnabled = saved ?? true;
     } catch (e) {
       debugPrint('Error init AudioService: $e');
     }
@@ -28,8 +30,8 @@ class AudioService extends ChangeNotifier {
   Future<void> setSoundEnabled(bool enabled) async {
     _soundEnabled = enabled;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_keySoundEnabled, enabled);
+      await AppSettingsStore.instance
+          .setBool(AppSettingsStore.keySoundEnabled, enabled);
       notifyListeners();
     } catch (e) {
       debugPrint('Error saving sound setting: $e');

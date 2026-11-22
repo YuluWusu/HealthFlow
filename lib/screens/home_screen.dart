@@ -15,7 +15,11 @@ import '../models/health_metric.dart';
 import '../models/nutrition.dart';
 import '../models/user.dart';
 import '../services/audio_service.dart';
+import '../services/firebase_bootstrap.dart';
+import '../services/meal_reminder_service.dart';
+import '../services/sync_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/achievements.dart';
 import 'add_food_screen.dart';
 
 /// Trang chủ (Dashboard) theo bản thiết kế: lời chào, thẻ năng lượng, các chỉ
@@ -161,9 +165,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     const SizedBox(height: 22),
                     _buildAnimatedChild(7, _buildWaterSection(app, user)),
                     const SizedBox(height: 22),
-                    _buildAnimatedChild(8, _buildQuickAccess()),
+                    _buildAnimatedChild(8, _buildAchievementSection(app)),
+                    const SizedBox(height: 22),
+                    _buildAnimatedChild(9, _buildQuickAccess()),
                     const SizedBox(height: 18),
-                    _buildAnimatedChild(9, const _DailyTip()),
+                    _buildAnimatedChild(10, const _DailyTip()),
                   ],
                 );
               },
@@ -215,7 +221,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Ngày tháng nằm tách riêng, rõ ràng
+        // Ngày tháng và trạng thái lưu trữ SQLite / Cloud
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 12),
           child: Row(
@@ -230,6 +236,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   color: AppTheme.textSecondary,
                   letterSpacing: 0.2,
                 ),
+              ),
+              const Spacer(),
+              _StorageStatusChip(
+                onTap: () {
+                  AudioService().playTap();
+                  widget.onNavigate?.call(4);
+                },
               ),
             ],
           ),
@@ -691,6 +704,29 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 
   // ---------------------------------------------------------------------------
+  // Achievements & Streak Section
+  // ---------------------------------------------------------------------------
+
+  Widget _buildAchievementSection(AppData app) {
+    final ach = app.nutrition.achievements;
+    return Column(
+      children: [
+        _SectionHeading(
+          title: 'Thành tích & Chuỗi ngày',
+          subtitle: 'Tổng hợp kỷ luật ghi nhật ký của bạn',
+          actionText: 'Chi tiết',
+          onAction: () {
+            AudioService().playTap();
+            widget.onNavigate?.call(3);
+          },
+        ),
+        const SizedBox(height: 12),
+        _AchievementSummaryCard(achievements: ach),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
   // Quick Access
   // ---------------------------------------------------------------------------
 
@@ -772,10 +808,277 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 
   // ---------------------------------------------------------------------------
-  // Notification Drawer
+  // Notification Drawer (tổng hợp nhắc nhở thật + tiến độ trong ngày + đồng bộ)
   // ---------------------------------------------------------------------------
 
   Widget _buildNotificationDrawer(BuildContext context) {
+    return _DynamicNotificationDrawer(
+      onOpenSettings: () {
+        Navigator.of(context).pop();
+        widget.onNavigate?.call(4);
+      },
+    );
+  }
+}
+
+class _StorageStatusChip extends StatelessWidget {
+  const _StorageStatusChip({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cloudActive = FirebaseBootstrap.isAvailable &&
+        FirebaseBootstrap.auth?.currentUser != null;
+    final bgColor = cloudActive ? AppTheme.lightGreen : AppTheme.lightBlue;
+    final fgColor = cloudActive ? AppTheme.primary : AppTheme.blue;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              cloudActive ? Icons.cloud_done_rounded : Icons.storage_rounded,
+              size: 13,
+              color: fgColor,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              cloudActive ? 'Cloud Sync' : 'SQLite Offline',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: fgColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AchievementSummaryCard extends StatelessWidget {
+  const _AchievementSummaryCard({required this.achievements});
+
+  final NutritionAchievements achievements;
+
+  @override
+  Widget build(BuildContext context) {
+    final unlocked = achievements.badges.where((b) => b.unlocked).toList();
+    final totalBadges =
+        achievements.badges.isEmpty ? 7 : achievements.badges.length;
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: AppTheme.softShadow(opacity: 0.04),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppTheme.lightOrange,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.local_fire_department_rounded,
+                  color: AppTheme.orange,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${achievements.currentStreak} ngày liên tiếp',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Kỷ lục: ${achievements.bestStreak} ngày · ${achievements.unlockedCount}/$totalBadges huy hiệu',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (unlocked.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final badge in unlocked.take(4))
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.lightGreen,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '${badge.emoji} ${badge.title}',
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.primaryDark,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ] else ...[
+            const SizedBox(height: 10),
+            Text(
+              'Ghi lại bữa ăn mỗi ngày để mở khóa các huy hiệu đầu tiên.',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppTheme.textSecondary.withValues(alpha: 0.9),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DynamicNotificationDrawer extends StatefulWidget {
+  const _DynamicNotificationDrawer({required this.onOpenSettings});
+
+  final VoidCallback onOpenSettings;
+
+  @override
+  State<_DynamicNotificationDrawer> createState() =>
+      _DynamicNotificationDrawerState();
+}
+
+class _DynamicNotificationDrawerState extends State<_DynamicNotificationDrawer> {
+  Map<ReminderKind, ReminderConfig>? _reminders;
+
+  @override
+  void initState() {
+    super.initState();
+    MealReminderService().load().then((value) {
+      if (mounted) setState(() => _reminders = value);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context, listen: true);
+    final user = AuthScope.of(context).currentUser;
+
+    final items = <Widget>[];
+
+    // 1. Tiến độ nước uống thực tế
+    final waterGoal = NutritionRepository.waterGoalFor(user?.weightKg ?? 55);
+    final waterMissing = waterGoal - app.nutrition.waterMl;
+    items.add(
+      _NotificationTile(
+        title: waterMissing > 0 ? 'Nhắc uống nước hôm nay' : 'Đạt mục tiêu nước!',
+        subtitle: waterMissing > 0
+            ? 'Bạn còn thiếu $waterMissing ml để đạt $waterGoal ml hôm nay.'
+            : 'Tuyệt vời! Bạn đã uống đủ $waterGoal ml hôm nay.',
+        time: 'Hôm nay',
+        icon: Icons.water_drop_rounded,
+        color: AppTheme.blue,
+      ),
+    );
+
+    // 2. Tiến độ calo thực tế
+    final summary = app.nutrition.summary;
+    items.add(
+      _NotificationTile(
+        title: summary.remainingCalories >= 0
+            ? 'Năng lượng còn lại hôm nay'
+            : 'Đã vượt mục tiêu calo',
+        subtitle: summary.remainingCalories >= 0
+            ? 'Bạn còn ${summary.remainingCalories} kcal trong mục tiêu ${summary.calorieGoal} kcal.'
+            : 'Bạn đã nạp vượt ${-summary.remainingCalories} kcal so với mục tiêu.',
+        time: 'Cập nhật trực tiếp',
+        icon: Icons.local_fire_department_rounded,
+        color: AppTheme.orange,
+      ),
+    );
+
+    // 3. Tiến độ tập luyện thực tế
+    final minsLeft =
+        WorkoutRepository.dailyMinuteGoal - app.workout.minutesToday;
+    items.add(
+      _NotificationTile(
+        title: minsLeft > 0 ? 'Mục tiêu vận động' : 'Hoàn thành mục tiêu tập luyện!',
+        subtitle: minsLeft > 0
+            ? 'Còn $minsLeft phút nữa để đạt ${WorkoutRepository.dailyMinuteGoal} phút vận động hôm nay.'
+            : 'Bạn đã tập ${app.workout.minutesToday} phút và đốt ${app.workout.caloriesBurnedToday} kcal.',
+        time: 'Hôm nay',
+        icon: Icons.fitness_center_rounded,
+        color: AppTheme.pink,
+      ),
+    );
+
+    // 4. Lịch nhắc bữa ăn đang bật từ SQLite
+    final activeReminders = _reminders?.entries
+            .where((e) => e.value.enabled)
+            .toList() ??
+        const [];
+    for (final entry in activeReminders) {
+      items.add(
+        _NotificationTile(
+          title: 'Lịch nhắc ${entry.key.label.toLowerCase()}',
+          subtitle: entry.key.body,
+          time: 'Hằng ngày lúc ${entry.value.timeLabel}',
+          icon: Icons.alarm_on_rounded,
+          color: AppTheme.primary,
+        ),
+      );
+    }
+
+    // 5. Trạng thái đồng bộ SQLite / Firebase
+    final sync = SyncService.instance;
+    items.add(
+      _NotificationTile(
+        title: sync.isCloudSessionActive
+            ? 'Đồng bộ Cloud Firestore'
+            : 'Lưu trữ SQLite trên máy',
+        subtitle: sync.lastMessage ??
+            'Dữ liệu tài khoản được lưu trong healthflow.db. Chạm bên dưới để mở Cài đặt sao lưu.',
+        time: sync.isCloudSessionActive ? 'Cloud sẵn sàng' : 'Offline SQLite',
+        icon: sync.isCloudSessionActive
+            ? Icons.cloud_done_rounded
+            : Icons.storage_rounded,
+        color: AppTheme.purple,
+      ),
+    );
+
     return Drawer(
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.horizontal(left: Radius.circular(24)),
@@ -797,8 +1100,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       color: AppTheme.lightGreen,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.notifications_active_rounded,
-                        color: AppTheme.primary, size: 20),
+                    child: const Icon(
+                      Icons.notifications_active_rounded,
+                      color: AppTheme.primary,
+                      size: 20,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   const Text(
@@ -821,32 +1127,15 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                children: const [
-                  _NotificationTile(
-                    title: 'Đã đến giờ uống nước!',
-                    subtitle:
-                        'Hãy uống 1 cốc nước (250ml) để duy trì sự tỉnh táo.',
-                    time: '10 phút trước',
-                    icon: Icons.local_drink_rounded,
-                    color: AppTheme.blue,
-                  ),
-                  _NotificationTile(
-                    title: 'Mục tiêu hoàn thành',
-                    subtitle:
-                        'Bạn đã đạt 100% mục tiêu calo hôm nay. Tuyệt vời!',
-                    time: '2 giờ trước',
-                    icon: Icons.emoji_events_rounded,
-                    color: AppTheme.orange,
-                  ),
-                  _NotificationTile(
-                    title: 'Nhắc nhở tập luyện',
-                    subtitle:
-                        'Đừng quên bài tập Cardio 15 phút chiều nay nhé.',
-                    time: 'Hôm qua',
-                    icon: Icons.fitness_center_rounded,
-                    color: AppTheme.pink,
-                  ),
-                ],
+                children: items,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+              child: OutlinedButton.icon(
+                onPressed: widget.onOpenSettings,
+                icon: const Icon(Icons.tune_rounded, size: 18),
+                label: const Text('Cài đặt nhắc nhở & đồng bộ'),
               ),
             ),
           ],
@@ -1443,6 +1732,7 @@ class _HealthOverview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = health.isLoading;
     final weight = health.latestOf(HealthMetricType.weight);
     final trend = health.trendOf(HealthMetricType.weight);
 
@@ -1452,9 +1742,11 @@ class _HealthOverview extends StatelessWidget {
           child: _HealthMetricCard(
             icon: Icons.monitor_weight_outlined,
             title: 'Cân nặng',
-            value: weight == null ? '--' : weight.value.toStringAsFixed(1),
+            value: isLoading
+                ? '...'
+                : (weight == null ? '--' : weight.value.toStringAsFixed(1)),
             unit: 'kg',
-            note: trend.display,
+            note: isLoading ? 'Đang nạp dữ liệu...' : trend.display,
             noteColor:
                 trend.isDecrease ? AppTheme.primary : AppTheme.textSecondary,
             iconColor: AppTheme.blue,
