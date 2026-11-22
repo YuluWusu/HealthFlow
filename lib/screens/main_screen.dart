@@ -71,10 +71,14 @@ class _MainScreenState extends State<MainScreen> {
     app.health.load(user.id, heightCm: user.heightCm);
     app.nutrition.loadCatalog();
     app.workout.loadCatalog();
-    app.nutrition.loadDay(
-      userId: user.id,
-      calorieGoal: user.dailyCalorieGoal,
-    );
+    // Máy mới chưa có dữ liệu thì kéo từ Firestore về rồi mới nạp ngày hôm nay.
+    app.nutrition.restoreFromCloud(user.id).whenComplete(() {
+      if (!mounted) return;
+      app.nutrition.loadDay(
+        userId: user.id,
+        calorieGoal: user.dailyCalorieGoal,
+      );
+    });
     app.workout.loadDay(user.id);
   }
 

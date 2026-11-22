@@ -6,9 +6,11 @@ import 'data/app_scope.dart';
 import 'data/auth_repository.dart';
 import 'data/auth_scope.dart';
 import 'data/db/app_database.dart';
+import 'data/nutrition_cloud.dart';
 import 'data/nutrition_repository.dart';
 import 'data/prefs_nutrition_store.dart';
 import 'data/sqflite_account_store.dart';
+import 'data/sqflite_nutrition_store.dart';
 import 'firebase_options.dart';
 import 'screens/main_screen.dart';
 import 'screens/onboarding_screen.dart';
@@ -16,6 +18,7 @@ import 'screens/welcome_screen.dart';
 import 'services/audio_service.dart';
 import 'services/firebase_bootstrap.dart';
 import 'services/meal_reminder_service.dart';
+import 'services/open_food_facts_service.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -44,7 +47,22 @@ Future<void> main() async {
   // Đặt lại lịch nhắc ăn/uống theo múi giờ hiện tại; lỗi ở đây không được làm
   // app không mở được.
   MealReminderService().rescheduleAll().catchError((Object _) {});
-  runApp(HealthFlowApp(prefs: prefs, database: database));
+  // Dinh dưỡng: SQLite chung của nhóm + đồng bộ Firestore; lỗi thì dùng shared_preferences.
+  NutritionRepository? nutrition;
+  if (database != null) {
+    try {
+      final store = await SqfliteNutritionStore.open(
+        database,
+        legacy: prefs,
+        cloud: SyncNutritionCloud(),
+      );
+      LocalBarcodeStore.kv = store;
+      nutrition = NutritionRepository(store: store, kv: store);
+    } catch (e) {
+      debugPrint('Không thể mở kho dinh dưỡng SQLite: $e');
+    }
+  }
+  runApp(HealthFlowApp(prefs: prefs, database: database, nutrition: nutrition));
 }
 
 /// Ứng dụng HealthFlow.
@@ -52,7 +70,10 @@ Future<void> main() async {
 /// Các repository được tạo một lần ở đây rồi truyền xuống qua [AuthScope] và
 /// [AppScope], nên không màn hình nào phải tự khởi tạo lại dữ liệu.
 class HealthFlowApp extends StatefulWidget {
-  const HealthFlowApp({super.key, this.prefs, this.database});
+  const HealthFlowApp({super.key, this.prefs, this.database, this.nutrition});
+
+  /// Repository dinh dưỡng dựng sẵn (SQLite). Trống thì tự dựng từ [prefs].
+  final NutritionRepository? nutrition;
 
   /// Chỉ dùng để lưu nhật ký dinh dưỡng (module Dinh dưỡng). Để trống thì lưu
   /// trong bộ nhớ tạm (dùng cho kiểm thử).
@@ -80,12 +101,13 @@ class _HealthFlowAppState extends State<HealthFlowApp> {
     );
     final prefs = widget.prefs;
     _data = AppData(
-      nutrition: prefs == null
-          ? null
-          : NutritionRepository(
-              store: PrefsNutritionStore(prefs),
-              prefs: prefs,
-            ),
+      nutrition: widget.nutrition ??
+          (prefs == null
+              ? null
+              : NutritionRepository(
+                  store: PrefsNutritionStore(prefs),
+                  prefs: prefs,
+                )),
     );
     _auth.addListener(_onAuthChanged);
     _auth.restoreSession();
