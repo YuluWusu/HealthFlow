@@ -36,6 +36,9 @@ dependencies:
   cupertino_icons: ^1.0.8
   http: ^1.2.2
   shared_preferences: ^2.3.2
+  # Lưu chỉ số sức khỏe bền vững bằng SQLite.
+  sqflite: ^2.4.1
+  path: ^1.9.0
   image_picker: ^1.2.4
   flutter_local_notifications: ^22.3.1
   audioplayers: ^6.8.1
@@ -49,19 +52,19 @@ dependencies:
   cross_file: ^0.3.4
   # Quét mã vạch (tra Open Food Facts).
   mobile_scanner: ^7.0.0
-  # ML Kit chạy trên máy: đọc bảng dinh dưỡng và đoán món từ ảnh.
-  google_mlkit_text_recognition: ^0.17.1
-  google_mlkit_image_labeling: ^0.16.1
-  sqflite: ^2.4.6
-  path: ^1.9.1
+  # Firebase (giống nhóm trưởng).
   firebase_core: ^5.2.0
   firebase_auth: ^7.1.0
   cloud_firestore: ^7.2.0
   google_sign_in: ^7.2.0
+  google_mlkit_text_recognition: ^1.0.3
+  google_mlkit_image_labeling: ^1.0.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Chạy SQLite trong kiểm thử trên máy tính.
+  sqflite_common_ffi: ^2.3.4
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -70,7 +73,6 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.13.1
-  sqflite_common_ffi: ^2.4.7
 
 flutter_icons:
   android: true
