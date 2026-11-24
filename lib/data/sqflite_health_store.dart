@@ -1,72 +1,46 @@
-import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../models/health_metric.dart';
+import 'db/db_conventions.dart';
+import 'db/tables/health_tables.dart';
+import 'health_remote.dart';
 import 'health_store.dart';
 
 /// Lưu chỉ số sức khỏe vào SQLite (sqflite), bền qua các lần mở app.
 ///
-/// Thay thế [InMemoryHealthStore] mà không đổi phần gọi, vì cùng implements
-/// [HealthStore]. Cơ sở dữ liệu được mở lười ở lần dùng đầu tiên.
+/// Dùng chung [Database] của `AppDatabase` (bảng `health_metrics` được tạo ở
+/// `HealthTables`), giống cách `SqfliteAccountStore` hoạt động. Thay thế
+/// [InMemoryHealthStore] mà không đổi phần gọi vì cùng implements
+/// [HealthStore].
 ///
-/// [path] để trống thì dùng tệp `healthflow.db` trong thư mục cơ sở dữ liệu
-/// của ứng dụng. Kiểm thử truyền `inMemoryDatabasePath`.
+/// Cột `synced`: [pending] (0) có thay đổi chưa lên cloud, [clean] (1) đã khớp
+/// cloud, [seed] (2) số liệu mẫu không đẩy lên cloud. Xóa một chỉ số sẽ để lại
+/// một dòng trong bảng `health_metric_deletions` để lần đồng bộ sau xóa nốt
+/// trên Firestore, kể cả khi lúc xóa đang mất mạng.
 class SqfliteHealthStore implements HealthStore {
-  SqfliteHealthStore({this.path});
+  SqfliteHealthStore(this._db);
 
-  final String? path;
+  final Database _db;
 
-  static const String fileName = 'healthflow.db';
-  static const String table = 'health_metrics';
-  static const int schemaVersion = 1;
+  static const String table = HealthTables.tableHealthMetrics;
+  static const String deletions = HealthTables.tableHealthDeletions;
 
-  Future<Database>? _opening;
+  static const int pending = 0;
+  static const int clean = 1;
+  static const int seed = 2;
 
-  Future<Database> get _db => _opening ??= _open();
+  /// Tiền tố id của chỉ số dẫn xuất (BMI), luôn tính lại từ cân nặng nên
+  /// không cần đồng bộ.
+  static bool isDerivedId(String id) => id.startsWith('bmi_');
 
-  Future<Database> _open() async {
-    final dbPath = path ?? p.join(await getDatabasesPath(), fileName);
-    return openDatabase(
-      dbPath,
-      version: schemaVersion,
-      onCreate: (db, version) async {
-        await db.execute('''
-          CREATE TABLE $table (
-            id TEXT PRIMARY KEY,
-            user_id TEXT NOT NULL,
-            type TEXT NOT NULL,
-            value REAL NOT NULL,
-            value_secondary REAL,
-            recorded_at INTEGER NOT NULL,
-            note TEXT NOT NULL DEFAULT ''
-          )
-        ''');
-        await db.execute(
-          'CREATE INDEX idx_${table}_user_time '
-          'ON $table (user_id, recorded_at DESC)',
-        );
-      },
-      // Khi đổi cấu trúc bảng ở các phiên bản sau, thêm migration vào đây theo
-      // từng `oldVersion` thay vì xóa dữ liệu của người dùng.
-      // Khi đổi cấu trúc bảng ở các phiên bản sau, thêm migration vào đây theo
-      // từng `oldVersion` thay vì xóa dữ liệu của người dùng.
-      onUpgrade: (db, oldVersion, newVersion) async {},
-    );
-  }
-
-  /// Đóng cơ sở dữ liệu (dùng trong kiểm thử).
-  Future<void> close() async {
-    final opening = _opening;
-    _opening = null;
-    if (opening != null) await (await opening).close();
-  }
+  Map<String, Object?> _row(HealthMetric metric, {int synced = pending}) =>
+      withSyncMeta(metric.toMap(), synced: false)..[kColSynced] = synced;
 
   @override
   Future<List<HealthMetric>> byUser(String userId) async {
-    final db = await _db;
-    final rows = await db.query(
+    final rows = await _db.query(
       table,
-      where: 'user_id = ?',
+      where: '$kColUserId = ?',
       whereArgs: [userId],
       orderBy: 'recorded_at DESC',
     );
@@ -75,37 +49,56 @@ class SqfliteHealthStore implements HealthStore {
 
   @override
   Future<void> insert(HealthMetric metric) async {
-    final db = await _db;
-    await db.insert(
-      table,
-      metric.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await _db.transaction((txn) async {
+      // Ghi lại cùng id sau khi xóa thì không còn là "đã xóa".
+      await txn.delete(deletions, where: '$kColId = ?', whereArgs: [metric.id]);
+      await txn.insert(
+        table,
+        _row(metric),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    });
   }
 
   @override
   Future<void> update(HealthMetric metric) async {
-    final db = await _db;
-    await db.update(
+    await _db.update(
       table,
-      metric.toMap(),
-      where: 'id = ?',
+      _row(metric),
+      where: '$kColId = ?',
       whereArgs: [metric.id],
     );
   }
 
   @override
   Future<void> delete(String id) async {
-    final db = await _db;
-    await db.delete(table, where: 'id = ?', whereArgs: [id]);
+    await _db.transaction((txn) async {
+      final rows = await txn.query(
+        table,
+        columns: [kColUserId],
+        where: '$kColId = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      await txn.delete(table, where: '$kColId = ?', whereArgs: [id]);
+      if (rows.isEmpty || isDerivedId(id)) return;
+      await txn.insert(
+        deletions,
+        {
+          kColId: id,
+          kColUserId: rows.first[kColUserId],
+          'deleted_at': nowEpochMs(),
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    });
   }
 
   @override
   Future<void> seedIfEmpty(String userId) async {
-    final db = await _db;
-    await db.transaction((txn) async {
+    await _db.transaction((txn) async {
       final count = Sqflite.firstIntValue(await txn.rawQuery(
-        'SELECT COUNT(*) FROM $table WHERE user_id = ?',
+        'SELECT COUNT(*) FROM $table WHERE $kColUserId = ?',
         [userId],
       ));
       if ((count ?? 0) > 0) return;
@@ -113,11 +106,162 @@ class SqfliteHealthStore implements HealthStore {
       for (final metric in InMemoryHealthStore.seedFor(userId)) {
         batch.insert(
           table,
-          metric.toMap(),
+          _row(metric, synced: seed),
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       }
       await batch.commit(noResult: true);
     });
+  }
+
+  // ---------------------------------------------------------------------
+  // Hỗ trợ đồng bộ
+  // ---------------------------------------------------------------------
+
+  /// Id người dùng sở hữu chỉ số [id], `null` nếu không tồn tại.
+  Future<String?> userIdOf(String id) async {
+    final rows = await _db.query(
+      table,
+      columns: [kColUserId],
+      where: '$kColId = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first[kColUserId] as String;
+  }
+
+  /// Các chỉ số của [userId] có thay đổi chưa đẩy lên cloud, kèm `updated_at`.
+  Future<List<TimedMetric>> unsyncedWithTime(String userId) async {
+    final rows = await _db.query(
+      table,
+      where: '$kColUserId = ? AND $kColSynced = ?',
+      whereArgs: [userId, pending],
+      orderBy: 'recorded_at DESC',
+    );
+    return [
+      for (final row in rows)
+        TimedMetric(
+          HealthMetric.fromMap(row),
+          (row[kColUpdatedAt] as num).toInt(),
+        ),
+    ];
+  }
+
+  Future<List<HealthMetric>> unsyncedByUser(String userId) async {
+    return [for (final t in await unsyncedWithTime(userId)) t.metric];
+  }
+
+  /// Đánh dấu đã đồng bộ, chỉ khi bản ghi chưa bị sửa tiếp trong lúc đang đẩy
+  /// (so khớp `updated_at`), tránh làm mất thay đổi mới.
+  Future<void> markSynced(Iterable<TimedMetric> items) async {
+    final batch = _db.batch();
+    for (final item in items) {
+      batch.update(
+        table,
+        {kColSynced: clean},
+        where: '$kColId = ? AND $kColUpdatedAt = ?',
+        whereArgs: [item.metric.id, item.updatedAt],
+      );
+    }
+    await batch.commit(noResult: true);
+  }
+
+  /// Đánh dấu toàn bộ chỉ số đang chờ của [userId] là đã đồng bộ.
+  Future<void> markAllSynced(String userId) async {
+    await _db.update(
+      table,
+      {kColSynced: clean},
+      where: '$kColUserId = ? AND $kColSynced = ?',
+      whereArgs: [userId, pending],
+    );
+  }
+
+  /// Id các chỉ số đã xóa trên máy nhưng chưa xóa trên cloud.
+  Future<List<String>> pendingDeletes(String userId) async {
+    final rows = await _db.query(
+      deletions,
+      columns: [kColId],
+      where: '$kColUserId = ?',
+      whereArgs: [userId],
+    );
+    return [for (final row in rows) row[kColId] as String];
+  }
+
+  Future<void> clearPendingDeletes(Iterable<String> ids) async {
+    final batch = _db.batch();
+    for (final id in ids) {
+      batch.delete(deletions, where: '$kColId = ?', whereArgs: [id]);
+    }
+    await batch.commit(noResult: true);
+  }
+
+  /// Gộp một chỉ số từ cloud vào máy theo nguyên tắc "bản mới hơn thắng".
+  ///
+  /// Trả về `true` nếu đã ghi. Không ghi khi: bản trên máy còn chờ đẩy lên
+  /// (máy thắng), bản trên máy mới hơn hoặc bằng, chỉ số đã bị xóa trên máy,
+  /// hoặc là số liệu mẫu cũ của cloud mà máy này không có.
+  Future<bool> mergeRemote(HealthMetric metric, int remoteUpdatedAt) async {
+    final deleted = await _db.query(
+      deletions,
+      columns: [kColId],
+      where: '$kColId = ?',
+      whereArgs: [metric.id],
+      limit: 1,
+    );
+    if (deleted.isNotEmpty) return false;
+
+    final existing = await _db.query(
+      table,
+      columns: [kColSynced, kColUpdatedAt],
+      where: '$kColId = ?',
+      whereArgs: [metric.id],
+      limit: 1,
+    );
+    if (existing.isEmpty) {
+      if (metric.id.startsWith('seed-')) return false;
+    } else {
+      final synced = (existing.first[kColSynced] as num).toInt();
+      final updatedAt = (existing.first[kColUpdatedAt] as num).toInt();
+      if (synced == pending) return false;
+      if (synced == clean && updatedAt >= remoteUpdatedAt) return false;
+    }
+
+    await _db.insert(
+      table,
+      withSyncMeta(metric.toMap(), updatedAt: remoteUpdatedAt)
+        ..[kColSynced] = clean,
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    return true;
+  }
+
+  /// Xóa trên máy những chỉ số đã đồng bộ nhưng không còn trên cloud (đã bị
+  /// xóa ở thiết bị khác). Trả về số bản ghi đã xóa.
+  Future<int> deleteSyncedMissingFrom(
+    String userId,
+    Set<String> remoteIds,
+  ) async {
+    final rows = await _db.query(
+      table,
+      columns: [kColId],
+      where: '$kColUserId = ? AND $kColSynced = ?',
+      whereArgs: [userId, clean],
+    );
+    var removed = 0;
+    for (final row in rows) {
+      final id = row[kColId] as String;
+      if (isDerivedId(id) || remoteIds.contains(id)) continue;
+      removed += await _db.delete(table, where: '$kColId = ?', whereArgs: [id]);
+    }
+    return removed;
+  }
+
+  /// Xóa số liệu mẫu chưa bị chỉnh sửa, dùng khi cloud đã có dữ liệu thật.
+  Future<int> deleteUntouchedSeeds(String userId) {
+    return _db.delete(
+      table,
+      where: '$kColUserId = ? AND $kColSynced = ?',
+      whereArgs: [userId, seed],
+    );
   }
 }

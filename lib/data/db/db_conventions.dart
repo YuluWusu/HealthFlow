@@ -3,7 +3,7 @@
 library;
 
 const String kDbName = 'healthflow.db';
-const int kDbVersion = 1;
+const int kDbVersion = 2; // v2: thêm bảng health_metric_deletions
 
 const String kColId = 'id';
 const String kColUserId = 'user_id';

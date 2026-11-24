@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
@@ -8,9 +10,14 @@ import 'data/auth_scope.dart';
 import 'data/db/app_database.dart';
 import 'data/nutrition_cloud.dart';
 import 'data/nutrition_repository.dart';
+import 'data/health_remote.dart';
+import 'data/health_repository.dart';
+import 'data/health_store.dart';
 import 'data/prefs_nutrition_store.dart';
 import 'data/sqflite_account_store.dart';
+import 'data/sqflite_health_store.dart';
 import 'data/sqflite_nutrition_store.dart';
+import 'data/synced_health_store.dart';
 import 'firebase_options.dart';
 import 'screens/main_screen.dart';
 import 'screens/onboarding_screen.dart';
@@ -87,7 +94,8 @@ class HealthFlowApp extends StatefulWidget {
   State<HealthFlowApp> createState() => _HealthFlowAppState();
 }
 
-class _HealthFlowAppState extends State<HealthFlowApp> {
+class _HealthFlowAppState extends State<HealthFlowApp>
+    with WidgetsBindingObserver {
   late final AuthRepository _auth;
   late final AppData _data;
   bool _wasLoggedIn = false;
@@ -96,11 +104,22 @@ class _HealthFlowAppState extends State<HealthFlowApp> {
   void initState() {
     super.initState();
     final db = widget.database;
+    // Một HealthStore duy nhất dùng chung cho AuthRepository và
+    // HealthRepository. Ghi vào SQLite trước (dùng được offline), rồi tự đồng
+    // bộ lên Cloud Firestore ở nền khi đã đăng nhập Firebase.
+    final HealthStore healthStore = db != null
+        ? SyncedHealthStore(
+            local: SqfliteHealthStore(db),
+            remote: FirestoreHealthRemote(),
+          )
+        : InMemoryHealthStore();
     _auth = AuthRepository(
       accountStore: db != null ? SqfliteAccountStore(db) : null,
+      healthStore: healthStore,
     );
     final prefs = widget.prefs;
     _data = AppData(
+      health: HealthRepository(store: healthStore),
       nutrition: widget.nutrition ??
           (prefs == null
               ? null
@@ -110,7 +129,18 @@ class _HealthFlowAppState extends State<HealthFlowApp> {
                 )),
     );
     _auth.addListener(_onAuthChanged);
+    WidgetsBinding.instance.addObserver(this);
     _auth.restoreSession();
+  }
+
+  /// Quay lại ứng dụng (thường sau khi mất mạng): thử đẩy lại những thay đổi
+  /// sức khỏe còn chưa lên cloud.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    final user = _auth.currentUser;
+    if (user == null) return;
+    unawaited(_data.health.retrySync(user.id, heightCm: user.heightCm));
   }
 
   void _onAuthChanged() {
@@ -123,6 +153,7 @@ class _HealthFlowAppState extends State<HealthFlowApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _auth.removeListener(_onAuthChanged);
     _auth.dispose();
     _data.dispose();

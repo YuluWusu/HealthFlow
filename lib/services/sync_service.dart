@@ -300,13 +300,10 @@ class SyncService extends ChangeNotifier {
         final batch = firestore.batch();
         var batchOps = 0;
 
-        for (final m in healthList.take(150)) {
-          batch.set(
-            userDoc.collection('health_metrics').doc(m.id),
-            {...m.toMap(), 'updated_at': nowEpochMs()},
-            SetOptions(merge: true),
-          );
-          batchOps++;
+        // Chỉ số sức khỏe đi qua SyncedHealthStore (có updated_at thật, đồng bộ
+        // cả thao tác xóa) thay vì ghi trực tiếp ở đây.
+        if (health != null) {
+          await health.syncNow(user.id, heightCm: user.heightCm);
         }
         for (final w in workoutList.take(100)) {
           batch.set(
@@ -459,20 +456,10 @@ class SyncService extends ChangeNotifier {
         }
       }
 
-      // 2. Chỉ số sức khỏe
+      // 2. Chỉ số sức khỏe: gộp hai chiều, bản mới hơn thắng.
       if (health != null) {
-        final rows =
-            await pullCollection(userId: uid, collection: 'health_metrics');
-        final existingIds = health.metrics.map((e) => e.id).toSet();
-        for (final row in rows) {
-          try {
-            final metric = HealthMetric.fromMap(row);
-            if (!existingIds.contains(metric.id)) {
-              await health.addMetric(metric, heightCm: user.heightCm);
-              restoredCount++;
-            }
-          } catch (_) {}
-        }
+        restoredCount +=
+            await health.restoreFromCloud(user.id, heightCm: user.heightCm);
       }
 
       // 3. Nhật ký tập luyện

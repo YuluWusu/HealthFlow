@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../data/health_store.dart';
@@ -13,8 +15,21 @@ class HealthRepository extends ChangeNotifier {
 
   final HealthStore _store;
 
+  /// Store hiện tại dưới dạng [HealthSyncable] nếu nó hỗ trợ đồng bộ cloud.
+  ///
+  /// Đi qua `Object` vì Dart không tự ép kiểu `HealthStore` sang
+  /// `HealthSyncable` (hai kiểu không có quan hệ kế thừa với nhau).
+  HealthSyncable? get _syncable {
+    final Object store = _store;
+    return store is HealthSyncable ? store : null;
+  }
+
   List<HealthMetric> _metrics = const [];
   bool _isLoading = true;
+  bool _disposed = false;
+
+  /// Người dùng đã được kéo dữ liệu từ cloud trong phiên này.
+  String? _cloudPulledFor;
 
   List<HealthMetric> get metrics => _metrics;
   bool get isLoading => _isLoading;
@@ -27,35 +42,101 @@ class HealthRepository extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    await _store.seedIfEmpty(userId);
-    
-    if (heightCm != null && heightCm > 0) {
-      final stored = await _store.byUser(userId);
-      for (final m in stored.where((x) => x.type == HealthMetricType.weight)) {
-        final bmiId = HealthMetric.bmiIdFor(m.id);
-        if (!stored.any((x) => x.id == bmiId)) {
-          await _store.insert(HealthMetric(
-            id: bmiId,
-            userId: m.userId,
-            type: HealthMetricType.bmi,
-            value: m.value / ((heightCm / 100) * (heightCm / 100)),
-            recordedAt: m.recordedAt,
-          ));
+    try {
+      await _store.seedIfEmpty(userId);
+
+      if (heightCm != null && heightCm > 0) {
+        final stored = await _store.byUser(userId);
+        for (final m in stored.where((x) => x.type == HealthMetricType.weight)) {
+          final bmiId = HealthMetric.bmiIdFor(m.id);
+          if (!stored.any((x) => x.id == bmiId)) {
+            await _store.insert(HealthMetric(
+              id: bmiId,
+              userId: m.userId,
+              type: HealthMetricType.bmi,
+              value: m.value / ((heightCm / 100) * (heightCm / 100)),
+              recordedAt: m.recordedAt,
+            ));
+          }
         }
       }
-    }
-    
-    _metrics = await _store.byUser(userId);
 
-    _isLoading = false;
-    notifyListeners();
+      _metrics = await _store.byUser(userId);
+    } catch (e, stack) {
+      // Lỗi lưu trữ không được làm màn hình treo ở trạng thái đang tải.
+      debugPrint('HealthRepository.load lỗi: $e\n$stack');
+    } finally {
+      _isLoading = false;
+      if (!_disposed) notifyListeners();
+    }
+
+    // Lần tải đầu tiên của mỗi phiên: kéo dữ liệu từ cloud về rồi đẩy các thay
+    // đổi còn tồn đọng lên. Chạy nền, không chặn giao diện.
+    _maybeFirstCloudSync(userId, heightCm);
+  }
+
+  /// Chỉ đánh dấu đã kéo khi thực sự có thể kết nối cloud; nếu chưa (Firebase
+  /// Auth chưa khôi phục phiên) thì lần `load` hoặc `retrySync` sau sẽ thử lại.
+  void _maybeFirstCloudSync(String userId, double? heightCm) {
+    if (_cloudPulledFor == userId) return;
+    final syncable = _syncable;
+    if (syncable == null || !syncable.canSync) return;
+    _cloudPulledFor = userId;
+    unawaited(_firstCloudSync(syncable, userId, heightCm));
+  }
+
+  Future<void> _firstCloudSync(
+    HealthSyncable store,
+    String userId,
+    double? heightCm,
+  ) async {
+    final changed = await store.syncDown(userId);
+    await store.syncUp(userId);
+    if (changed > 0 && !_disposed && _cloudPulledFor == userId) {
+      await load(userId, heightCm: heightCm);
+    }
+  }
+
+  /// Đồng bộ hai chiều ngay (nút Sao lưu / Khôi phục, hoặc khi app mở lại).
+  /// Trả về `true` nếu mọi thay đổi trên máy đã lên cloud.
+  Future<bool> syncNow(String userId, {double? heightCm}) async {
+    final syncable = _syncable;
+    if (syncable == null) return false;
+    final changed = await syncable.syncDown(userId);
+    final ok = await syncable.syncUp(userId);
+    if (changed > 0 && !_disposed) await load(userId, heightCm: heightCm);
+    return ok;
+  }
+
+  /// Kéo dữ liệu từ cloud về, trả về số bản ghi thay đổi trên máy.
+  Future<int> restoreFromCloud(String userId, {double? heightCm}) async {
+    final syncable = _syncable;
+    if (syncable == null) return 0;
+    final changed = await syncable.syncDown(userId);
+    if (changed > 0 && !_disposed) await load(userId, heightCm: heightCm);
+    return changed;
+  }
+
+  /// Thử đẩy lại các thay đổi chưa đồng bộ (gọi khi app quay lại màn hình).
+  Future<void> retrySync(String userId, {double? heightCm}) async {
+    final syncable = _syncable;
+    if (syncable == null) return;
+    _maybeFirstCloudSync(userId, heightCm);
+    await syncable.syncUp(userId);
   }
 
   /// Xóa dữ liệu khi đăng xuất để tài khoản sau không thấy số liệu cũ.
   void clear() {
     _metrics = const [];
     _isLoading = true;
+    _cloudPulledFor = null;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
   Future<void> addMetric(HealthMetric metric, {double? heightCm}) async {
