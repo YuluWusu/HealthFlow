@@ -202,6 +202,30 @@ class SyncService extends ChangeNotifier {
     }
   }
 
+  /// Xóa 1 bản ghi khỏi `users/{userId}/{collection}/{docId}`.
+  Future<bool> deleteRecord({
+    required String userId,
+    required String collection,
+    required String docId,
+  }) async {
+    final firestore = FirebaseBootstrap.firestore;
+    if (firestore == null || FirebaseBootstrap.auth?.currentUser == null) {
+      return false;
+    }
+    try {
+      await firestore
+          .collection('users')
+          .doc(userId)
+          .collection(collection)
+          .doc(docId)
+          .delete();
+      return true;
+    } catch (e) {
+      debugPrint('SyncService.deleteRecord error ($collection/$docId): $e');
+      return false;
+    }
+  }
+
   /// API dùng chung cho 3 thành viên:
   /// Kéo toàn bộ collection của một người dùng từ Firestore.
   Future<List<Map<String, Object?>>> pullCollection({
@@ -461,9 +485,7 @@ class SyncService extends ChangeNotifier {
 
       // 4. Nhật ký ăn uống
       if (nutrition != null) {
-        final rows =
-            await pullCollection(userId: uid, collection: 'meal_entries');
-        restoredCount += rows.length;
+        await nutrition.restoreFromCloud(user.id, force: true);
         await nutrition.loadDay(
           userId: user.id,
           calorieGoal: user.dailyCalorieGoal,

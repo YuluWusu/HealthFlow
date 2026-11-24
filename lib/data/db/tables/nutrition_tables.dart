@@ -12,6 +12,9 @@ class NutritionTables {
   static const String tableMealCombos = 'meal_combos';
   static const String tableWaterLogs = 'water_logs';
 
+  /// Cài đặt phụ của module (yêu thích, công thức, mục tiêu, cốc nước...).
+  static const String tableKv = 'nutrition_kv';
+
   static Future<void> create(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableFoodItems (
@@ -79,6 +82,15 @@ class NutritionTables {
         updated_at INTEGER NOT NULL,
         synced INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY (user_id, day_key)
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS $tableKv (
+        k TEXT PRIMARY KEY,
+        v TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        synced INTEGER NOT NULL DEFAULT 0
       )
     ''');
   }

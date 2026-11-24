@@ -12,6 +12,7 @@ import '../models/recipe.dart';
 import '../utils/achievements.dart';
 import '../utils/meal_suggester.dart';
 import 'ingredient_source.dart';
+import 'sqflite_nutrition_store.dart';
 import 'usda_food_service.dart';
 import 'vietnam_food_source.dart';
 
@@ -129,8 +130,10 @@ class NutritionRepository extends ChangeNotifier {
     UsdaFoodService? usda,
     IngredientSource? ingredientSource,
     SharedPreferences? prefs,
+    KvStore? kv,
   // ignore: prefer_initializing_formals
   })  : _prefs = prefs,
+        _kv = kv,
         _store = store ?? InMemoryNutritionStore(),
         _ingredientSource = ingredientSource ?? IngredientSource(),
         _vietnam = vietnam ?? VietnamFoodSource(),
@@ -138,6 +141,7 @@ class NutritionRepository extends ChangeNotifier {
 
   final NutritionStore _store;
   final SharedPreferences? _prefs;
+  final KvStore? _kv;
   final VietnamFoodSource _vietnam;
   final UsdaFoodService _usda;
   final IngredientSource _ingredientSource;
@@ -897,10 +901,20 @@ class NutritionRepository extends ChangeNotifier {
 
   final Map<String, String> _mem = {};
 
-  String? _read(String key) => _prefs != null ? _prefs.getString(key) : _mem[key];
+  /// Máy mới/cài lại app: kéo dữ liệu dinh dưỡng của [userId] từ Firestore về SQLite
+  /// (mặc định chỉ khi máy chưa có dữ liệu; [force] thì gộp cả bản ghi còn thiếu). Gọi trước [loadDay]. Không có đám mây thì bỏ qua.
+  Future<void> restoreFromCloud(String userId, {bool force = false}) async {
+    final s = _store;
+    if (s is SqfliteNutritionStore) await s.restoreFromCloud(userId, force: force);
+  }
+
+  String? _read(String key) =>
+      _kv != null ? _kv.get(key) : (_prefs != null ? _prefs.getString(key) : _mem[key]);
 
   Future<void> _write(String key, String value) async {
-    if (_prefs != null) {
+    if (_kv != null) {
+      await _kv.set(key, value);
+    } else if (_prefs != null) {
       await _prefs.setString(key, value);
     } else {
       _mem[key] = value;
@@ -908,7 +922,9 @@ class NutritionRepository extends ChangeNotifier {
   }
 
   Future<void> _remove(String key) async {
-    if (_prefs != null) {
+    if (_kv != null) {
+      await _kv.remove(key);
+    } else if (_prefs != null) {
       await _prefs.remove(key);
     } else {
       _mem.remove(key);
