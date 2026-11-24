@@ -19,6 +19,23 @@ abstract class HealthStore {
   Future<void> seedIfEmpty(String userId);
 }
 
+/// Khả năng đồng bộ với cloud của một [HealthStore].
+abstract class HealthSyncable {
+  /// `true` khi có thể nói chuyện với cloud ngay lúc này (Firebase đã khởi
+  /// tạo và người dùng đã đăng nhập Firebase Auth).
+  bool get canSync;
+
+  /// Đẩy mọi thay đổi chưa đồng bộ (thêm, sửa, xóa) của [userId] lên cloud.
+  /// Trả về `true` nếu đã đẩy hết, `false` nếu chưa (mất mạng, chưa đăng nhập
+  /// Firebase, lỗi...). Những thay đổi chưa đẩy được vẫn nằm trong SQLite và
+  /// sẽ được thử lại ở lần sau.
+  Future<bool> syncUp(String userId);
+
+  /// Kéo dữ liệu từ cloud về máy và gộp vào SQLite. Trả về số bản ghi đã
+  /// thêm, cập nhật hoặc xóa trên máy.
+  Future<int> syncDown(String userId);
+}
+
 class InMemoryHealthStore implements HealthStore {
   final List<HealthMetric> _metrics = [];
 

@@ -142,7 +142,7 @@ void main() {
       auth = AuthRepository();
     });
 
-    test('đăng ký thành công thì đăng nhập luôn', () async {
+    test('đăng ký thành công thì tạo tài khoản nhưng chưa đăng nhập', () async {
       final user = await auth.register(
         fullName: 'Nguyễn Văn A',
         email: 'vana@gmail.com',
@@ -152,7 +152,27 @@ void main() {
 
       expect(user.fullName, 'Nguyễn Văn A');
       expect(user.email, 'vana@gmail.com');
+      // Luồng hiện tại: đăng ký xong phải đăng nhập lại ở màn đăng nhập.
+      expect(auth.isLoggedIn, isFalse);
+      expect(auth.currentUser, isNull);
+    });
+
+    test('tài khoản vừa đăng ký đăng nhập được bằng đúng thông tin đó', () async {
+      await auth.register(
+        fullName: 'Nguyễn Văn A',
+        email: 'vana@gmail.com',
+        password: 'matkhau123',
+        confirmPassword: 'matkhau123',
+      );
+
+      final user = await auth.login(
+        email: 'vana@gmail.com',
+        password: 'matkhau123',
+      );
+
       expect(auth.isLoggedIn, isTrue);
+      expect(auth.currentUser?.email, 'vana@gmail.com');
+      expect(user.fullName, 'Nguyễn Văn A');
     });
 
     test('mật khẩu được lưu dưới dạng đã băm, không phải văn bản gốc', () async {

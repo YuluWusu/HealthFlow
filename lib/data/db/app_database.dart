@@ -39,6 +39,7 @@ class AppDatabase {
         version: kDbVersion,
         onCreate: (db, version) => createAllTables(db),
         onUpgrade: (db, oldVersion, newVersion) => upgradeTables(db, oldVersion, newVersion),
+        onOpen: HealthTables.ensureSchema,
       );
       _database = db;
       return db;
@@ -60,6 +61,7 @@ class AppDatabase {
         version: version,
         onCreate: (db, v) => createAllTables(db),
         onUpgrade: (db, oldV, newV) => upgradeTables(db, oldV, newV),
+        onOpen: HealthTables.ensureSchema,
       ),
     );
     _database = db;
