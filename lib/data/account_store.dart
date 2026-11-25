@@ -36,10 +36,12 @@ class InMemoryAccountStore implements AccountStore {
     return User(
       id: 'user-demo',
       fullName: 'Minh Anh',
+      displayName: 'Minh Anh',
       email: demoEmail,
       passwordHash: hashPassword(demoPassword, demoEmail),
       heightCm: 163,
       weightKg: 56.5,
+      birthDate: DateTime(2001, 5, 18),
       dailyCalorieGoal: 2000,
       healthGoal: 'Giảm cân',
       gender: 'female',

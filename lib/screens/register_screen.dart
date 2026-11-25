@@ -11,8 +11,10 @@ import 'login_screen.dart';
 
 /// Màn hình đăng ký tài khoản.
 ///
-/// Sau khi đăng ký thành công, tài khoản được đăng nhập luôn và chuyển sang
-/// màn hình thiết lập thông tin ban đầu (`OnboardingScreen`) qua `AuthGate`.
+/// Luồng chuẩn:
+/// - Đăng ký bằng Email/Gmail + Mật khẩu -> thông báo tạo tài khoản thành công ->
+///   chuyển qua `LoginScreen` (điền sẵn email) -> đăng nhập lần đầu mới vào `OnboardingScreen`.
+/// - Đăng ký nhanh bằng nút Google -> xác thực 1 chạm rồi vào thẳng `OnboardingScreen`.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -22,19 +24,19 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
+  final _fullNameController = TextEditingController();
+  final _displayNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
 
   bool _isSubmitting = false;
-
-  /// Đồng ý điều khoản là điều kiện bắt buộc trước khi tạo tài khoản.
   bool _acceptedTerms = false;
   bool _showTermsError = false;
   String? _serverError;
 
-  static const _bgImage = AssetImage('assets/images/welcome/bg_login-register.jpg');
+  static const _bgImage =
+      AssetImage('assets/images/welcome/bg_login-register.jpg');
 
   @override
   void didChangeDependencies() {
@@ -44,7 +46,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _fullNameController.dispose();
+    _displayNameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
@@ -53,15 +56,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+    final isDark = AppTheme.isDark(context);
+
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: AppTheme.background,
+      backgroundColor: AppTheme.backgroundOf(context),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 20,
+            color: textPrimary,
+          ),
           tooltip: 'Quay lại',
         ),
       ),
@@ -69,52 +80,63 @@ class _RegisterScreenState extends State<RegisterScreen> {
         fit: StackFit.expand,
         children: [
           Opacity(
-            opacity: 0.15,
+            opacity: isDark ? 0.06 : 0.14,
             child: Image(
               image: _bgImage,
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+              errorBuilder: (context, error, stackTrace) =>
+                  const SizedBox.shrink(),
             ),
           ),
           SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(26, 16, 26, 26),
+              padding: const EdgeInsets.fromLTRB(26, 12, 26, 26),
               child: Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
+                    Text(
                       'Tạo tài khoản',
                       style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
+                        color: textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Bắt đầu hành trình sống khỏe cùng HealthFlow',
                       style: TextStyle(
                         fontSize: 13.5,
-                        color: AppTheme.textSecondary,
+                        color: textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 26),
+                    const SizedBox(height: 24),
                     AppTextField(
-                      label: 'Họ và tên',
-                      hint: 'Nhập họ và tên',
-                      icon: Icons.person_outline_rounded,
-                      controller: _nameController,
+                      label: 'Họ và tên đầy đủ',
+                      hint: 'Ví dụ: Nguyễn Minh Anh',
+                      icon: Icons.badge_outlined,
+                      controller: _fullNameController,
                       keyboardType: TextInputType.name,
                       enabled: !_isSubmitting,
                       onChanged: _clearServerError,
                       validator: _validateName,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 15),
+                    AppTextField(
+                      label: 'Tên hiển thị (tùy chọn)',
+                      hint: 'Ví dụ: Minh Anh (bỏ trống sẽ tự lấy theo họ tên)',
+                      icon: Icons.person_outline_rounded,
+                      controller: _displayNameController,
+                      keyboardType: TextInputType.name,
+                      enabled: !_isSubmitting,
+                      onChanged: _clearServerError,
+                    ),
+                    const SizedBox(height: 15),
                     AppTextField(
                       label: 'Email',
-                      hint: 'Nhập email của bạn',
+                      hint: 'Nhập địa chỉ Gmail hoặc Email của bạn',
                       icon: Icons.mail_outline_rounded,
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
@@ -122,7 +144,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       onChanged: _clearServerError,
                       validator: _validateEmail,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 15),
                     AppTextField(
                       label: 'Mật khẩu',
                       hint: 'Ít nhất 6 ký tự',
@@ -133,10 +155,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       onChanged: _clearServerError,
                       validator: _validatePassword,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 15),
                     AppTextField(
                       label: 'Nhập lại mật khẩu',
-                      hint: 'Nhập lại mật khẩu',
+                      hint: 'Nhập khớp mật khẩu ở trên',
                       icon: Icons.lock_reset_rounded,
                       controller: _confirmController,
                       isPassword: true,
@@ -147,12 +169,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       validator: _validateConfirm,
                     ),
                     const SizedBox(height: 14),
-                    _buildTermsCheckbox(),
+                    _buildTermsCheckbox(context),
                     if (_serverError != null) ...[
                       const SizedBox(height: 12),
                       ErrorBanner(message: _serverError!),
                     ],
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 20),
                     PrimaryButton(
                       label: 'Đăng ký',
                       isLoading: _isSubmitting,
@@ -168,7 +190,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             label: 'Google',
                             icon: Icons.g_mobiledata_rounded,
                             iconColor: const Color(0xFFDB4437),
-                            onPressed: _isSubmitting ? null : _handleGoogleSignUp,
+                            onPressed:
+                                _isSubmitting ? null : _handleGoogleSignUp,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -176,7 +199,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           child: SocialButton(
                             label: 'Apple',
                             icon: Icons.apple_rounded,
-                            iconColor: AppTheme.textPrimary,
+                            iconColor: textPrimary,
                             onPressed: _isSubmitting
                                 ? null
                                 : () => _showMessage(
@@ -190,17 +213,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
+                        Text(
                           'Đã có tài khoản? ',
                           style: TextStyle(
                             fontSize: 13.5,
-                            color: AppTheme.textSecondary,
+                            color: textSecondary,
                           ),
                         ),
                         GestureDetector(
                           onTap: _isSubmitting
                               ? null
-                              : () => Navigator.of(context).push(
+                              : () => Navigator.of(context).pushReplacement(
                                     MaterialPageRoute<void>(
                                       builder: (_) => const LoginScreen(),
                                     ),
@@ -226,7 +249,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  Widget _buildTermsCheckbox() {
+  Widget _buildTermsCheckbox(BuildContext context) {
     final hasError = _showTermsError && !_acceptedTerms;
 
     return Column(
@@ -253,15 +276,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
             ),
             const SizedBox(width: 4),
-            const Expanded(
+            Expanded(
               child: Padding(
-                padding: EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   'Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật của HealthFlow',
                   style: TextStyle(
                     fontSize: 12.5,
                     height: 1.4,
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.textSecondaryOf(context),
                   ),
                 ),
               ),
@@ -309,7 +332,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   String? _validateConfirm(String? value) {
     if ((value ?? '').isEmpty) return 'Vui lòng nhập lại mật khẩu.';
-    if (value != _passwordController.text) return 'Mật khẩu nhập lại không khớp.';
+    if (value != _passwordController.text) {
+      return 'Mật khẩu nhập lại không khớp.';
+    }
     return null;
   }
 
@@ -326,26 +351,35 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _isSubmitting = true);
 
     final auth = AuthScope.of(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final registeredEmail = _emailController.text.trim();
+
     try {
       await auth.register(
-        fullName: _nameController.text,
-        email: _emailController.text,
+        fullName: _fullNameController.text,
+        displayName: _displayNameController.text,
+        email: registeredEmail,
         password: _passwordController.text,
         confirmPassword: _confirmController.text,
       );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Tạo tài khoản thành công! Hãy thiết lập hồ sơ của bạn.'),
+      if (!mounted) return;
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Đăng ký thành công! Vui lòng đăng nhập để bắt đầu thiết lập hồ sơ.',
           ),
-        );
-        // Quay về AuthGate ở gốc để tự chuyển sang OnboardingScreen.
-        Navigator.of(context).popUntil((route) => route.isFirst);
-      }
+        ),
+      );
+      navigator.pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => LoginScreen(initialEmail: registeredEmail),
+        ),
+      );
     } on AuthException catch (error) {
       if (!mounted) return;
       setState(() => _serverError = error.message);
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
       setState(() => _serverError = 'Có lỗi xảy ra, vui lòng thử lại.');
     } finally {
@@ -373,7 +407,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     _showMessage(
-      'Chưa gắn google-services.json từ Firebase Console. Bạn có thể bấm Google ở màn Đăng nhập để thử chế độ Demo.',
+      'Vui lòng chuyển sang màn Đăng nhập và chọn Google để dùng thử trên thiết bị.',
     );
   }
 
@@ -384,24 +418,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 }
 
-/// Đường kẻ ngang kèm chữ "Hoặc" ở giữa.
 class _OrDivider extends StatelessWidget {
   const _OrDivider();
 
   @override
   Widget build(BuildContext context) {
-    final lineColor = Colors.black.withValues(alpha: 0.10);
+    final lineColor = AppTheme.borderColorOf(context);
 
     return Row(
       children: [
         Expanded(child: Divider(color: lineColor, height: 1)),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Text(
-            'Hoặc đăng ký bằng',
+            'Hoặc đăng ký nhanh bằng',
             style: TextStyle(
               fontSize: 12.5,
-              color: AppTheme.textSecondary,
+              color: AppTheme.textSecondaryOf(context),
             ),
           ),
         ),

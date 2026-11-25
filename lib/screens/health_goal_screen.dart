@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/auth_scope.dart';
+import '../models/nutrition_goals.dart';
 import '../models/user.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_card.dart';
@@ -16,18 +17,20 @@ class HealthGoalScreen extends StatefulWidget {
 
 class _HealthGoalScreenState extends State<HealthGoalScreen> {
   bool _isEditing = false;
-  
+
   late TextEditingController _heightController;
   late TextEditingController _weightController;
   late TextEditingController _goalController;
   String _selectedGoal = '';
-  
+  String _selectedActivity = 'light';
+
   late String _originalHeight;
   late String _originalWeight;
   late String _originalGoal;
   late String _originalSelectedGoal;
+  late String _originalActivity;
 
-  final List<String> _goals = ['Giảm cân', 'Giữ dáng', 'Tăng cân', 'Tăng cơ'];
+  final List<String> _goals = ['Giảm cân', 'Giữ dáng', 'Tăng cân', 'Tăng cơ', 'Sống khỏe'];
 
   @override
   void initState() {
@@ -47,11 +50,13 @@ class _HealthGoalScreenState extends State<HealthGoalScreen> {
         _originalWeight = user.weightKg.toStringAsFixed(1);
         _originalGoal = user.dailyCalorieGoal.toString();
         _originalSelectedGoal = user.healthGoal;
-        
+        _originalActivity = user.activityLevel;
+
         _heightController.text = _originalHeight;
         _weightController.text = _originalWeight;
         _goalController.text = _originalGoal;
         _selectedGoal = _originalSelectedGoal;
+        _selectedActivity = _originalActivity;
       }
     }
   }
@@ -62,6 +67,23 @@ class _HealthGoalScreenState extends State<HealthGoalScreen> {
     _weightController.dispose();
     _goalController.dispose();
     super.dispose();
+  }
+
+  void _applyRecommendedCalorie(User user) {
+    final h = double.tryParse(_heightController.text.trim()) ?? user.heightCm;
+    final w = double.tryParse(_weightController.text.trim()) ?? user.weightKg;
+    final act = ActivityLevel.fromStoreName(_selectedActivity);
+    final goal = _selectedGoal.isNotEmpty ? _selectedGoal : user.healthGoal;
+    final recommended = suggestedCalorieGoal(
+      mode: DietMode.fromHealthGoal(goal),
+      weightKg: w,
+      heightCm: h,
+      gender: user.gender,
+      age: user.age,
+      activityMultiplier: act.multiplier,
+    );
+    setState(() => _goalController.text = '$recommended');
+    _showMessage('Đã gợi ý $recommended kcal/ngày theo BMR & mức vận động.');
   }
 
   void _save() {
@@ -88,6 +110,7 @@ class _HealthGoalScreenState extends State<HealthGoalScreen> {
       weightKg: weight,
       dailyCalorieGoal: goal,
       healthGoal: _selectedGoal,
+      activityLevel: _selectedActivity,
     );
 
     setState(() {
@@ -96,6 +119,7 @@ class _HealthGoalScreenState extends State<HealthGoalScreen> {
       _originalWeight = _weightController.text.trim();
       _originalGoal = _goalController.text.trim();
       _originalSelectedGoal = _selectedGoal;
+      _originalActivity = _selectedActivity;
     });
     _showMessage('Đã cập nhật mục tiêu sức khỏe.');
   }
@@ -111,22 +135,24 @@ class _HealthGoalScreenState extends State<HealthGoalScreen> {
 
     return PopScope(
       canPop: !_isEditing,
-      onPopInvoked: (didPop) async {
+      onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
 
-        final hasChanges = _isEditing && (
-          _heightController.text.trim() != _originalHeight ||
-          _weightController.text.trim() != _originalWeight ||
-          _goalController.text.trim() != _originalGoal ||
-          _selectedGoal != _originalSelectedGoal
-        );
+        final hasChanges = _isEditing &&
+            (_heightController.text.trim() != _originalHeight ||
+                _weightController.text.trim() != _originalWeight ||
+                _goalController.text.trim() != _originalGoal ||
+                _selectedGoal != _originalSelectedGoal ||
+                _selectedActivity != _originalActivity);
 
         if (hasChanges) {
           final confirm = await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
               title: const Text('Chưa lưu thay đổi'),
-              content: const Text('Bạn có những thay đổi chưa được lưu. Bạn có chắc chắn muốn thoát?'),
+              content: const Text(
+                'Bạn có những thay đổi chưa được lưu. Bạn có chắc chắn muốn thoát?',
+              ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
@@ -146,6 +172,7 @@ class _HealthGoalScreenState extends State<HealthGoalScreen> {
               _weightController.text = _originalWeight;
               _goalController.text = _originalGoal;
               _selectedGoal = _originalSelectedGoal;
+              _selectedActivity = _originalActivity;
             });
             if (context.mounted) Navigator.of(context).pop();
           }
@@ -162,104 +189,148 @@ class _HealthGoalScreenState extends State<HealthGoalScreen> {
             onPressed: () => Navigator.of(context).maybePop(),
           ),
         ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                DropdownButtonFormField<String>(
-                  value: _selectedGoal.isNotEmpty ? _selectedGoal : user.healthGoal,
-                  decoration: const InputDecoration(
-                    labelText: 'Mục tiêu',
-                    prefixIcon: Icon(Icons.flag_outlined, size: 20),
-                  ),
-                  items: _goals.map((goal) => DropdownMenuItem(value: goal, child: Text(goal))).toList(),
-                  onChanged: _isEditing ? (value) {
-                    if (value != null) setState(() => _selectedGoal = value);
-                  } : null,
-                  disabledHint: Text(user.healthGoal),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _heightController,
-                  enabled: _isEditing,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Chiều cao (cm)',
-                    prefixIcon: Icon(Icons.height_rounded, size: 20),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _weightController,
-                  enabled: _isEditing,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                    labelText: 'Cân nặng (kg)',
-                    prefixIcon: Icon(Icons.monitor_weight_outlined, size: 20),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _goalController,
-                  enabled: _isEditing,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Mục tiêu năng lượng (kcal/ngày)',
-                    prefixIcon: Icon(Icons.local_fire_department_outlined, size: 20),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          if (_isEditing)
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {
-                      setState(() {
-                        _isEditing = false;
-                        _heightController.text = user.heightCm.toStringAsFixed(0);
-                        _weightController.text = user.weightKg.toStringAsFixed(1);
-                        _goalController.text = user.dailyCalorieGoal.toString();
-                        _selectedGoal = user.healthGoal;
-                      });
-                    },
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DropdownButtonFormField<String>(
+                    value: _goals.contains(_selectedGoal) ? _selectedGoal : _goals.first,
+                    decoration: const InputDecoration(
+                      labelText: 'Mục tiêu',
+                      prefixIcon: Icon(Icons.flag_outlined, size: 20),
                     ),
-                    child: const Text('Hủy'),
+                    items: _goals
+                        .map((goal) => DropdownMenuItem(value: goal, child: Text(goal)))
+                        .toList(),
+                    onChanged: _isEditing
+                        ? (value) {
+                            if (value != null) setState(() => _selectedGoal = value);
+                          }
+                        : null,
+                    disabledHint: Text(user.healthGoal),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: _save,
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<String>(
+                    value: _selectedActivity,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Mức độ vận động',
+                      prefixIcon: Icon(Icons.directions_run_rounded, size: 20),
                     ),
-                    child: const Text('Lưu thay đổi'),
+                    items: ActivityLevel.values
+                        .map(
+                          (lv) => DropdownMenuItem(
+                            value: lv.storeName,
+                            child: Text(lv.label),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: _isEditing
+                        ? (value) {
+                            if (value != null) setState(() => _selectedActivity = value);
+                          }
+                        : null,
                   ),
-                ),
-              ],
-            )
-          else
-            ElevatedButton(
-              onPressed: () => setState(() => _isEditing = true),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _heightController,
+                    enabled: _isEditing,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Chiều cao (cm)',
+                      prefixIcon: Icon(Icons.height_rounded, size: 20),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _weightController,
+                    enabled: _isEditing,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                      labelText: 'Cân nặng (kg)',
+                      prefixIcon: Icon(Icons.monitor_weight_outlined, size: 20),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _goalController,
+                    enabled: _isEditing,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Mục tiêu năng lượng (kcal/ngày)',
+                      prefixIcon: Icon(Icons.local_fire_department_outlined, size: 20),
+                    ),
+                  ),
+                  if (_isEditing) ...[
+                    const SizedBox(height: 10),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: () => _applyRecommendedCalorie(user),
+                        icon: const Icon(Icons.auto_awesome_rounded, size: 17),
+                        label: const Text('Gợi ý calo theo tuổi & vận động'),
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              child: const Text('Chỉnh sửa mục tiêu'),
             ),
-        ],
-      ),
+            const SizedBox(height: 24),
+            if (_isEditing)
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () {
+                        setState(() {
+                          _isEditing = false;
+                          _heightController.text = user.heightCm.toStringAsFixed(0);
+                          _weightController.text = user.weightKg.toStringAsFixed(1);
+                          _goalController.text = user.dailyCalorieGoal.toString();
+                          _selectedGoal = user.healthGoal;
+                          _selectedActivity = user.activityLevel;
+                        });
+                      },
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: const Text('Hủy'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: _save,
+                      style: ElevatedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: const Text('Lưu thay đổi'),
+                    ),
+                  ),
+                ],
+              )
+            else
+              ElevatedButton(
+                onPressed: () => setState(() => _isEditing = true),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: const Text('Chỉnh sửa mục tiêu'),
+              ),
+          ],
+        ),
       ),
     );
   }

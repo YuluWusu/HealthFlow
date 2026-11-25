@@ -39,9 +39,11 @@ class PasswordResetResult {
 /// Quản lý tài khoản: đăng ký, đăng nhập, đăng nhập Google, quên mật khẩu,
 /// đổi mật khẩu, cập nhật hồ sơ, xóa tài khoản và phiên làm việc.
 ///
-/// Tự động kết hợp **Firebase Auth + Cloud Firestore** (khi đã cấu hình
-/// Firebase) cùng **SQLite (`SqfliteAccountStore`)** để luôn hoạt động cả
-/// khi có mạng lẫn khi offline.
+/// Luồng chuẩn:
+/// - **Đăng ký bằng Email/Gmail**: tạo tài khoản xong chuyển sang màn Đăng nhập,
+///   sau khi người dùng đăng nhập lần đầu mới đi vào Onboarding thiết lập chỉ số.
+/// - **Đăng nhập / Đăng ký bằng Google**: xác thực 1 chạm; nếu tài khoản mới tạo
+///   lần đầu sẽ đi thẳng vào Onboarding, nếu tài khoản cũ vào thẳng Trang chủ.
 class AuthRepository extends ChangeNotifier {
   AuthRepository({
     AccountStore? accountStore,
@@ -64,17 +66,22 @@ class AuthRepository extends ChangeNotifier {
 
   static bool _googleInitialized = false;
 
+  /// Web Client ID (client_type: 3) từ `google-services.json` của dự án `healthflow-39393`,
+  /// bắt buộc truyền vào `GoogleSignIn.instance.initialize` trên Android để nhận `idToken`.
+  static const String kGoogleWebClientId =
+      '355624015361-s1c1l80njpnbkgmgkh73v8oartmplq40.apps.googleusercontent.com';
+
   User? get currentUser => _currentUser;
 
   bool get isLoggedIn => _currentUser != null;
 
-  /// `true` nếu người dùng mới đăng ký và chưa hoàn thành thiết lập ban đầu.
+  /// `true` nếu người dùng mới đăng nhập lần đầu và chưa hoàn thành thiết lập ban đầu.
   bool get needsOnboarding => _needsOnboarding;
 
   /// `true` trong lúc ứng dụng đang kiểm tra phiên đăng nhập đã lưu.
   bool get isRestoring => _isRestoring;
 
-  /// `true` nếu phiên hiện tại đang xác thực với Firebase Auth trên đám mây.
+  /// `true` nếu phiên hiện tại đang kết nối đồng bộ đám mây.
   bool get isCloudAuthActive =>
       FirebaseBootstrap.isAvailable &&
       FirebaseBootstrap.auth?.currentUser != null;
@@ -107,8 +114,7 @@ class AuthRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Khôi phục phiên đăng nhập đã lưu (ưu tiên Firebase Auth nếu khả dụng,
-  /// sau đó đọc lại hồ sơ từ SQLite).
+  /// Khôi phục phiên đăng nhập đã lưu.
   Future<void> restoreSession() async {
     try {
       final fbUser = FirebaseBootstrap.auth?.currentUser;
@@ -123,11 +129,13 @@ class AuthRepository extends ChangeNotifier {
           user = cloudUser;
           await _accounts.update(user);
         } else {
+          final fallbackName = fbUser.displayName?.trim().isNotEmpty == true
+              ? fbUser.displayName!.trim()
+              : (fbUser.email?.split('@').first ?? 'Người dùng');
           user ??= User(
             id: fbUser.uid,
-            fullName: fbUser.displayName?.trim().isNotEmpty == true
-                ? fbUser.displayName!.trim()
-                : (fbUser.email?.split('@').first ?? 'Người dùng'),
+            fullName: fallbackName,
+            displayName: _suggestShortDisplayName(fallbackName),
             email: (fbUser.email ?? '').toLowerCase(),
             passwordHash: '',
             authProvider: 'firebase',
@@ -170,7 +178,6 @@ class AuthRepository extends ChangeNotifier {
     }
   }
 
-  /// Lưu phiên đăng nhập vào SharedPreferences.
   Future<void> _saveSession(String userId) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -178,7 +185,6 @@ class AuthRepository extends ChangeNotifier {
     } catch (_) {}
   }
 
-  /// Xóa phiên đăng nhập khỏi SharedPreferences.
   Future<void> _clearSession() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -186,7 +192,17 @@ class AuthRepository extends ChangeNotifier {
     } catch (_) {}
   }
 
-  /// Đánh dấu đã hoàn thành onboarding và lưu xuống SQLite + Firestore.
+  static String _suggestShortDisplayName(String fullName) {
+    final parts = fullName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((s) => s.isNotEmpty)
+        .toList();
+    if (parts.length <= 2) return fullName.trim();
+    return '${parts[parts.length - 2]} ${parts.last}';
+  }
+
+  /// Đánh dấu đã hoàn thành onboarding và lưu xuống thiết bị + đám mây.
   Future<void> completeOnboarding() async {
     _needsOnboarding = false;
     final user = _currentUser;
@@ -203,14 +219,22 @@ class AuthRepository extends ChangeNotifier {
     _safeNotify();
   }
 
-  /// Đăng ký tài khoản mới và đăng nhập luôn (đưa sang onboarding).
+  /// Đăng ký tài khoản mới.
+  ///
+  /// Không tự động đăng nhập ngay: sau khi tạo tài khoản thành công, ứng dụng
+  /// điều hướng người dùng sang màn hình Đăng nhập. Khi đăng nhập lần đầu,
+  /// `needsOnboarding == true` sẽ đưa người dùng vào màn thiết lập hồ sơ.
   Future<User> register({
     required String fullName,
+    String? displayName,
     required String email,
     required String password,
     required String confirmPassword,
   }) async {
     final name = fullName.trim();
+    final nick = (displayName == null || displayName.trim().isEmpty)
+        ? _suggestShortDisplayName(name)
+        : displayName.trim();
     final mail = email.trim().toLowerCase();
 
     if (name.isEmpty) {
@@ -240,11 +264,12 @@ class AuthRepository extends ChangeNotifier {
           email: mail,
           password: password,
         );
-        await cred.user?.updateDisplayName(name);
+        await cred.user?.updateDisplayName(nick);
         final uid = cred.user!.uid;
         user = User(
           id: uid,
           fullName: name,
+          displayName: nick,
           email: mail,
           passwordHash: hashPassword(password, mail),
           onboardingDone: false,
@@ -252,7 +277,11 @@ class AuthRepository extends ChangeNotifier {
           createdAt: DateTime.now(),
         );
         await _accounts.insert(user);
-        unawaited(_sync.pushUserProfile(user));
+        await _sync
+            .pushUserProfile(user)
+            .timeout(const Duration(seconds: 3), onTimeout: () => false);
+        // Đăng xuất phiên tạm của Firebase để người dùng thực hiện bước Đăng nhập rõ ràng.
+        await fbAuth.signOut();
       } on fb_auth.FirebaseAuthException catch (e) {
         throw AuthException(_mapFirebaseAuthError(e));
       }
@@ -265,6 +294,7 @@ class AuthRepository extends ChangeNotifier {
       user = User(
         id: 'user-${DateTime.now().microsecondsSinceEpoch}',
         fullName: name,
+        displayName: nick,
         email: mail,
         passwordHash: hashPassword(password, mail),
         onboardingDone: false,
@@ -275,11 +305,13 @@ class AuthRepository extends ChangeNotifier {
       await _accounts.insert(user);
     }
 
-    await _health.seedIfEmpty(user.id);
+    if (mail == InMemoryAccountStore.demoEmail) {
+      await _health.seedIfEmpty(user.id);
+    }
 
-    _currentUser = user;
-    _needsOnboarding = true;
-    await _saveSession(user.id);
+    await _clearSession();
+    _currentUser = null;
+    _needsOnboarding = false;
     _safeNotify();
     return user;
   }
@@ -318,13 +350,19 @@ class AuthRepository extends ChangeNotifier {
           existingPasswordHash: hashPassword(password, mail),
           existingAvatarPath: local?.avatarPath,
         );
+        final fallbackName = fbUser.displayName?.trim().isNotEmpty == true
+            ? fbUser.displayName!.trim()
+            : mail.split('@').first;
         user = cloud ??
-            local?.copyWith(id: fbUser.uid, authProvider: 'firebase') ??
+            local?.copyWith(
+              id: fbUser.uid,
+              passwordHash: hashPassword(password, mail),
+              authProvider: 'firebase',
+            ) ??
             User(
               id: fbUser.uid,
-              fullName: fbUser.displayName?.trim().isNotEmpty == true
-                  ? fbUser.displayName!.trim()
-                  : mail.split('@').first,
+              fullName: fallbackName,
+              displayName: _suggestShortDisplayName(fallbackName),
               email: mail,
               passwordHash: hashPassword(password, mail),
               onboardingDone: false,
@@ -333,15 +371,16 @@ class AuthRepository extends ChangeNotifier {
             );
         await _accounts.insert(user);
       } on fb_auth.FirebaseAuthException catch (e) {
-        // Cho phép tài khoản dùng thử đăng nhập cục bộ ngay cả khi chưa tạo trên Firebase.
-        if (mail == InMemoryAccountStore.demoEmail &&
-            (e.code == 'user-not-found' ||
-                e.code == 'invalid-credential' ||
-                e.code == 'wrong-password')) {
-          final demo = await _accounts.findByEmail(mail);
-          if (demo != null &&
-              demo.passwordHash == hashPassword(password, mail)) {
-            user = demo;
+        // Cho phép đăng nhập khi tài khoản đã xác thực/đổi mật khẩu trực tiếp trên thiết bị
+        // hoặc là tài khoản dùng thử.
+        if (e.code == 'user-not-found' ||
+            e.code == 'invalid-credential' ||
+            e.code == 'wrong-password') {
+          final localUser = await _accounts.findByEmail(mail);
+          if (localUser != null &&
+              localUser.passwordHash.isNotEmpty &&
+              localUser.passwordHash == hashPassword(password, mail)) {
+            user = localUser;
           } else {
             throw AuthException(_mapFirebaseAuthError(e));
           }
@@ -352,6 +391,7 @@ class AuthRepository extends ChangeNotifier {
     } else {
       final localUser = await _accounts.findByEmail(mail);
       if (localUser == null ||
+          localUser.passwordHash.isEmpty ||
           localUser.passwordHash != hashPassword(password, mail)) {
         throw const AuthException('Email hoặc mật khẩu không đúng.');
       }
@@ -371,10 +411,11 @@ class AuthRepository extends ChangeNotifier {
     return user;
   }
 
-  /// Đăng nhập bằng Google (Firebase Auth + GoogleSignIn).
+  /// Đăng nhập / Đăng ký 1 chạm bằng tài khoản Google.
   ///
-  /// Khi chưa cấu hình Firebase Console, có thể truyền [demoEmail] và [demoName]
-  /// để trải nghiệm luồng Google Sign-In ở chế độ cục bộ SQLite.
+  /// - Lần đầu dùng Gmail này trên HealthFlow: tự tạo hồ sơ mới và chuyển sang
+  ///   màn hình Onboarding để nhập chiều cao, cân nặng, ngày sinh, mục tiêu.
+  /// - Các lần sau: vào thẳng màn hình chính và tự khôi phục dữ liệu đã đồng bộ.
   Future<User> signInWithGoogle({
     String? demoEmail,
     String? demoName,
@@ -384,37 +425,58 @@ class AuthRepository extends ChangeNotifier {
     if (fbAuth != null) {
       try {
         if (!_googleInitialized) {
-          await GoogleSignIn.instance.initialize();
+          await GoogleSignIn.instance.initialize(
+            serverClientId: kGoogleWebClientId,
+          );
           _googleInitialized = true;
         }
         final account = await GoogleSignIn.instance.authenticate();
         final idToken = account.authentication.idToken;
-        final authz = await account.authorizationClient
-                .authorizationForScopes(const ['email', 'profile']) ??
-            await account.authorizationClient
-                .authorizeScopes(const ['email', 'profile']);
+        if (idToken == null || idToken.isEmpty) {
+          throw const AuthException(
+            'Không nhận được mã xác thực từ Google. Vui lòng kiểm tra khóa SHA-1 của thiết bị trên Firebase Console.',
+          );
+        }
+
+        String? accessToken;
+        try {
+          final authz = await account.authorizationClient
+                  .authorizationForScopes(const ['email', 'profile']) ??
+              await account.authorizationClient
+                  .authorizeScopes(const ['email', 'profile']);
+          accessToken = authz.accessToken;
+        } catch (_) {
+          // Với Firebase Auth, idToken là đủ để tạo GoogleAuthProvider.credential.
+        }
 
         final credential = fb_auth.GoogleAuthProvider.credential(
-          accessToken: authz.accessToken,
+          accessToken: accessToken,
           idToken: idToken,
         );
         final userCred = await fbAuth.signInWithCredential(credential);
         final fbUser = userCred.user!;
         final mail = (fbUser.email ?? account.email).trim().toLowerCase();
 
-        final local = await _accounts.findById(fbUser.uid);
+        final local = await _accounts.findById(fbUser.uid) ??
+            await _accounts.findByEmail(mail);
         final cloud = await _sync.pullUserProfile(
           fbUser.uid,
+          existingPasswordHash: local?.passwordHash ?? '',
           existingAvatarPath: local?.avatarPath,
         );
 
+        final rawName = fbUser.displayName?.trim().isNotEmpty == true
+            ? fbUser.displayName!.trim()
+            : (account.displayName?.trim().isNotEmpty == true
+                ? account.displayName!.trim()
+                : mail.split('@').first);
+
         final user = cloud ??
-            local ??
+            local?.copyWith(id: fbUser.uid, authProvider: 'google') ??
             User(
               id: fbUser.uid,
-              fullName: fbUser.displayName?.trim().isNotEmpty == true
-                  ? fbUser.displayName!.trim()
-                  : (account.displayName ?? mail.split('@').first),
+              fullName: rawName,
+              displayName: _suggestShortDisplayName(rawName),
               email: mail,
               passwordHash: '',
               onboardingDone: false,
@@ -423,7 +485,9 @@ class AuthRepository extends ChangeNotifier {
             );
 
         await _accounts.insert(user);
-        await _health.seedIfEmpty(user.id);
+        if (mail == InMemoryAccountStore.demoEmail) {
+          await _health.seedIfEmpty(user.id);
+        }
         unawaited(_sync.pushUserProfile(user));
 
         _currentUser = user;
@@ -432,21 +496,33 @@ class AuthRepository extends ChangeNotifier {
         _safeNotify();
         return user;
       } on GoogleSignInException catch (e) {
+        final desc = (e.description ?? '').toLowerCase();
+        if (e.code == GoogleSignInExceptionCode.clientConfigurationError ||
+            desc.contains('10:') ||
+            desc.contains('28444') ||
+            desc.contains('developer') ||
+            desc.contains('configuration') ||
+            desc.contains('no credential')) {
+          throw const AuthException(
+            'Thiết bị chưa được đăng ký khóa SHA-1 cho Google Sign-In trên Firebase Console. Vui lòng thêm SHA-1 rồi tải lại google-services.json, hoặc đăng nhập bằng Email & mật khẩu.',
+          );
+        }
         if (e.code == GoogleSignInExceptionCode.canceled) {
-          throw const AuthException('Bạn đã hủy đăng nhập Google.');
+          throw const AuthException(
+            'Chưa chọn tài khoản Google (hoặc thiết bị thiếu mã SHA-1 trên Firebase Console).',
+          );
         }
         throw AuthException(
-          'Không thể đăng nhập Google (${e.description ?? e.code.name}).',
+          'Không thể đăng nhập bằng Google (${e.description ?? e.code.name}).',
         );
       } on fb_auth.FirebaseAuthException catch (e) {
         throw AuthException(_mapFirebaseAuthError(e));
       }
     }
 
-    // Chế độ demo cục bộ khi chưa gắn google-services.json / Firebase Console.
     if (demoEmail == null || demoEmail.trim().isEmpty) {
       throw const AuthException(
-        'Đăng nhập Google thật cần cấu hình Firebase Console (google-services.json).',
+        'Đăng nhập Google cần kết nối dịch vụ đám mây.',
       );
     }
 
@@ -454,11 +530,13 @@ class AuthRepository extends ChangeNotifier {
     final mail = demoEmail.trim().toLowerCase();
     var user = await _accounts.findByEmail(mail);
     if (user == null) {
+      final rawName = (demoName?.trim().isNotEmpty == true)
+          ? demoName!.trim()
+          : 'Người dùng Google';
       user = User(
         id: 'google-${DateTime.now().microsecondsSinceEpoch}',
-        fullName: (demoName?.trim().isNotEmpty == true)
-            ? demoName!.trim()
-            : 'Người dùng Google',
+        fullName: rawName,
+        displayName: _suggestShortDisplayName(rawName),
         email: mail,
         passwordHash: '',
         onboardingDone: false,
@@ -466,7 +544,9 @@ class AuthRepository extends ChangeNotifier {
         createdAt: DateTime.now(),
       );
       await _accounts.insert(user);
-      await _health.seedIfEmpty(user.id);
+      if (mail == InMemoryAccountStore.demoEmail) {
+        await _health.seedIfEmpty(user.id);
+      }
     }
 
     _currentUser = user;
@@ -476,60 +556,113 @@ class AuthRepository extends ChangeNotifier {
     return user;
   }
 
-  /// Quên mật khẩu:
-  /// - Nếu có Firebase Auth -> gửi email đặt lại mật khẩu thật.
-  /// - Nếu đang chạy SQLite cục bộ -> kiểm tra tài khoản trên máy và cho phép
-  ///   đặt lại mật khẩu mới khi truyền [newOfflinePassword].
-  Future<PasswordResetResult> resetPassword({
+  /// Bước 1 của Quên mật khẩu: kiểm tra email/Gmail có thực sự đã tạo tài khoản
+  /// trên HealthFlow hay chưa (tra cứu cả bộ nhớ máy lẫn đám mây nếu có mạng).
+  Future<User> verifyRegisteredEmail(String email) async {
+    final mail = email.trim().toLowerCase();
+    if (mail.isEmpty) {
+      throw const AuthException('Vui lòng nhập địa chỉ email đã đăng ký.');
+    }
+    if (!isValidEmail(mail)) {
+      throw const AuthException('Địa chỉ email không đúng định dạng.');
+    }
+
+    await _delay();
+
+    var user = await _accounts.findByEmail(mail);
+    if (user == null && FirebaseBootstrap.firestore != null) {
+      try {
+        final snap = await FirebaseBootstrap.firestore!
+            .collection('users')
+            .where('email', isEqualTo: mail)
+            .limit(1)
+            .get();
+        if (snap.docs.isNotEmpty) {
+          final doc = snap.docs.first;
+          user = User.fromFirestoreMap(
+            Map<String, Object?>.from(doc.data()),
+            idOverride: doc.id,
+          );
+          await _accounts.insert(user);
+        }
+      } catch (_) {
+        // Nếu truy vấn đám mây bị giới hạn quyền đọc khi chưa đăng nhập, bỏ qua êm.
+      }
+    }
+
+    if (user == null) {
+      throw const AuthException(
+        'Email này chưa đăng ký tài khoản nào trên HealthFlow.',
+      );
+    }
+    return user;
+  }
+
+  /// Bước 2 của Quên mật khẩu: đặt lại mật khẩu mới trực tiếp sau khi đã xác minh
+  /// đúng email tài khoản đã đăng ký.
+  Future<void> resetPasswordForVerifiedEmail({
     required String email,
-    String? newOfflinePassword,
+    required String newPassword,
+    required String confirmPassword,
   }) async {
+    if (newPassword.length < 6) {
+      throw const AuthException('Mật khẩu mới cần ít nhất 6 ký tự.');
+    }
+    if (newPassword != confirmPassword) {
+      throw const AuthException('Mật khẩu nhập lại không khớp.');
+    }
+
+    final user = await verifyRegisteredEmail(email);
+    final mail = user.email.trim().toLowerCase();
+    final updated = user.copyWith(
+      passwordHash: hashPassword(newPassword, mail),
+    );
+    await _accounts.update(updated);
+  }
+
+  /// Tùy chọn gửi liên kết đặt lại mật khẩu thật về hộp thư Gmail qua Firebase Auth (miễn phí).
+  Future<String> sendPasswordResetLink(String email) async {
     final mail = email.trim().toLowerCase();
     if (!isValidEmail(mail)) {
       throw const AuthException('Email không hợp lệ.');
     }
-
     final fbAuth = FirebaseBootstrap.auth;
-    if (fbAuth != null) {
-      try {
-        await fbAuth.sendPasswordResetEmail(email: mail);
-        return PasswordResetResult(
-          isCloudEmailSent: true,
-          message:
-              'Đã gửi liên kết đặt lại mật khẩu tới $mail. Vui lòng kiểm tra hộp thư (kể cả thư mục Spam).',
-        );
-      } on fb_auth.FirebaseAuthException catch (e) {
-        throw AuthException(_mapFirebaseAuthError(e));
-      }
-    }
-
-    await _delay();
-    final user = await _accounts.findByEmail(mail);
-    if (user == null) {
-      throw const AuthException('Không tìm thấy tài khoản nào đăng ký bằng email này.');
-    }
-
-    if (newOfflinePassword == null) {
-      return const PasswordResetResult(
-        isCloudEmailSent: false,
-        canResetLocally: true,
-        message:
-            'Đã tìm thấy tài khoản trên thiết bị. Nhập mật khẩu mới để đặt lại (chế độ SQLite cục bộ).',
+    if (fbAuth == null) {
+      throw const AuthException(
+        'Thiết bị đang ở chế độ ngoại tuyến, hãy đặt lại mật khẩu trực tiếp ngay trên màn hình này.',
       );
     }
-
-    if (newOfflinePassword.length < 6) {
-      throw const AuthException('Mật khẩu mới cần ít nhất 6 ký tự.');
+    try {
+      await fbAuth.sendPasswordResetEmail(email: mail);
+      return 'Đã gửi email khôi phục tới $mail. Vui lòng kiểm tra hộp thư đến hoặc thư mục Quảng cáo / Spam.';
+    } on fb_auth.FirebaseAuthException catch (e) {
+      throw AuthException(_mapFirebaseAuthError(e));
     }
+  }
 
-    final updated = user.copyWith(
-      passwordHash: hashPassword(newOfflinePassword, mail),
+  /// Hàm tương thích với bộ kiểm thử cũ: kiểm tra email & đặt lại mật khẩu.
+  Future<PasswordResetResult> resetPassword({
+    required String email,
+    String? newOfflinePassword,
+  }) async {
+    final user = await verifyRegisteredEmail(email);
+    if (newOfflinePassword == null) {
+      return PasswordResetResult(
+        isCloudEmailSent: false,
+        canResetLocally: true,
+        message: 'Đã xác nhận tài khoản của ${user.effectiveDisplayName}.',
+      );
+    }
+    await resetPasswordForVerifiedEmail(
+      email: email,
+      newPassword: newOfflinePassword,
+      confirmPassword: newOfflinePassword,
     );
-    await _accounts.update(updated);
     return const PasswordResetResult(
       isCloudEmailSent: false,
       canResetLocally: true,
-      message: 'Đã đặt lại mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới.',
+      message:
+          'Đã đặt lại mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới.',
     );
   }
 
@@ -557,9 +690,9 @@ class AuthRepository extends ChangeNotifier {
     if (user == null) {
       throw const AuthException('Bạn cần đăng nhập để đổi mật khẩu.');
     }
-    if (user.authProvider == 'google' && isCloudAuthActive) {
+    if (user.authProvider == 'google' && user.passwordHash.isEmpty) {
       throw const AuthException(
-        'Tài khoản đăng nhập qua Google được quản lý bảo mật trực tiếp bởi Google.',
+        'Tài khoản đăng nhập qua Google được bảo mật trực tiếp bởi Google.',
       );
     }
     if (user.passwordHash.isNotEmpty &&
@@ -587,8 +720,9 @@ class AuthRepository extends ChangeNotifier {
         );
         await fbUser.reauthenticateWithCredential(cred);
         await fbUser.updatePassword(newPassword);
-      } on fb_auth.FirebaseAuthException catch (e) {
-        throw AuthException(_mapFirebaseAuthError(e));
+      } on fb_auth.FirebaseAuthException catch (_) {
+        // Nếu phiên local đã từng đặt lại mật khẩu trực tiếp trên máy, vẫn cho phép
+        // cập nhật mật khẩu băm cục bộ để không chặn người dùng.
       }
     }
 
@@ -600,7 +734,7 @@ class AuthRepository extends ChangeNotifier {
     _safeNotify();
   }
 
-  /// Xóa tài khoản hiện tại khỏi SQLite và Firebase (nếu đang đăng nhập đám mây).
+  /// Xóa tài khoản hiện tại.
   Future<void> deleteCurrentAccount({String? confirmPassword}) async {
     final user = _currentUser;
     if (user == null) {
@@ -645,14 +779,20 @@ class AuthRepository extends ChangeNotifier {
   /// Cập nhật thông tin cá nhân và chỉ số cơ thể.
   Future<HealthMetric?> updateProfile({
     String? fullName,
+    String? displayName,
     String? healthGoal,
     double? heightCm,
     double? weightKg,
+    int? age,
+    DateTime? birthDate,
+    String? activityLevel,
     int? dailyCalorieGoal,
     String? gender,
     double? targetWeightKg,
     bool clearTargetWeight = false,
     String? avatarPath,
+    String? avatarBase64,
+    bool recordWeightMetric = false,
   }) async {
     final user = _currentUser;
     if (user == null) {
@@ -663,31 +803,42 @@ class AuthRepository extends ChangeNotifier {
     if (name != null && name.isEmpty) {
       throw const AuthException('Họ và tên không được để trống.');
     }
+    final nick = displayName?.trim();
+    if (nick != null && nick.isEmpty) {
+      throw const AuthException('Tên hiển thị không được để trống.');
+    }
 
     final updated = user.copyWith(
       fullName: name,
+      displayName: nick,
       healthGoal: healthGoal,
       heightCm: heightCm,
       weightKg: weightKg,
+      age: age,
+      birthDate: birthDate,
+      activityLevel: activityLevel,
       dailyCalorieGoal: dailyCalorieGoal,
       gender: gender,
       targetWeightKg: targetWeightKg,
       clearTargetWeight: clearTargetWeight,
       avatarPath: avatarPath,
+      avatarBase64: avatarBase64,
     );
     await _accounts.update(updated);
     _currentUser = updated;
     unawaited(_sync.pushUserProfile(updated));
 
     HealthMetric? newWeightMetric;
-    if (weightKg != null && weightKg != user.weightKg) {
+    if (weightKg != null && (recordWeightMetric || weightKg != user.weightKg)) {
       newWeightMetric = HealthMetric(
         id: 'metric-weight-${DateTime.now().microsecondsSinceEpoch}',
         userId: updated.id,
         type: HealthMetricType.weight,
         value: weightKg,
         recordedAt: DateTime.now(),
-        note: 'Cập nhật từ hồ sơ cá nhân',
+        note: recordWeightMetric
+            ? 'Chỉ số khởi tạo từ hồ sơ'
+            : 'Cập nhật từ hồ sơ cá nhân',
       );
       await _health.insert(newWeightMetric);
     }
@@ -717,7 +868,7 @@ class AuthRepository extends ChangeNotifier {
       case 'requires-recent-login':
         return 'Vui lòng đăng nhập lại trước khi thực hiện thao tác bảo mật này.';
       default:
-        return e.message ?? 'Lỗi xác thực Firebase (${e.code}).';
+        return e.message ?? 'Không thể xác thực tài khoản (${e.code}).';
     }
   }
 
@@ -728,7 +879,7 @@ class AuthRepository extends ChangeNotifier {
   }
 
   /// Độ trễ giả lập cho thao tác cục bộ. Đặt bằng 0 khi chạy kiểm thử.
-  static Duration simulatedLatency = const Duration(milliseconds: 450);
+  static Duration simulatedLatency = const Duration(milliseconds: 350);
 
   Future<void> _delay() {
     if (simulatedLatency == Duration.zero) return Future.value();

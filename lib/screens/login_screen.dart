@@ -8,14 +8,20 @@ import '../widgets/app_buttons.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/error_banner.dart';
 import '../widgets/fitlife_logo.dart';
+import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
 /// Màn hình đăng nhập.
 ///
-/// Hỗ trợ đăng nhập Email/Mật khẩu (Firebase Auth + SQLite),
-/// Quên mật khẩu, và Đăng nhập Google.
+/// Hỗ trợ điền sẵn [initialEmail] khi người dùng vừa hoàn tất đăng ký hoặc
+/// khôi phục mật khẩu.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({
+    super.key,
+    this.initialEmail = '',
+  });
+
+  final String initialEmail;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -23,16 +29,16 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
+  late final TextEditingController _emailController =
+      TextEditingController(text: widget.initialEmail);
   final _passwordController = TextEditingController();
 
   bool _isSubmitting = false;
   bool _rememberMe = true;
-
-  /// Lỗi trả về từ lớp nghiệp vụ (sai mật khẩu, không tìm thấy tài khoản...).
   String? _serverError;
 
-  static const _bgImage = AssetImage('assets/images/welcome/bg_login-register.jpg');
+  static const _bgImage =
+      AssetImage('assets/images/welcome/bg_login-register.jpg');
 
   @override
   void didChangeDependencies() {
@@ -49,15 +55,23 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+    final isDark = AppTheme.isDark(context);
+
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: AppTheme.background,
+      backgroundColor: AppTheme.backgroundOf(context),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppTheme.textPrimary),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 20,
+            color: textPrimary,
+          ),
           tooltip: 'Quay lại',
         ),
       ),
@@ -65,11 +79,12 @@ class _LoginScreenState extends State<LoginScreen> {
         fit: StackFit.expand,
         children: [
           Opacity(
-            opacity: 0.15,
+            opacity: isDark ? 0.06 : 0.14,
             child: Image(
               image: _bgImage,
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+              errorBuilder: (context, error, stackTrace) =>
+                  const SizedBox.shrink(),
             ),
           ),
           SafeArea(
@@ -82,22 +97,22 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     const Center(child: FitLifeLogo(size: 56)),
                     const SizedBox(height: 20),
-                    const Text(
+                    Text(
                       'Đăng nhập',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
+                        color: textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Tiếp tục hành trình sống khỏe của bạn',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13.5,
-                        color: AppTheme.textSecondary,
+                        color: textSecondary,
                       ),
                     ),
                     const SizedBox(height: 28),
@@ -144,16 +159,17 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Text(
+                        Text(
                           'Ghi nhớ đăng nhập',
                           style: TextStyle(
                             fontSize: 13,
-                            color: AppTheme.textSecondary,
+                            color: textSecondary,
                           ),
                         ),
                         const Spacer(),
                         TextButton(
-                          onPressed: _isSubmitting ? null : _openForgotPassword,
+                          onPressed:
+                              _isSubmitting ? null : _openForgotPassword,
                           child: const Text(
                             'Quên mật khẩu?',
                             style: TextStyle(
@@ -176,10 +192,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       onPressed: _submit,
                     ),
                     const SizedBox(height: 16),
-                    if (_isSubmitting)
-                      const SizedBox.shrink()
-                    else
-                      _buildDemoHint(context),
+                    if (!_isSubmitting) _buildDemoHint(context),
                     const SizedBox(height: 22),
                     const _OrDivider(),
                     const SizedBox(height: 18),
@@ -190,7 +203,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             label: 'Google',
                             icon: Icons.g_mobiledata_rounded,
                             iconColor: const Color(0xFFDB4437),
-                            onPressed: _isSubmitting ? null : _handleGoogleLogin,
+                            onPressed:
+                                _isSubmitting ? null : _handleGoogleLogin,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -198,7 +212,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: SocialButton(
                             label: 'Apple',
                             icon: Icons.apple_rounded,
-                            iconColor: AppTheme.textPrimary,
+                            iconColor: textPrimary,
                             onPressed: _isSubmitting
                                 ? null
                                 : () => _showMessage(
@@ -212,17 +226,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
+                        Text(
                           'Chưa có tài khoản? ',
                           style: TextStyle(
                             fontSize: 13.5,
-                            color: AppTheme.textSecondary,
+                            color: textSecondary,
                           ),
                         ),
                         GestureDetector(
                           onTap: _isSubmitting
                               ? null
-                              : () => Navigator.of(context).push(
+                              : () => Navigator.of(context).pushReplacement(
                                     MaterialPageRoute<void>(
                                       builder: (_) => const RegisterScreen(),
                                     ),
@@ -248,28 +262,33 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  /// Gợi ý tài khoản mẫu để người chấm thử được ngay mà không cần đăng ký.
   Widget _buildDemoHint(BuildContext context) {
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: AppTheme.lightGreen,
+        color: AppTheme.tintOf(context, AppTheme.lightGreen, AppTheme.primary),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline_rounded, size: 18, color: AppTheme.primary),
+          const Icon(
+            Icons.info_outline_rounded,
+            size: 18,
+            color: AppTheme.primary,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Tài khoản dùng thử',
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
+                    color: textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -277,7 +296,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   'minhanh@gmail.com  ·  123456',
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textSecondary.withValues(alpha: 0.95),
+                    color: textSecondary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -346,7 +365,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } on AuthException catch (error) {
       if (!mounted) return;
       setState(() => _serverError = error.message);
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
       setState(() => _serverError = 'Có lỗi xảy ra, vui lòng thử lại.');
     } finally {
@@ -370,7 +389,9 @@ class _LoginScreenState extends State<LoginScreen> {
         if (mounted) setState(() => _serverError = e.message);
       } catch (_) {
         if (mounted) {
-          setState(() => _serverError = 'Không thể đăng nhập Google.');
+          setState(
+            () => _serverError = 'Không thể đăng nhập bằng Google lúc này.',
+          );
         }
       } finally {
         if (mounted) setState(() => _isSubmitting = false);
@@ -378,51 +399,9 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    // Nếu chưa gắn Firebase Console, mở hộp chọn tài khoản Google demo (lưu vào SQLite).
     final picked = await showDialog<Map<String, String>>(
       context: context,
-      builder: (dialogContext) {
-        final emailCtrl = TextEditingController(text: 'google.demo@gmail.com');
-        final nameCtrl = TextEditingController(text: 'Tài khoản Google');
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Text('Đăng nhập Google (Demo SQLite)'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Ứng dụng chưa gắn google-services.json từ Firebase Console. Bạn có thể đăng nhập bằng tài khoản Google mô phỏng để lưu hồ sơ vào SQLite:',
-                style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Tên hiển thị'),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: emailCtrl,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Email Google'),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Hủy'),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(dialogContext).pop({
-                'email': emailCtrl.text.trim(),
-                'name': nameCtrl.text.trim(),
-              }),
-              child: const Text('Tiếp tục'),
-            ),
-          ],
-        );
-      },
+      builder: (_) => const _DemoGoogleDialog(),
     );
 
     if (picked == null || !mounted) return;
@@ -444,124 +423,20 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _openForgotPassword() async {
-    final auth = AuthScope.of(context, listen: false);
-    final emailCtrl = TextEditingController(text: _emailController.text.trim());
-    final newPassCtrl = TextEditingController();
-    String? errorMsg;
-    var showLocalPasswordInput = false;
-    var isBusy = false;
-
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            Future<void> submitReset() async {
-              setDialogState(() {
-                isBusy = true;
-                errorMsg = null;
-              });
-              try {
-                final result = await auth.resetPassword(
-                  email: emailCtrl.text,
-                  newOfflinePassword:
-                      showLocalPasswordInput ? newPassCtrl.text : null,
-                );
-                if (!dialogContext.mounted) return;
-                if (result.canResetLocally && !showLocalPasswordInput) {
-                  setDialogState(() {
-                    showLocalPasswordInput = true;
-                    isBusy = false;
-                  });
-                  return;
-                }
-                Navigator.of(dialogContext).pop();
-                _showMessage(result.message);
-              } on AuthException catch (e) {
-                setDialogState(() {
-                  errorMsg = e.message;
-                  isBusy = false;
-                });
-              } catch (_) {
-                setDialogState(() {
-                  errorMsg = 'Không thể xử lý yêu cầu lúc này.';
-                  isBusy = false;
-                });
-              }
-            }
-
-            return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              title: const Text('Quên mật khẩu'),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      showLocalPasswordInput
-                          ? 'Chế độ SQLite cục bộ: nhập mật khẩu mới cho tài khoản ${emailCtrl.text.trim()}.'
-                          : FirebaseBootstrap.isAvailable
-                              ? 'Nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu từ Firebase.'
-                              : 'Nhập email đã đăng ký để kiểm tra và đặt lại mật khẩu trên thiết bị.',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    TextField(
-                      controller: emailCtrl,
-                      enabled: !showLocalPasswordInput && !isBusy,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        labelText: 'Email',
-                        prefixIcon: Icon(Icons.mail_outline_rounded, size: 20),
-                      ),
-                    ),
-                    if (showLocalPasswordInput) ...[
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: newPassCtrl,
-                        obscureText: true,
-                        enabled: !isBusy,
-                        decoration: const InputDecoration(
-                          labelText: 'Mật khẩu mới (>= 6 ký tự)',
-                          prefixIcon: Icon(Icons.lock_reset_rounded, size: 20),
-                        ),
-                      ),
-                    ],
-                    if (errorMsg != null) ...[
-                      const SizedBox(height: 12),
-                      ErrorBanner(message: errorMsg!),
-                    ],
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: isBusy ? null : () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Hủy'),
-                ),
-                ElevatedButton(
-                  onPressed: isBusy ? null : submitReset,
-                  child: isBusy
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(showLocalPasswordInput ? 'Đặt lại mật khẩu' : 'Tiếp tục'),
-                ),
-              ],
-            );
-          },
-        );
-      },
+    final resetEmail = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (_) => ForgotPasswordScreen(
+          initialEmail: _emailController.text.trim(),
+        ),
+      ),
     );
-
-    emailCtrl.dispose();
-    newPassCtrl.dispose();
+    if (resetEmail != null && resetEmail.isNotEmpty && mounted) {
+      setState(() {
+        _emailController.text = resetEmail;
+        _passwordController.clear();
+        _serverError = null;
+      });
+    }
   }
 
   void _showMessage(String message) {
@@ -571,24 +446,86 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-/// Đường kẻ ngang kèm chữ "Hoặc" ở giữa.
+class _DemoGoogleDialog extends StatefulWidget {
+  const _DemoGoogleDialog();
+
+  @override
+  State<_DemoGoogleDialog> createState() => _DemoGoogleDialogState();
+}
+
+class _DemoGoogleDialogState extends State<_DemoGoogleDialog> {
+  final _emailCtrl = TextEditingController(text: 'google.demo@gmail.com');
+  final _nameCtrl = TextEditingController(text: 'Tài khoản Google');
+
+  @override
+  void dispose() {
+    _emailCtrl.dispose();
+    _nameCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Đăng nhập Google (Dùng thử)'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Chọn thông tin tài khoản Google để trải nghiệm ngay trên thiết bị:',
+            style: TextStyle(
+              fontSize: 12.5,
+              color: AppTheme.textSecondaryOf(context),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _nameCtrl,
+            decoration: const InputDecoration(labelText: 'Họ và tên'),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _emailCtrl,
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(labelText: 'Địa chỉ Gmail'),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Hủy'),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.of(context).pop({
+            'email': _emailCtrl.text.trim(),
+            'name': _nameCtrl.text.trim(),
+          }),
+          child: const Text('Tiếp tục'),
+        ),
+      ],
+    );
+  }
+}
+
 class _OrDivider extends StatelessWidget {
   const _OrDivider();
 
   @override
   Widget build(BuildContext context) {
-    final lineColor = Colors.black.withValues(alpha: 0.10);
+    final lineColor = AppTheme.borderColorOf(context);
 
     return Row(
       children: [
         Expanded(child: Divider(color: lineColor, height: 1)),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Text(
             'Hoặc đăng nhập bằng',
             style: TextStyle(
               fontSize: 12.5,
-              color: AppTheme.textSecondary,
+              color: AppTheme.textSecondaryOf(context),
             ),
           ),
         ),

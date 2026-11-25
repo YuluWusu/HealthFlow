@@ -1,10 +1,10 @@
 // ignore_for_file: unnecessary_underscores
 
-import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show FilteringTextInputFormatter, HapticFeedback;
 
 import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
@@ -17,10 +17,13 @@ import '../models/user.dart';
 import '../services/audio_service.dart';
 import '../services/firebase_bootstrap.dart';
 import '../services/meal_reminder_service.dart';
+import '../services/step_counter_service.dart';
 import '../services/sync_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/achievements.dart';
+import '../widgets/user_avatar.dart';
 import 'add_food_screen.dart';
+import 'water_screen.dart';
 
 /// Trang chủ (Dashboard) theo bản thiết kế: lời chào, thẻ năng lượng, các chỉ
 /// số sức khỏe, hoạt động trong ngày và lối vào nhanh các mục khác.
@@ -66,30 +69,18 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  /// Chuẩn bị và cache sẵn ảnh đại diện cho người dùng.
+  /// Chuẩn bị và cache sẵn ảnh đại diện cho người dùng (hỗ trợ cả Base64 cloud).
   ImageProvider _getAvatarImage(User? user) {
-    final avatarPath = user?.avatarPath;
+    final cacheKey = '${user?.avatarPath}|${user?.avatarBase64}|${user?.gender}';
 
-    // Trả về cached nếu path không đổi
-    if (avatarPath == _lastAvatarPath && _cachedAvatarImage != null) {
+    if (cacheKey == _lastAvatarPath && _cachedAvatarImage != null) {
       return _cachedAvatarImage!;
     }
-    _lastAvatarPath = avatarPath;
+    _lastAvatarPath = cacheKey;
 
-    ImageProvider image;
-    if (user != null && avatarPath != null && avatarPath.isNotEmpty) {
-      image = ResizeImage(FileImage(File(avatarPath)), width: 150);
-    } else {
-      image = ResizeImage(
-        AssetImage(user?.gender == 'female'
-            ? 'assets/images/auth/female.jpg'
-            : 'assets/images/auth/male.jpg'),
-        width: 150,
-      );
-    }
+    final image = resolveUserAvatarImage(user, resizeWidth: 150);
     _cachedAvatarImage = image;
 
-    // Tiền tải ảnh vào bộ đệm để tránh nhấp nháy.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) precacheImage(image, context);
     });
@@ -137,6 +128,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       2,
                       _CalorieCard(
                         summary: app.nutrition.summary,
+                        burnedCalories: app.workout.caloriesBurnedToday,
                         onTap: () {
                           AudioService().playTap();
                           widget.onNavigate?.call(3);
@@ -214,26 +206,26 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
     final weekday = weekdays[now.weekday - 1];
     final date = '$weekday, ${now.day}/${now.month}/${now.year}';
-    final displayName = user?.fullName.trim() ?? 'bạn';
+    final displayName = user?.effectiveDisplayName ?? 'bạn';
     final avatarImage = _getAvatarImage(user);
     final greeting = _getGreeting();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Ngày tháng và trạng thái lưu trữ SQLite / Cloud
+        // Ngày tháng và trạng thái đồng bộ dữ liệu
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 12),
           child: Row(
             children: [
-              const Icon(Icons.calendar_today_rounded, color: AppTheme.textSecondary, size: 14),
+              Icon(Icons.calendar_today_rounded, color: AppTheme.textSecondaryOf(context), size: 14),
               const SizedBox(width: 6),
               Text(
                 date,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.textSecondaryOf(context),
                   letterSpacing: 0.2,
                 ),
               ),
@@ -455,9 +447,80 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           health: app.health,
           bmi: user?.bmi ?? 0,
           bmiLabel: user?.bmiLabel ?? 'Chưa có dữ liệu',
+          onTapWeight: user == null
+              ? null
+              : () => _quickLogWeight(context, app, user),
         ),
+        if (user != null) ...[
+          const SizedBox(height: 12),
+          _StepCounterCard(user: user, health: app.health),
+        ],
       ],
     );
+  }
+
+  Future<void> _quickLogWeight(
+    BuildContext context,
+    AppData app,
+    User user,
+  ) async {
+    final auth = AuthScope.of(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
+    final latest = app.health.latestOf(HealthMetricType.weight);
+    final ctrl = TextEditingController(
+      text: (latest?.value ?? user.weightKg).toStringAsFixed(1),
+    );
+    final saved = await showDialog<double>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Ghi nhanh cân nặng'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+          decoration: const InputDecoration(
+            labelText: 'Cân nặng hiện tại',
+            suffixText: 'kg',
+            prefixIcon: Icon(Icons.monitor_weight_outlined, size: 20),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Hủy'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final w = double.tryParse(ctrl.text.trim().replaceAll(',', '.'));
+              if (w != null && w >= 10 && w <= 300) {
+                Navigator.of(dialogContext).pop(w);
+              }
+            },
+            child: const Text('Lưu'),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (saved == null || !mounted) return;
+    final metric = await auth.updateProfile(
+      weightKg: saved,
+      recordWeightMetric: true,
+    );
+    if (metric != null) {
+      await app.health.load(
+        user.id,
+        heightCm: user.heightCm,
+        seedIfEmpty: user.email == 'minhanh@gmail.com',
+      );
+    }
+    if (mounted) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('Đã ghi nhận cân nặng ${saved.toStringAsFixed(1)} kg.')),
+      );
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -476,7 +539,17 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           },
         ),
         const SizedBox(height: 12),
-        _MealSummaryCard(nutrition: app.nutrition),
+        _MealSummaryCard(
+          nutrition: app.nutrition,
+          onTapSlot: (slot) {
+            AudioService().playTap();
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AddFoodScreen(initialSlot: slot),
+              ),
+            );
+          },
+        ),
       ],
     );
   }
@@ -497,7 +570,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: AppTheme.surface,
+            color: AppTheme.surfaceOf(context),
             borderRadius: BorderRadius.circular(22),
             boxShadow: AppTheme.softShadow(opacity: 0.04),
           ),
@@ -515,10 +588,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   child: Center(
                     child: Text(
                       '${summary.calories}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                     ),
                   ),
@@ -578,7 +651,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           actionText: 'Chi tiết',
           onAction: () {
             AudioService().playTap();
-            widget.onNavigate?.call(3);
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const WaterScreen()),
+            );
           },
         ),
         const SizedBox(height: 12),
@@ -587,15 +662,20 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             gradient: LinearGradient(
-              colors: [
-                AppTheme.blue.withValues(alpha: 0.08),
-                AppTheme.lightBlue,
-              ],
+              colors: AppTheme.isDark(context)
+                  ? [
+                      AppTheme.blue.withValues(alpha: 0.18),
+                      AppTheme.darkSurface,
+                    ]
+                  : [
+                      AppTheme.blue.withValues(alpha: 0.08),
+                      AppTheme.lightBlue,
+                    ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             border: Border.all(
-              color: AppTheme.blue.withValues(alpha: 0.12),
+              color: AppTheme.blue.withValues(alpha: 0.18),
               width: 1,
             ),
           ),
@@ -656,18 +736,18 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         children: [
                           TextSpan(
                             text: '$waterMl',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 26,
                               fontWeight: FontWeight.bold,
-                              color: AppTheme.textPrimary,
+                              color: AppTheme.textPrimaryOf(context),
                               fontFamily: AppTheme.fontFamily,
                             ),
                           ),
                           TextSpan(
                             text: ' / $waterGoal ml',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
-                              color: AppTheme.textSecondary,
+                              color: AppTheme.textSecondaryOf(context),
                               fontFamily: AppTheme.fontFamily,
                             ),
                           ),
@@ -686,12 +766,59 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      'Đã uống $cups cốc · Mục tiêu $waterGoal ml',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppTheme.textSecondary,
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Đã uống $cups cốc · Mục tiêu $waterGoal ml',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppTheme.textSecondaryOf(context),
+                            ),
+                          ),
+                        ),
+                        if (user != null)
+                          FilledButton.tonalIcon(
+                            onPressed: () async {
+                              HapticFeedback.selectionClick();
+                              AudioService().playTap();
+                              final messenger = ScaffoldMessenger.of(context);
+                              final cup = app.nutrition.cupMl;
+                              await app.nutrition.addWater(
+                                userId: user.id,
+                                deltaMl: cup,
+                              );
+                              if (!mounted) return;
+                              messenger
+                                ..hideCurrentSnackBar()
+                                ..showSnackBar(
+                                  SnackBar(
+                                    content: Text('Đã thêm +$cup ml nước'),
+                                    action: SnackBarAction(
+                                      label: 'Hoàn tác',
+                                      onPressed: () =>
+                                          app.nutrition.undoWater(userId: user.id),
+                                    ),
+                                  ),
+                                );
+                            },
+                            style: FilledButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                            ),
+                            icon: const Icon(Icons.add_rounded, size: 15),
+                            label: Text(
+                              '+${app.nutrition.cupMl}ml',
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ],
                 ),
@@ -830,7 +957,9 @@ class _StorageStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final cloudActive = FirebaseBootstrap.isAvailable &&
         FirebaseBootstrap.auth?.currentUser != null;
-    final bgColor = cloudActive ? AppTheme.lightGreen : AppTheme.lightBlue;
+    final bgColor = cloudActive
+        ? AppTheme.tintOf(context, AppTheme.lightGreen, AppTheme.primary)
+        : AppTheme.tintOf(context, AppTheme.lightBlue, AppTheme.blue);
     final fgColor = cloudActive ? AppTheme.primary : AppTheme.blue;
 
     return InkWell(
@@ -846,13 +975,13 @@ class _StorageStatusChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              cloudActive ? Icons.cloud_done_rounded : Icons.storage_rounded,
+              cloudActive ? Icons.cloud_done_rounded : Icons.verified_outlined,
               size: 13,
               color: fgColor,
             ),
             const SizedBox(width: 5),
             Text(
-              cloudActive ? 'Cloud Sync' : 'SQLite Offline',
+              cloudActive ? 'Đã đồng bộ' : 'Đã lưu trên máy',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -880,7 +1009,7 @@ class _AchievementSummaryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(22),
         boxShadow: AppTheme.softShadow(opacity: 0.04),
       ),
@@ -893,7 +1022,11 @@ class _AchievementSummaryCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppTheme.lightOrange,
+                  color: AppTheme.tintOf(
+                    context,
+                    AppTheme.lightOrange,
+                    AppTheme.orange,
+                  ),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
@@ -909,18 +1042,18 @@ class _AchievementSummaryCard extends StatelessWidget {
                   children: [
                     Text(
                       '${achievements.currentStreak} ngày liên tiếp',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'Kỷ lục: ${achievements.bestStreak} ngày · ${achievements.unlockedCount}/$totalBadges huy hiệu',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                       ),
                     ),
                   ],
@@ -941,15 +1074,21 @@ class _AchievementSummaryCard extends StatelessWidget {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: AppTheme.lightGreen,
+                      color: AppTheme.tintOf(
+                        context,
+                        AppTheme.lightGreen,
+                        AppTheme.primary,
+                      ),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       '${badge.emoji} ${badge.title}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.primaryDark,
+                        color: AppTheme.isDark(context)
+                            ? AppTheme.darkTextPrimary
+                            : AppTheme.primaryDark,
                       ),
                     ),
                   ),
@@ -961,7 +1100,7 @@ class _AchievementSummaryCard extends StatelessWidget {
               'Ghi lại bữa ăn mỗi ngày để mở khóa các huy hiệu đầu tiên.',
               style: TextStyle(
                 fontSize: 12,
-                color: AppTheme.textSecondary.withValues(alpha: 0.9),
+                color: AppTheme.textSecondaryOf(context),
               ),
             ),
           ],
@@ -1062,19 +1201,19 @@ class _DynamicNotificationDrawerState extends State<_DynamicNotificationDrawer> 
       );
     }
 
-    // 5. Trạng thái đồng bộ SQLite / Firebase
+    // 5. Trạng thái đồng bộ dữ liệu
     final sync = SyncService.instance;
     items.add(
       _NotificationTile(
         title: sync.isCloudSessionActive
-            ? 'Đồng bộ Cloud Firestore'
-            : 'Lưu trữ SQLite trên máy',
+            ? 'Đồng bộ dữ liệu đám mây'
+            : 'Sao lưu trên thiết bị',
         subtitle: sync.lastMessage ??
-            'Dữ liệu tài khoản được lưu trong healthflow.db. Chạm bên dưới để mở Cài đặt sao lưu.',
-        time: sync.isCloudSessionActive ? 'Cloud sẵn sàng' : 'Offline SQLite',
+            'Dữ liệu sức khỏe và bữa ăn luôn được lưu tự động. Chạm bên dưới để mở Cài đặt sao lưu.',
+        time: sync.isCloudSessionActive ? 'Đang hoạt động' : 'Tự động lưu',
         icon: sync.isCloudSessionActive
             ? Icons.cloud_done_rounded
-            : Icons.storage_rounded,
+            : Icons.verified_outlined,
         color: AppTheme.purple,
       ),
     );
@@ -1090,14 +1229,18 @@ class _DynamicNotificationDrawerState extends State<_DynamicNotificationDrawer> 
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: AppTheme.primary.withValues(alpha: 0.06),
+                color: AppTheme.primary.withValues(alpha: 0.08),
               ),
               child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: AppTheme.lightGreen,
+                      color: AppTheme.tintOf(
+                        context,
+                        AppTheme.lightGreen,
+                        AppTheme.primary,
+                      ),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
@@ -1107,12 +1250,12 @@ class _DynamicNotificationDrawerState extends State<_DynamicNotificationDrawer> 
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Text(
+                  Text(
                     'Thông báo',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
+                      color: AppTheme.textPrimaryOf(context),
                     ),
                   ),
                   const Spacer(),
@@ -1203,7 +1346,7 @@ class _MiniStatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(18),
         boxShadow: AppTheme.softShadow(opacity: 0.04),
       ),
@@ -1213,7 +1356,7 @@ class _MiniStatCard extends StatelessWidget {
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              color: background,
+              color: AppTheme.tintOf(context, background, color),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: color, size: 18),
@@ -1246,9 +1389,9 @@ class _MiniStatCard extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
-              color: AppTheme.textSecondary,
+              color: AppTheme.textSecondaryOf(context),
             ),
           ),
         ],
@@ -1282,19 +1425,19 @@ class _SectionHeading extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
               if (subtitle != null) ...[
                 const SizedBox(height: 4),
                 Text(
                   subtitle!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.textSecondaryOf(context),
                   ),
                 ),
               ],
@@ -1307,38 +1450,62 @@ class _SectionHeading extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
-                color: AppTheme.lightGreen,
+                color: AppTheme.tintOf(
+                  context,
+                  AppTheme.lightGreen,
+                  AppTheme.primary,
+                ),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(
-                actionText!,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.primary,
-                ),
+              child: const Text(
+                '',
+                style: TextStyle(fontSize: 0),
               ),
-            ),
+            ).copyActionChild(actionText!),
           ),
       ],
     );
   }
 }
 
-/// Thẻ năng lượng đã nạp trong ngày, số liệu lấy từ nhật ký ăn uống thật.
+extension on Container {
+  Widget copyActionChild(String label) {
+    return Container(
+      padding: padding,
+      decoration: decoration,
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: AppTheme.primary,
+        ),
+      ),
+    );
+  }
+}
+
+/// Thẻ năng lượng đã nạp trong ngày (tính Net Calories: trừ ăn vào + cộng bù tập luyện).
 class _CalorieCard extends StatelessWidget {
   final NutritionSummary summary;
+  final int burnedCalories;
   final VoidCallback? onTap;
 
-  const _CalorieCard({required this.summary, this.onTap});
+  const _CalorieCard({
+    required this.summary,
+    this.burnedCalories = 0,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final consumed = summary.calories;
     final target = summary.calorieGoal;
-    final progress = summary.calorieProgress;
-    final percent = summary.caloriePercent;
-    final remaining = summary.remainingCalories;
+    final effectiveBudget = target + burnedCalories;
+    final progress =
+        effectiveBudget > 0 ? (consumed / effectiveBudget).clamp(0.0, 1.0) : 0.0;
+    final percent = (progress * 100).round();
+    final remaining = effectiveBudget - consumed;
 
     return Material(
       color: Colors.transparent,
@@ -1531,13 +1698,16 @@ class _CalorieCard extends StatelessWidget {
                             size: 13,
                           ),
                           const SizedBox(width: 4),
-                          Text(
-                            remaining >= 0
-                                ? 'Còn lại ${_formatThousands(remaining)} kcal'
-                                : 'Đã vượt ${_formatThousands(-remaining)} kcal',
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 11.5,
+                          Expanded(
+                            child: Text(
+                              remaining >= 0
+                                  ? 'Còn lại ${_formatThousands(remaining)} kcal'
+                                      '${burnedCalories > 0 ? ' (đã bù +$burnedCalories từ tập luyện)' : ''}'
+                                  : 'Đã vượt ${_formatThousands(-remaining)} kcal',
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 11.5,
+                              ),
                             ),
                           ),
                         ],
@@ -1641,8 +1811,9 @@ class _SmallInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tintBg = AppTheme.tintOf(context, iconBackground, iconColor);
     return Material(
-      color: AppTheme.surface,
+      color: AppTheme.surfaceOf(context),
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
@@ -1658,7 +1829,7 @@ class _SmallInfoCard extends StatelessWidget {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: iconBackground,
+                      color: tintBg,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(icon, color: iconColor, size: 20),
@@ -1677,18 +1848,18 @@ class _SmallInfoCard extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.textSecondaryOf(context),
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
               const SizedBox(height: 8),
@@ -1697,7 +1868,7 @@ class _SmallInfoCard extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: progress,
                   minHeight: 5,
-                  backgroundColor: iconBackground,
+                  backgroundColor: tintBg,
                   valueColor: AlwaysStoppedAnimation<Color>(progressColor),
                 ),
               ),
@@ -1718,16 +1889,18 @@ class _SmallInfoCard extends StatelessWidget {
   }
 }
 
-/// Hai chỉ số nổi bật: cân nặng (kèm xu hướng) và BMI.
+/// Hai chỉ số nổi bật: cân nặng (chạm để ghi nhanh) và BMI.
 class _HealthOverview extends StatelessWidget {
   final HealthRepository health;
   final double bmi;
   final String bmiLabel;
+  final VoidCallback? onTapWeight;
 
   const _HealthOverview({
     required this.health,
     required this.bmi,
     required this.bmiLabel,
+    this.onTapWeight,
   });
 
   @override
@@ -1746,11 +1919,14 @@ class _HealthOverview extends StatelessWidget {
                 ? '...'
                 : (weight == null ? '--' : weight.value.toStringAsFixed(1)),
             unit: 'kg',
-            note: isLoading ? 'Đang nạp dữ liệu...' : trend.display,
+            note: isLoading
+                ? 'Đang nạp dữ liệu...'
+                : (onTapWeight != null ? '${trend.display} · Chạm để ghi' : trend.display),
             noteColor:
                 trend.isDecrease ? AppTheme.primary : AppTheme.textSecondary,
             iconColor: AppTheme.blue,
             iconBackground: AppTheme.lightBlue,
+            onTap: onTapWeight,
           ),
         ),
         const SizedBox(width: 12),
@@ -1780,6 +1956,7 @@ class _HealthMetricCard extends StatelessWidget {
   final Color noteColor;
   final Color iconColor;
   final Color iconBackground;
+  final VoidCallback? onTap;
 
   const _HealthMetricCard({
     required this.icon,
@@ -1790,80 +1967,202 @@ class _HealthMetricCard extends StatelessWidget {
     required this.noteColor,
     required this.iconColor,
     required this.iconBackground,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
+    return Material(
+      color: AppTheme.surfaceOf(context),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: AppTheme.softShadow(opacity: 0.04),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: iconBackground,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: iconColor, size: 21),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: AppTheme.softShadow(opacity: 0.04),
           ),
-          const SizedBox(height: 14),
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppTheme.textSecondary,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: iconBackground,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: iconColor, size: 21),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.textSecondaryOf(context),
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textPrimaryOf(context),
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                unit,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: iconColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 9),
+              Text(
+                note,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 10, color: noteColor),
+              ),
+            ],
           ),
-          const SizedBox(height: 5),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 25,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            unit,
-            style: TextStyle(
-              fontSize: 11,
-              color: iconColor,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 9),
-          Text(
-            note,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 10, color: noteColor),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-/// Tóm tắt các bữa ăn đã ghi trong ngày.
+/// Thẻ theo dõi & cộng nhanh số bước chân hằng ngày.
+class _StepCounterCard extends StatelessWidget {
+  const _StepCounterCard({required this.user, required this.health});
+
+  final User user;
+  final HealthRepository health;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: StepCounterService.instance,
+      builder: (context, _) {
+        final steps = StepCounterService.instance.todaySteps;
+        const goal = StepCounterService.defaultGoal;
+        final progress = (steps / goal).clamp(0.0, 1.0);
+        final kcalEstimate = (steps * 0.04).round();
+
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceOf(context),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: AppTheme.softShadow(opacity: 0.04),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: AppTheme.lightGreen,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.directions_walk_rounded,
+                      color: AppTheme.primary,
+                      size: 21,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '$steps / $goal bước',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textPrimaryOf(context),
+                          ),
+                        ),
+                        Text(
+                          'Ước tính tiêu hao ~$kcalEstimate kcal hôm nay',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppTheme.textSecondaryOf(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  ActionChip(
+                    label: const Text('+500'),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      StepCounterService.instance.addSteps(
+                        user.id,
+                        500,
+                        health: health,
+                        heightCm: user.heightCm,
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 4),
+                  ActionChip(
+                    label: const Text('+1k'),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      StepCounterService.instance.addSteps(
+                        user.id,
+                        1000,
+                        health: health,
+                        heightCm: user.heightCm,
+                      );
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 6,
+                  backgroundColor: AppTheme.lightGreen,
+                  valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Tóm tắt các bữa ăn đã ghi trong ngày — chạm vào từng bữa để mở thẳng
+/// màn thêm món cho đúng bữa đó.
 class _MealSummaryCard extends StatelessWidget {
   final NutritionRepository nutrition;
+  final ValueChanged<MealSlot>? onTapSlot;
 
-  const _MealSummaryCard({required this.nutrition});
+  const _MealSummaryCard({required this.nutrition, this.onTapSlot});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppTheme.softShadow(opacity: 0.04),
       ),
@@ -1876,6 +2175,7 @@ class _MealSummaryCard extends StatelessWidget {
               title: slot.label,
               description: nutrition.mealDescription(slot),
               calories: nutrition.mealCalories(slot),
+              onTap: onTapSlot == null ? null : () => onTapSlot!(slot),
             ),
           ],
         ],
@@ -1888,78 +2188,84 @@ class _MealRow extends StatelessWidget {
   final String title;
   final String description;
   final int calories;
+  final VoidCallback? onTap;
 
   const _MealRow({
     required this.title,
     required this.description,
     required this.calories,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final hasFood = calories > 0;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: hasFood ? AppTheme.lightGreen : AppTheme.background,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              hasFood
-                  ? Icons.check_circle_outline_rounded
-                  : Icons.add_circle_outline_rounded,
-              size: 19,
-              color: hasFood ? AppTheme.primary : AppTheme.textSecondary,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  description,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: hasFood ? AppTheme.lightGreen : AppTheme.background,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              '$calories kcal',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: hasFood ? AppTheme.primary : AppTheme.textSecondary,
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: hasFood ? AppTheme.lightGreen : Theme.of(context).scaffoldBackgroundColor,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                hasFood
+                    ? Icons.check_circle_outline_rounded
+                    : Icons.add_circle_outline_rounded,
+                size: 19,
+                color: hasFood ? AppTheme.primary : AppTheme.textSecondaryOf(context),
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textPrimaryOf(context),
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    description,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppTheme.textSecondaryOf(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: hasFood ? AppTheme.lightGreen : Theme.of(context).scaffoldBackgroundColor,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                '$calories kcal',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: hasFood ? AppTheme.primary : AppTheme.textSecondaryOf(context),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1985,7 +2291,7 @@ class _QuickAccessCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppTheme.surface,
+      color: AppTheme.surfaceOf(context),
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
@@ -1998,7 +2304,7 @@ class _QuickAccessCard extends StatelessWidget {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: background,
+                  color: AppTheme.tintOf(context, background, color),
                   borderRadius: BorderRadius.circular(15),
                 ),
                 child: Icon(icon, color: color, size: 24),
@@ -2007,19 +2313,19 @@ class _QuickAccessCard extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.textSecondaryOf(context),
                 ),
               ),
             ],
@@ -2033,7 +2339,6 @@ class _QuickAccessCard extends StatelessWidget {
 class _DailyTip extends StatelessWidget {
   const _DailyTip();
 
-  /// Danh sách lời khuyên, mỗi ngày hiển thị một câu khác nhau.
   static const List<String> _tips = [
     'Uống đủ 2 lít nước mỗi ngày giúp cơ thể tỉnh táo và hỗ trợ trao đổi chất tốt hơn.',
     'Đi bộ nhanh 20 phút sau bữa tối giúp tiêu hóa tốt và ngủ ngon hơn.',
@@ -2052,16 +2357,21 @@ class _DailyTip extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            AppTheme.primary.withValues(alpha: 0.08),
-            AppTheme.lightGreen,
-          ],
+          colors: AppTheme.isDark(context)
+              ? [
+                  AppTheme.primary.withValues(alpha: 0.18),
+                  AppTheme.darkSurface,
+                ]
+              : [
+                  AppTheme.primary.withValues(alpha: 0.08),
+                  AppTheme.lightGreen,
+                ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: AppTheme.primary.withValues(alpha: 0.1),
+          color: AppTheme.primary.withValues(alpha: 0.18),
           width: 1,
         ),
       ),
@@ -2071,7 +2381,7 @@ class _DailyTip extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withValues(alpha: 0.12),
+              color: AppTheme.primary.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
@@ -2096,8 +2406,8 @@ class _DailyTip extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text(
                   tip,
-                  style: const TextStyle(
-                    color: AppTheme.textSecondary,
+                  style: TextStyle(
+                    color: AppTheme.textSecondaryOf(context),
                     fontSize: 12,
                     height: 1.5,
                   ),
@@ -2133,7 +2443,7 @@ class _NotificationTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.05),
+          color: color.withValues(alpha: AppTheme.isDark(context) ? 0.1 : 0.05),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -2142,7 +2452,7 @@ class _NotificationTile extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
+                color: color.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: color, size: 20),
@@ -2154,15 +2464,18 @@ class _NotificationTile extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 14),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: AppTheme.textPrimaryOf(context),
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
-                      color: AppTheme.textSecondary,
+                      color: AppTheme.textSecondaryOf(context),
                       height: 1.3,
                     ),
                   ),
@@ -2171,7 +2484,7 @@ class _NotificationTile extends StatelessWidget {
                     time,
                     style: TextStyle(
                       fontSize: 11,
-                      color: color.withValues(alpha: 0.8),
+                      color: color.withValues(alpha: 0.9),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -2285,9 +2598,9 @@ class _MacroRow extends StatelessWidget {
           width: 50,
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
+              color: AppTheme.textSecondaryOf(context),
             ),
           ),
         ),
@@ -2308,10 +2621,10 @@ class _MacroRow extends StatelessWidget {
           child: Text(
             '${grams.toStringAsFixed(0)}g',
             textAlign: TextAlign.right,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
+              color: AppTheme.textPrimaryOf(context),
             ),
           ),
         ),

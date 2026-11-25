@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../data/nutrition_repository.dart';
 import '../models/nutrition.dart';
+import '../services/permission_prompt_service.dart';
 import '../theme/app_theme.dart';
 
 /// Bảng ghi chú và ảnh chụp cho một dòng nhật ký (vd. "ăn ở nhà bạn").
@@ -90,6 +91,13 @@ class _EntryNoteSheetState extends State<EntryNoteSheet> {
   }
 
   Future<void> _pick(ImageSource source) async {
+    final allowed = await PermissionPromptService.ensureExplained(
+      context,
+      source == ImageSource.camera
+          ? AppPermissionKind.camera
+          : AppPermissionKind.photos,
+    );
+    if (!allowed || !mounted) return;
     try {
       final picked = await ImagePicker().pickImage(
         source: source,

@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Khung thẻ trắng bo tròn, dùng chung cho mọi khối nội dung trong ứng dụng.
+/// Khung thẻ bo tròn dùng chung cho mọi khối nội dung trong ứng dụng (tự thích ứng Light/Dark Mode).
 class AppCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry? margin;
-  final Color color;
+  final Color? color;
   final VoidCallback? onTap;
 
   const AppCard({
@@ -15,18 +15,23 @@ class AppCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.margin,
-    this.color = AppTheme.surface,
+    this.color,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
+    final effectiveColor = color ?? AppTheme.surfaceOf(context);
     final content = Container(
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: color,
+        color: effectiveColor,
         borderRadius: BorderRadius.circular(18),
+        border: isDark
+            ? Border.all(color: Colors.white.withValues(alpha: 0.06))
+            : null,
       ),
       child: child,
     );
@@ -44,8 +49,7 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// Một dòng trong danh sách cài đặt: biểu tượng, tiêu đề, mô tả phụ và mũi
-/// tên chỉ báo có thể bấm vào.
+/// Một dòng trong danh sách cài đặt: biểu tượng, tiêu đề, mô tả phụ và mũi tên chỉ báo.
 class SettingsTile extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -73,7 +77,8 @@ class SettingsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final titleColor =
-        isDestructive ? AppTheme.danger : AppTheme.textPrimary;
+        isDestructive ? AppTheme.danger : AppTheme.textPrimaryOf(context);
+    final subtitleColor = AppTheme.textSecondaryOf(context);
     final effectiveIconColor = isDestructive ? AppTheme.danger : iconColor;
 
     return Material(
@@ -89,7 +94,7 @@ class SettingsTile extends StatelessWidget {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: effectiveIconColor.withValues(alpha: 0.12),
+                  color: effectiveIconColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, size: 19, color: effectiveIconColor),
@@ -111,9 +116,9 @@ class SettingsTile extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         subtitle!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.5,
-                          color: AppTheme.textSecondary,
+                          color: subtitleColor,
                         ),
                       ),
                     ],
@@ -123,21 +128,21 @@ class SettingsTile extends StatelessWidget {
               if (trailingText != null)
                 Text(
                   trailingText!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.textSecondary,
+                    color: subtitleColor,
                   ),
                 ),
               if (trailing != null)
                 trailing!
               else if (onTap != null && showChevron)
-                const Padding(
-                  padding: EdgeInsets.only(left: 6),
+                Padding(
+                  padding: const EdgeInsets.only(left: 6),
                   child: Icon(
                     Icons.chevron_right_rounded,
                     size: 20,
-                    color: AppTheme.textSecondary,
+                    color: subtitleColor,
                   ),
                 ),
             ],

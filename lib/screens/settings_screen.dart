@@ -1,5 +1,6 @@
-// ignore_for_file: deprecated_member_use, unused_element, unused_element_parameter, use_build_context_synchronously
+// ignore_for_file: deprecated_member_use
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -9,20 +10,22 @@ import '../data/app_scope.dart';
 import '../data/app_settings_store.dart';
 import '../data/auth_repository.dart';
 import '../data/auth_scope.dart';
-import '../data/db/app_database.dart';
 import '../models/user.dart';
 import '../services/audio_service.dart';
 import '../services/firebase_bootstrap.dart';
 import '../services/notification_service.dart';
+import '../services/permission_prompt_service.dart';
 import '../services/sync_service.dart';
+import '../services/theme_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_card.dart';
 import '../widgets/error_banner.dart';
+import '../widgets/user_avatar.dart';
 import 'health_goal_screen.dart';
 import 'meal_reminder_sheet.dart';
 import 'profile_detail_screen.dart';
 
-/// Màn hình cài đặt tài khoản, đồng bộ SQLite + Firebase, nhắc nhở và bảo mật.
+/// Màn hình cài đặt tài khoản, đồng bộ dữ liệu, quyền truy cập, nhắc nhở và bảo mật.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -47,7 +50,10 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         children: [
-          _ProfileHeader(user: user, onEdit: () => _editDisplayName(context, user)),
+          _ProfileHeader(
+            user: user,
+            onEdit: () => _editDisplayName(context, user),
+          ),
           const SizedBox(height: 22),
           const _SectionLabel('Tài khoản'),
           AppCard(
@@ -57,7 +63,7 @@ class SettingsScreen extends StatelessWidget {
                 SettingsTile(
                   icon: Icons.person_outline_rounded,
                   title: 'Thông tin cá nhân',
-                  subtitle: 'Họ tên, email đăng nhập',
+                  subtitle: '${user.fullName} · Ngày sinh, giới tính',
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const ProfileDetailScreen(),
@@ -68,7 +74,8 @@ class SettingsScreen extends StatelessWidget {
                 SettingsTile(
                   icon: Icons.flag_outlined,
                   title: 'Mục tiêu sức khỏe',
-                  subtitle: '${user.healthGoal} · ${user.dailyCalorieGoal} kcal/ngày',
+                  subtitle:
+                      '${user.healthGoal} · ${user.dailyCalorieGoal} kcal/ngày',
                   iconColor: AppTheme.blue,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -80,10 +87,10 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const _SectionLabel('Đồng bộ & Lưu trữ dữ liệu'),
+          const _SectionLabel('Đồng bộ dữ liệu'),
           _CloudSyncCard(user: user),
           const SizedBox(height: 20),
-          const _SectionLabel('Quyền & Nhắc nhở'),
+          const _SectionLabel('Giao diện & Nhắc nhở'),
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(
@@ -99,6 +106,8 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const Divider(height: 1, indent: 64),
                 _SoundSwitchTile(),
+                const Divider(height: 1, indent: 64),
+                _ThemeModeTile(),
               ],
             ),
           ),
@@ -111,8 +120,9 @@ class SettingsScreen extends StatelessWidget {
                 SettingsTile(
                   icon: Icons.lock_outline_rounded,
                   title: 'Đổi mật khẩu',
-                  subtitle: user.authProvider == 'google'
-                      ? 'Tài khoản đăng nhập qua Google'
+                  subtitle: user.authProvider == 'google' &&
+                          user.passwordHash.isEmpty
+                      ? 'Được quản lý qua tài khoản Google'
                       : 'Cập nhật mật khẩu đăng nhập',
                   iconColor: AppTheme.purple,
                   showChevron: false,
@@ -130,7 +140,7 @@ class SettingsScreen extends StatelessWidget {
                 SettingsTile(
                   icon: Icons.delete_forever_outlined,
                   title: 'Xóa tài khoản',
-                  subtitle: 'Xóa hồ sơ khỏi SQLite và đám mây',
+                  subtitle: 'Xóa vĩnh viễn hồ sơ và dữ liệu cá nhân',
                   isDestructive: true,
                   showChevron: false,
                   onTap: () => _confirmDeleteAccount(context, user),
@@ -150,10 +160,13 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 22),
-          const Center(
+          Center(
             child: Text(
               'HealthFlow phiên bản 1.0.0',
-              style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
+              style: TextStyle(
+                fontSize: 11.5,
+                color: AppTheme.textSecondaryOf(context),
+              ),
             ),
           ),
         ],
@@ -162,261 +175,54 @@ class SettingsScreen extends StatelessWidget {
   }
 
   // ---------------------------------------------------------------------
-  // Hộp thoại chỉnh sửa
+  // Hộp thoại chỉnh sửa (tách StatefulWidget độc lập để quản lý vòng đời
+  // TextEditingController & tránh lỗi `_dependents.isEmpty` khi đóng hộp thoại)
   // ---------------------------------------------------------------------
 
-  /// Chỉnh sửa tên hiển thị (bút chì cạnh avatar).
   Future<void> _editDisplayName(BuildContext context, User user) async {
     final auth = AuthScope.of(context, listen: false);
-    final nameController = TextEditingController(text: user.fullName);
-    final controller = _DialogController();
+    final messenger = ScaffoldMessenger.of(context);
 
-    await showDialog<void>(
+    final updated = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            void submit() async {
-              controller.clear();
-              if (nameController.text.trim().isEmpty) {
-                setDialogState(
-                  () => controller.message = 'Họ và tên hiển thị không được để trống.',
-                );
-                return;
-              }
-              try {
-                await auth.updateProfile(
-                  fullName: nameController.text,
-                );
-                if (dialogContext.mounted) {
-                  Navigator.of(dialogContext).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Đã cập nhật tên hiển thị.')),
-                  );
-                }
-              } on AuthException catch (e) {
-                setDialogState(() => controller.message = e.message);
-              } catch (_) {
-                setDialogState(() => controller.message = 'Có lỗi xảy ra, vui lòng thử lại.');
-              }
-            }
-
-            return AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              title: const Text('Đổi tên hiển thị'),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TextField(
-                      controller: nameController,
-                      onChanged: (_) => setDialogState(controller.clear),
-                      decoration: const InputDecoration(
-                        labelText: 'Tên hiển thị',
-                        prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
-                      ),
-                    ),
-                    if (controller.message != null) ...[
-                      const SizedBox(height: 12),
-                      ErrorBanner(message: controller.message!),
-                    ],
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Hủy'),
-                ),
-                ElevatedButton(onPressed: submit, child: const Text('Lưu')),
-              ],
-            );
-          },
-        );
-      },
+      builder: (_) => _EditDisplayNameDialog(
+        auth: auth,
+        initialDisplayName: user.effectiveDisplayName,
+      ),
     );
 
-    nameController.dispose();
+    if (updated == true) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Đã cập nhật tên hiển thị.')),
+      );
+    }
   }
 
-  /// Đổi mật khẩu: phải nhập đúng mật khẩu hiện tại.
   Future<void> _changePassword(BuildContext context, User user) async {
     final auth = AuthScope.of(context, listen: false);
-    final currentController = TextEditingController();
-    final newController = TextEditingController();
-    final confirmController = TextEditingController();
-    final controller = _DialogController();
-    var isSubmitting = false;
+    final messenger = ScaffoldMessenger.of(context);
 
-    await showDialog<void>(
+    final changed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            Future<void> submit() async {
-              controller.clear();
-              setDialogState(() => isSubmitting = true);
-              try {
-                await auth.changePassword(
-                  currentPassword: currentController.text,
-                  newPassword: newController.text,
-                  confirmPassword: confirmController.text,
-                );
-                if (!dialogContext.mounted) return;
-                Navigator.of(dialogContext).pop();
-                _showMessage(context, 'Đã đổi mật khẩu thành công.');
-              } on AuthException catch (error) {
-                setDialogState(() {
-                  controller.message = error.message;
-                  isSubmitting = false;
-                });
-              } catch (_) {
-                setDialogState(() {
-                  controller.message = 'Có lỗi xảy ra, vui lòng thử lại.';
-                  isSubmitting = false;
-                });
-              }
-            }
-
-            return AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              title: const Text('Đổi mật khẩu'),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _PasswordField(
-                      controller: currentController,
-                      label: 'Mật khẩu hiện tại',
-                    ),
-                    const SizedBox(height: 14),
-                    _PasswordField(
-                      controller: newController,
-                      label: 'Mật khẩu mới',
-                    ),
-                    const SizedBox(height: 14),
-                    _PasswordField(
-                      controller: confirmController,
-                      label: 'Nhập lại mật khẩu mới',
-                    ),
-                    if (controller.message != null) ...[
-                      const SizedBox(height: 12),
-                      ErrorBanner(message: controller.message!),
-                    ],
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: isSubmitting
-                      ? null
-                      : () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Hủy'),
-                ),
-                ElevatedButton(
-                  onPressed: isSubmitting ? null : submit,
-                  child: isSubmitting
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2.2),
-                        )
-                      : const Text('Đổi mật khẩu'),
-                ),
-              ],
-            );
-          },
-        );
-      },
+      builder: (_) => _ChangePasswordDialog(auth: auth),
     );
 
-    currentController.dispose();
-    newController.dispose();
-    confirmController.dispose();
+    if (changed == true) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Đã đổi mật khẩu thành công.')),
+      );
+    }
   }
 
   Future<void> _confirmDeleteAccount(BuildContext context, User user) async {
     final auth = AuthScope.of(context, listen: false);
-    final passCtrl = TextEditingController();
-    final needsPassword = user.passwordHash.isNotEmpty;
-    String? errorMsg;
-    var isDeleting = false;
-
     await showDialog<void>(
       context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              title: const Text('Xóa tài khoản'),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Thao tác này sẽ xóa tài khoản khỏi thiết bị (SQLite) và Firebase (nếu đang kết nối). Không thể hoàn tác.',
-                    style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-                  ),
-                  if (needsPassword) ...[
-                    const SizedBox(height: 12),
-                    _PasswordField(
-                      controller: passCtrl,
-                      label: 'Nhập mật khẩu để xác nhận',
-                    ),
-                  ],
-                  if (errorMsg != null) ...[
-                    const SizedBox(height: 10),
-                    ErrorBanner(message: errorMsg!),
-                  ],
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: isDeleting ? null : () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Hủy'),
-                ),
-                TextButton(
-                  onPressed: isDeleting
-                      ? null
-                      : () async {
-                          setDialogState(() {
-                            isDeleting = true;
-                            errorMsg = null;
-                          });
-                          try {
-                            await auth.deleteCurrentAccount(
-                              confirmPassword: needsPassword ? passCtrl.text : null,
-                            );
-                            if (dialogContext.mounted) {
-                              Navigator.of(dialogContext).pop();
-                            }
-                          } on AuthException catch (e) {
-                            setDialogState(() {
-                              errorMsg = e.message;
-                              isDeleting = false;
-                            });
-                          }
-                        },
-                  child: const Text(
-                    'Xóa vĩnh viễn',
-                    style: TextStyle(color: AppTheme.danger),
-                  ),
-                ),
-              ],
-            );
-          },
-        );
-      },
+      builder: (_) => _DeleteAccountDialog(
+        auth: auth,
+        needsPassword: user.passwordHash.isNotEmpty,
+      ),
     );
-
-    passCtrl.dispose();
   }
 
   Future<void> _showHelp(BuildContext context) async {
@@ -424,7 +230,6 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: const Text('Trợ giúp & hỗ trợ'),
           content: const Column(
             mainAxisSize: MainAxisSize.min,
@@ -432,7 +237,7 @@ class SettingsScreen extends StatelessWidget {
             children: [
               _HelpRow(
                 icon: Icons.mail_outline_rounded,
-                title: 'Email',
+                title: 'Email hỗ trợ',
                 value: 'yuluwusu@gmail.com',
               ),
               SizedBox(height: 14),
@@ -467,11 +272,13 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: const Text('Đăng xuất'),
-          content: const Text(
+          content: Text(
             'Bạn có chắc muốn đăng xuất khỏi HealthFlow?',
-            style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+            style: TextStyle(
+              fontSize: 14,
+              color: AppTheme.textSecondaryOf(dialogContext),
+            ),
           ),
           actions: [
             TextButton(
@@ -493,15 +300,341 @@ class SettingsScreen extends StatelessWidget {
     if (confirmed != true) return;
     await auth.logout();
   }
+}
 
-  void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+class _EditDisplayNameDialog extends StatefulWidget {
+  const _EditDisplayNameDialog({
+    required this.auth,
+    required this.initialDisplayName,
+  });
+
+  final AuthRepository auth;
+  final String initialDisplayName;
+
+  @override
+  State<_EditDisplayNameDialog> createState() => _EditDisplayNameDialogState();
+}
+
+class _EditDisplayNameDialogState extends State<_EditDisplayNameDialog> {
+  late final TextEditingController _nameController =
+      TextEditingController(text: widget.initialDisplayName);
+  bool _isSaving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_isSaving) return;
+    final value = _nameController.text.trim();
+    if (value.isEmpty) {
+      setState(() => _error = 'Tên hiển thị không được để trống.');
+      return;
+    }
+
+    setState(() {
+      _isSaving = true;
+      _error = null;
+    });
+
+    try {
+      await widget.auth.updateProfile(displayName: value);
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _isSaving = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Có lỗi xảy ra, vui lòng thử lại.';
+        _isSaving = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Đổi tên hiển thị'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Tên hiển thị dùng để chào hỏi ở Trang chủ và không làm thay đổi Họ tên đầy đủ của bạn.',
+              style: TextStyle(
+                fontSize: 12.5,
+                color: AppTheme.textSecondaryOf(context),
+              ),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _nameController,
+              autofocus: true,
+              enabled: !_isSaving,
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
+              onSubmitted: (_) => _submit(),
+              decoration: const InputDecoration(
+                labelText: 'Tên hiển thị',
+                prefixIcon:
+                    Icon(Icons.face_retouching_natural_rounded, size: 20),
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              ErrorBanner(message: _error!),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isSaving ? null : () => Navigator.of(context).pop(false),
+          child: const Text('Hủy'),
+        ),
+        ElevatedButton(
+          onPressed: _isSaving ? null : _submit,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.primary,
+            foregroundColor: Colors.white,
+          ),
+          child: _isSaving
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Text('Lưu'),
+        ),
+      ],
     );
   }
 }
 
-/// Thẻ quản lý đồng bộ SQLite cục bộ và Cloud Firestore.
+class _ChangePasswordDialog extends StatefulWidget {
+  const _ChangePasswordDialog({required this.auth});
+
+  final AuthRepository auth;
+
+  @override
+  State<_ChangePasswordDialog> createState() => _ChangePasswordDialogState();
+}
+
+class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
+  final _currentController = TextEditingController();
+  final _newController = TextEditingController();
+  final _confirmController = TextEditingController();
+  bool _isSubmitting = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _currentController.dispose();
+    _newController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_isSubmitting) return;
+    setState(() {
+      _isSubmitting = true;
+      _error = null;
+    });
+    try {
+      await widget.auth.changePassword(
+        currentPassword: _currentController.text,
+        newPassword: _newController.text,
+        confirmPassword: _confirmController.text,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _isSubmitting = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Có lỗi xảy ra, vui lòng thử lại.';
+        _isSubmitting = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Đổi mật khẩu'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _PasswordField(
+              controller: _currentController,
+              label: 'Mật khẩu hiện tại',
+            ),
+            const SizedBox(height: 14),
+            _PasswordField(
+              controller: _newController,
+              label: 'Mật khẩu mới',
+            ),
+            const SizedBox(height: 14),
+            _PasswordField(
+              controller: _confirmController,
+              label: 'Nhập lại mật khẩu mới',
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              ErrorBanner(message: _error!),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed:
+              _isSubmitting ? null : () => Navigator.of(context).pop(false),
+          child: const Text('Hủy'),
+        ),
+        ElevatedButton(
+          onPressed: _isSubmitting ? null : _submit,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.primary,
+            foregroundColor: Colors.white,
+          ),
+          child: _isSubmitting
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Text('Đổi mật khẩu'),
+        ),
+      ],
+    );
+  }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog({
+    required this.auth,
+    required this.needsPassword,
+  });
+
+  final AuthRepository auth;
+  final bool needsPassword;
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _passCtrl = TextEditingController();
+  bool _isDeleting = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _passCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_isDeleting) return;
+    setState(() {
+      _isDeleting = true;
+      _error = null;
+    });
+    try {
+      await widget.auth.deleteCurrentAccount(
+        confirmPassword: widget.needsPassword ? _passCtrl.text : null,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _isDeleting = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Không thể xóa tài khoản lúc này.';
+        _isDeleting = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Xóa tài khoản'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Tài khoản và toàn bộ dữ liệu sức khỏe, bữa ăn sẽ bị xóa vĩnh viễn và không thể khôi phục.',
+            style: TextStyle(
+              fontSize: 13,
+              color: AppTheme.textSecondaryOf(context),
+            ),
+          ),
+          if (widget.needsPassword) ...[
+            const SizedBox(height: 12),
+            _PasswordField(
+              controller: _passCtrl,
+              label: 'Nhập mật khẩu để xác nhận',
+            ),
+          ],
+          if (_error != null) ...[
+            const SizedBox(height: 10),
+            ErrorBanner(message: _error!),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isDeleting ? null : () => Navigator.of(context).pop(),
+          child: const Text('Hủy'),
+        ),
+        TextButton(
+          onPressed: _isDeleting ? null : _submit,
+          child: const Text(
+            'Xóa vĩnh viễn',
+            style: TextStyle(
+              color: AppTheme.danger,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Thẻ quản lý đồng bộ & sao lưu dữ liệu thân thiện với người dùng.
 class _CloudSyncCard extends StatefulWidget {
   const _CloudSyncCard({required this.user});
 
@@ -536,6 +669,8 @@ class _CloudSyncCardState extends State<_CloudSyncCard> {
   Future<void> _backup() async {
     final auth = AuthScope.of(context, listen: false);
     final app = AppScope.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    await app.nutrition.syncPending(widget.user.id);
     final result = await SyncService.instance.syncAllForUser(
       widget.user,
       accountStore: auth.accountStore,
@@ -545,13 +680,12 @@ class _CloudSyncCardState extends State<_CloudSyncCard> {
     );
     await _loadLastLog();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(result.message)),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(result.message)));
   }
 
   Future<void> _restore() async {
     final app = AppScope.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     final result = await SyncService.instance.restoreForUser(
       widget.user,
       health: app.health,
@@ -560,9 +694,7 @@ class _CloudSyncCardState extends State<_CloudSyncCard> {
     );
     await _loadLastLog();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(result.message)),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(result.message)));
   }
 
   Future<void> _showSyncHistory() async {
@@ -574,6 +706,8 @@ class _CloudSyncCardState extends State<_CloudSyncCard> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetContext) {
+        final textPrimary = AppTheme.textPrimaryOf(sheetContext);
+        final textSecondary = AppTheme.textSecondaryOf(sheetContext);
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
@@ -581,18 +715,22 @@ class _CloudSyncCardState extends State<_CloudSyncCard> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Nhật ký đồng bộ (SQLite sync_logs)',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                Text(
+                  'Lịch sử sao lưu dữ liệu',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: textPrimary,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 if (logs.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 20),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 20),
                     child: Center(
                       child: Text(
                         'Chưa có lần đồng bộ nào.',
-                        style: TextStyle(color: AppTheme.textSecondary),
+                        style: TextStyle(color: textSecondary),
                       ),
                     ),
                   )
@@ -609,21 +747,27 @@ class _CloudSyncCardState extends State<_CloudSyncCard> {
                           leading: Icon(
                             log.isCloud
                                 ? Icons.cloud_done_rounded
-                                : Icons.storage_rounded,
+                                : Icons.check_circle_outline_rounded,
                             color: log.status == 'error'
                                 ? AppTheme.danger
-                                : (log.isCloud ? AppTheme.primary : AppTheme.blue),
+                                : (log.isCloud
+                                    ? AppTheme.primary
+                                    : AppTheme.blue),
                           ),
                           title: Text(
-                            '${log.action == 'backup' ? 'Sao lưu' : 'Khôi phục'} · ${log.itemCount} mục',
-                            style: const TextStyle(
+                            '${log.action == 'backup' ? 'Đã sao lưu' : 'Khôi phục dữ liệu'} · ${log.itemCount} mục',
+                            style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,
+                              color: textPrimary,
                             ),
                           ),
                           subtitle: Text(
                             '${log.message}\n${_formatTime(log.createdAt)}',
-                            style: const TextStyle(fontSize: 11.5),
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: textSecondary,
+                            ),
                           ),
                         );
                       },
@@ -643,16 +787,16 @@ class _CloudSyncCardState extends State<_CloudSyncCard> {
       listenable: SyncService.instance,
       builder: (context, _) {
         final sync = SyncService.instance;
-        final isDbOpen = AppDatabase.instance.isOpen;
-        final isCloudReady = FirebaseBootstrap.isAvailable;
-        final isCloudUser = isCloudReady && FirebaseBootstrap.auth?.currentUser != null;
+        final isCloudUser = FirebaseBootstrap.isAvailable &&
+            FirebaseBootstrap.auth?.currentUser != null;
 
         final lastTime = sync.lastSyncedAt ?? _lastLog?.createdAt;
         final statusText = isCloudUser
-            ? 'Đã kết nối Cloud Firestore'
-            : (isCloudReady
-                ? 'Firebase sẵn sàng (đăng nhập Cloud để đồng bộ)'
-                : 'SQLite cục bộ · Chờ cấu hình Firebase');
+            ? 'Đồng bộ đám mây đang hoạt động'
+            : 'Dữ liệu đang được lưu trên thiết bị';
+        final subtitleText = lastTime != null
+            ? 'Cập nhật gần nhất: ${_formatTime(lastTime)}'
+            : 'Tự động lưu an toàn các bữa ăn và chỉ số của bạn';
 
         return AppCard(
           padding: const EdgeInsets.symmetric(vertical: 6),
@@ -666,13 +810,23 @@ class _CloudSyncCardState extends State<_CloudSyncCard> {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: isCloudUser ? AppTheme.lightGreen : AppTheme.lightBlue,
+                        color: isCloudUser
+                            ? AppTheme.tintOf(
+                                context,
+                                AppTheme.lightGreen,
+                                AppTheme.primary,
+                              )
+                            : AppTheme.tintOf(
+                                context,
+                                AppTheme.lightBlue,
+                                AppTheme.blue,
+                              ),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
                         isCloudUser
                             ? Icons.cloud_done_rounded
-                            : Icons.storage_rounded,
+                            : Icons.verified_outlined,
                         color: isCloudUser ? AppTheme.primary : AppTheme.blue,
                       ),
                     ),
@@ -683,19 +837,18 @@ class _CloudSyncCardState extends State<_CloudSyncCard> {
                         children: [
                           Text(
                             statusText,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,
-                              color: AppTheme.textPrimary,
+                              color: AppTheme.textPrimaryOf(context),
                             ),
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            'SQLite: ${isDbOpen ? 'healthflow.db' : 'RAM'}'
-                            '${lastTime != null ? ' · Gần nhất: ${_formatTime(lastTime)}' : ''}',
-                            style: const TextStyle(
+                            subtitleText,
+                            style: TextStyle(
                               fontSize: 11.5,
-                              color: AppTheme.textSecondary,
+                              color: AppTheme.textSecondaryOf(context),
                             ),
                           ),
                         ],
@@ -706,9 +859,9 @@ class _CloudSyncCardState extends State<_CloudSyncCard> {
               ),
               const Divider(height: 1, indent: 64),
               SettingsTile(
-                icon: Icons.cloud_upload_outlined,
-                title: 'Sao lưu dữ liệu ngay',
-                subtitle: 'Lưu SQLite và đồng bộ lên Cloud Firestore',
+                icon: Icons.sync_rounded,
+                title: 'Đồng bộ dữ liệu ngay',
+                subtitle: 'Sao lưu hồ sơ, nhật ký bữa ăn và chỉ số sức khỏe',
                 iconColor: AppTheme.primary,
                 showChevron: false,
                 trailing: sync.isSyncing
@@ -723,8 +876,8 @@ class _CloudSyncCardState extends State<_CloudSyncCard> {
               const Divider(height: 1, indent: 64),
               SettingsTile(
                 icon: Icons.cloud_download_outlined,
-                title: 'Khôi phục từ đám mây',
-                subtitle: 'Kéo hồ sơ & nhật ký từ Firebase về máy',
+                title: 'Khôi phục dữ liệu',
+                subtitle: 'Tải lại dữ liệu đã sao lưu từ tài khoản của bạn',
                 iconColor: AppTheme.blue,
                 showChevron: false,
                 onTap: sync.isSyncing ? null : _restore,
@@ -732,10 +885,10 @@ class _CloudSyncCardState extends State<_CloudSyncCard> {
               const Divider(height: 1, indent: 64),
               SettingsTile(
                 icon: Icons.history_rounded,
-                title: 'Lịch sử đồng bộ (SQLite)',
+                title: 'Lịch sử sao lưu',
                 subtitle: _lastLog != null
                     ? _lastLog!.message
-                    : 'Xem log các lần sao lưu / khôi phục',
+                    : 'Xem các lần đồng bộ dữ liệu gần đây',
                 iconColor: AppTheme.purple,
                 onTap: _showSyncHistory,
               ),
@@ -747,7 +900,7 @@ class _CloudSyncCardState extends State<_CloudSyncCard> {
   }
 }
 
-/// Thẻ thông tin người dùng ở đầu màn hình cài đặt, có hỗ trợ avatar và huy hiệu nguồn đăng nhập.
+/// Thẻ thông tin người dùng ở đầu màn hình cài đặt.
 class _ProfileHeader extends StatelessWidget {
   final User user;
   final VoidCallback onEdit;
@@ -759,14 +912,19 @@ class _ProfileHeader extends StatelessWidget {
       case 'google':
         return 'Google';
       case 'firebase':
-        return 'Firebase Cloud';
+        return 'Đã liên kết mây';
       default:
-        return 'SQLite Local';
+        return 'Tài khoản HealthFlow';
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+    final showDistinctFullName =
+        user.fullName.trim() != user.effectiveDisplayName;
+
     return AppCard(
       padding: const EdgeInsets.all(16),
       child: Row(
@@ -777,18 +935,13 @@ class _ProfileHeader extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 32,
-                  backgroundColor: AppTheme.lightGreen,
-                  backgroundImage: user.avatarPath != null && user.avatarPath!.isNotEmpty
-                      ? ResizeImage(FileImage(File(user.avatarPath!)), width: 150)
-                          as ImageProvider
-                      : ResizeImage(
-                          AssetImage(
-                            user.gender == 'female'
-                                ? 'assets/images/auth/female.jpg'
-                                : 'assets/images/auth/male.jpg',
-                          ),
-                          width: 150,
-                        ),
+                  backgroundColor: AppTheme.tintOf(
+                    context,
+                    AppTheme.lightGreen,
+                    AppTheme.primary,
+                  ),
+                  backgroundImage:
+                      resolveUserAvatarImage(user, resizeWidth: 150),
                 ),
                 Positioned(
                   right: 0,
@@ -799,7 +952,10 @@ class _ProfileHeader extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppTheme.primary,
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
+                      border: Border.all(
+                        color: AppTheme.surfaceOf(context),
+                        width: 2,
+                      ),
                     ),
                     child: const Icon(
                       Icons.camera_alt_rounded,
@@ -817,19 +973,29 @@ class _ProfileHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  user.fullName,
-                  style: const TextStyle(
+                  user.effectiveDisplayName,
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
+                    color: textPrimary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                if (showDistinctFullName) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    'Họ tên: ${user.fullName}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: textSecondary,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 3),
                 Text(
                   user.email,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
-                    color: AppTheme.textSecondary,
+                    color: textSecondary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -843,7 +1009,11 @@ class _ProfileHeader extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.lightGreen,
+                        color: AppTheme.tintOf(
+                          context,
+                          AppTheme.lightGreen,
+                          AppTheme.primary,
+                        ),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -861,7 +1031,11 @@ class _ProfileHeader extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.lightBlue,
+                        color: AppTheme.tintOf(
+                          context,
+                          AppTheme.lightBlue,
+                          AppTheme.blue,
+                        ),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -881,14 +1055,13 @@ class _ProfileHeader extends StatelessWidget {
           IconButton(
             onPressed: onEdit,
             icon: const Icon(Icons.edit_outlined, size: 20),
-            tooltip: 'Chỉnh sửa thông tin',
+            tooltip: 'Đổi tên hiển thị',
           ),
         ],
       ),
     );
   }
 
-  /// Hiện hộp thoại chọn ảnh đại diện.
   void _changeAvatar(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
@@ -902,21 +1075,28 @@ class _ProfileHeader extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 12),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: Text(
                     'Đổi ảnh đại diện',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
+                      color: AppTheme.textPrimaryOf(sheetContext),
                     ),
                   ),
                 ),
                 ListTile(
-                  leading: const CircleAvatar(
-                    backgroundColor: AppTheme.lightBlue,
-                    child: Icon(Icons.photo_library_rounded, color: AppTheme.blue),
+                  leading: CircleAvatar(
+                    backgroundColor: AppTheme.tintOf(
+                      sheetContext,
+                      AppTheme.lightBlue,
+                      AppTheme.blue,
+                    ),
+                    child: const Icon(
+                      Icons.photo_library_rounded,
+                      color: AppTheme.blue,
+                    ),
                   ),
                   title: const Text('Chọn từ thư viện ảnh'),
                   onTap: () {
@@ -925,9 +1105,16 @@ class _ProfileHeader extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  leading: const CircleAvatar(
-                    backgroundColor: AppTheme.lightGreen,
-                    child: Icon(Icons.camera_alt_rounded, color: AppTheme.primary),
+                  leading: CircleAvatar(
+                    backgroundColor: AppTheme.tintOf(
+                      sheetContext,
+                      AppTheme.lightGreen,
+                      AppTheme.primary,
+                    ),
+                    child: const Icon(
+                      Icons.camera_alt_rounded,
+                      color: AppTheme.primary,
+                    ),
                   ),
                   title: const Text('Chụp ảnh mới'),
                   onTap: () {
@@ -935,11 +1122,18 @@ class _ProfileHeader extends StatelessWidget {
                     _pickAvatarFromCamera(context);
                   },
                 ),
-                if (user.avatarPath != null)
+                if (user.avatarPath != null || user.avatarBase64 != null)
                   ListTile(
-                    leading: const CircleAvatar(
-                      backgroundColor: AppTheme.lightPink,
-                      child: Icon(Icons.delete_outline_rounded, color: AppTheme.danger),
+                    leading: CircleAvatar(
+                      backgroundColor: AppTheme.tintOf(
+                        sheetContext,
+                        AppTheme.lightPink,
+                        AppTheme.danger,
+                      ),
+                      child: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: AppTheme.danger,
+                      ),
                     ),
                     title: const Text('Xóa ảnh đại diện'),
                     onTap: () {
@@ -955,47 +1149,87 @@ class _ProfileHeader extends StatelessWidget {
     );
   }
 
+  Future<String?> _encodeAvatarBase64(String filePath) async {
+    try {
+      final bytes = await File(filePath).readAsBytes();
+      if (bytes.length > 220 * 1024) return null;
+      return base64Encode(bytes);
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> _pickAvatarFromGallery(BuildContext context) async {
+    final allowed = await PermissionPromptService.ensureExplained(
+      context,
+      AppPermissionKind.photos,
+    );
+    if (!allowed || !context.mounted) return;
+
+    final auth = AuthScope.of(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
     try {
       final picker = ImagePicker();
-      final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+      final pickedFile = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 256,
+        maxHeight: 256,
+        imageQuality: 70,
+      );
       if (pickedFile != null) {
-        if (!context.mounted) return;
-        final auth = AuthScope.of(context, listen: false);
-        await auth.updateProfile(avatarPath: pickedFile.path);
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
+        final b64 = await _encodeAvatarBase64(pickedFile.path);
+        await auth.updateProfile(
+          avatarPath: pickedFile.path,
+          avatarBase64: b64,
+        );
+        messenger.showSnackBar(
           const SnackBar(content: Text('Đã cập nhật ảnh đại diện.')),
         );
       }
-    } catch (e) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+    } catch (_) {
+      messenger.showSnackBar(
         const SnackBar(
-          content: Text('Không thể truy cập thư viện ảnh. Vui lòng kiểm tra quyền trong cài đặt thiết bị.'),
+          content: Text(
+            'Không thể truy cập thư viện ảnh. Vui lòng kiểm tra quyền trong cài đặt thiết bị.',
+          ),
         ),
       );
     }
   }
 
   Future<void> _pickAvatarFromCamera(BuildContext context) async {
+    final allowed = await PermissionPromptService.ensureExplained(
+      context,
+      AppPermissionKind.camera,
+    );
+    if (!allowed || !context.mounted) return;
+
+    final auth = AuthScope.of(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
     try {
       final picker = ImagePicker();
-      final pickedFile = await picker.pickImage(source: ImageSource.camera);
+      final pickedFile = await picker.pickImage(
+        source: ImageSource.camera,
+        maxWidth: 256,
+        maxHeight: 256,
+        imageQuality: 70,
+      );
       if (pickedFile != null) {
-        if (!context.mounted) return;
-        final auth = AuthScope.of(context, listen: false);
-        await auth.updateProfile(avatarPath: pickedFile.path);
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
+        final b64 = await _encodeAvatarBase64(pickedFile.path);
+        await auth.updateProfile(
+          avatarPath: pickedFile.path,
+          avatarBase64: b64,
+        );
+        messenger.showSnackBar(
           const SnackBar(content: Text('Đã cập nhật ảnh đại diện.')),
         );
       }
-    } catch (e) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+    } catch (_) {
+      messenger.showSnackBar(
         const SnackBar(
-          content: Text('Không thể truy cập camera. Vui lòng kiểm tra quyền trong cài đặt thiết bị.'),
+          content: Text(
+            'Không thể mở máy ảnh. Vui lòng kiểm tra quyền trong cài đặt thiết bị.',
+          ),
         ),
       );
     }
@@ -1003,16 +1237,89 @@ class _ProfileHeader extends StatelessWidget {
 
   void _removeAvatar(BuildContext context) {
     final auth = AuthScope.of(context, listen: false);
-    auth.updateProfile(avatarPath: '').then((_) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    auth.updateProfile(avatarPath: '', avatarBase64: '').then((_) {
+      messenger.showSnackBar(
         const SnackBar(content: Text('Đã xóa ảnh đại diện.')),
       );
     });
   }
 }
 
-/// Switch tile cho âm thanh.
+class _ThemeModeTile extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: ThemeService.instance,
+      builder: (context, _) {
+        final theme = ThemeService.instance;
+        return SettingsTile(
+          icon: Icons.dark_mode_outlined,
+          title: 'Chế độ giao diện',
+          subtitle: theme.label,
+          iconColor: AppTheme.purple,
+          onTap: () => _pickTheme(context),
+        );
+      },
+    );
+  }
+
+  Future<void> _pickTheme(BuildContext context) async {
+    final current = ThemeService.instance.mode;
+    final picked = await showModalBottomSheet<ThemeMode>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                child: Text(
+                  'Chọn chế độ giao diện',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textPrimaryOf(sheetContext),
+                  ),
+                ),
+              ),
+              for (final entry in const [
+                (ThemeMode.light, 'Giao diện Sáng', Icons.light_mode_rounded),
+                (
+                  ThemeMode.dark,
+                  'Giao diện Tối (Dark Mode)',
+                  Icons.dark_mode_rounded,
+                ),
+                (
+                  ThemeMode.system,
+                  'Theo cài đặt hệ thống',
+                  Icons.brightness_auto_rounded,
+                ),
+              ])
+                RadioListTile<ThemeMode>(
+                  value: entry.$1,
+                  groupValue: current,
+                  activeColor: AppTheme.primary,
+                  secondary: Icon(entry.$3),
+                  title: Text(entry.$2),
+                  onChanged: (v) => Navigator.of(sheetContext).pop(v),
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+    if (picked != null) {
+      await ThemeService.instance.setMode(picked);
+    }
+  }
+}
+
 class _SoundSwitchTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -1023,7 +1330,9 @@ class _SoundSwitchTile extends StatelessWidget {
         return SettingsTile(
           icon: Icons.volume_up_outlined,
           title: 'Âm thanh ứng dụng',
-          subtitle: isEnabled ? 'Đã bật hiệu ứng âm thanh' : 'Đã tắt hiệu ứng âm thanh',
+          subtitle: isEnabled
+              ? 'Đã bật hiệu ứng âm thanh'
+              : 'Đã tắt hiệu ứng âm thanh',
           iconColor: AppTheme.blue,
           showChevron: false,
           trailing: Switch(
@@ -1045,10 +1354,10 @@ class _SoundSwitchTile extends StatelessWidget {
   }
 }
 
-/// Switch tile cho thông báo, lưu bền vững vào SQLite `app_settings`.
 class _NotificationSwitchTile extends StatefulWidget {
   @override
-  State<_NotificationSwitchTile> createState() => _NotificationSwitchTileState();
+  State<_NotificationSwitchTile> createState() =>
+      _NotificationSwitchTileState();
 }
 
 class _NotificationSwitchTileState extends State<_NotificationSwitchTile> {
@@ -1074,7 +1383,8 @@ class _NotificationSwitchTileState extends State<_NotificationSwitchTile> {
     return SettingsTile(
       icon: Icons.notifications_active_outlined,
       title: 'Cho phép thông báo',
-      subtitle: _value ? 'Đã bật thông báo' : 'Nhắc nhở lịch tập và uống nước',
+      subtitle:
+          _value ? 'Đã bật thông báo' : 'Nhắc nhở lịch tập và uống nước',
       iconColor: AppTheme.orange,
       showChevron: false,
       trailing: _isRequesting
@@ -1086,7 +1396,7 @@ class _NotificationSwitchTileState extends State<_NotificationSwitchTile> {
           : Switch(
               value: _value,
               activeColor: AppTheme.primary,
-              onChanged: (val) => _toggleNotification(val),
+              onChanged: _toggleNotification,
             ),
       onTap: () => _toggleNotification(!_value),
     );
@@ -1096,6 +1406,13 @@ class _NotificationSwitchTileState extends State<_NotificationSwitchTile> {
     if (_isRequesting) return;
 
     if (enable) {
+      final allowed = await PermissionPromptService.ensureExplained(
+        context,
+        AppPermissionKind.notifications,
+      );
+      if (!allowed || !mounted) return;
+
+      final messenger = ScaffoldMessenger.of(context);
       setState(() => _isRequesting = true);
 
       final service = NotificationService();
@@ -1121,29 +1438,30 @@ class _NotificationSwitchTileState extends State<_NotificationSwitchTile> {
             _value = false;
             _isRequesting = false;
           });
-          ScaffoldMessenger.of(context).showSnackBar(
+          messenger.showSnackBar(
             const SnackBar(
-              content: Text('Vui lòng cấp quyền thông báo trong cài đặt hệ thống để tiếp tục.'),
+              content: Text(
+                'Vui lòng cấp quyền thông báo trong cài đặt hệ thống để tiếp tục.',
+              ),
             ),
           );
         }
       }
     } else {
+      final messenger = ScaffoldMessenger.of(context);
       await AppSettingsStore.instance
           .setBool(AppSettingsStore.keyNotificationsEnabled, false);
+      if (!mounted) return;
       setState(() => _value = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đã tắt thông báo. Bạn có thể bật lại bất cứ lúc nào.'),
-          ),
-        );
-      }
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Đã tắt thông báo. Bạn có thể bật lại bất cứ lúc nào.'),
+        ),
+      );
     }
   }
 }
 
-/// Nhãn nhóm mục trong màn hình cài đặt.
 class _SectionLabel extends StatelessWidget {
   final String text;
 
@@ -1155,17 +1473,16 @@ class _SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(left: 4, bottom: 10),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.bold,
-          color: AppTheme.textSecondary,
+          color: AppTheme.textSecondaryOf(context),
         ),
       ),
     );
   }
 }
 
-/// Ô nhập mật khẩu có nút hiện/ẩn.
 class _PasswordField extends StatefulWidget {
   final TextEditingController controller;
   final String label;
@@ -1190,7 +1507,9 @@ class _PasswordFieldState extends State<_PasswordField> {
         suffixIcon: IconButton(
           onPressed: () => setState(() => _obscure = !_obscure),
           icon: Icon(
-            _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+            _obscure
+                ? Icons.visibility_off_outlined
+                : Icons.visibility_outlined,
             size: 20,
           ),
         ),
@@ -1199,7 +1518,6 @@ class _PasswordFieldState extends State<_PasswordField> {
   }
 }
 
-/// Một dòng thông tin liên hệ trong hộp thoại trợ giúp.
 class _HelpRow extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -1223,18 +1541,18 @@ class _HelpRow extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.textSecondaryOf(context),
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
             ],
@@ -1243,11 +1561,4 @@ class _HelpRow extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Giữ thông báo lỗi của hộp thoại.
-class _DialogController {
-  String? message;
-
-  void clear() => message = null;
 }

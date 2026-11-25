@@ -38,12 +38,18 @@ class HealthRepository extends ChangeNotifier {
   ///
   /// Nếu người dùng chưa có chỉ số nào (tài khoản mẫu hoặc tài khoản vừa
   /// tạo), bộ số liệu khởi tạo được thêm vào để giao diện có dữ liệu hiển thị.
-  Future<void> load(String userId, {double? heightCm}) async {
+  Future<void> load(
+    String userId, {
+    double? heightCm,
+    bool seedIfEmpty = true,
+  }) async {
     _isLoading = true;
     notifyListeners();
 
     try {
-      await _store.seedIfEmpty(userId);
+      if (seedIfEmpty) {
+        await _store.seedIfEmpty(userId);
+      }
 
       if (heightCm != null && heightCm > 0) {
         final stored = await _store.byUser(userId);

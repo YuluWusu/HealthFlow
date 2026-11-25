@@ -26,6 +26,8 @@ import 'services/audio_service.dart';
 import 'services/firebase_bootstrap.dart';
 import 'services/meal_reminder_service.dart';
 import 'services/open_food_facts_service.dart';
+import 'services/step_counter_service.dart';
+import 'services/theme_service.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -50,6 +52,7 @@ Future<void> main() async {
   }
 
   await AudioService().init();
+  await ThemeService.instance.init();
   final prefs = await SharedPreferences.getInstance();
   // Đặt lại lịch nhắc ăn/uống theo múi giờ hiện tại; lỗi ở đây không được làm
   // app không mở được.
@@ -141,12 +144,14 @@ class _HealthFlowAppState extends State<HealthFlowApp>
     final user = _auth.currentUser;
     if (user == null) return;
     unawaited(_data.health.retrySync(user.id, heightCm: user.heightCm));
+    unawaited(_data.nutrition.syncPending(user.id));
   }
 
   void _onAuthChanged() {
     final loggedIn = _auth.isLoggedIn;
     if (_wasLoggedIn && !loggedIn) {
       _data.clearAll();
+      StepCounterService.instance.clear();
     }
     _wasLoggedIn = loggedIn;
   }
@@ -166,11 +171,18 @@ class _HealthFlowAppState extends State<HealthFlowApp>
       repository: _auth,
       child: AppScope(
         data: _data,
-        child: MaterialApp(
-          title: 'HealthFlow',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,
-          home: const AuthGate(),
+        child: ListenableBuilder(
+          listenable: ThemeService.instance,
+          builder: (context, _) {
+            return MaterialApp(
+              title: 'HealthFlow',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: ThemeService.instance.mode,
+              home: const AuthGate(),
+            );
+          },
         ),
       ),
     );

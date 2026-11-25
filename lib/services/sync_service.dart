@@ -337,8 +337,7 @@ class SyncService extends ChangeNotifier {
           );
         }
 
-        final msg =
-            'Đã sao lưu $totalItems mục lên Cloud Firestore và SQLite.';
+        final msg = 'Đã đồng bộ $totalItems mục dữ liệu thành công.';
         await _recordSyncLog(
           userId: user.id,
           action: 'backup',
@@ -360,9 +359,8 @@ class SyncService extends ChangeNotifier {
         );
       }
 
-      // Chế độ cục bộ khi chưa kết nối Firebase Console hoặc chưa đăng nhập Firebase.
-      final msg =
-          'Đã lưu an toàn $totalItems mục vào SQLite cục bộ. Kết nối Firebase Console để bật đồng bộ đám mây.';
+      // Chế độ lưu trên thiết bị khi tài khoản chưa bật đồng bộ đám mây.
+      final msg = 'Đã sao lưu $totalItems mục dữ liệu an toàn trên thiết bị.';
       await _recordSyncLog(
         userId: user.id,
         action: 'backup',
@@ -383,7 +381,7 @@ class SyncService extends ChangeNotifier {
         timestamp: now,
       );
     } catch (e) {
-      final msg = 'Đồng bộ thất bại: $e';
+      final msg = 'Không thể đồng bộ lúc này. Vui lòng kiểm tra kết nối mạng.';
       await _recordSyncLog(
         userId: user.id,
         action: 'backup',
@@ -421,7 +419,7 @@ class SyncService extends ChangeNotifier {
       final fbUser = FirebaseBootstrap.auth?.currentUser;
       if (firestore == null || fbUser == null) {
         const msg =
-            'Chưa kết nối Firebase Auth/Firestore. Dữ liệu hiện tại đang đọc trực tiếp từ SQLite trên máy.';
+            'Tài khoản chưa bật đồng bộ đám mây. Dữ liệu hiện được lưu trực tiếp trên thiết bị.';
         await _recordSyncLog(
           userId: user.id,
           action: 'restore',
@@ -480,8 +478,8 @@ class SyncService extends ChangeNotifier {
       }
 
       final msg = restoredCount > 0
-          ? 'Đã khôi phục $restoredCount mục từ Cloud Firestore.'
-          : 'Tài khoản chưa có bản sao lưu mới hơn trên Cloud Firestore.';
+          ? 'Đã khôi phục $restoredCount mục dữ liệu về thiết bị.'
+          : 'Dữ liệu của bạn đã được cập nhật mới nhất.';
 
       await _recordSyncLog(
         userId: user.id,

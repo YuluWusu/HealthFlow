@@ -355,9 +355,9 @@ class _ProductSheetState extends State<_ProductSheet> {
     final food = widget.product.toFoodItem();
     final kcal = (food.calories * _portion).round();
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceOf(context),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
       ),
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
       child: SafeArea(
@@ -372,7 +372,7 @@ class _ProductSheetState extends State<_ProductSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.black12,
+                    color: AppTheme.textSecondaryOf(context).withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -380,26 +380,30 @@ class _ProductSheetState extends State<_ProductSheet> {
               const SizedBox(height: 16),
               Text(
                 food.name,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 '1 phần = ${widget.product.servingGrams.round()} g · '
                 'Mã ${widget.product.code}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.textSecondaryOf(context),
                 ),
               ),
               const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppTheme.lightGreen,
+                  color: AppTheme.tintOf(
+                    context,
+                    AppTheme.lightGreen,
+                    AppTheme.primary,
+                  ),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(
@@ -407,10 +411,10 @@ class _ProductSheetState extends State<_ProductSheet> {
                   children: [
                     Text(
                       '$kcal kcal',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.textPrimary,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 4),

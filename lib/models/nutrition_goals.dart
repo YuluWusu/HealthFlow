@@ -211,19 +211,18 @@ MacroTargets resolveMacroTargets({
   );
 }
 
-/// Mức calo duy trì ước tính (công thức Mifflin–St Jeor, hoạt động nhẹ ×1,375).
-///
-/// Hồ sơ chưa lưu tuổi nên mặc định 25 tuổi; đây chỉ là con số tham khảo để
-/// gợi ý mục tiêu calo, người dùng vẫn tự chỉnh được.
+/// Mức calo duy trì ước tính (công thức Mifflin–St Jeor theo tuổi và hệ số vận động).
 int estimateMaintenanceKcal({
   required double weightKg,
   required double heightCm,
   required String gender,
   int age = 25,
+  double activityMultiplier = 1.375,
 }) {
-  final base = 10 * weightKg + 6.25 * heightCm - 5 * age;
+  final safeAge = age.clamp(10, 110);
+  final base = 10 * weightKg + 6.25 * heightCm - 5 * safeAge;
   final bmr = gender == 'female' ? base - 161 : base + 5;
-  return math.max(1000, (bmr * 1.375).round());
+  return math.max(1000, (bmr * activityMultiplier).round());
 }
 
 /// Mục tiêu calo gợi ý cho [mode], làm tròn 50 kcal.
@@ -232,11 +231,15 @@ int suggestedCalorieGoal({
   required double weightKg,
   required double heightCm,
   required String gender,
+  int age = 25,
+  double activityMultiplier = 1.375,
 }) {
   final maintenance = estimateMaintenanceKcal(
     weightKg: weightKg,
     heightCm: heightCm,
     gender: gender,
+    age: age,
+    activityMultiplier: activityMultiplier,
   );
   final raw = maintenance * mode.calorieFactor;
   return ((raw / 50).round() * 50).clamp(1200, 5000).toInt();

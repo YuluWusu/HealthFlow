@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
+import '../services/step_counter_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_bottom_nav.dart';
 import 'health_screen.dart';
@@ -68,7 +69,19 @@ class _MainScreenState extends State<MainScreen> {
     _loadedUserId = user.id;
 
     final app = AppScope.of(context);
-    app.health.load(user.id, heightCm: user.heightCm);
+    final isDemo = user.email.toLowerCase() == 'minhanh@gmail.com' ||
+        user.id == 'user-demo';
+    app.health
+        .load(
+          user.id,
+          heightCm: user.heightCm,
+          seedIfEmpty: isDemo,
+        )
+        .then((_) {
+      if (mounted) {
+        StepCounterService.instance.load(user.id, health: app.health);
+      }
+    });
     app.nutrition.loadCatalog();
     app.workout.loadCatalog();
     // Máy mới chưa có dữ liệu thì kéo từ Firestore về rồi mới nạp ngày hôm nay.
@@ -141,6 +154,7 @@ class _MainScreenState extends State<MainScreen> {
           onItemTapped: _navigateTo,
         ),
         backgroundColor: AppTheme.background,
+        backgroundColor: AppTheme.backgroundOf(context),
       ),
     );
   }

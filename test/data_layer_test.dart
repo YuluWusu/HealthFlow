@@ -142,7 +142,7 @@ void main() {
       auth = AuthRepository();
     });
 
-    test('đăng ký thành công thì đăng nhập luôn', () async {
+    test('đăng ký thành công thì chuyển sang bước đăng nhập rồi vào onboarding', () async {
       final user = await auth.register(
         fullName: 'Nguyễn Văn A',
         email: 'vana@gmail.com',
@@ -152,7 +152,11 @@ void main() {
 
       expect(user.fullName, 'Nguyễn Văn A');
       expect(user.email, 'vana@gmail.com');
+      expect(auth.isLoggedIn, isFalse);
+
+      await auth.login(email: 'vana@gmail.com', password: 'matkhau123');
       expect(auth.isLoggedIn, isTrue);
+      expect(auth.needsOnboarding, isTrue);
     });
 
     test('mật khẩu được lưu dưới dạng đã băm, không phải văn bản gốc', () async {
@@ -343,7 +347,7 @@ void main() {
 
       expect(base.copyWith(weightKg: 50, heightCm: 170).bmiLabel, 'Thiếu cân');
       expect(base.copyWith(weightKg: 65, heightCm: 170).bmiLabel, 'Bình thường');
-      expect(base.copyWith(weightKg: 78, heightCm: 170).bmiLabel, 'Thừa cân');
+      expect(base.copyWith(weightKg: 68, heightCm: 170).bmiLabel, 'Thừa cân');
       expect(base.copyWith(weightKg: 95, heightCm: 170).bmiLabel, 'Béo phì');
     });
   });

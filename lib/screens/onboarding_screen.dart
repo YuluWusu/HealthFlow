@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/auth_scope.dart';
+import '../models/nutrition_goals.dart';
+import '../models/user.dart';
 import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/health_assessor.dart';
 
-/// Màn hình thiết lập thông tin ban đầu cho người dùng mới.
-///
-/// Sau khi đăng ký thành công và đăng nhập lần đầu, người dùng sẽ được
-/// hướng dẫn nhập các thông tin cơ bản: chiều cao, cân nặng, mục tiêu sức khỏe
-/// và lượng calo mục tiêu.
+/// Màn hình thiết lập thông tin ban đầu cho người dùng mới sau khi đăng nhập lần đầu.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -22,12 +21,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _currentStep = 0;
   bool _isSaving = false;
 
-  // Controllers cho các trường nhập
   final _heightController = TextEditingController(text: '165');
   final _weightController = TextEditingController(text: '55');
   final _calorieController = TextEditingController(text: '2000');
+
+  DateTime _birthDate = DateTime(2002, 1, 1);
   String _selectedGoal = 'Giữ dáng';
   String _selectedGender = 'male';
+  String _selectedActivity = 'light';
+  bool _calorieTouched = false;
 
   final List<String> _goals = [
     'Giảm cân',
@@ -48,7 +50,58 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
+  int get _calculatedAge {
+    final now = DateTime.now();
+    var years = now.year - _birthDate.year;
+    if (now.month < _birthDate.month ||
+        (now.month == _birthDate.month && now.day < _birthDate.day)) {
+      years--;
+    }
+    return years.clamp(10, 110);
+  }
+
+  String get _birthDateLabel {
+    final d = _birthDate.day.toString().padLeft(2, '0');
+    final m = _birthDate.month.toString().padLeft(2, '0');
+    return '$d/$m/${_birthDate.year}';
+  }
+
+  Future<void> _pickBirthDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _birthDate,
+      firstDate: DateTime(now.year - 105, 1, 1),
+      lastDate: DateTime(now.year - 10, 12, 31),
+      helpText: 'Chọn ngày tháng năm sinh',
+      cancelText: 'Hủy',
+      confirmText: 'Chọn',
+    );
+    if (picked != null && mounted) {
+      AudioService().playTap();
+      setState(() => _birthDate = picked);
+    }
+  }
+
+  int _computeRecommendedCalories([String? goalOverride]) {
+    final height = double.tryParse(_heightController.text.trim()) ?? 165;
+    final weight = double.tryParse(_weightController.text.trim()) ?? 55;
+    final activity = ActivityLevel.fromStoreName(_selectedActivity);
+    final mode = DietMode.fromHealthGoal(goalOverride ?? _selectedGoal);
+    return suggestedCalorieGoal(
+      mode: mode,
+      weightKg: weight,
+      heightCm: height,
+      gender: _selectedGender,
+      age: _calculatedAge,
+      activityMultiplier: activity.multiplier,
+    );
+  }
+
   void _nextStep() {
+    if (_currentStep == 2 && !_calorieTouched) {
+      _calorieController.text = '${_computeRecommendedCalories()}';
+    }
     if (_currentStep == 3) {
       AudioService().playSuccess();
     } else {
@@ -82,17 +135,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final auth = AuthScope.of(context, listen: false);
     final height = double.tryParse(_heightController.text.trim()) ?? 165;
     final weight = double.tryParse(_weightController.text.trim()) ?? 55;
-    final calorie = int.tryParse(_calorieController.text.trim()) ?? 2000;
+    final calorie = int.tryParse(_calorieController.text.trim()) ??
+        _computeRecommendedCalories();
 
     try {
       await auth.updateProfile(
         heightCm: height,
         weightKg: weight,
+        age: _calculatedAge,
+        birthDate: _birthDate,
+        activityLevel: _selectedActivity,
         dailyCalorieGoal: calorie,
         healthGoal: _selectedGoal,
         gender: _selectedGender,
+        recordWeightMetric: true,
       );
-      // Đánh dấu đã hoàn thành onboarding
       if (mounted) {
         AudioService().playSuccess();
         auth.completeOnboarding();
@@ -111,7 +168,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: AppTheme.backgroundOf(context),
       body: SafeArea(
         child: Column(
           children: [
@@ -126,9 +183,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         if (_currentStep > 0)
                           IconButton(
                             onPressed: _prevStep,
-                            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+                            icon: Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              size: 18,
+                              color: AppTheme.textPrimaryOf(context),
+                            ),
                             padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                            constraints: const BoxConstraints(
+                              minWidth: 32,
+                              minHeight: 32,
+                            ),
                           )
                         else
                           const SizedBox(width: 32),
@@ -136,10 +200,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           child: Text(
                             'Bước ${_currentStep + 1} / 4',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppTheme.textSecondary,
+                              color: AppTheme.textSecondaryOf(context),
                             ),
                           ),
                         ),
@@ -147,36 +211,39 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    // Progress bar
                     ClipRRect(
                       borderRadius: BorderRadius.circular(8),
                       child: LinearProgressIndicator(
                         value: (_currentStep + 1) / 4,
                         minHeight: 6,
-                        backgroundColor: AppTheme.lightGreen,
-                        valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
+                        backgroundColor: AppTheme.tintOf(
+                          context,
+                          AppTheme.lightGreen,
+                          AppTheme.primary,
+                        ),
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppTheme.primary,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-            // Pages
             Expanded(
               child: PageView(
                 controller: _pageController,
                 onPageChanged: (index) => setState(() => _currentStep = index),
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
-                  _buildWelcomePage(),
-                  _buildHeightWeightPage(),
-                  _buildGoalPage(),
-                  _buildCaloriePage(),
-                  _buildFinalWelcomePage(),
-                  _buildTutorialPage(),
+                  _buildWelcomePage(context),
+                  _buildHeightWeightPage(context),
+                  _buildGoalPage(context),
+                  _buildCaloriePage(context),
+                  _buildFinalWelcomePage(context),
+                  _buildTutorialPage(context),
                 ],
               ),
             ),
-            // Bottom button
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
               child: SizedBox(
@@ -221,29 +288,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _buildWelcomePage() {
+  Widget _buildWelcomePage(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text(
+          Text(
             'Chào mừng bạn đến\nvới HealthFlow! 🎉',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
+              color: AppTheme.textPrimaryOf(context),
               height: 1.3,
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Bạn là ai?\nHãy chọn giới tính để HealthFlow\ncá nhân hóa gợi ý cho bạn nhé.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
-              color: AppTheme.textSecondary,
+              color: AppTheme.textSecondaryOf(context),
               height: 1.6,
             ),
           ),
@@ -252,6 +319,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             children: [
               Expanded(
                 child: _buildGenderCard(
+                  context: context,
                   gender: 'male',
                   label: 'Nam',
                   imagePath: 'assets/images/auth/male.jpg',
@@ -260,6 +328,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               const SizedBox(width: 16),
               Expanded(
                 child: _buildGenderCard(
+                  context: context,
                   gender: 'female',
                   label: 'Nữ',
                   imagePath: 'assets/images/auth/female.jpg',
@@ -273,6 +342,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildGenderCard({
+    required BuildContext context,
     required String gender,
     required String label,
     required String imagePath,
@@ -289,11 +359,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         curve: Curves.easeOutBack,
         child: Container(
           decoration: BoxDecoration(
-            color: AppTheme.surface,
+            color: AppTheme.surfaceOf(context),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: isSelected ? AppTheme.primary : Colors.transparent,
-              width: 3,
+              color: isSelected
+                  ? AppTheme.primary
+                  : AppTheme.borderColorOf(context),
+              width: isSelected ? 3 : 1,
             ),
             boxShadow: [
               if (isSelected)
@@ -308,18 +380,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
+              SizedBox(
                 width: 110,
                 height: 110,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.transparent,
-                ),
                 child: ClipOval(
-                  child: Image.asset(
-                    imagePath,
-                    fit: BoxFit.contain,
-                  ),
+                  child: Image.asset(imagePath, fit: BoxFit.contain),
                 ),
               ),
               const SizedBox(height: 20),
@@ -327,14 +392,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 label,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: isSelected ? AppTheme.primary : AppTheme.textPrimary,
+                  color: isSelected
+                      ? AppTheme.primary
+                      : AppTheme.textPrimaryOf(context),
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 12),
               if (isSelected)
-                const Icon(Icons.check_circle_rounded, color: AppTheme.primary, size: 28)
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: AppTheme.primary,
+                  size: 28,
+                )
               else
                 const SizedBox(height: 28),
             ],
@@ -344,113 +415,195 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _buildHeightWeightPage() {
+  Widget _buildHeightWeightPage(BuildContext context) {
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 32),
+      padding: const EdgeInsets.symmetric(horizontal: 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 40),
+          const SizedBox(height: 28),
           Center(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
               child: Image.asset(
-                'assets/images/auth/step_body.jpg', // Thay ảnh này
-                width: 120,
-                height: 120,
+                'assets/images/auth/step_body.jpg',
+                width: 110,
+                height: 110,
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) => Container(
-                  width: 120,
-                  height: 120,
+                  width: 110,
+                  height: 110,
                   decoration: BoxDecoration(
-                    color: AppTheme.lightBlue,
+                    color: AppTheme.tintOf(
+                      context,
+                      AppTheme.lightBlue,
+                      AppTheme.blue,
+                    ),
                     borderRadius: BorderRadius.circular(24),
                   ),
-                  child: const Icon(Icons.straighten_rounded, size: 50, color: AppTheme.blue),
+                  child: const Icon(
+                    Icons.straighten_rounded,
+                    size: 48,
+                    color: AppTheme.blue,
+                  ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 24),
-          const Center(
+          const SizedBox(height: 20),
+          Center(
             child: Text(
               'Thông số cơ thể',
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
+                color: textPrimary,
               ),
             ),
           ),
           const SizedBox(height: 8),
-          const Center(
+          Center(
             child: Text(
-              'Giúp chúng tôi tính toán chỉ số BMI\nvà đưa ra gợi ý phù hợp cho bạn',
+              'Giúp chúng tôi tính toán chỉ số BMI, độ tuổi\nvà năng lượng phù hợp nhất với bạn',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13.5,
-                color: AppTheme.textSecondary,
+                color: textSecondary,
                 height: 1.5,
               ),
             ),
           ),
-          const SizedBox(height: 36),
-          _buildInputCard(
-            icon: Icons.height_rounded,
-            label: 'Chiều cao (cm)',
-            controller: _heightController,
-            hint: 'VD: 165',
-            suffix: 'cm',
+          const SizedBox(height: 28),
+          _buildBirthDateCard(context),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _buildInputCard(
+                  context: context,
+                  icon: Icons.height_rounded,
+                  label: 'Chiều cao',
+                  controller: _heightController,
+                  hint: '165',
+                  suffix: 'cm',
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildInputCard(
+                  context: context,
+                  icon: Icons.monitor_weight_outlined,
+                  label: 'Cân nặng',
+                  controller: _weightController,
+                  hint: '55',
+                  suffix: 'kg',
+                  allowDecimal: true,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          _buildInputCard(
-            icon: Icons.monitor_weight_outlined,
-            label: 'Cân nặng (kg)',
-            controller: _weightController,
-            hint: 'VD: 55',
-            suffix: 'kg',
-            allowDecimal: true,
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppTheme.surfaceOf(context),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppTheme.borderColorOf(context)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.directions_run_rounded,
+                      size: 18,
+                      color: AppTheme.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Mức độ vận động hằng ngày',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  initialValue: _selectedActivity,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  items: ActivityLevel.values
+                      .map(
+                        (lv) => DropdownMenuItem(
+                          value: lv.storeName,
+                          child: Text(
+                            '${lv.label} — ${lv.subtitle}',
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 13),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (val) {
+                    if (val != null) setState(() => _selectedActivity = val);
+                  },
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 24),
-          // BMI preview
+          const SizedBox(height: 18),
           Builder(
             builder: (context) {
-              final height = double.tryParse(_heightController.text.trim()) ?? 0;
-              final weight = double.tryParse(_weightController.text.trim()) ?? 0;
-              if (height > 0 && weight > 0) {
-                final heightM = height / 100;
-                final bmi = weight / (heightM * heightM);
-                String bmiLabel;
+              final height =
+                  double.tryParse(_heightController.text.trim()) ?? 0;
+              final weight =
+                  double.tryParse(_weightController.text.trim()) ?? 0;
+              final bmi = HealthAssessor.calculateBmi(weight, height);
+              if (bmi != null) {
+                final status = HealthAssessor.bmi(bmi);
                 Color bmiColor;
-                if (bmi < 18.5) {
-                  bmiLabel = 'Thiếu cân';
-                  bmiColor = AppTheme.blue;
-                } else if (bmi < 25) {
-                  bmiLabel = 'Bình thường';
-                  bmiColor = AppTheme.primary;
-                } else if (bmi < 30) {
-                  bmiLabel = 'Thừa cân';
-                  bmiColor = AppTheme.orange;
-                } else {
-                  bmiLabel = 'Béo phì';
-                  bmiColor = AppTheme.danger;
+                switch (status.level) {
+                  case HealthLevel.normal:
+                    bmiColor = AppTheme.primary;
+                  case HealthLevel.caution:
+                    bmiColor = bmi < 18.5 ? AppTheme.blue : AppTheme.orange;
+                  case HealthLevel.alert:
+                    bmiColor = AppTheme.danger;
+                  case HealthLevel.unknown:
+                    bmiColor = textSecondary;
                 }
                 return Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
-                    color: bmiColor.withValues(alpha: 0.08),
+                    color: bmiColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: bmiColor.withValues(alpha: 0.2)),
+                    border: Border.all(color: bmiColor.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.info_outline_rounded, color: bmiColor, size: 20),
+                      Icon(Icons.info_outline_rounded,
+                          color: bmiColor, size: 20),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'BMI: ${bmi.toStringAsFixed(1)} — $bmiLabel',
+                          'BMI: ${bmi.toStringAsFixed(1)} — ${status.label} (chuẩn WHO Châu Á)',
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 13.5,
                             fontWeight: FontWeight.w600,
                             color: bmiColor,
                           ),
@@ -463,12 +616,84 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               return const SizedBox.shrink();
             },
           ),
+          const SizedBox(height: 16),
         ],
       ),
     );
   }
 
-  Widget _buildGoalPage() {
+  Widget _buildBirthDateCard(BuildContext context) {
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+
+    return Material(
+      color: AppTheme.surfaceOf(context),
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: _pickBirthDate,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppTheme.borderColorOf(context)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppTheme.primary.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: const Icon(
+                  Icons.cake_outlined,
+                  color: AppTheme.primary,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Ngày tháng năm sinh',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '$_birthDateLabel  ·  $_calculatedAge tuổi',
+                      style: TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.bold,
+                        color: textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.calendar_month_rounded,
+                color: AppTheme.primary,
+                size: 22,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGoalPage(BuildContext context) {
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(
@@ -479,7 +704,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
               child: Image.asset(
-                'assets/images/auth/step_goal.jpg', // Thay ảnh này
+                'assets/images/auth/step_goal.jpg',
                 width: 120,
                 height: 120,
                 fit: BoxFit.cover,
@@ -487,33 +712,41 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   width: 120,
                   height: 120,
                   decoration: BoxDecoration(
-                    color: AppTheme.lightGreen,
+                    color: AppTheme.tintOf(
+                      context,
+                      AppTheme.lightGreen,
+                      AppTheme.primary,
+                    ),
                     borderRadius: BorderRadius.circular(24),
                   ),
-                  child: const Icon(Icons.flag_rounded, size: 50, color: AppTheme.primary),
+                  child: const Icon(
+                    Icons.flag_rounded,
+                    size: 50,
+                    color: AppTheme.primary,
+                  ),
                 ),
               ),
             ),
           ),
           const SizedBox(height: 24),
-          const Center(
+          Center(
             child: Text(
               'Mục tiêu của bạn',
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
+                color: textPrimary,
               ),
             ),
           ),
           const SizedBox(height: 8),
-          const Center(
+          Center(
             child: Text(
               'Chọn mục tiêu sức khỏe mà bạn\nmuốn đạt được',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13.5,
-                color: AppTheme.textSecondary,
+                color: textSecondary,
                 height: 1.5,
               ),
             ),
@@ -540,8 +773,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               padding: const EdgeInsets.only(bottom: 10),
               child: Material(
                 color: isSelected
-                    ? AppTheme.primary.withValues(alpha: 0.08)
-                    : AppTheme.surface,
+                    ? AppTheme.primary.withValues(alpha: 0.14)
+                    : AppTheme.surfaceOf(context),
                 borderRadius: BorderRadius.circular(16),
                 child: InkWell(
                   onTap: () {
@@ -550,13 +783,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   },
                   borderRadius: BorderRadius.circular(16),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
+                    ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: isSelected
                             ? AppTheme.primary
-                            : Colors.grey.withValues(alpha: 0.15),
+                            : AppTheme.borderColorOf(context),
                         width: isSelected ? 2 : 1,
                       ),
                     ),
@@ -566,10 +802,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           width: 42,
                           height: 42,
                           decoration: BoxDecoration(
-                            color: colors[index].withValues(alpha: 0.12),
+                            color: colors[index].withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: Icon(icons[index], color: colors[index], size: 22),
+                          child: Icon(
+                            icons[index],
+                            color: colors[index],
+                            size: 22,
+                          ),
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -577,13 +817,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             goal,
                             style: TextStyle(
                               fontSize: 15,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                              color: isSelected ? AppTheme.primary : AppTheme.textPrimary,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
+                              color:
+                                  isSelected ? AppTheme.primary : textPrimary,
                             ),
                           ),
                         ),
                         if (isSelected)
-                          const Icon(Icons.check_circle_rounded, color: AppTheme.primary, size: 22),
+                          const Icon(
+                            Icons.check_circle_rounded,
+                            color: AppTheme.primary,
+                            size: 22,
+                          ),
                       ],
                     ),
                   ),
@@ -596,7 +843,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _buildCaloriePage() {
+  Widget _buildCaloriePage(BuildContext context) {
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(
@@ -607,7 +857,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
               child: Image.asset(
-                'assets/images/auth/step_calorie.jpg', // Thay ảnh này
+                'assets/images/auth/step_calorie.jpg',
                 width: 120,
                 height: 120,
                 fit: BoxFit.cover,
@@ -615,39 +865,48 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   width: 120,
                   height: 120,
                   decoration: BoxDecoration(
-                    color: AppTheme.lightOrange,
+                    color: AppTheme.tintOf(
+                      context,
+                      AppTheme.lightOrange,
+                      AppTheme.orange,
+                    ),
                     borderRadius: BorderRadius.circular(24),
                   ),
-                  child: const Icon(Icons.local_fire_department_rounded, size: 50, color: AppTheme.orange),
+                  child: const Icon(
+                    Icons.local_fire_department_rounded,
+                    size: 50,
+                    color: AppTheme.orange,
+                  ),
                 ),
               ),
             ),
           ),
           const SizedBox(height: 24),
-          const Center(
+          Center(
             child: Text(
               'Mục tiêu calo',
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
+                color: textPrimary,
               ),
             ),
           ),
           const SizedBox(height: 8),
-          const Center(
+          Center(
             child: Text(
               'Đặt mức calo mục tiêu hàng ngày\nphù hợp với lối sống của bạn',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13.5,
-                color: AppTheme.textSecondary,
+                color: textSecondary,
                 height: 1.5,
               ),
             ),
           ),
           const SizedBox(height: 36),
           _buildInputCard(
+            context: context,
             icon: Icons.local_fire_department_rounded,
             label: 'Lượng calo mục tiêu mỗi ngày',
             controller: _calorieController,
@@ -655,65 +914,84 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             suffix: 'kcal',
           ),
           const SizedBox(height: 20),
-          // Gợi ý calo
-          const Text(
-            'Gợi ý tham khảo:',
+          Text(
+            'Gợi ý theo chỉ số cơ thể của bạn:',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: AppTheme.textSecondary,
+              color: textSecondary,
             ),
           ),
           const SizedBox(height: 10),
           _CalorieSuggestion(
             label: 'Giảm cân',
-            value: '1500',
+            value: '${_computeRecommendedCalories('Giảm cân')}',
             icon: Icons.trending_down_rounded,
             color: AppTheme.blue,
             onTap: () {
               AudioService().playTap();
-              setState(() => _calorieController.text = '1500');
+              _calorieTouched = true;
+              setState(
+                () => _calorieController.text =
+                    '${_computeRecommendedCalories('Giảm cân')}',
+              );
             },
           ),
           const SizedBox(height: 8),
           _CalorieSuggestion(
-            label: 'Giữ cân',
-            value: '2000',
+            label: 'Giữ dáng',
+            value: '${_computeRecommendedCalories('Giữ dáng')}',
             icon: Icons.balance_rounded,
             color: AppTheme.primary,
             onTap: () {
               AudioService().playTap();
-              setState(() => _calorieController.text = '2000');
+              _calorieTouched = true;
+              setState(
+                () => _calorieController.text =
+                    '${_computeRecommendedCalories('Giữ dáng')}',
+              );
             },
           ),
           const SizedBox(height: 8),
           _CalorieSuggestion(
-            label: 'Tăng cân',
-            value: '2500',
+            label: 'Tăng cân / Tăng cơ',
+            value: '${_computeRecommendedCalories('Tăng cân')}',
             icon: Icons.trending_up_rounded,
             color: AppTheme.orange,
             onTap: () {
               AudioService().playTap();
-              setState(() => _calorieController.text = '2500');
+              _calorieTouched = true;
+              setState(
+                () => _calorieController.text =
+                    '${_computeRecommendedCalories('Tăng cân')}',
+              );
             },
           ),
           const SizedBox(height: 24),
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppTheme.lightGreen,
+              color: AppTheme.tintOf(
+                context,
+                AppTheme.lightGreen,
+                AppTheme.primary,
+              ),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.lightbulb_outline_rounded, color: AppTheme.primary, size: 20),
-                SizedBox(width: 10),
+                const Icon(
+                  Icons.lightbulb_outline_rounded,
+                  color: AppTheme.primary,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'Bạn có thể thay đổi mục tiêu bất cứ lúc nào trong phần Cài đặt.',
                     style: TextStyle(
                       fontSize: 12.5,
-                      color: AppTheme.textSecondary,
+                      color: textSecondary,
                       height: 1.4,
                     ),
                   ),
@@ -726,7 +1004,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _buildFinalWelcomePage() {
+  Widget _buildFinalWelcomePage(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(
@@ -735,7 +1013,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ClipRRect(
             borderRadius: BorderRadius.circular(32),
             child: Image.asset(
-              'assets/images/auth/step_welcome_final.jpg', // Ảnh chào mừng hoàn tất
+              'assets/images/auth/step_welcome_final.jpg',
               width: 180,
               height: 180,
               fit: BoxFit.cover,
@@ -743,30 +1021,38 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 width: 180,
                 height: 180,
                 decoration: BoxDecoration(
-                  color: AppTheme.lightGreen,
+                  color: AppTheme.tintOf(
+                    context,
+                    AppTheme.lightGreen,
+                    AppTheme.primary,
+                  ),
                   borderRadius: BorderRadius.circular(32),
                 ),
-                child: const Icon(Icons.celebration_rounded, size: 80, color: AppTheme.primary),
+                child: const Icon(
+                  Icons.celebration_rounded,
+                  size: 80,
+                  color: AppTheme.primary,
+                ),
               ),
             ),
           ),
           const SizedBox(height: 40),
-          const Text(
+          Text(
             'Hồ sơ đã hoàn tất!',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
+              color: AppTheme.textPrimaryOf(context),
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Cảm ơn bạn đã cung cấp thông tin.\nHealthFlow đã sẵn sàng đồng hành cùng bạn trên con đường chinh phục sức khỏe.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14.5,
-              color: AppTheme.textSecondary,
+              color: AppTheme.textSecondaryOf(context),
               height: 1.6,
             ),
           ),
@@ -775,26 +1061,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _buildTutorialPage() {
+  Widget _buildTutorialPage(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text(
+          Text(
             'Hướng dẫn cơ bản',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
+              color: AppTheme.textPrimaryOf(context),
             ),
           ),
           const SizedBox(height: 32),
           ClipRRect(
             borderRadius: BorderRadius.circular(24),
             child: Image.asset(
-              'assets/images/auth/step_tutorial.jpg', // Ảnh hướng dẫn
+              'assets/images/auth/step_tutorial.jpg',
               width: double.infinity,
               height: 240,
               fit: BoxFit.cover,
@@ -802,22 +1088,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 width: double.infinity,
                 height: 240,
                 decoration: BoxDecoration(
-                  color: AppTheme.lightBlue,
+                  color: AppTheme.tintOf(
+                    context,
+                    AppTheme.lightBlue,
+                    AppTheme.blue,
+                  ),
                   borderRadius: BorderRadius.circular(24),
                 ),
-                child: const Icon(Icons.explore_rounded, size: 80, color: AppTheme.blue),
+                child: const Icon(
+                  Icons.explore_rounded,
+                  size: 80,
+                  color: AppTheme.blue,
+                ),
               ),
             ),
           ),
           const SizedBox(height: 32),
-          const Text(
+          Text(
             '• Trang Chủ: Xem tổng quan calo và hoạt động.\n'
             '• Sức Khỏe: Theo dõi cân nặng & các chỉ số.\n'
             '• Dinh Dưỡng: Quản lý bữa ăn trong ngày.\n'
             '• Tập Luyện: Các bài tập rèn luyện thể chất.',
             style: TextStyle(
               fontSize: 14.5,
-              color: AppTheme.textSecondary,
+              color: AppTheme.textSecondaryOf(context),
               height: 1.8,
             ),
           ),
@@ -827,6 +1121,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildInputCard({
+    required BuildContext context,
     required IconData icon,
     required String label,
     required TextEditingController controller,
@@ -834,11 +1129,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     required String suffix,
     bool allowDecimal = false,
   }) {
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppTheme.borderColorOf(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -847,12 +1146,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             children: [
               Icon(icon, size: 18, color: AppTheme.primary),
               const SizedBox(width: 8),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textSecondary,
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: textSecondary,
+                  ),
                 ),
               ),
             ],
@@ -860,7 +1161,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           const SizedBox(height: 12),
           TextField(
             controller: controller,
-            keyboardType: TextInputType.numberWithOptions(decimal: allowDecimal),
+            keyboardType:
+                TextInputType.numberWithOptions(decimal: allowDecimal),
             inputFormatters: [
               if (!allowDecimal)
                 FilteringTextInputFormatter.digitsOnly
@@ -873,14 +1175,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               suffixText: suffix,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.2)),
+                borderSide: BorderSide(color: AppTheme.borderColorOf(context)),
               ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 14,
+              ),
             ),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
+              color: textPrimary,
             ),
           ),
         ],
@@ -888,7 +1193,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 }
-
 
 class _CalorieSuggestion extends StatelessWidget {
   final String label;
@@ -908,7 +1212,7 @@ class _CalorieSuggestion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: color.withValues(alpha: 0.06),
+      color: color.withValues(alpha: 0.1),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,

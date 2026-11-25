@@ -7,6 +7,7 @@ import '../data/auth_scope.dart';
 import '../data/nutrition_repository.dart';
 import '../models/nutrition.dart';
 import '../services/audio_service.dart';
+import '../services/permission_prompt_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/meal_suggester.dart';
 import 'barcode_scanner_screen.dart';
@@ -37,14 +38,20 @@ class NutritionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
     return Padding(
       padding: EdgeInsets.only(bottom: bottom),
       child: Container(
         width: double.infinity,
         padding: padding,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.92),
+          color: isDark
+              ? AppTheme.darkSurface.withValues(alpha: 0.94)
+              : Colors.white.withValues(alpha: 0.92),
           borderRadius: BorderRadius.circular(20),
+          border: isDark
+              ? Border.all(color: Colors.white.withValues(alpha: 0.08))
+              : null,
           boxShadow: _shadow,
         ),
         child: child,
@@ -927,12 +934,20 @@ class NutritionToolsCard extends StatelessWidget {
                   icon: Icons.qr_code_scanner_rounded,
                   label: 'Quét\nmã vạch',
                   color: AppTheme.blue,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          BarcodeScannerScreen(nutrition: nutrition),
-                    ),
-                  ),
+                  onTap: () async {
+                    final allowed =
+                        await PermissionPromptService.ensureExplained(
+                      context,
+                      AppPermissionKind.camera,
+                    );
+                    if (!allowed || !context.mounted) return;
+                    await Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            BarcodeScannerScreen(nutrition: nutrition),
+                      ),
+                    );
+                  },
                 ),
               ),
               const SizedBox(width: 10),

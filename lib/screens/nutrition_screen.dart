@@ -15,6 +15,7 @@ import '../data/nutrition_repository.dart';
 import '../data/usda_food_service.dart';
 import '../data/vietnam_food_source.dart';
 import '../services/food_photo_service.dart';
+import '../services/permission_prompt_service.dart';
 import '../models/ingredient.dart';
 import '../models/meal_combo.dart';
 import '../models/nutrition.dart';
@@ -307,11 +308,17 @@ class _SoftCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.9),
+        color: isDark
+            ? AppTheme.darkSurface.withValues(alpha: 0.94)
+            : Colors.white.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(radius),
+        border: isDark
+            ? Border.all(color: Colors.white.withValues(alpha: 0.08))
+            : null,
         boxShadow: _cardShadow,
       ),
       child: child,
@@ -1350,6 +1357,11 @@ class _MenuTabState extends State<_MenuTab> {
 
   /// Chụp ảnh món ăn, ML Kit đoán loại món rồi điền vào ô tìm kiếm.
   Future<void> _searchByPhoto() async {
+    final allowed = await PermissionPromptService.ensureExplained(
+      context,
+      AppPermissionKind.camera,
+    );
+    if (!allowed || !mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     String msg;
     try {
@@ -2801,10 +2813,10 @@ class _FoodSheetState extends State<_FoodSheet> {
                               children: [
                                 if (extra.calcium != null)
                                   _Micro('Canxi',
-                                      '${(extra!.calcium! * _portion * k).round()} mg'),
-                                if (extra?.iron != null)
+                                      '${(extra.calcium! * _portion * k).round()} mg'),
+                                if (extra.iron != null)
                                   _Micro('Sắt',
-                                      '${_grams(extra!.iron! * _portion * k)} mg'),
+                                      '${_grams(extra.iron! * _portion * k)} mg'),
                               ],
                             ),
                           ],
