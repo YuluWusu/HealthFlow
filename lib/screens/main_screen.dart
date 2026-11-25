@@ -153,7 +153,6 @@ class _MainScreenState extends State<MainScreen> {
           selectedIndex: _selectedIndex,
           onItemTapped: _navigateTo,
         ),
-        backgroundColor: AppTheme.background,
         backgroundColor: AppTheme.backgroundOf(context),
       ),
     );
