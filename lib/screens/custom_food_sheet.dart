@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show FilteringTextInputFormatter;
+import 'package:flutter/services.dart'
+    show FilteringTextInputFormatter, LengthLimitingTextInputFormatter;
 
 import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
@@ -136,6 +137,20 @@ class _CustomFoodSheetState extends State<_CustomFoodSheet> {
       setState(() => _error = 'Nhập số calo hợp lệ (từ 0 kcal trở lên).');
       return;
     }
+    if (_category != FoodCategory.drink && kcal < 15) {
+      setState(
+        () => _error =
+            'Món ăn phải có ít nhất 15 kcal/khẩu phần (chỉ đồ uống không đường mới có 0 kcal).',
+      );
+      return;
+    }
+    if (kcal > 5000) {
+      setState(
+        () => _error =
+            'Lượng calo của 1 khẩu phần không được vượt quá 5.000 kcal.',
+      );
+      return;
+    }
 
     final user = AuthScope.of(context, listen: false).currentUser;
     if (user == null) return;
@@ -264,11 +279,7 @@ class _CustomFoodSheetState extends State<_CustomFoodSheet> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppTheme.tintOf(
-                    context,
-                    AppTheme.lightGreen,
-                    AppTheme.primary,
-                  ),
+                  color: AppTheme.lightGreen.withValues(alpha: 0.7),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(
@@ -279,15 +290,13 @@ class _CustomFoodSheetState extends State<_CustomFoodSheet> {
                         const Icon(Icons.auto_awesome_rounded,
                             size: 18, color: AppTheme.primary),
                         const SizedBox(width: 6),
-                        Expanded(
+                        const Expanded(
                           child: Text(
                             'Chưa rõ số calo? Ước lượng nhanh',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
-                              color: AppTheme.isDark(context)
-                                  ? AppTheme.darkTextPrimary
-                                  : AppTheme.primaryDark,
+                              color: AppTheme.primaryDark,
                             ),
                           ),
                         ),
@@ -347,11 +356,9 @@ class _CustomFoodSheetState extends State<_CustomFoodSheet> {
                       const SizedBox(height: 8),
                       Text(
                         _estimateReason!,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 11.5,
-                          color: AppTheme.isDark(context)
-                              ? AppTheme.darkTextSecondary
-                              : AppTheme.primaryDark,
+                          color: AppTheme.primaryDark,
                         ),
                       ),
                     ],
@@ -362,10 +369,13 @@ class _CustomFoodSheetState extends State<_CustomFoodSheet> {
               TextField(
                 controller: _calories,
                 keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(4),
+                ],
                 decoration: const InputDecoration(
                   labelText: 'Năng lượng (kcal) *',
-                  hintText: 'Nhập 0 nếu không calo (VD: Coca Zero)',
+                  hintText: 'Món ăn: 15 – 5.000 kcal (Đồ uống 0 đường: 0 kcal)',
                   suffixText: 'kcal',
                   prefixIcon: Icon(Icons.local_fire_department_outlined, size: 20),
                 ),
@@ -513,14 +523,12 @@ class _MiniChoice extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: selected
-              ? AppTheme.primary
-              : AppTheme.elevatedSurfaceOf(context),
+          color: selected ? AppTheme.primary : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: selected
                 ? AppTheme.primary
-                : AppTheme.borderColorOf(context),
+                : Colors.black.withValues(alpha: 0.1),
           ),
         ),
         child: Text(
@@ -528,9 +536,7 @@ class _MiniChoice extends StatelessWidget {
           style: TextStyle(
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
-            color: selected
-                ? Colors.white
-                : AppTheme.textSecondaryOf(context),
+            color: selected ? Colors.white : AppTheme.textSecondary,
           ),
         ),
       ),

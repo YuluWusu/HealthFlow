@@ -159,6 +159,14 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return LeaderThemeScope(
+      child: Builder(
+        builder: (context) => _buildContent(context),
+      ),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
     final user = AuthScope.of(context).currentUser;
     if (user == null) return const SizedBox.shrink();
 

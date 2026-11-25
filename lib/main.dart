@@ -171,18 +171,14 @@ class _HealthFlowAppState extends State<HealthFlowApp>
       repository: _auth,
       child: AppScope(
         data: _data,
-        child: ListenableBuilder(
-          listenable: ThemeService.instance,
-          builder: (context, _) {
-            return MaterialApp(
-              title: 'HealthFlow',
-              debugShowCheckedModeBanner: false,
-              theme: AppTheme.lightTheme,
-              darkTheme: AppTheme.darkTheme,
-              themeMode: ThemeService.instance.mode,
-              home: const AuthGate(),
-            );
-          },
+        child: MaterialApp(
+          title: 'HealthFlow',
+          debugShowCheckedModeBanner: false,
+          // Giữ lightTheme ở gốc MaterialApp để 3 module Sức khỏe, Tập luyện,
+          // Dinh dưỡng (và mọi màn hình/hộp thoại con của chúng) luôn hiển thị
+          // giao diện Sáng chuẩn, không bao giờ bị xung đột nền đen - chữ đen.
+          theme: AppTheme.lightTheme,
+          home: const AuthGate(),
         ),
       ),
     );
@@ -199,23 +195,29 @@ class AuthGate extends StatelessWidget {
     final auth = AuthScope.of(context);
 
     if (auth.isRestoring) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+      return const LeaderThemeScope(
+        child: Scaffold(
+          body: Center(child: CircularProgressIndicator()),
+        ),
       );
     }
 
     if (!auth.isLoggedIn) {
-      return const AnimatedSwitcher(
-        duration: Duration(milliseconds: 250),
-        child: WelcomeScreen(key: ValueKey('welcome')),
+      return const LeaderThemeScope(
+        child: AnimatedSwitcher(
+          duration: Duration(milliseconds: 250),
+          child: WelcomeScreen(key: ValueKey('welcome')),
+        ),
       );
     }
 
     // Nếu người dùng mới đăng nhập lần đầu, hiện onboarding
     if (auth.needsOnboarding) {
-      return const AnimatedSwitcher(
-        duration: Duration(milliseconds: 250),
-        child: OnboardingScreen(key: ValueKey('onboarding')),
+      return const LeaderThemeScope(
+        child: AnimatedSwitcher(
+          duration: Duration(milliseconds: 250),
+          child: OnboardingScreen(key: ValueKey('onboarding')),
+        ),
       );
     }
 

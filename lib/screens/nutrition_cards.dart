@@ -38,20 +38,14 @@ class NutritionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
     return Padding(
       padding: EdgeInsets.only(bottom: bottom),
       child: Container(
         width: double.infinity,
         padding: padding,
         decoration: BoxDecoration(
-          color: isDark
-              ? AppTheme.darkSurface.withValues(alpha: 0.94)
-              : Colors.white.withValues(alpha: 0.92),
+          color: Colors.white.withValues(alpha: 0.92),
           borderRadius: BorderRadius.circular(20),
-          border: isDark
-              ? Border.all(color: Colors.white.withValues(alpha: 0.08))
-              : null,
           boxShadow: _shadow,
         ),
         child: child,

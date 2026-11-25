@@ -90,6 +90,10 @@ class _ProductEntryScreenState extends State<ProductEntryScreen> {
       setState(() => _error = 'Cần tên sản phẩm, khối lượng > 0 và calo không âm.');
       return;
     }
+    if (kcal > 5000) {
+      setState(() => _error = 'Calo sản phẩm quá cao (tối đa 5.000 kcal).');
+      return;
+    }
     // Mọi số lưu theo 100 g; nhập theo khẩu phần thì quy đổi.
     final k = _per100 ? 1.0 : 100 / serving;
     double n(String key) => _v(_f[key]!) * k;

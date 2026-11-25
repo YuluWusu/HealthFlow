@@ -1,6 +1,8 @@
 // ignore_for_file: deprecated_member_use, unused_import
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart'
+    show FilteringTextInputFormatter, LengthLimitingTextInputFormatter;
 
 import '../data/auth_scope.dart';
 import '../models/nutrition_goals.dart';
@@ -91,16 +93,16 @@ class _HealthGoalScreenState extends State<HealthGoalScreen> {
     final weight = double.tryParse(_weightController.text.trim());
     final goal = int.tryParse(_goalController.text.trim());
 
-    if (height == null || height < 50 || height > 250) {
-      _showMessage('Chiều cao phải từ 50 đến 250 cm.');
+    if (height == null || height < 100 || height > 250) {
+      _showMessage('Chiều cao phải từ 100 đến 250 cm.');
       return;
     }
-    if (weight == null || weight < 10 || weight > 300) {
-      _showMessage('Cân nặng phải từ 10 đến 300 kg.');
+    if (weight == null || weight < 20 || weight > 300) {
+      _showMessage('Cân nặng phải từ 20 đến 300 kg.');
       return;
     }
-    if (goal == null || goal < 500 || goal > 8000) {
-      _showMessage('Mục tiêu năng lượng phải từ 500 đến 8000 kcal.');
+    if (goal == null || goal < 800 || goal > 6000) {
+      _showMessage('Mục tiêu năng lượng hằng ngày phải từ 800 đến 6.000 kcal.');
       return;
     }
 
@@ -130,6 +132,14 @@ class _HealthGoalScreenState extends State<HealthGoalScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return LeaderThemeScope(
+      child: Builder(
+        builder: (context) => _buildContent(context),
+      ),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
     final user = AuthScope.of(context).currentUser;
     if (user == null) return const SizedBox();
 
@@ -259,8 +269,13 @@ class _HealthGoalScreenState extends State<HealthGoalScreen> {
                     controller: _goalController,
                     enabled: _isEditing,
                     keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(4),
+                    ],
                     decoration: const InputDecoration(
                       labelText: 'Mục tiêu năng lượng (kcal/ngày)',
+                      helperText: 'Giới hạn hợp lý: 800 – 6.000 kcal/ngày',
                       prefixIcon: Icon(Icons.local_fire_department_outlined, size: 20),
                     ),
                   ),

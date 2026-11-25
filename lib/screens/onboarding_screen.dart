@@ -30,6 +30,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   String _selectedGender = 'male';
   String _selectedActivity = 'light';
   bool _calorieTouched = false;
+  String? _stepError;
 
   final List<String> _goals = [
     'Giảm cân',
@@ -98,7 +99,47 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
+  String? _validateBodyMetrics() {
+    final height = double.tryParse(_heightController.text.trim());
+    final weight = double.tryParse(_weightController.text.trim());
+    if (height == null || height < 100 || height > 250) {
+      return 'Chiều cao phải nằm trong khoảng 100 – 250 cm.';
+    }
+    if (weight == null || weight < 20 || weight > 300) {
+      return 'Cân nặng phải nằm trong khoảng 20 – 300 kg.';
+    }
+    return null;
+  }
+
+  String? _validateCalorieGoal() {
+    final calorie = int.tryParse(_calorieController.text.trim());
+    if (calorie == null || calorie < 800 || calorie > 6000) {
+      return 'Lượng calo mục tiêu mỗi ngày phải nằm trong khoảng 800 – 6.000 kcal (không được quá thấp hoặc quá cao).';
+    }
+    return null;
+  }
+
   void _nextStep() {
+    setState(() => _stepError = null);
+
+    if (_currentStep == 1) {
+      final err = _validateBodyMetrics();
+      if (err != null) {
+        setState(() => _stepError = err);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+        return;
+      }
+    }
+
+    if (_currentStep == 3) {
+      final err = _validateCalorieGoal();
+      if (err != null) {
+        setState(() => _stepError = err);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+        return;
+      }
+    }
+
     if (_currentStep == 2 && !_calorieTouched) {
       _calorieController.text = '${_computeRecommendedCalories()}';
     }
@@ -130,13 +171,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Future<void> _saveAndContinue() async {
     if (_isSaving) return;
+    final bodyErr = _validateBodyMetrics();
+    final calErr = _validateCalorieGoal();
+    if (bodyErr != null || calErr != null) {
+      final msg = bodyErr ?? calErr!;
+      setState(() => _stepError = msg);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      return;
+    }
+
     setState(() => _isSaving = true);
 
     final auth = AuthScope.of(context, listen: false);
-    final height = double.tryParse(_heightController.text.trim()) ?? 165;
-    final weight = double.tryParse(_weightController.text.trim()) ?? 55;
-    final calorie = int.tryParse(_calorieController.text.trim()) ??
-        _computeRecommendedCalories();
+    final height = double.parse(_heightController.text.trim());
+    final weight = double.parse(_weightController.text.trim());
+    final calorie =
+        (int.tryParse(_calorieController.text.trim()) ?? _computeRecommendedCalories())
+            .clamp(800, 6000);
 
     try {
       await auth.updateProfile(
@@ -908,11 +959,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           _buildInputCard(
             context: context,
             icon: Icons.local_fire_department_rounded,
-            label: 'Lượng calo mục tiêu mỗi ngày',
+            label: 'Lượng calo mục tiêu mỗi ngày (800 – 6.000 kcal)',
             controller: _calorieController,
             hint: 'VD: 2000',
             suffix: 'kcal',
+            maxDigits: 4,
           ),
+          if (_stepError != null && _currentStep == 3) ...[
+            const SizedBox(height: 10),
+            Text(
+              _stepError!,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.danger,
+              ),
+            ),
+          ],
           const SizedBox(height: 20),
           Text(
             'Gợi ý theo chỉ số cơ thể của bạn:',
@@ -1128,6 +1191,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     required String hint,
     required String suffix,
     bool allowDecimal = false,
+    int maxDigits = 5,
   }) {
     final textPrimary = AppTheme.textPrimaryOf(context);
     final textSecondary = AppTheme.textSecondaryOf(context);
@@ -1164,12 +1228,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             keyboardType:
                 TextInputType.numberWithOptions(decimal: allowDecimal),
             inputFormatters: [
+              LengthLimitingTextInputFormatter(maxDigits),
               if (!allowDecimal)
                 FilteringTextInputFormatter.digitsOnly
               else
                 FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
             ],
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => setState(() => _stepError = null),
             decoration: InputDecoration(
               hintText: hint,
               suffixText: suffix,

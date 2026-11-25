@@ -308,17 +308,11 @@ class _SoftCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: isDark
-            ? AppTheme.darkSurface.withValues(alpha: 0.94)
-            : Colors.white.withValues(alpha: 0.9),
+        color: Colors.white.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(radius),
-        border: isDark
-            ? Border.all(color: Colors.white.withValues(alpha: 0.08))
-            : null,
         boxShadow: _cardShadow,
       ),
       child: child,

@@ -29,11 +29,11 @@ class _MainScreenState extends State<MainScreen> {
   String? _loadedUserId;
 
   late final List<Widget> _screens = [
-    HomeScreen(onNavigate: _navigateTo),
+    LeaderThemeScope(child: HomeScreen(onNavigate: _navigateTo)),
     const HealthScreen(),
     const WorkoutScreen(),
     const NutritionScreen(),
-    const SettingsScreen(),
+    const LeaderThemeScope(child: SettingsScreen()),
   ];
 
   @override
@@ -149,11 +149,12 @@ class _MainScreenState extends State<MainScreen> {
           physics: const ClampingScrollPhysics(),
           children: _screens,
         ),
-        bottomNavigationBar: AppBottomNav(
-          selectedIndex: _selectedIndex,
-          onItemTapped: _navigateTo,
+        bottomNavigationBar: LeaderThemeScope(
+          child: AppBottomNav(
+            selectedIndex: _selectedIndex,
+            onItemTapped: _navigateTo,
+          ),
         ),
-        backgroundColor: AppTheme.backgroundOf(context),
       ),
     );
   }

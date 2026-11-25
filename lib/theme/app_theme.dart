@@ -1,5 +1,36 @@
 import 'package:flutter/material.dart';
 
+import '../services/theme_service.dart';
+
+/// Bọc riêng các màn hình thuộc phạm vi Nhóm trưởng (Welcome, Đăng nhập,
+/// Đăng ký, Quên mật khẩu, Onboarding, Trang chủ, Cài đặt, Hồ sơ cá nhân,
+/// Mục tiêu sức khỏe, Thanh điều hướng dưới cùng) để áp dụng Giao diện Tối
+/// mà hoàn toàn không ảnh hưởng hay gây xung đột màu với 3 module Sức khỏe,
+/// Tập luyện, Dinh dưỡng.
+class LeaderThemeScope extends StatelessWidget {
+  const LeaderThemeScope({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: ThemeService.instance,
+      builder: (context, _) {
+        final mode = ThemeService.instance.mode;
+        final platformBrightness = MediaQuery.platformBrightnessOf(context);
+        final useDark = mode == ThemeMode.dark ||
+            (mode == ThemeMode.system &&
+                platformBrightness == Brightness.dark);
+        return Theme(
+          data: useDark ? AppTheme.darkTheme : AppTheme.lightTheme,
+          child: child,
+        );
+      },
+    );
+  }
+}
+
 /// Bảng màu và cấu hình giao diện dùng chung của HealthFlow (hỗ trợ cả Light & True Dark Mode).
 class AppTheme {
   const AppTheme._();

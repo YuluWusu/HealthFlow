@@ -238,7 +238,17 @@ void main() {
         heightCm: 170,
         birthDate: DateTime(2003, 6, 15),
         activityLevel: 'moderate',
+        dailyCalorieGoal: 2100,
         recordWeightMetric: true,
+      );
+      // Chặn calo quá thấp (10 kcal) hoặc quá cao (100000 kcal)
+      expect(
+        () => auth.updateProfile(dailyCalorieGoal: 10),
+        throwsA(isA<AuthException>()),
+      );
+      expect(
+        () => auth.updateProfile(dailyCalorieGoal: 100000),
+        throwsA(isA<AuthException>()),
       );
       await auth.completeOnboarding();
       expect(auth.needsOnboarding, isFalse);
