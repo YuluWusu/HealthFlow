@@ -4,6 +4,7 @@ import '../data/auth_repository.dart';
 import '../data/auth_scope.dart';
 import '../services/firebase_bootstrap.dart';
 import '../theme/app_theme.dart';
+import '../widgets/adaptive_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/error_banner.dart';
@@ -84,13 +85,218 @@ class _LoginScreenState extends State<LoginScreen> {
           final textPrimary = AppTheme.textPrimaryOf(context);
           final textSecondary = AppTheme.textSecondaryOf(context);
           final isDark = AppTheme.isDark(context);
+          final isLandscape = AdaptiveLayout.isLandscape(context);
+
+          final brandingColumn = Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment:
+                isLandscape ? CrossAxisAlignment.start : CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: isLandscape ? Alignment.centerLeft : Alignment.center,
+                child: const FitLifeLogo(size: 56),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Đăng nhập',
+                textAlign: isLandscape ? TextAlign.left : TextAlign.center,
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                  color: textPrimary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Tiếp tục hành trình sống khỏe của bạn',
+                textAlign: isLandscape ? TextAlign.left : TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  color: textSecondary,
+                ),
+              ),
+              if (_infoMessage != null) ...[
+                const SizedBox(height: 16),
+                _VerificationInfoBox(message: _infoMessage!),
+              ],
+              if (isLandscape && !_isSubmitting) ...[
+                const SizedBox(height: 18),
+                _buildDemoHint(context),
+              ],
+            ],
+          );
+
+          final formFieldsColumn = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppTextField(
+                label: 'Email',
+                hint: 'Nhập email của bạn',
+                icon: Icons.mail_outline_rounded,
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                enabled: !_isSubmitting,
+                onChanged: _clearServerError,
+                validator: _validateEmail,
+              ),
+              const SizedBox(height: 16),
+              AppTextField(
+                label: 'Mật khẩu',
+                hint: 'Nhập mật khẩu',
+                icon: Icons.lock_outline_rounded,
+                controller: _passwordController,
+                isPassword: true,
+                enabled: !_isSubmitting,
+                textInputAction: TextInputAction.done,
+                onChanged: _clearServerError,
+                onFieldSubmitted: (_) => _submit(),
+                validator: _validatePassword,
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  SizedBox(
+                    height: 34,
+                    width: 34,
+                    child: Checkbox(
+                      value: _rememberMe,
+                      activeColor: AppTheme.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      onChanged: _isSubmitting
+                          ? null
+                          : (value) => setState(
+                                () => _rememberMe = value ?? false,
+                              ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      'Ghi nhớ đăng nhập',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: textSecondary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  TextButton(
+                    onPressed: _isSubmitting ? null : _openForgotPassword,
+                    child: const Text(
+                      'Quên mật khẩu?',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.primary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (_serverError != null) ...[
+                const SizedBox(height: 10),
+                ErrorBanner(message: _serverError!),
+              ],
+              if (_canResendVerification) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed:
+                        _isSubmitting ? null : _resendVerificationEmail,
+                    icon: const Icon(
+                      Icons.mark_email_unread_outlined,
+                      size: 18,
+                    ),
+                    label: const Text(
+                      'Gửi lại email kích hoạt tới Gmail',
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              PrimaryButton(
+                label: 'Đăng nhập',
+                isLoading: _isSubmitting,
+                onPressed: _submit,
+              ),
+              if (!isLandscape && !_isSubmitting) ...[
+                const SizedBox(height: 16),
+                _buildDemoHint(context),
+              ],
+              const SizedBox(height: 18),
+              const _OrDivider(),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: SocialButton(
+                      label: 'Google',
+                      icon: Icons.g_mobiledata_rounded,
+                      iconColor: const Color(0xFFDB4437),
+                      onPressed: _isSubmitting ? null : _handleGoogleLogin,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: SocialButton(
+                      label: 'Apple',
+                      icon: Icons.apple_rounded,
+                      iconColor: textPrimary,
+                      onPressed: _isSubmitting
+                          ? null
+                          : () => _showMessage(
+                                'Đăng nhập Apple chỉ hỗ trợ trên thiết bị iOS/macOS.',
+                              ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    'Chưa có tài khoản? ',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      color: textSecondary,
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: _isSubmitting
+                        ? null
+                        : () => Navigator.of(context).pushReplacement(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const RegisterScreen(),
+                              ),
+                            ),
+                    child: const Text(
+                      'Đăng ký ngay',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.primary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
 
           return Scaffold(
-            extendBodyBehindAppBar: true,
+            extendBodyBehindAppBar: !isLandscape,
             backgroundColor: AppTheme.backgroundOf(context),
             appBar: AppBar(
               backgroundColor: Colors.transparent,
               elevation: 0,
+              toolbarHeight: isLandscape ? 42 : kToolbarHeight,
               leading: IconButton(
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: Icon(
@@ -114,203 +320,28 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 SafeArea(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(26, 16, 26, 26),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const Center(child: FitLifeLogo(size: 56)),
-                          const SizedBox(height: 20),
-                          Text(
-                            'Đăng nhập',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                              color: textPrimary,
+                  child: Form(
+                    key: _formKey,
+                    child: isLandscape
+                        ? AdaptiveTwoPane(
+                            leftFlex: 5,
+                            rightFlex: 6,
+                            centerLeftVertically: true,
+                            padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
+                            left: brandingColumn,
+                            right: formFieldsColumn,
+                          )
+                        : SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(26, 16, 26, 26),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                brandingColumn,
+                                const SizedBox(height: 24),
+                                formFieldsColumn,
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Tiếp tục hành trình sống khỏe của bạn',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              color: textSecondary,
-                            ),
-                          ),
-                          if (_infoMessage != null) ...[
-                            const SizedBox(height: 18),
-                            _VerificationInfoBox(message: _infoMessage!),
-                          ],
-                          const SizedBox(height: 24),
-                          AppTextField(
-                            label: 'Email',
-                            hint: 'Nhập email của bạn',
-                            icon: Icons.mail_outline_rounded,
-                            controller: _emailController,
-                            keyboardType: TextInputType.emailAddress,
-                            enabled: !_isSubmitting,
-                            onChanged: _clearServerError,
-                            validator: _validateEmail,
-                          ),
-                          const SizedBox(height: 16),
-                          AppTextField(
-                            label: 'Mật khẩu',
-                            hint: 'Nhập mật khẩu',
-                            icon: Icons.lock_outline_rounded,
-                            controller: _passwordController,
-                            isPassword: true,
-                            enabled: !_isSubmitting,
-                            textInputAction: TextInputAction.done,
-                            onChanged: _clearServerError,
-                            onFieldSubmitted: (_) => _submit(),
-                            validator: _validatePassword,
-                          ),
-                          const SizedBox(height: 6),
-                          Row(
-                            children: [
-                              SizedBox(
-                                height: 34,
-                                width: 34,
-                                child: Checkbox(
-                                  value: _rememberMe,
-                                  activeColor: AppTheme.primary,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  onChanged: _isSubmitting
-                                      ? null
-                                      : (value) => setState(
-                                            () => _rememberMe = value ?? false,
-                                          ),
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  'Ghi nhớ đăng nhập',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: textSecondary,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              TextButton(
-                                onPressed: _isSubmitting
-                                    ? null
-                                    : _openForgotPassword,
-                                child: const Text(
-                                  'Quên mật khẩu?',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppTheme.primary,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          if (_serverError != null) ...[
-                            const SizedBox(height: 10),
-                            ErrorBanner(message: _serverError!),
-                          ],
-                          if (_canResendVerification) ...[
-                            const SizedBox(height: 8),
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: TextButton.icon(
-                                onPressed: _isSubmitting
-                                    ? null
-                                    : _resendVerificationEmail,
-                                icon: const Icon(
-                                  Icons.mark_email_unread_outlined,
-                                  size: 18,
-                                ),
-                                label: const Text(
-                                  'Gửi lại email kích hoạt tới Gmail',
-                                ),
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 18),
-                          PrimaryButton(
-                            label: 'Đăng nhập',
-                            isLoading: _isSubmitting,
-                            onPressed: _submit,
-                          ),
-                          const SizedBox(height: 16),
-                          if (!_isSubmitting) _buildDemoHint(context),
-                          const SizedBox(height: 22),
-                          const _OrDivider(),
-                          const SizedBox(height: 18),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: SocialButton(
-                                  label: 'Google',
-                                  icon: Icons.g_mobiledata_rounded,
-                                  iconColor: const Color(0xFFDB4437),
-                                  onPressed: _isSubmitting
-                                      ? null
-                                      : _handleGoogleLogin,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: SocialButton(
-                                  label: 'Apple',
-                                  icon: Icons.apple_rounded,
-                                  iconColor: textPrimary,
-                                  onPressed: _isSubmitting
-                                      ? null
-                                      : () => _showMessage(
-                                            'Đăng nhập Apple chỉ hỗ trợ trên thiết bị iOS/macOS.',
-                                          ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 22),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                'Chưa có tài khoản? ',
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  color: textSecondary,
-                                ),
-                              ),
-                              GestureDetector(
-                                onTap: _isSubmitting
-                                    ? null
-                                    : () => Navigator.of(context)
-                                            .pushReplacement(
-                                          MaterialPageRoute<void>(
-                                            builder: (_) =>
-                                                const RegisterScreen(),
-                                          ),
-                                        ),
-                                child: const Text(
-                                  'Đăng ký ngay',
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppTheme.primary,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
                 ),
               ],

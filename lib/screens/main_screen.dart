@@ -5,9 +5,13 @@ import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
 import '../services/step_counter_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/adaptive_layout.dart';
 import '../widgets/app_bottom_nav.dart';
 import 'health_screen.dart';
 import 'home_screen.dart';
+import 'landscape/health_landscape_view.dart';
+import 'landscape/nutrition_landscape_view.dart';
+import 'landscape/workout_landscape_view.dart';
 import 'nutrition_screen.dart';
 import 'settings_screen.dart';
 import 'workout_screen.dart';
@@ -25,14 +29,28 @@ class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
   late final PageController _pageController;
 
+  /// Tùy chọn thanh điều hướng khi điện thoại nằm ngang:
+  /// - [_isNavOnRight]: đẩy thanh điều hướng sang trái hoặc phải màn hình.
+  /// - [_isNavCollapsed]: thu nhỏ thành nút nổi gọn ở góc màn hình.
+  bool _isNavOnRight = false;
+  bool _isNavCollapsed = false;
+
   /// Đánh dấu userId đã nạp dữ liệu để đổi tài khoản là nạp lại ngay.
   String? _loadedUserId;
 
-  late final List<Widget> _screens = [
+  late final List<Widget> _portraitScreens = [
     LeaderThemeScope(child: HomeScreen(onNavigate: _navigateTo)),
     const HealthScreen(),
     const WorkoutScreen(),
     const NutritionScreen(),
+    const LeaderThemeScope(child: SettingsScreen()),
+  ];
+
+  late final List<Widget> _landscapeScreens = [
+    LeaderThemeScope(child: HomeScreen(onNavigate: _navigateTo)),
+    const HealthLandscapeView(),
+    const WorkoutLandscapeView(),
+    const NutritionLandscapeView(),
     const LeaderThemeScope(child: SettingsScreen()),
   ];
 
@@ -98,7 +116,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void _navigateTo(int index) {
-    if (index < 0 || index >= _screens.length) return;
+    if (index < 0 || index >= _portraitScreens.length) return;
     if (index == _selectedIndex) return;
 
     if ((index - _selectedIndex).abs() > 1) {
@@ -119,6 +137,26 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape = AdaptiveLayout.isLandscape(context);
+    final activeScreens = isLandscape ? _landscapeScreens : _portraitScreens;
+
+    final pageView = PageView(
+      controller: _pageController,
+      onPageChanged: _onPageChanged,
+      physics: const ClampingScrollPhysics(),
+      children: activeScreens,
+    );
+
+    final sideNav = LeaderThemeScope(
+      child: AdaptiveSideNav(
+        selectedIndex: _selectedIndex,
+        onItemTapped: _navigateTo,
+        isRightSide: _isNavOnRight,
+        onToggleSide: () => setState(() => _isNavOnRight = !_isNavOnRight),
+        onCollapse: () => setState(() => _isNavCollapsed = true),
+      ),
+    );
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
@@ -144,20 +182,46 @@ class _MainScreenState extends State<MainScreen> {
           SystemNavigator.pop();
         }
       },
-      child: Scaffold(
-        body: PageView(
-          controller: _pageController,
-          onPageChanged: _onPageChanged,
-          physics: const ClampingScrollPhysics(),
-          children: _screens,
-        ),
-        bottomNavigationBar: LeaderThemeScope(
-          child: AppBottomNav(
-            selectedIndex: _selectedIndex,
-            onItemTapped: _navigateTo,
-          ),
-        ),
-      ),
+      child: isLandscape
+          ? Scaffold(
+              body: Row(
+                children: [
+                  if (!_isNavOnRight && !_isNavCollapsed) sideNav,
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        pageView,
+                        if (_isNavCollapsed)
+                          Align(
+                            alignment: _isNavOnRight
+                                ? Alignment.topRight
+                                : Alignment.topLeft,
+                            child: LeaderThemeScope(
+                              child: CompactNavButton(
+                                selectedIndex: _selectedIndex,
+                                onItemTapped: _navigateTo,
+                                isRightSide: _isNavOnRight,
+                                onExpandRail: () =>
+                                    setState(() => _isNavCollapsed = false),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (_isNavOnRight && !_isNavCollapsed) sideNav,
+                ],
+              ),
+            )
+          : Scaffold(
+              body: pageView,
+              bottomNavigationBar: LeaderThemeScope(
+                child: AppBottomNav(
+                  selectedIndex: _selectedIndex,
+                  onItemTapped: _navigateTo,
+                ),
+              ),
+            ),
     );
   }
 }

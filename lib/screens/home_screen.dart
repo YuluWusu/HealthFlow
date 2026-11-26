@@ -21,6 +21,7 @@ import '../services/step_counter_service.dart';
 import '../services/sync_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/achievements.dart';
+import '../widgets/adaptive_layout.dart';
 import '../widgets/user_avatar.dart';
 import 'add_food_screen.dart';
 import 'water_screen.dart';
@@ -114,9 +115,69 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             app.workout,
           ]),
           builder: (context, _) {
+            final isLandscape = AdaptiveLayout.isLandscape(context);
             return AnimatedBuilder(
               animation: _entranceController,
               builder: (context, _) {
+                if (isLandscape) {
+                  return AdaptiveTwoPane(
+                    leftFlex: 5,
+                    rightFlex: 6,
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+                    left: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildAnimatedChild(0, _buildHeader(context, user)),
+                        const SizedBox(height: 16),
+                        _buildAnimatedChild(1, _buildStatsRow(app, user)),
+                        const SizedBox(height: 16),
+                        _buildAnimatedChild(
+                          2,
+                          _CalorieCard(
+                            summary: app.nutrition.summary,
+                            burnedCalories: app.workout.caloriesBurnedToday,
+                            onTap: () {
+                              AudioService().playTap();
+                              widget.onNavigate?.call(3);
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        _buildAnimatedChild(
+                          3,
+                          _ActivityRow(
+                            minutesToday: app.workout.minutesToday,
+                            goalPercent: app.workout.goalPercent,
+                            caloriesBurned: app.workout.caloriesBurnedToday,
+                            onTap: () {
+                              AudioService().playTap();
+                              widget.onNavigate?.call(2);
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        _buildAnimatedChild(9, _buildQuickAccess()),
+                        const SizedBox(height: 16),
+                        _buildAnimatedChild(10, const _DailyTip()),
+                      ],
+                    ),
+                    right: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildAnimatedChild(4, _buildHealthSection(app, user)),
+                        const SizedBox(height: 18),
+                        _buildAnimatedChild(5, _buildMealSection(app)),
+                        const SizedBox(height: 18),
+                        _buildAnimatedChild(6, _buildMacroSection(app)),
+                        const SizedBox(height: 18),
+                        _buildAnimatedChild(7, _buildWaterSection(app, user)),
+                        const SizedBox(height: 18),
+                        _buildAnimatedChild(8, _buildAchievementSection(app)),
+                      ],
+                    ),
+                  );
+                }
+
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
                   children: [

@@ -7,6 +7,7 @@ import '../models/user.dart';
 import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/health_assessor.dart';
+import '../widgets/adaptive_layout.dart';
 
 /// Màn hình thiết lập thông tin ban đầu cho người dùng mới sau khi đăng nhập lần đầu.
 class OnboardingScreen extends StatefulWidget {
@@ -218,133 +219,182 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape = AdaptiveLayout.isLandscape(context);
+
+    final progressHeader = _currentStep < 4
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  if (_currentStep > 0)
+                    IconButton(
+                      onPressed: _prevStep,
+                      icon: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 18,
+                        color: AppTheme.textPrimaryOf(context),
+                      ),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 32,
+                        minHeight: 32,
+                      ),
+                    )
+                  else
+                    const SizedBox(width: 32),
+                  Expanded(
+                    child: Text(
+                      'Bước ${_currentStep + 1} / 4',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.textSecondaryOf(context),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 32),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (_currentStep + 1) / 4,
+                  minHeight: 6,
+                  backgroundColor: AppTheme.tintOf(
+                    context,
+                    AppTheme.lightGreen,
+                    AppTheme.primary,
+                  ),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    AppTheme.primary,
+                  ),
+                ),
+              ),
+            ],
+          )
+        : null;
+
+    final nextButton = SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: ElevatedButton(
+        onPressed: _isSaving ? null : _nextStep,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppTheme.primary,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        child: _isSaving
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Colors.white,
+                ),
+              )
+            : Text(
+                _currentStep < 4
+                    ? 'Tiếp tục'
+                    : _currentStep == 4
+                        ? 'Bắt đầu sử dụng'
+                        : 'Tôi đã hiểu',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+      ),
+    );
+
+    final pagesView = PageView(
+      controller: _pageController,
+      onPageChanged: (index) => setState(() => _currentStep = index),
+      physics: const NeverScrollableScrollPhysics(),
+      children: [
+        _buildWelcomePage(context),
+        _buildHeightWeightPage(context),
+        _buildGoalPage(context),
+        _buildCaloriePage(context),
+        _buildFinalWelcomePage(context),
+        _buildTutorialPage(context),
+      ],
+    );
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundOf(context),
       body: SafeArea(
-        child: Column(
-          children: [
-            if (_currentStep < 4)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        child: isLandscape
+            ? Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        if (_currentStep > 0)
-                          IconButton(
-                            onPressed: _prevStep,
-                            icon: Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              size: 18,
+                    SizedBox(
+                      width: 240,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ?progressHeader,
+                          const Spacer(),
+                          Text(
+                            'Thiết lập hồ sơ cá nhân',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
                               color: AppTheme.textPrimaryOf(context),
                             ),
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(
-                              minWidth: 32,
-                              minHeight: 32,
-                            ),
-                          )
-                        else
-                          const SizedBox(width: 32),
-                        Expanded(
-                          child: Text(
-                            'Bước ${_currentStep + 1} / 4',
-                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Hoàn thành từng bước ở khung bên phải rồi bấm nút bên dưới.',
                             style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 12.5,
+                              height: 1.45,
                               color: AppTheme.textSecondaryOf(context),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 32),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: LinearProgressIndicator(
-                        value: (_currentStep + 1) / 4,
-                        minHeight: 6,
-                        backgroundColor: AppTheme.tintOf(
-                          context,
-                          AppTheme.lightGreen,
-                          AppTheme.primary,
-                        ),
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          AppTheme.primary,
-                        ),
+                          const Spacer(),
+                          nextButton,
+                        ],
                       ),
                     ),
+                    const SizedBox(width: 20),
+                    Expanded(child: pagesView),
                   ],
                 ),
-              ),
-            Expanded(
-              child: PageView(
-                controller: _pageController,
-                onPageChanged: (index) => setState(() => _currentStep = index),
-                physics: const NeverScrollableScrollPhysics(),
+              )
+            : Column(
                 children: [
-                  _buildWelcomePage(context),
-                  _buildHeightWeightPage(context),
-                  _buildGoalPage(context),
-                  _buildCaloriePage(context),
-                  _buildFinalWelcomePage(context),
-                  _buildTutorialPage(context),
+                  if (progressHeader != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+                      child: progressHeader,
+                    ),
+                  Expanded(child: pagesView),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                    child: nextButton,
+                  ),
                 ],
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: _isSaving ? null : _nextStep,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  child: _isSaving
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(
-                          _currentStep < 4
-                              ? 'Tiếp tục'
-                              : _currentStep == 4
-                                  ? 'Bắt đầu sử dụng'
-                                  : 'Tôi đã hiểu',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
 
   Widget _buildWelcomePage(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
           Text(
             'Chào mừng bạn đến\nvới HealthFlow! 🎉',
             textAlign: TextAlign.center,
@@ -388,6 +438,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ],
           ),
         ],
+      ),
       ),
     );
   }
@@ -1068,11 +1119,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildFinalWelcomePage(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(32),
             child: Image.asset(
@@ -1121,15 +1173,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
         ],
       ),
+      ),
     );
   }
 
   Widget _buildTutorialPage(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
           Text(
             'Hướng dẫn cơ bản',
             textAlign: TextAlign.center,
@@ -1179,6 +1233,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/auth_scope.dart';
 import '../models/user.dart';
 import '../theme/app_theme.dart';
+import '../widgets/adaptive_layout.dart';
 import '../widgets/app_card.dart';
 import '../widgets/user_avatar.dart';
 
@@ -217,6 +218,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
+          toolbarHeight: AdaptiveLayout.isLandscape(context) ? 46 : kToolbarHeight,
           title: const Text(
             'Thông tin cá nhân',
             style: TextStyle(fontWeight: FontWeight.bold),
@@ -226,35 +228,110 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
             onPressed: () => Navigator.of(context).maybePop(),
           ),
         ),
-        body: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Center(
-              child: Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppTheme.primary, width: 3),
+        body: Builder(
+          builder: (context) {
+            final isLandscape = AdaptiveLayout.isLandscape(context);
+
+            final avatarBlock = Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Center(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppTheme.primary, width: 3),
+                    ),
+                    child: CircleAvatar(
+                      radius: 48,
+                      backgroundImage:
+                          resolveUserAvatarImage(user, resizeWidth: 220),
+                    ),
+                  ),
                 ),
-                child: CircleAvatar(
-                  radius: 50,
-                  backgroundImage:
-                      resolveUserAvatarImage(user, resizeWidth: 220),
+                const SizedBox(height: 10),
+                Center(
+                  child: Text(
+                    user.effectiveDisplayName,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: textPrimary,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Center(
-              child: Text(
-                user.effectiveDisplayName,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: textPrimary,
+                const SizedBox(height: 4),
+                Center(
+                  child: Text(
+                    user.email,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: textSecondary,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            AppCard(
+              ],
+            );
+
+            final actionButtons = _isEditing
+                ? Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () {
+                            setState(() {
+                              _isEditing = false;
+                              _displayNameController.text =
+                                  _originalDisplayName;
+                              _fullNameController.text = _originalFullName;
+                              _selectedBirthDate = _originalBirthDate;
+                              _selectedGender = _originalGender;
+                              _selectedActivity = _originalActivity;
+                            });
+                          },
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: const Text('Hủy'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: _save,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.primary,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: const Text('Lưu thay đổi'),
+                        ),
+                      ),
+                    ],
+                  )
+                : SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () => setState(() => _isEditing = true),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: const Text('Chỉnh sửa thông tin'),
+                    ),
+                  );
+
+            final formCard = AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -264,7 +341,10 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                     decoration: const InputDecoration(
                       labelText: 'Tên hiển thị (dùng để chào hỏi)',
                       helperText: 'Hiển thị ở Trang chủ và Cài đặt',
-                      prefixIcon: Icon(Icons.face_retouching_natural_rounded, size: 20),
+                      prefixIcon: Icon(
+                        Icons.face_retouching_natural_rounded,
+                        size: 20,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -287,7 +367,6 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  // Ô chọn ngày tháng năm sinh
                   InkWell(
                     onTap: _isEditing ? _pickBirthDate : null,
                     borderRadius: BorderRadius.circular(14),
@@ -295,8 +374,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                       decoration: InputDecoration(
                         labelText: 'Ngày tháng năm sinh',
                         enabled: _isEditing,
-                        prefixIcon:
-                            const Icon(Icons.cake_outlined, size: 20),
+                        prefixIcon: const Icon(Icons.cake_outlined, size: 20),
                         suffixIcon: _isEditing
                             ? const Icon(
                                 Icons.calendar_month_rounded,
@@ -368,8 +446,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                     isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Mức độ vận động',
-                      prefixIcon:
-                          Icon(Icons.directions_run_rounded, size: 20),
+                      prefixIcon: Icon(Icons.directions_run_rounded, size: 20),
                     ),
                     items: ActivityLevel.values
                         .map(
@@ -393,63 +470,36 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 24),
-            if (_isEditing)
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        setState(() {
-                          _isEditing = false;
-                          _displayNameController.text = _originalDisplayName;
-                          _fullNameController.text = _originalFullName;
-                          _selectedBirthDate = _originalBirthDate;
-                          _selectedGender = _originalGender;
-                          _selectedActivity = _originalActivity;
-                        });
-                      },
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child: const Text('Hủy'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: _save,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primary,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child: const Text('Lưu thay đổi'),
-                    ),
-                  ),
-                ],
-              )
-            else
-              ElevatedButton(
-                onPressed: () => setState(() => _isEditing = true),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
+            );
+
+            if (isLandscape) {
+              return AdaptiveTwoPane(
+                leftFlex: 4,
+                rightFlex: 7,
+                centerLeftVertically: true,
+                left: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    avatarBlock,
+                    const SizedBox(height: 20),
+                    actionButtons,
+                  ],
                 ),
-                child: const Text('Chỉnh sửa thông tin'),
-              ),
-          ],
+                right: formCard,
+              );
+            }
+
+            return ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                avatarBlock,
+                const SizedBox(height: 20),
+                formCard,
+                const SizedBox(height: 24),
+                actionButtons,
+              ],
+            );
+          },
         ),
       ),
     );

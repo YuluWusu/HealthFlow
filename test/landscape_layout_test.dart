@@ -1,0 +1,240 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:healthcare/data/auth_repository.dart';
+import 'package:healthcare/main.dart';
+import 'package:healthcare/screens/landscape/health_landscape_view.dart';
+import 'package:healthcare/screens/landscape/nutrition_landscape_view.dart';
+import 'package:healthcare/screens/landscape/workout_landscape_view.dart';
+import 'package:healthcare/widgets/adaptive_layout.dart';
+import 'package:healthcare/widgets/app_bottom_nav.dart';
+import 'package:healthcare/widgets/app_buttons.dart';
+
+void main() {
+  setUp(() {
+    AuthRepository.simulatedLatency = Duration.zero;
+    SharedPreferences.setMockInitialValues({});
+    PaintingBinding.instance.imageCache.maximumSize = 20;
+  });
+
+  tearDown(() {
+    AuthRepository.simulatedLatency = const Duration(milliseconds: 450);
+    PaintingBinding.instance.imageCache.clear();
+    PaintingBinding.instance.imageCache.clearLiveImages();
+  });
+
+  Future<void> pumpFrames(
+    WidgetTester tester, {
+    int count = 10,
+    Duration step = const Duration(milliseconds: 100),
+  }) async {
+    for (var i = 0; i < count; i++) {
+      await tester.pump(step);
+    }
+  }
+
+  Future<void> pumpLandscapeApp(WidgetTester tester) async {
+    // Kích thước điện thoại xoay ngang thực tế (844 x 390 dp).
+    tester.view.physicalSize = const Size(844, 390);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const HealthFlowApp());
+    await pumpFrames(tester);
+  }
+
+  testWidgets(
+    'Màn chào mừng, Đăng nhập, Quên mật khẩu & Đăng ký hiển thị 2 cột không tràn khi xoay ngang',
+    (tester) async {
+      await pumpLandscapeApp(tester);
+
+      expect(find.text('Thấu Hiểu Cơ Thể'), findsOneWidget);
+      expect(find.text('ĐĂNG NHẬP'), findsOneWidget);
+      expect(find.text('ĐĂNG KÝ'), findsOneWidget);
+
+      // Mở Đăng nhập ở chế độ ngang
+      await tester.tap(find.text('ĐĂNG NHẬP'));
+      await pumpFrames(tester);
+      expect(find.byType(AdaptiveTwoPane), findsOneWidget);
+      expect(find.text('Điền sẵn tài khoản này'), findsOneWidget);
+
+      // Mở Quên mật khẩu ở chế độ ngang
+      await tester.ensureVisible(find.text('Quên mật khẩu?'));
+      await pumpFrames(tester, count: 4);
+      await tester.tap(find.text('Quên mật khẩu?'));
+      await pumpFrames(tester);
+      expect(find.text('Khôi phục mật khẩu'), findsOneWidget);
+      expect(find.byType(AdaptiveTwoPane), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Quay lại'));
+      await pumpFrames(tester);
+
+      // Chuyển sang Đăng ký ở chế độ ngang -> nhập tài khoản mới -> vào Onboarding ngang
+      await tester.ensureVisible(find.text('Đăng ký ngay'));
+      await pumpFrames(tester, count: 4);
+      await tester.tap(find.text('Đăng ký ngay'));
+      await pumpFrames(tester);
+      expect(find.text('Tạo tài khoản'), findsOneWidget);
+      expect(find.byType(AdaptiveTwoPane), findsOneWidget);
+
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'Lê Minh Khôi');
+      await tester.enterText(fields.at(1), 'Minh Khôi');
+      await tester.enterText(fields.at(2), 'leminhkhoi2026@gmail.com');
+      await tester.enterText(fields.at(3), 'matkhau123');
+      await tester.enterText(fields.at(4), 'matkhau123');
+      await pumpFrames(tester, count: 3);
+
+      await tester.ensureVisible(find.byType(Checkbox));
+      await pumpFrames(tester, count: 3);
+      await tester.tap(find.byType(Checkbox));
+      await pumpFrames(tester, count: 3);
+
+      await tester.ensureVisible(find.widgetWithText(PrimaryButton, 'Đăng ký'));
+      await pumpFrames(tester, count: 3);
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Đăng ký'));
+      await pumpFrames(tester);
+
+      // Đăng nhập để vào Onboarding nằm ngang
+      await tester.enterText(find.byType(TextFormField).last, 'matkhau123');
+      await pumpFrames(tester, count: 3);
+      await tester.ensureVisible(
+        find.widgetWithText(PrimaryButton, 'Đăng nhập'),
+      );
+      await pumpFrames(tester, count: 3);
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Đăng nhập'));
+      await pumpFrames(tester);
+
+      expect(find.text('Bước 1 / 4'), findsOneWidget);
+      expect(find.text('Thiết lập hồ sơ cá nhân'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'MainScreen xoay ngang: ẩn thanh đáy, dùng thanh bên (đổi trái/phải, thu nhỏ nút nổi) & mở các màn con Cài đặt',
+    (tester) async {
+      await pumpLandscapeApp(tester);
+
+      await tester.tap(find.text('ĐĂNG NHẬP'));
+      await pumpFrames(tester);
+      await tester.tap(find.text('Điền sẵn tài khoản này'));
+      await pumpFrames(tester, count: 4);
+      await tester.ensureVisible(
+        find.widgetWithText(PrimaryButton, 'Đăng nhập'),
+      );
+      await pumpFrames(tester, count: 4);
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Đăng nhập'));
+      await pumpFrames(tester);
+
+      // Đang ở chế độ ngang: không có AppBottomNav, có AdaptiveSideNav bên trái
+      expect(find.byType(AppBottomNav), findsNothing);
+      expect(find.byType(AdaptiveSideNav), findsOneWidget);
+      expect(find.byType(AdaptiveTwoPane), findsOneWidget);
+
+      // Đổi thanh điều hướng sang bên phải màn hình
+      expect(
+        tester.widget<AdaptiveSideNav>(find.byType(AdaptiveSideNav)).isRightSide,
+        isFalse,
+      );
+      await tester.tap(find.byTooltip('Đổi bên thanh điều hướng'));
+      await pumpFrames(tester, count: 4);
+      expect(
+        tester.widget<AdaptiveSideNav>(find.byType(AdaptiveSideNav)).isRightSide,
+        isTrue,
+      );
+
+      // Thu gọn thanh điều hướng thành nút thu nhỏ nổi
+      await tester.tap(find.byTooltip('Thu gọn thành nút nổi'));
+      await pumpFrames(tester, count: 4);
+      expect(find.byType(AdaptiveSideNav), findsNothing);
+      expect(find.byKey(const ValueKey('compact_nav_button')), findsOneWidget);
+
+      // Bấm nút nổi -> bung menu điều hướng nhanh -> sang Cài đặt
+      await tester.tap(find.byKey(const ValueKey('compact_nav_button')));
+      await pumpFrames(tester, count: 6);
+      expect(find.text('Điều hướng nhanh'), findsOneWidget);
+      await tester.tap(find.text('Cài đặt').last);
+      await pumpFrames(tester);
+
+      expect(find.text('minhanh@gmail.com'), findsOneWidget);
+
+      // Mở các màn con trong module nhóm trưởng ở chế độ ngang
+      await tester.tap(find.text('Thông tin cá nhân'));
+      await pumpFrames(tester);
+      expect(find.byType(AdaptiveTwoPane), findsWidgets);
+      await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded).last);
+      await pumpFrames(tester);
+
+      await tester.ensureVisible(find.text('Mục tiêu sức khỏe'));
+      await pumpFrames(tester, count: 4);
+      await tester.tap(find.text('Mục tiêu sức khỏe'));
+      await pumpFrames(tester);
+      expect(find.byType(AdaptiveTwoPane), findsWidgets);
+      await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded).last);
+      await pumpFrames(tester);
+
+      await tester.ensureVisible(find.text('Trợ giúp & hỗ trợ'));
+      await pumpFrames(tester, count: 4);
+      await tester.tap(find.text('Trợ giúp & hỗ trợ'));
+      await pumpFrames(tester);
+      expect(find.text('Gửi góp ý qua Gmail'), findsOneWidget);
+      await tester.tap(find.byTooltip('Quay lại'));
+      await pumpFrames(tester);
+
+      // Mở lại nút nổi -> Ghim thanh bên trở lại
+      await tester.tap(find.byKey(const ValueKey('compact_nav_button')));
+      await pumpFrames(tester, count: 6);
+      await tester.tap(find.text('Ghim thanh bên'));
+      await pumpFrames(tester, count: 4);
+      expect(find.byType(AdaptiveSideNav), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    '3 khung giao diện ngang cho 3 thành viên (Sức khỏe, Tập luyện, Dinh dưỡng) được kết nối vào MainScreen',
+    (tester) async {
+      await pumpLandscapeApp(tester);
+
+      await tester.tap(find.text('ĐĂNG NHẬP'));
+      await pumpFrames(tester);
+      await tester.tap(find.text('Điền sẵn tài khoản này'));
+      await pumpFrames(tester, count: 4);
+      await tester.ensureVisible(
+        find.widgetWithText(PrimaryButton, 'Đăng nhập'),
+      );
+      await pumpFrames(tester, count: 4);
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Đăng nhập'));
+      await pumpFrames(tester);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AdaptiveSideNav),
+          matching: find.text('Dinh dưỡng'),
+        ),
+      );
+      await pumpFrames(tester);
+      expect(find.byType(NutritionLandscapeView), findsOneWidget);
+
+      PaintingBinding.instance.imageCache.clear();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AdaptiveSideNav),
+          matching: find.text('Tập luyện'),
+        ),
+      );
+      await pumpFrames(tester);
+      expect(find.byType(WorkoutLandscapeView), findsOneWidget);
+
+      PaintingBinding.instance.imageCache.clear();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AdaptiveSideNav),
+          matching: find.text('Sức khỏe'),
+        ),
+      );
+      await pumpFrames(tester);
+      expect(find.byType(HealthLandscapeView), findsOneWidget);
+    },
+  );
+}

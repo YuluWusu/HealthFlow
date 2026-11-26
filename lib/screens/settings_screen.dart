@@ -18,6 +18,7 @@ import '../services/permission_prompt_service.dart';
 import '../services/sync_service.dart';
 import '../services/theme_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/adaptive_layout.dart';
 import '../widgets/app_card.dart';
 import '../widgets/error_banner.dart';
 import '../widgets/user_avatar.dart';
@@ -41,141 +42,166 @@ class SettingsScreen extends StatelessWidget {
       );
     }
 
+    final isLandscape = AdaptiveLayout.isLandscape(context);
+
+    final accountAndSyncColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _ProfileHeader(
+          user: user,
+          onEdit: () => _editDisplayName(context, user),
+        ),
+        const SizedBox(height: 20),
+        const _SectionLabel('Tài khoản'),
+        AppCard(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            children: [
+              SettingsTile(
+                icon: Icons.person_outline_rounded,
+                title: 'Thông tin cá nhân',
+                subtitle: '${user.fullName} · Ngày sinh, giới tính',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ProfileDetailScreen(),
+                  ),
+                ),
+              ),
+              const Divider(height: 1, indent: 64),
+              SettingsTile(
+                icon: Icons.flag_outlined,
+                title: 'Mục tiêu sức khỏe',
+                subtitle:
+                    '${user.healthGoal} · ${user.dailyCalorieGoal} kcal/ngày',
+                iconColor: AppTheme.blue,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const HealthGoalScreen(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        const _SectionLabel('Đồng bộ dữ liệu'),
+        _CloudSyncCard(user: user),
+      ],
+    );
+
+    final preferencesAndSecurityColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _SectionLabel('Giao diện & Nhắc nhở'),
+        AppCard(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            children: [
+              _NotificationSwitchTile(),
+              const Divider(height: 1, indent: 64),
+              SettingsTile(
+                icon: Icons.alarm_rounded,
+                title: 'Nhắc giờ ăn & uống nước',
+                subtitle: 'Đặt lịch nhắc theo từng bữa hằng ngày',
+                iconColor: AppTheme.primary,
+                onTap: () => showMealReminderSheet(context),
+              ),
+              const Divider(height: 1, indent: 64),
+              _SoundSwitchTile(),
+              const Divider(height: 1, indent: 64),
+              _ThemeModeTile(),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        const _SectionLabel('Bảo mật và hỗ trợ'),
+        AppCard(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            children: [
+              SettingsTile(
+                icon: Icons.lock_outline_rounded,
+                title: 'Đổi mật khẩu',
+                subtitle:
+                    user.authProvider == 'google' && user.passwordHash.isEmpty
+                        ? 'Được quản lý qua tài khoản Google'
+                        : 'Cập nhật mật khẩu đăng nhập',
+                iconColor: AppTheme.purple,
+                showChevron: false,
+                onTap: () => _changePassword(context, user),
+              ),
+              const Divider(height: 1, indent: 64),
+              SettingsTile(
+                icon: Icons.help_outline_rounded,
+                title: 'Trợ giúp & hỗ trợ',
+                subtitle: 'Gửi góp ý qua Gmail, câu hỏi thường gặp',
+                iconColor: AppTheme.blue,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const HelpSupportScreen(),
+                  ),
+                ),
+              ),
+              const Divider(height: 1, indent: 64),
+              SettingsTile(
+                icon: Icons.delete_forever_outlined,
+                title: 'Xóa tài khoản',
+                subtitle: 'Xóa vĩnh viễn hồ sơ và dữ liệu cá nhân',
+                isDestructive: true,
+                showChevron: false,
+                onTap: () => _confirmDeleteAccount(context, user),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        AppCard(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: SettingsTile(
+            icon: Icons.logout_rounded,
+            title: 'Đăng xuất',
+            isDestructive: true,
+            showChevron: false,
+            onTap: () => _confirmLogout(context),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Center(
+          child: Text(
+            'HealthFlow phiên bản $kHealthFlowVersion',
+            style: TextStyle(
+              fontSize: 11.5,
+              color: AppTheme.textSecondaryOf(context),
+            ),
+          ),
+        ),
+      ],
+    );
+
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: isLandscape ? 46 : kToolbarHeight,
         title: const Text(
           'Cài đặt',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-        children: [
-          _ProfileHeader(
-            user: user,
-            onEdit: () => _editDisplayName(context, user),
-          ),
-          const SizedBox(height: 22),
-          const _SectionLabel('Tài khoản'),
-          AppCard(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
+      body: isLandscape
+          ? AdaptiveTwoPane(
+              leftFlex: 5,
+              rightFlex: 6,
+              padding: const EdgeInsets.fromLTRB(20, 6, 20, 20),
+              left: accountAndSyncColumn,
+              right: preferencesAndSecurityColumn,
+            )
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
               children: [
-                SettingsTile(
-                  icon: Icons.person_outline_rounded,
-                  title: 'Thông tin cá nhân',
-                  subtitle: '${user.fullName} · Ngày sinh, giới tính',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const ProfileDetailScreen(),
-                    ),
-                  ),
-                ),
-                const Divider(height: 1, indent: 64),
-                SettingsTile(
-                  icon: Icons.flag_outlined,
-                  title: 'Mục tiêu sức khỏe',
-                  subtitle:
-                      '${user.healthGoal} · ${user.dailyCalorieGoal} kcal/ngày',
-                  iconColor: AppTheme.blue,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const HealthGoalScreen(),
-                    ),
-                  ),
-                ),
+                accountAndSyncColumn,
+                const SizedBox(height: 20),
+                preferencesAndSecurityColumn,
               ],
             ),
-          ),
-          const SizedBox(height: 20),
-          const _SectionLabel('Đồng bộ dữ liệu'),
-          _CloudSyncCard(user: user),
-          const SizedBox(height: 20),
-          const _SectionLabel('Giao diện & Nhắc nhở'),
-          AppCard(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
-              children: [
-                _NotificationSwitchTile(),
-                const Divider(height: 1, indent: 64),
-                SettingsTile(
-                  icon: Icons.alarm_rounded,
-                  title: 'Nhắc giờ ăn & uống nước',
-                  subtitle: 'Đặt lịch nhắc theo từng bữa hằng ngày',
-                  iconColor: AppTheme.primary,
-                  onTap: () => showMealReminderSheet(context),
-                ),
-                const Divider(height: 1, indent: 64),
-                _SoundSwitchTile(),
-                const Divider(height: 1, indent: 64),
-                _ThemeModeTile(),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          const _SectionLabel('Bảo mật và hỗ trợ'),
-          AppCard(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
-              children: [
-                SettingsTile(
-                  icon: Icons.lock_outline_rounded,
-                  title: 'Đổi mật khẩu',
-                  subtitle: user.authProvider == 'google' &&
-                          user.passwordHash.isEmpty
-                      ? 'Được quản lý qua tài khoản Google'
-                      : 'Cập nhật mật khẩu đăng nhập',
-                  iconColor: AppTheme.purple,
-                  showChevron: false,
-                  onTap: () => _changePassword(context, user),
-                ),
-                const Divider(height: 1, indent: 64),
-                SettingsTile(
-                  icon: Icons.help_outline_rounded,
-                  title: 'Trợ giúp & hỗ trợ',
-                  subtitle: 'Gửi góp ý qua Gmail, câu hỏi thường gặp',
-                  iconColor: AppTheme.blue,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const HelpSupportScreen(),
-                    ),
-                  ),
-                ),
-                const Divider(height: 1, indent: 64),
-                SettingsTile(
-                  icon: Icons.delete_forever_outlined,
-                  title: 'Xóa tài khoản',
-                  subtitle: 'Xóa vĩnh viễn hồ sơ và dữ liệu cá nhân',
-                  isDestructive: true,
-                  showChevron: false,
-                  onTap: () => _confirmDeleteAccount(context, user),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          AppCard(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: SettingsTile(
-              icon: Icons.logout_rounded,
-              title: 'Đăng xuất',
-              isDestructive: true,
-              showChevron: false,
-              onTap: () => _confirmLogout(context),
-            ),
-          ),
-          const SizedBox(height: 22),
-          Center(
-            child: Text(
-              'HealthFlow phiên bản $kHealthFlowVersion',
-              style: TextStyle(
-                fontSize: 11.5,
-                color: AppTheme.textSecondaryOf(context),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
