@@ -84,6 +84,7 @@ class _MainScreenState extends State<MainScreen> {
     });
     app.nutrition.loadCatalog();
     app.workout.loadCatalog();
+    app.workout.loadForUser(user.id, seedIfEmpty: isDemo);
     // Máy mới chưa có dữ liệu thì kéo từ Firestore về rồi mới nạp ngày hôm nay.
     app.nutrition.restoreFromCloud(user.id).whenComplete(() {
       if (!mounted) return;
@@ -92,7 +93,6 @@ class _MainScreenState extends State<MainScreen> {
         calorieGoal: user.dailyCalorieGoal,
       );
     });
-    app.workout.loadDay(user.id);
   }
 
   void _navigateTo(int index) {
