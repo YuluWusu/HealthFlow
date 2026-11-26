@@ -66,8 +66,10 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSMotionUsageDescription</key>
+	<string>HealthFlow dùng bộ đếm bước chân để theo dõi hoạt động hằng ngày của bạn.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>HealthFlow dùng camera để quét mã vạch sản phẩm và chụp ảnh bữa ăn.</string>
+	<string>HealthFlow dùng camera để quét mã vạch, chụp ảnh bữa ăn và đo nhịp tim bằng đèn flash.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>HealthFlow cần truy cập thư viện ảnh để bạn chọn ảnh bữa ăn hoặc ảnh đại diện.</string>
 </dict>

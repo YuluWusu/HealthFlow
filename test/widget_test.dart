@@ -11,8 +11,7 @@ void main() {
   setUp(() {
     // Bỏ độ trễ giả lập để kiểm thử không phải chờ.
     AuthRepository.simulatedLatency = Duration.zero;
-    // Không có plugin thật trong test: thiếu dòng này restoreSession có thể treo và
-    // vòng quay tải không bao giờ dừng (pumpAndSettle hết giờ).
+    // Không có plugin thật trong test: thiếu dòng này restoreSession có thể treo.
     SharedPreferences.setMockInitialValues({});
   });
 
@@ -20,59 +19,67 @@ void main() {
     AuthRepository.simulatedLatency = const Duration(milliseconds: 450);
   });
 
+  /// Bơm khung hình đủ để hoàn tất điều hướng/chuyển cảnh mà không kẹt vì
+  /// animation lặp vô hạn trên Trang chủ (`_pulseController`).
+  Future<void> pumpFrames(
+    WidgetTester tester, {
+    int count = 12,
+    Duration step = const Duration(milliseconds: 100),
+  }) async {
+    for (var i = 0; i < count; i++) {
+      await tester.pump(step);
+    }
+  }
+
+  Future<void> pumpApp(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(480, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const HealthFlowApp());
+    await pumpFrames(tester);
+  }
+
   /// Cuộn tới widget rồi bấm.
-  ///
-  /// Hai tình huống cần xử lý khác nhau:
-  /// * Phần tử đã có trong cây widget nhưng nằm ngoài vùng nhìn thấy (ví dụ
-  ///   nút ở đáy một biểu mẫu) thì `ensureVisible` là đủ.
-  /// * Phần tử nằm trong `ListView` chưa được dựng vì ở ngoài màn hình thì
-  ///   phải kéo danh sách cho tới khi nó xuất hiện. Không dùng
-  ///   `scrollUntilVisible` ở đây vì hàm đó đòi phần tử phải tồn tại sẵn.
   Future<void> scrollAndTap(
     WidgetTester tester,
     Finder finder, {
-    double step = 200,
-    int maxDrags = 8,
+    double step = 220,
+    int maxDrags = 10,
   }) async {
-    // Chỉ kéo khi màn hình có danh sách cuộn; hộp thoại thì không có.
-    // Lưu ý: không được gọi `.first.evaluate()` vì finder `.first` sẽ ném lỗi
-    // khi chưa có phần tử nào khớp.
     final listView = find.byType(ListView);
     for (var i = 0;
         i < maxDrags && listView.evaluate().isNotEmpty && finder.evaluate().isEmpty;
         i++) {
-      await tester.drag(listView.first, Offset(0, -step));
-      await tester.pumpAndSettle();
+      await tester.drag(listView.last, Offset(0, -step));
+      await pumpFrames(tester, count: 4);
     }
 
     await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
+    await pumpFrames(tester, count: 4);
     await tester.tap(finder);
-    await tester.pumpAndSettle();
+    await pumpFrames(tester);
   }
 
   testWidgets('Ứng dụng mở ra màn hình chào mừng khi chưa đăng nhập', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const HealthFlowApp());
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
-    expect(find.text('Chào mừng bạn!'), findsOneWidget);
-    expect(find.text('HealthFlow'), findsOneWidget);
-    expect(find.widgetWithText(PrimaryButton, 'Đăng nhập'), findsOneWidget);
-    expect(find.widgetWithText(SecondaryButton, 'Đăng ký'), findsOneWidget);
+    expect(find.text('Thấu Hiểu Cơ Thể'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'ĐĂNG NHẬP'), findsOneWidget);
+    expect(find.widgetWithText(ElevatedButton, 'ĐĂNG KÝ'), findsOneWidget);
   });
 
   testWidgets('Đăng nhập bằng tài khoản mẫu thì vào được màn hình chính', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const HealthFlowApp());
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Mở màn hình đăng nhập từ màn hình chào mừng.
     await scrollAndTap(
       tester,
-      find.widgetWithText(PrimaryButton, 'Đăng nhập'),
+      find.widgetWithText(TextButton, 'ĐĂNG NHẬP'),
     );
     expect(find.text('Tiếp tục hành trình sống khỏe của bạn'), findsOneWidget);
 
@@ -83,8 +90,8 @@ void main() {
       find.widgetWithText(PrimaryButton, 'Đăng nhập'),
     );
 
-    // Sau khi đăng nhập phải thấy lời chào kèm tên người dùng và 5 tab.
-    expect(find.textContaining('Xin chào, Minh Anh'), findsOneWidget);
+    // Sau khi đăng nhập phải thấy lời chào kèm tên hiển thị và 5 tab.
+    expect(find.textContaining('Minh Anh'), findsOneWidget);
     expect(find.text('Trang chủ'), findsOneWidget);
     expect(find.text('Sức khỏe'), findsWidgets);
     expect(find.text('Tập luyện'), findsOneWidget);
@@ -95,18 +102,17 @@ void main() {
   testWidgets('Đăng nhập sai mật khẩu thì hiện thông báo lỗi', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const HealthFlowApp());
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     await scrollAndTap(
       tester,
-      find.widgetWithText(PrimaryButton, 'Đăng nhập'),
+      find.widgetWithText(TextButton, 'ĐĂNG NHẬP'),
     );
 
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.first, 'minhanh@gmail.com');
     await tester.enterText(fields.last, 'saimatkhau');
-    await tester.pumpAndSettle();
+    await pumpFrames(tester, count: 3);
 
     await scrollAndTap(
       tester,
@@ -119,18 +125,17 @@ void main() {
   testWidgets('Đăng nhập với email sai định dạng thì báo lỗi ngay trên ô nhập', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const HealthFlowApp());
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     await scrollAndTap(
       tester,
-      find.widgetWithText(PrimaryButton, 'Đăng nhập'),
+      find.widgetWithText(TextButton, 'ĐĂNG NHẬP'),
     );
 
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.first, 'email-sai');
     await tester.enterText(fields.last, '123456');
-    await tester.pumpAndSettle();
+    await pumpFrames(tester, count: 3);
 
     await scrollAndTap(
       tester,
@@ -143,21 +148,21 @@ void main() {
   testWidgets('Đăng ký thiếu đồng ý điều khoản thì chưa cho tạo tài khoản', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const HealthFlowApp());
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     await scrollAndTap(
       tester,
-      find.widgetWithText(SecondaryButton, 'Đăng ký'),
+      find.widgetWithText(ElevatedButton, 'ĐĂNG KÝ'),
     );
     expect(find.text('Tạo tài khoản'), findsOneWidget);
 
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Nguyễn Văn A');
-    await tester.enterText(fields.at(1), 'vana@gmail.com');
-    await tester.enterText(fields.at(2), 'matkhau123');
+    await tester.enterText(fields.at(1), 'Văn A');
+    await tester.enterText(fields.at(2), 'nguyenvana2026@gmail.com');
     await tester.enterText(fields.at(3), 'matkhau123');
-    await tester.pumpAndSettle();
+    await tester.enterText(fields.at(4), 'matkhau123');
+    await pumpFrames(tester, count: 3);
 
     await scrollAndTap(
       tester,
@@ -173,20 +178,19 @@ void main() {
   testWidgets('Đăng ký với mật khẩu nhập lại không khớp thì báo lỗi', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const HealthFlowApp());
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     await scrollAndTap(
       tester,
-      find.widgetWithText(SecondaryButton, 'Đăng ký'),
+      find.widgetWithText(ElevatedButton, 'ĐĂNG KÝ'),
     );
 
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Nguyễn Văn A');
-    await tester.enterText(fields.at(1), 'vana@gmail.com');
-    await tester.enterText(fields.at(2), 'matkhau123');
-    await tester.enterText(fields.at(3), 'khac123');
-    await tester.pumpAndSettle();
+    await tester.enterText(fields.at(2), 'nguyenvana2026@gmail.com');
+    await tester.enterText(fields.at(3), 'matkhau123');
+    await tester.enterText(fields.at(4), 'khac123');
+    await pumpFrames(tester, count: 3);
 
     await scrollAndTap(
       tester,
@@ -196,23 +200,23 @@ void main() {
     expect(find.text('Mật khẩu nhập lại không khớp.'), findsOneWidget);
   });
 
-  testWidgets('Đăng ký hợp lệ thì vào thẳng màn hình chính', (
+  testWidgets('Đăng ký hợp lệ thì chuyển sang đăng nhập rồi vào onboarding', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const HealthFlowApp());
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     await scrollAndTap(
       tester,
-      find.widgetWithText(SecondaryButton, 'Đăng ký'),
+      find.widgetWithText(ElevatedButton, 'ĐĂNG KÝ'),
     );
 
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Trần Thị B');
-    await tester.enterText(fields.at(1), 'thib@gmail.com');
-    await tester.enterText(fields.at(2), 'matkhau123');
+    await tester.enterText(fields.at(1), 'Thị B');
+    await tester.enterText(fields.at(2), 'tranthib2026@gmail.com');
     await tester.enterText(fields.at(3), 'matkhau123');
-    await tester.pumpAndSettle();
+    await tester.enterText(fields.at(4), 'matkhau123');
+    await pumpFrames(tester, count: 3);
 
     // Đồng ý điều khoản.
     await scrollAndTap(tester, find.byType(Checkbox));
@@ -222,19 +226,30 @@ void main() {
       find.widgetWithText(PrimaryButton, 'Đăng ký'),
     );
 
-    expect(find.textContaining('Xin chào, Trần Thị B'), findsOneWidget);
+    // Sau đăng ký điều hướng về Đăng nhập với email điền sẵn.
+    expect(find.text('Tiếp tục hành trình sống khỏe của bạn'), findsOneWidget);
+    expect(find.text('tranthib2026@gmail.com'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).last, 'matkhau123');
+    await pumpFrames(tester, count: 3);
+    await scrollAndTap(
+      tester,
+      find.widgetWithText(PrimaryButton, 'Đăng nhập'),
+    );
+
+    // Đăng nhập lần đầu đi vào Onboarding.
+    expect(find.text('Bước 1 / 4'), findsOneWidget);
   });
 
   testWidgets('Đăng xuất từ tab Cài đặt thì quay về màn hình chào mừng', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const HealthFlowApp());
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Đăng nhập bằng tài khoản mẫu.
     await scrollAndTap(
       tester,
-      find.widgetWithText(PrimaryButton, 'Đăng nhập'),
+      find.widgetWithText(TextButton, 'ĐĂNG NHẬP'),
     );
     await scrollAndTap(tester, find.text('Điền sẵn tài khoản này'));
     await scrollAndTap(
@@ -243,11 +258,10 @@ void main() {
     );
 
     // Mở tab Cài đặt.
-    await scrollAndTap(tester, find.text('Cài đặt'));
+    await scrollAndTap(tester, find.text('Cài đặt').last);
     expect(find.text('minhanh@gmail.com'), findsOneWidget);
 
-    // Đăng xuất: dùng đúng dòng cài đặt (SettingsTile) để không nhầm với nút
-    // cùng tên trong hộp thoại xác nhận.
+    // Đăng xuất: dùng đúng dòng cài đặt (SettingsTile).
     await scrollAndTap(
       tester,
       find.widgetWithText(SettingsTile, 'Đăng xuất'),
@@ -256,29 +270,26 @@ void main() {
     // Hộp thoại xác nhận phải hiện ra trước khi bấm nút xác nhận.
     expect(find.byType(AlertDialog), findsOneWidget);
 
-    // Trong hộp thoại có hai chữ "Đăng xuất" (tiêu đề và nút), nên chỉ định
-    // đúng nút bấm.
     await tester.tap(
       find.descendant(
         of: find.byType(AlertDialog),
         matching: find.widgetWithText(TextButton, 'Đăng xuất'),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpFrames(tester);
 
-    expect(find.text('Chào mừng bạn!'), findsOneWidget);
+    expect(find.text('Thấu Hiểu Cơ Thể'), findsOneWidget);
   });
 
   testWidgets('Thêm chỉ số cân nặng thì trang Sức khỏe cập nhật theo', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const HealthFlowApp());
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Đăng nhập bằng tài khoản mẫu.
     await scrollAndTap(
       tester,
-      find.widgetWithText(PrimaryButton, 'Đăng nhập'),
+      find.widgetWithText(TextButton, 'ĐĂNG NHẬP'),
     );
     await scrollAndTap(tester, find.text('Điền sẵn tài khoản này'));
     await scrollAndTap(
@@ -290,7 +301,10 @@ void main() {
     await scrollAndTap(tester, find.text('Sức khỏe').last);
     expect(find.text('Tổng quan'), findsOneWidget);
 
-    // Số liệu khởi tạo hiển thị đúng.
+    // Cuộn qua thẻ Bước chân & Công cụ thông minh để thấy lưới chỉ số,
+    // rồi kiểm tra số liệu khởi tạo hiển thị đúng.
+    await tester.drag(find.byType(ListView).last, const Offset(0, -360));
+    await pumpFrames(tester);
     expect(find.textContaining('56.5'), findsWidgets);
 
     // Mở hộp thoại thêm chỉ số.

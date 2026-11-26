@@ -189,14 +189,18 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              Text(
-                                'Ghi nhớ đăng nhập',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: textSecondary,
+                              Expanded(
+                                child: Text(
+                                  'Ghi nhớ đăng nhập',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: textSecondary,
+                                  ),
                                 ),
                               ),
-                              const Spacer(),
+                              const SizedBox(width: 4),
                               TextButton(
                                 onPressed: _isSubmitting
                                     ? null

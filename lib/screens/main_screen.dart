@@ -82,6 +82,8 @@ class _MainScreenState extends State<MainScreen> {
         StepCounterService.instance.load(user.id, health: app.health);
       }
     });
+    // Đếm bước chân thực tế (xin quyền vận động lần đầu, lỗi thì bỏ qua).
+    app.steps.start(userId: user.id, health: app.health).ignore();
     app.nutrition.loadCatalog();
     app.workout.loadCatalog();
     app.workout.loadForUser(user.id, seedIfEmpty: isDemo);

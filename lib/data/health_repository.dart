@@ -145,6 +145,15 @@ class HealthRepository extends ChangeNotifier {
     super.dispose();
   }
 
+  /// Ghi (thêm mới hoặc thay thế theo id) một chỉ số rồi cập nhật danh sách
+  /// mà KHÔNG bật trạng thái đang tải, nên giao diện không nháy khung chờ.
+  /// Dùng cho dữ liệu ghi nền liên tục như số bước chân.
+  Future<void> upsertQuiet(HealthMetric metric) async {
+    await _store.insert(metric);
+    _metrics = await _store.byUser(metric.userId);
+    if (!_disposed) notifyListeners();
+  }
+
   Future<void> addMetric(HealthMetric metric, {double? heightCm}) async {
     await _store.insert(metric);
     if (metric.type == HealthMetricType.weight && heightCm != null && heightCm > 0) {

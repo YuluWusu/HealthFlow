@@ -220,16 +220,20 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             children: [
               Icon(Icons.calendar_today_rounded, color: AppTheme.textSecondaryOf(context), size: 14),
               const SizedBox(width: 6),
-              Text(
-                date,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textSecondaryOf(context),
-                  letterSpacing: 0.2,
+              Expanded(
+                child: Text(
+                  date,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textSecondaryOf(context),
+                    letterSpacing: 0.2,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               _StorageStatusChip(
                 onTap: () {
                   AudioService().playTap();

@@ -373,7 +373,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _isSubmitting = true);
 
     final auth = AuthScope.of(context, listen: false);
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final registeredEmail = _emailController.text.trim().toLowerCase();
 
@@ -389,14 +388,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final notice = FirebaseBootstrap.isAvailable
           ? 'Đã gửi liên kết kích hoạt tới hộp thư $registeredEmail. Vui lòng mở Gmail (kiểm tra cả mục Thư rác / Spam) và bấm vào đường dẫn xác thực trước khi đăng nhập.'
           : 'Đăng ký thành công! Vui lòng đăng nhập để bắt đầu thiết lập hồ sơ.';
-      messenger.showSnackBar(
-        SnackBar(content: Text(notice)),
-      );
       navigator.pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) => LoginScreen(
             initialEmail: registeredEmail,
-            verificationNotice: FirebaseBootstrap.isAvailable ? notice : null,
+            verificationNotice: notice,
           ),
         ),
       );

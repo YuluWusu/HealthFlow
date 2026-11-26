@@ -18,6 +18,7 @@ import 'data/sqflite_account_store.dart';
 import 'data/sqflite_health_store.dart';
 import 'data/sqflite_nutrition_store.dart';
 import 'data/sqflite_workout_store.dart';
+import 'data/step_tracker.dart';
 import 'data/synced_health_store.dart';
 import 'data/synced_workout_store.dart';
 import 'data/workout_remote.dart';
@@ -136,6 +137,7 @@ class _HealthFlowAppState extends State<HealthFlowApp>
     final prefs = widget.prefs;
     _data = AppData(
       health: HealthRepository(store: healthStore),
+      steps: StepTracker(prefs: prefs),
       workout: WorkoutRepository(store: workoutStore),
       nutrition: widget.nutrition ??
           (prefs == null
