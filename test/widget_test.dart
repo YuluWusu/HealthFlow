@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:healthcare/data/auth_repository.dart';
 import 'package:healthcare/main.dart';
@@ -10,6 +11,9 @@ void main() {
   setUp(() {
     // Bỏ độ trễ giả lập để kiểm thử không phải chờ.
     AuthRepository.simulatedLatency = Duration.zero;
+    // Không có plugin thật trong test: thiếu dòng này restoreSession có thể treo và
+    // vòng quay tải không bao giờ dừng (pumpAndSettle hết giờ).
+    SharedPreferences.setMockInitialValues({});
   });
 
   tearDown(() {
