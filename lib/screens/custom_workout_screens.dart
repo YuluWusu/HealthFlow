@@ -989,14 +989,17 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Động tác (${_exercises.length}) · ~$estMins phút · ~$estKcal kcal',
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
+                  Expanded(
+                    child: Text(
+                      'Động tác (${_exercises.length}) · ~$estMins phút · ~$estKcal kcal',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textPrimary,
+                      ),
                     ),
                   ),
                   TextButton.icon(
