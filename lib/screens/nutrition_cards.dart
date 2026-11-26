@@ -917,7 +917,7 @@ class NutritionDrawer extends StatelessWidget {
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             ),
             head('GHI MÓN'),
-            item(Icons.restaurant_menu_rounded, 'Thêm món cụ thể', () => go(const AddFoodScreen())),
+            item(Icons.restaurant_menu_rounded, 'Thêm món ăn vào bữa', () => go(const AddFoodScreen())),
             item(Icons.soup_kitchen_rounded, 'Thêm món tự nấu',
                 () => go(RecipeBuilderScreen(nutrition: nutrition))),
             item(Icons.add_circle_outline_rounded, 'Tạo món mới', () async {
