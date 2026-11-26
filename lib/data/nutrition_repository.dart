@@ -132,9 +132,8 @@ class NutritionRepository extends ChangeNotifier {
     IngredientSource? ingredientSource,
     SharedPreferences? prefs,
     KvStore? kv,
-  // ignore: prefer_initializing_formals
-  })  : _prefs = prefs,
-        _kv = kv,
+  })  : _prefs = prefs, // ignore: prefer_initializing_formals
+        _kv = kv, // ignore: prefer_initializing_formals
         _store = store ?? InMemoryNutritionStore(),
         _ingredientSource = ingredientSource ?? IngredientSource(),
         _vietnam = vietnam ?? VietnamFoodSource(),
@@ -914,6 +913,13 @@ class NutritionRepository extends ChangeNotifier {
     if (s is SqfliteNutritionStore) await s.restoreFromCloud(userId, force: force);
   }
 
+  /// Đẩy bù các bản ghi dinh dưỡng/nước còn đang chờ (`synced = 0`) lên Cloud Firestore.
+  Future<int> syncPending(String userId) async {
+    final s = _store;
+    if (s is SqfliteNutritionStore) return s.syncPending(userId);
+    return 0;
+  }
+
   String? _read(String key) =>
       _kv != null ? _kv.get(key) : (_prefs != null ? _prefs.getString(key) : _mem[key]);
 
@@ -1062,39 +1068,80 @@ class NutritionRepository extends ChangeNotifier {
     );
   }
 
-  // --- Món tự tạo (đồ ăn / đồ uống) ---
+  // --- Món tự tạo của người dùng (đồ ăn / đồ uống, kể cả 0 kcal như Coca Zero) ---
 
-  /// Tạo món mới, lưu theo người dùng và đưa vào danh mục tìm kiếm ngay.
+  static const String customFoodIdPrefix = 'custom-';
+  static bool isCustomFoodId(String foodId) =>
+      foodId.startsWith(customFoodIdPrefix);
+
+  /// Giới hạn năng lượng hợp lý cho một khẩu phần món tự tạo.
+  static const int maxCustomFoodKcal = 5000;
+
+  List<FoodItem> get customFoods => List.unmodifiable(_customFoods);
+
+  /// Lưu hoặc cập nhật món do người dùng tự thêm.
   ///
-  /// Đồ uống ([isDrink]) ghi dung tích [drinkMl] vào nhãn khẩu phần nên mỗi lần
-  /// thêm món sẽ tự cộng đúng số ml vào lượng nước uống (xem [drinkMlOf]).
-  /// Đồ ăn được xếp vào các danh mục [groupIds].
+  /// Hỗ trợ `calories >= 0` (0 kcal cho Coca Zero...). Nếu bỏ trống đạm/carb/béo
+  /// mà calo > 0 thì tự chia macro cân đối theo nhóm món.
+  /// Đồ uống ([isDrink]) ghi dung tích [drinkMl] vào nhãn khẩu phần để mỗi lần
+  /// thêm sẽ tự cộng ml vào lượng nước (xem [drinkMlOf]). Đồ ăn được xếp vào
+  /// các danh mục [groupIds].
   Future<FoodItem> saveCustomFood({
     required String userId,
     required String name,
-    required bool isDrink,
     required int calories,
+    FoodCategory category = FoodCategory.other,
+    bool isDrink = false,
     int drinkMl = 250,
     String servingLabel = '1 phần',
-    FoodCategory foodCategory = FoodCategory.other,
     double protein = 0,
     double carbs = 0,
     double fat = 0,
     double sugar = 0,
+    double fiber = 0,
+    double sodium = 0,
     Set<String> groupIds = const {},
+    String? id,
   }) async {
+    final cat = isDrink ? FoodCategory.drink : category;
+    final safeCal = calories < 0 ? 0 : calories;
+    var p = protein < 0 ? 0.0 : protein;
+    var c = carbs < 0 ? 0.0 : carbs;
+    var f = fat < 0 ? 0.0 : fat;
+
+    if (safeCal > 0 && p == 0 && c == 0 && f == 0) {
+      if (cat == FoodCategory.drink) {
+        p = double.parse(((safeCal * 0.05) / 4).toStringAsFixed(1));
+        c = double.parse(((safeCal * 0.90) / 4).toStringAsFixed(1));
+        f = double.parse(((safeCal * 0.05) / 9).toStringAsFixed(1));
+      } else {
+        p = double.parse(((safeCal * 0.22) / 4).toStringAsFixed(1));
+        c = double.parse(((safeCal * 0.48) / 4).toStringAsFixed(1));
+        f = double.parse(((safeCal * 0.30) / 9).toStringAsFixed(1));
+      }
+    }
+
+    final label = isDrink
+        ? '$drinkMl ml'
+        : (servingLabel.trim().isEmpty ? '1 phần' : servingLabel.trim());
     final food = FoodItem(
-      id: 'custom-${DateTime.now().microsecondsSinceEpoch}',
+      id: id ?? '$customFoodIdPrefix${DateTime.now().microsecondsSinceEpoch}',
       name: name.trim(),
-      category: isDrink ? FoodCategory.drink : foodCategory,
-      calories: calories,
-      protein: protein,
-      carbs: carbs,
-      fat: fat,
-      servingLabel: isDrink ? '$drinkMl ml' : servingLabel.trim(),
-      sugar: sugar,
+      category: cat,
+      calories: safeCal,
+      protein: p,
+      carbs: c,
+      fat: f,
+      servingLabel: label,
+      sugar: sugar < 0 ? 0 : sugar,
+      sodium: sodium < 0 ? 0 : sodium,
+      fiber: fiber < 0 ? 0 : fiber,
     );
-    _customFoods = [food, ..._customFoods];
+
+    _customFoods = [
+      food,
+      ..._customFoods.where((item) => item.id != food.id),
+    ];
     _rebuildCatalog();
     if (!isDrink) {
       for (final g in _groups) {
@@ -1104,10 +1151,125 @@ class NutritionRepository extends ChangeNotifier {
     notifyListeners();
     await _write(
       _customKey(userId),
-      jsonEncode([for (final f in _customFoods) f.toMap()]),
+      jsonEncode([for (final item in _customFoods) item.toMap()]),
     );
     if (!isDrink && groupIds.isNotEmpty) await _saveGroups();
     return food;
+  }
+
+  Future<void> deleteCustomFood(String foodId) async {
+    final userId = _userId;
+    if (userId == null) return;
+    _customFoods = _customFoods.where((f) => f.id != foodId).toList();
+    _rebuildCatalog();
+    notifyListeners();
+    await _write(
+      _customKey(userId),
+      jsonEncode([for (final item in _customFoods) item.toMap()]),
+    );
+  }
+
+  /// Ước lượng thông minh calo & macro khi người dùng chưa biết số calo chính xác.
+  ({int calories, double protein, double carbs, double fat, String reason})
+      estimateCustomFood({
+    required String name,
+    required FoodCategory category,
+    String cookingStyle = 'normal',
+    String portionSize = 'medium',
+  }) {
+    final folded = _fold(name.trim());
+    const zeroHints = [
+      'zero',
+      'khong duong',
+      'no sugar',
+      '0 calo',
+      '0 kcal',
+      'nuoc loc',
+      'nuoc suoi',
+      'tra da',
+    ];
+    if (zeroHints.any(folded.contains)) {
+      return (
+        calories: 0,
+        protein: 0,
+        carbs: 0,
+        fat: 0,
+        reason: 'Nhận diện đồ uống/món không đường (0 kcal).',
+      );
+    }
+
+    final styleFactor = switch (cookingStyle) {
+      'light' => 0.85,
+      'stir_fry' => 1.2,
+      'fried' => 1.35,
+      _ => 1.0,
+    };
+    final sizeFactor = switch (portionSize) {
+      'small' => 0.75,
+      'large' => 1.3,
+      _ => 1.0,
+    };
+
+    // So khớp mờ với danh mục món có sẵn (ưu tiên khớp nhiều từ khóa nhất).
+    final tokens = folded
+        .split(RegExp(r'\s+'))
+        .where((t) => t.length >= 2)
+        .toList();
+    final matched = <FoodItem>[];
+    if (tokens.isNotEmpty) {
+      for (final item in _baseCatalog) {
+        final itemName = _fold(item.name);
+        if (itemName.contains(folded) ||
+            tokens.every((t) => itemName.contains(t))) {
+          matched.add(item);
+        }
+      }
+      if (matched.isEmpty) {
+        for (final item in _baseCatalog) {
+          final itemName = _fold(item.name);
+          if (tokens.any((t) => itemName.contains(t))) {
+            matched.add(item);
+          }
+        }
+      }
+    }
+
+    double round1(double v) => (v * 10).round() / 10;
+
+    if (matched.isNotEmpty) {
+      final sample = matched.take(3).toList();
+      final avgCal = sample.fold(0, (s, f) => s + f.calories) / sample.length;
+      final avgP = sample.fold(0.0, (s, f) => s + f.protein) / sample.length;
+      final avgC = sample.fold(0.0, (s, f) => s + f.carbs) / sample.length;
+      final avgF = sample.fold(0.0, (s, f) => s + f.fat) / sample.length;
+      final factor = styleFactor * sizeFactor;
+      return (
+        calories: (avgCal * factor).round(),
+        protein: round1(avgP * factor),
+        carbs: round1(avgC * factor),
+        fat: round1(avgF * factor),
+        reason: 'Tham khảo từ "${sample.first.name}" theo cỡ phần và cách nấu.',
+      );
+    }
+
+    final baseCal = switch (category) {
+      FoodCategory.vietnamese => 420,
+      FoodCategory.asian => 480,
+      FoodCategory.drink => 140,
+      FoodCategory.other => 220,
+    };
+    final estCal = (baseCal * styleFactor * sizeFactor).round();
+    final pPct = category == FoodCategory.drink ? 0.05 : 0.22;
+    final cPct = category == FoodCategory.drink ? 0.90 : 0.48;
+    final fPct = category == FoodCategory.drink ? 0.05 : 0.30;
+
+    return (
+      calories: estCal,
+      protein: round1((estCal * pPct) / 4),
+      carbs: round1((estCal * cPct) / 4),
+      fat: round1((estCal * fPct) / 9),
+      reason: 'Ước lượng chuẩn cho nhóm ${category.label} theo khẩu phần đã chọn.',
+    );
   }
 
   // --- Danh mục món (nhiều–nhiều) ---

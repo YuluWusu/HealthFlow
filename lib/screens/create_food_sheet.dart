@@ -102,8 +102,8 @@ class _CreateFoodSheetState extends State<_CreateFoodSheet> {
       error = 'Chưa đăng nhập.';
     } else if (name.isEmpty) {
       error = 'Nhập tên món.';
-    } else if (kcal == null || kcal < 0) {
-      error = 'Nhập năng lượng (kcal), có thể là 0.';
+    } else if (kcal == null || kcal < 0 || kcal > NutritionRepository.maxCustomFoodKcal) {
+      error = 'Năng lượng từ 0 đến ${NutritionRepository.maxCustomFoodKcal} kcal.';
     } else if (_drink && (ml < 1 || ml > 3000)) {
       error = 'Dung tích từ 1 đến 3000 ml.';
     }
@@ -118,7 +118,7 @@ class _CreateFoodSheetState extends State<_CreateFoodSheet> {
       calories: kcal!,
       drinkMl: ml,
       servingLabel: _serving.text.trim().isEmpty ? '1 phần' : _serving.text.trim(),
-      foodCategory: _category,
+      category: _category,
       protein: _num(_protein),
       carbs: _num(_carbs),
       fat: _num(_fat),

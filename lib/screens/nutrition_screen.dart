@@ -2804,10 +2804,10 @@ class _FoodSheetState extends State<_FoodSheet> {
                               children: [
                                 if (extra.calcium != null)
                                   _Micro('Canxi',
-                                      '${(extra!.calcium! * _portion * k).round()} mg'),
-                                if (extra?.iron != null)
+                                      '${(extra.calcium! * _portion * k).round()} mg'),
+                                if (extra.iron != null)
                                   _Micro('Sắt',
-                                      '${_grams(extra!.iron! * _portion * k)} mg'),
+                                      '${_grams(extra.iron! * _portion * k)} mg'),
                               ],
                             ),
                           ],
