@@ -272,12 +272,16 @@ class SyncService extends ChangeNotifier {
 
       final settingsMap = await _settingsStore.getAllForUser(user.id);
       final healthList = health?.metrics ?? const <HealthMetric>[];
-      final workoutList = workout?.todayLogs ?? const <WorkoutLog>[];
+      final workoutList = workout != null
+          ? (workout.allLogs.isNotEmpty ? workout.allLogs : workout.todayLogs)
+          : const <WorkoutLog>[];
+      final customPlansCount = workout?.customPlans.length ?? 0;
       final mealList = nutrition?.todayEntries ?? const <MealEntry>[];
       final totalItems = 1 +
           settingsMap.length +
           healthList.length +
           workoutList.length +
+          customPlansCount +
           mealList.length;
 
       final firestore = FirebaseBootstrap.firestore;
@@ -305,13 +309,18 @@ class SyncService extends ChangeNotifier {
         if (health != null) {
           await health.syncNow(user.id, heightCm: user.heightCm);
         }
-        for (final w in workoutList.take(100)) {
-          batch.set(
-            userDoc.collection('workout_logs').doc(w.id),
-            {...w.toMap(), 'updated_at': nowEpochMs()},
-            SetOptions(merge: true),
-          );
-          batchOps++;
+        if (workout != null) {
+          final pushedViaSyncedStore = await workout.syncNow(user.id);
+          if (!pushedViaSyncedStore) {
+            for (final w in workoutList.take(100)) {
+              batch.set(
+                userDoc.collection('workout_logs').doc(w.id),
+                {...w.toMap(), 'updated_at': nowEpochMs()},
+                SetOptions(merge: true),
+              );
+              batchOps++;
+            }
+          }
         }
         for (final meal in mealList.take(150)) {
           batch.set(
@@ -460,12 +469,17 @@ class SyncService extends ChangeNotifier {
             await health.restoreFromCloud(user.id, heightCm: user.heightCm);
       }
 
-      // 3. Nhật ký tập luyện
+      // 3. Nhật ký & chương trình tập luyện: gộp hai chiều qua SyncedWorkoutStore.
       if (workout != null) {
-        final rows =
-            await pullCollection(userId: uid, collection: 'workout_logs');
-        restoredCount += rows.length;
-        await workout.loadDay(user.id);
+        final merged = await workout.restoreFromCloud(user.id);
+        if (merged > 0) {
+          restoredCount += merged;
+        } else {
+          final rows =
+              await pullCollection(userId: uid, collection: 'workout_logs');
+          restoredCount += rows.length;
+          await workout.loadDay(user.id);
+        }
       }
 
       // 4. Nhật ký ăn uống
