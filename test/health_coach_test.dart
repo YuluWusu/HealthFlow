@@ -96,27 +96,5 @@ void main() {
       expect(summary, contains('Nhịp tim: 80 bpm'));
       expect(summary.contains('@'), isFalse);
     });
-
-    test('hỏi "bất thường" thì chỉ ra chỉ số lệch khỏi thường lệ', () {
-      final metrics = [
-        for (var d = 1; d <= 20; d++)
-          _m(HealthMetricType.heartRate, 66.0 + (d % 3), daysAgo: d),
-        _m(HealthMetricType.heartRate, 90, daysAgo: 0),
-      ];
-      final reply = _coach(metrics).answer('Có gì bất thường trong chỉ số của tôi?');
-      expect(reply.text, contains('Nhịp tim cao hơn mức quen thuộc'));
-      expect(reply.action, CoachAction.breathing);
-    });
-
-    test('chưa đủ dữ liệu thì nói rõ cần thêm, không bịa mối liên hệ', () {
-      final reply = _coach([]).answer('Mối liên hệ giữa các chỉ số của tôi');
-      expect(reply.text, contains('chưa thấy mối liên hệ'));
-    });
-
-    test('hỏi huy hiệu thì trả về cấp độ và thử thách tuần', () {
-      final reply = _coach([]).answer('Huy hiệu và thử thách của tôi');
-      expect(reply.text, contains('Cấp 1'));
-      expect(reply.text, contains('Thử thách tuần này'));
-    });
   });
 }

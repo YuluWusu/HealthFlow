@@ -12,6 +12,8 @@ import '../models/nutrition.dart';
 import '../theme/app_theme.dart';
 import '../theme/food_images.dart';
 import '../services/audio_service.dart';
+import 'create_food_sheet.dart';
+import 'food_groups_screen.dart';
 
 /// Màn hình 7 trong bản thiết kế: thêm món ăn vào nhật ký.
 ///
@@ -45,6 +47,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   /// `false`: ăn theo món (danh mục). `true`: ăn theo định lượng (gram).
   late bool _byGrams;
   String? _selectedGroup;
+  String? _groupFilter; // id danh mục do người dùng tạo
 
   @override
   void initState() {
@@ -71,17 +74,29 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
           tooltip: 'Quay lại',
         ),
         title: const Text(
-          'Thêm món ăn',
+          'Thêm vào bữa ăn',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
+        actions: [
+          TextButton.icon(
+            onPressed: () => _createFood(app.nutrition),
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: const Text('Tạo món'),
+          ),
+        ],
       ),
       body: ListenableBuilder(
         listenable: app.nutrition,
         builder: (context, _) {
-          final foods = app.nutrition.search(
+          var foods = app.nutrition.search(
             keyword: _searchController.text,
             category: _selectedCategory,
           );
+          final gid = _groupFilter;
+          if (gid != null) {
+            final ids = app.nutrition.groups.where((g) => g.id == gid).expand((g) => g.foodIds).toSet();
+            foods = foods.where((f) => ids.contains(f.id)).toList();
+          }
 
           final ingredients = app.nutrition.searchIngredients(
             keyword: _searchController.text,
@@ -117,7 +132,11 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 ),
               ),
               _byGrams ? _buildGroupChips() : _buildCategoryChips(),
-              const SizedBox(height: 6),
+              if (!_byGrams) ...[
+                const SizedBox(height: 10),
+                _buildMyGroupChips(app.nutrition),
+              ],
+              const SizedBox(height: 10),
               _buildSlotSelector(),
               const SizedBox(height: 8),
               Expanded(
@@ -136,7 +155,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                             },
                           ))
                     : foods.isEmpty
-                    ? const _NoResult()
+                    ? _NoResult(
+                        onCreate: () => _createFood(app.nutrition, name: _searchController.text.trim()),
+                        keyword: _searchController.text.trim(),
+                      )
                     : ListView.builder(
                         padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
                         itemCount: foods.length,
@@ -276,6 +298,46 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         ],
       ),
     );
+  }
+
+  /// Danh mục do người dùng tạo (Cơm, Phở...); một món có thể thuộc nhiều danh mục.
+  Widget _buildMyGroupChips(NutritionRepository nutrition) {
+    return SizedBox(
+      height: 42,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        children: [
+          ActionChip(
+            avatar: const Icon(Icons.folder_open_rounded, size: 16),
+            label: const Text('Danh mục'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => FoodGroupsScreen(nutrition: nutrition)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          for (final g in nutrition.groups) ...[
+            FilterChip(
+              label: Text(g.name),
+              selected: _groupFilter == g.id,
+              onSelected: (v) => setState(() => _groupFilter = v ? g.id : null),
+            ),
+            const SizedBox(width: 8),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _createFood(NutritionRepository nutrition, {String name = ''}) async {
+    final r = await showCreateFoodSheet(context, nutrition, initialName: name, slot: _selectedSlot);
+    if (r == null || !mounted) return;
+    if (r.addNow) {
+      nutrition.addToCart(r.food, portion: 1);
+      await _commitCart(nutrition, _selectedSlot);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Đã lưu "${r.food.name}"')));
+    }
   }
 
   /// Chọn món sẽ được thêm vào bữu nào.
@@ -1435,30 +1497,45 @@ class _SlotPicker extends StatelessWidget {
   }
 }
 
-/// Trạng thái không tìm thấy món nào.
+/// Trạng thái không tìm thấy món nào. Cuộn được để không tràn khi bàn phím mở.
 class _NoResult extends StatelessWidget {
-  const _NoResult();
+  const _NoResult({this.onCreate, this.keyword = ''});
+
+  final VoidCallback? onCreate;
+  final String keyword;
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.search_off_rounded, size: 46, color: AppTheme.textSecondary),
-            SizedBox(height: 14),
-            Text(
-              'Không tìm thấy món ăn phù hợp.\nHãy thử từ khóa hoặc nhóm khác.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.5,
-                color: AppTheme.textSecondary,
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: box.maxHeight),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.search_off_rounded, size: 46, color: AppTheme.textSecondary),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Không tìm thấy món ăn phù hợp.\nHãy thử từ khóa hoặc nhóm khác.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 13, height: 1.5, color: AppTheme.textSecondary),
+                  ),
+                  if (onCreate != null) ...[
+                    const SizedBox(height: 14),
+                    FilledButton.icon(
+                      onPressed: onCreate,
+                      icon: const Icon(Icons.add_rounded),
+                      label: Text(keyword.isEmpty ? 'Tạo món mới' : 'Tạo món "$keyword"'),
+                    ),
+                  ],
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

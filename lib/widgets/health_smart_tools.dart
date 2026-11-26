@@ -53,7 +53,7 @@ class HealthSmartTools extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 112,
+      height: 136,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: _tools.length,

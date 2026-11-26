@@ -66,10 +66,6 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>HealthFlow dùng micro để bạn nhập chỉ số sức khỏe và hỏi trợ lý bằng giọng nói.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>HealthFlow dùng nhận dạng giọng nói để chuyển lời nói của bạn thành chỉ số và câu hỏi.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>HealthFlow dùng bộ đếm bước chân để theo dõi hoạt động hằng ngày của bạn.</string>
 	<key>NSCameraUsageDescription</key>

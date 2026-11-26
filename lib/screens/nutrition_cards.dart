@@ -9,7 +9,10 @@ import '../models/nutrition.dart';
 import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/meal_suggester.dart';
+import 'add_food_screen.dart';
 import 'barcode_scanner_screen.dart';
+import 'create_food_sheet.dart';
+import 'food_groups_screen.dart';
 import 'nutrition_goal_sheet.dart';
 import 'recipe_builder_screen.dart';
 import 'report_export_sheet.dart';
@@ -879,119 +882,64 @@ class _GoalCelebrationListenerState extends State<GoalCelebrationListener> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Lối tắt công cụ: mục tiêu, món tự nấu, mã vạch, báo cáo
-// ---------------------------------------------------------------------------
-
-class NutritionToolsCard extends StatelessWidget {
-  const NutritionToolsCard({super.key, required this.nutrition});
+/// Ngăn kéo chức năng, gom theo nhóm thay cho các nút rải rác.
+class NutritionDrawer extends StatelessWidget {
+  const NutritionDrawer({super.key, required this.nutrition});
 
   final NutritionRepository nutrition;
 
   @override
   Widget build(BuildContext context) {
-    return NutritionCard(
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: _ToolTile(
-                  icon: Icons.flag_rounded,
-                  label: 'Mục tiêu &\nchế độ ăn',
-                  color: AppTheme.primary,
-                  onTap: () => showNutritionGoalSheet(context, nutrition),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _ToolTile(
-                  icon: Icons.soup_kitchen_rounded,
-                  label: 'Món\ntự nấu',
-                  color: AppTheme.orange,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => RecipeBuilderScreen(nutrition: nutrition),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _ToolTile(
-                  icon: Icons.qr_code_scanner_rounded,
-                  label: 'Quét\nmã vạch',
-                  color: AppTheme.blue,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          BarcodeScannerScreen(nutrition: nutrition),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _ToolTile(
-                  icon: Icons.ios_share_rounded,
-                  label: 'Xuất báo cáo\nPDF / CSV',
-                  color: AppTheme.purple,
-                  onTap: () => showReportExportSheet(context, nutrition),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
+    void go(Widget page) {
+      Navigator.of(context).pop(); // đóng ngăn kéo
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    }
 
-class _ToolTile extends StatelessWidget {
-  const _ToolTile({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
+    Widget item(IconData icon, String label, VoidCallback onTap) => ListTile(
+          leading: Icon(icon, color: AppTheme.primary),
+          title: Text(label),
+          onTap: onTap,
+        );
+    Widget head(String t) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+          child: Text(t,
+              style: const TextStyle(
+                  fontSize: 12, fontWeight: FontWeight.w800, color: AppTheme.textSecondary)),
+        );
 
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: color.withValues(alpha: 0.10),
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              Icon(icon, color: color, size: 26),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    height: 1.25,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-              ),
-            ],
-          ),
+    return Drawer(
+      child: SafeArea(
+        child: ListView(
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: Text('Chức năng dinh dưỡng',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            ),
+            head('GHI MÓN'),
+            item(Icons.restaurant_menu_rounded, 'Thêm món ăn vào bữa', () => go(const AddFoodScreen())),
+            item(Icons.soup_kitchen_rounded, 'Thêm món tự nấu',
+                () => go(RecipeBuilderScreen(nutrition: nutrition))),
+            item(Icons.add_circle_outline_rounded, 'Tạo món mới', () async {
+              final nav = Navigator.of(context);
+              final messenger = ScaffoldMessenger.of(context);
+              nav.pop();
+              final r = await showCreateFoodSheet(nav.context, nutrition);
+              if (r != null) messenger.showSnackBar(SnackBar(content: Text('Đã lưu "${r.food.name}"')));
+            }),
+            item(Icons.folder_copy_rounded, 'Danh mục món', () => go(FoodGroupsScreen(nutrition: nutrition))),
+            head('MỤC TIÊU'),
+            item(Icons.flag_rounded, 'Mục tiêu & chế độ ăn', () {
+              Navigator.of(context).pop();
+              showNutritionGoalSheet(context, nutrition);
+            }),
+            head('CÔNG CỤ'),
+            item(Icons.qr_code_scanner_rounded, 'Quét mã vạch', () => go(BarcodeScannerScreen(nutrition: nutrition))),
+            item(Icons.ios_share_rounded, 'Xuất báo cáo PDF / CSV', () {
+              Navigator.of(context).pop();
+              showReportExportSheet(context, nutrition);
+            }),
+          ],
         ),
       ),
     );

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
 import '../services/remote_coach_service.dart';
-import '../services/voice_input.dart';
 import '../theme/app_theme.dart';
 import '../utils/health_coach.dart';
 import 'breathing_screen.dart';
@@ -42,10 +41,8 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
   final _controller = TextEditingController();
   final _scroll = ScrollController();
   final List<_Message> _messages = [];
-  final VoiceInput _voice = VoiceInput();
   bool _thinking = false;
   bool _started = false;
-  bool _listening = false;
 
   @override
   void didChangeDependencies() {
@@ -66,7 +63,6 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
 
   @override
   void dispose() {
-    _voice.dispose();
     _controller.dispose();
     _scroll.dispose();
     super.dispose();
@@ -80,40 +76,6 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
       heightCm: user?.heightCm,
       weightKg: user?.weightKg,
       stepsToday: app.steps.todaySteps,
-      stepGoal: app.steps.goal,
-    );
-  }
-
-  Future<void> _toggleVoice() async {
-    if (_listening) {
-      await _voice.stop();
-      if (mounted) setState(() => _listening = false);
-      return;
-    }
-    final ok = await _voice.init(
-      onError: (_) {
-        if (mounted) setState(() => _listening = false);
-      },
-    );
-    if (!mounted) return;
-    if (!ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Thiết bị không dùng được nhận dạng giọng nói hoặc chưa cấp quyền micro.'),
-        ),
-      );
-      return;
-    }
-    setState(() => _listening = true);
-    await _voice.listen(
-      onResult: (text, isFinal) {
-        if (!mounted) return;
-        _controller.text = text;
-        if (isFinal) {
-          setState(() => _listening = false);
-          _send(text);
-        }
-      },
     );
   }
 
@@ -288,18 +250,6 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    IconButton.filled(
-                      tooltip: _listening ? 'Dừng nghe' : 'Hỏi bằng giọng nói',
-                      style: IconButton.styleFrom(
-                        backgroundColor: _listening ? AppTheme.danger : Colors.white,
-                      ),
-                      onPressed: _thinking ? null : _toggleVoice,
-                      icon: Icon(
-                        _listening ? Icons.mic_rounded : Icons.mic_none_rounded,
-                        color: _listening ? Colors.white : AppTheme.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
                     IconButton.filled(
                       style: IconButton.styleFrom(backgroundColor: AppTheme.primary),
                       onPressed: _thinking ? null : () => _send(_controller.text),
