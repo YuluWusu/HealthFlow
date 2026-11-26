@@ -72,6 +72,7 @@ class AppDatabase {
   static Future<void> _ensureAllSchemas(Database db) async {
     await CoreTables.ensureSchema(db);
     await HealthTables.ensureSchema(db);
+    await WorkoutTables.ensureSchema(db);
   }
 
   /// Tạo toàn bộ bảng của cả 4 module.
