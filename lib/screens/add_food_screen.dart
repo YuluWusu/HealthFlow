@@ -74,7 +74,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
           tooltip: 'Quay lại',
         ),
         title: const Text(
-          'Thêm món ăn',
+          'Thêm vào bữa ăn',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
@@ -132,8 +132,11 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 ),
               ),
               _byGrams ? _buildGroupChips() : _buildCategoryChips(),
-              if (!_byGrams) _buildMyGroupChips(app.nutrition),
-              const SizedBox(height: 6),
+              if (!_byGrams) ...[
+                const SizedBox(height: 10),
+                _buildMyGroupChips(app.nutrition),
+              ],
+              const SizedBox(height: 10),
               _buildSlotSelector(),
               const SizedBox(height: 8),
               Expanded(
@@ -300,7 +303,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   /// Danh mục do người dùng tạo (Cơm, Phở...); một món có thể thuộc nhiều danh mục.
   Widget _buildMyGroupChips(NutritionRepository nutrition) {
     return SizedBox(
-      height: 38,
+      height: 42,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20),

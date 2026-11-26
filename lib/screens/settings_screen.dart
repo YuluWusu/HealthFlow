@@ -22,6 +22,7 @@ import '../widgets/app_card.dart';
 import '../widgets/error_banner.dart';
 import '../widgets/user_avatar.dart';
 import 'health_goal_screen.dart';
+import 'help_support_screen.dart';
 import 'meal_reminder_sheet.dart';
 import 'profile_detail_screen.dart';
 
@@ -132,9 +133,13 @@ class SettingsScreen extends StatelessWidget {
                 SettingsTile(
                   icon: Icons.help_outline_rounded,
                   title: 'Trợ giúp & hỗ trợ',
+                  subtitle: 'Gửi góp ý qua Gmail, câu hỏi thường gặp',
                   iconColor: AppTheme.blue,
-                  showChevron: false,
-                  onTap: () => _showHelp(context),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const HelpSupportScreen(),
+                    ),
+                  ),
                 ),
                 const Divider(height: 1, indent: 64),
                 SettingsTile(
@@ -162,7 +167,7 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 22),
           Center(
             child: Text(
-              'HealthFlow phiên bản 1.0.0',
+              'HealthFlow phiên bản $kHealthFlowVersion',
               style: TextStyle(
                 fontSize: 11.5,
                 color: AppTheme.textSecondaryOf(context),
@@ -222,46 +227,6 @@ class SettingsScreen extends StatelessWidget {
         auth: auth,
         needsPassword: user.passwordHash.isNotEmpty,
       ),
-    );
-  }
-
-  Future<void> _showHelp(BuildContext context) async {
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Trợ giúp & hỗ trợ'),
-          content: const Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _HelpRow(
-                icon: Icons.mail_outline_rounded,
-                title: 'Email hỗ trợ',
-                value: 'yuluwusu@gmail.com',
-              ),
-              SizedBox(height: 14),
-              _HelpRow(
-                icon: Icons.phone_outlined,
-                title: 'Điện thoại',
-                value: '+84 357 534 303',
-              ),
-              SizedBox(height: 14),
-              _HelpRow(
-                icon: Icons.schedule_rounded,
-                title: 'Thời gian hỗ trợ',
-                value: '8:00 - 22:00 hằng ngày',
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Đóng'),
-            ),
-          ],
-        );
-      },
     );
   }
 
@@ -1514,51 +1479,6 @@ class _PasswordFieldState extends State<_PasswordField> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _HelpRow extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String value;
-
-  const _HelpRow({
-    required this.icon,
-    required this.title,
-    required this.value,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 19, color: AppTheme.primary),
-        const SizedBox(width: 11),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  color: AppTheme.textSecondaryOf(context),
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimaryOf(context),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
