@@ -941,10 +941,15 @@ class _QuickLogWorkoutSheetState extends State<_QuickLogWorkoutSheet> {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: _category,
+                    isExpanded: true,
                     decoration: InputDecoration(
                       labelText: 'Nhóm / Danh mục',
                       filled: true,
                       fillColor: AppTheme.background,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 14,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide.none,
@@ -952,7 +957,15 @@ class _QuickLogWorkoutSheetState extends State<_QuickLogWorkoutSheet> {
                     ),
                     items: [
                       for (final c in _categories)
-                        DropdownMenuItem(value: c, child: Text(c)),
+                        DropdownMenuItem(
+                          value: c,
+                          child: Text(
+                            c,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 13.5),
+                          ),
+                        ),
                     ],
                     onChanged: (v) {
                       if (v != null) setState(() => _category = v);
@@ -963,10 +976,15 @@ class _QuickLogWorkoutSheetState extends State<_QuickLogWorkoutSheet> {
                 Expanded(
                   child: DropdownButtonFormField<WorkoutIntensity>(
                     initialValue: _intensity,
+                    isExpanded: true,
                     decoration: InputDecoration(
                       labelText: 'Cường độ',
                       filled: true,
                       fillColor: AppTheme.background,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 14,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide.none,
@@ -976,7 +994,12 @@ class _QuickLogWorkoutSheetState extends State<_QuickLogWorkoutSheet> {
                       for (final i in WorkoutIntensity.values)
                         DropdownMenuItem(
                           value: i,
-                          child: Text('${i.label} (MET ${i.met})'),
+                          child: Text(
+                            '${i.label} (MET ${i.met})',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 13.5),
+                          ),
                         ),
                     ],
                     onChanged: (v) {
@@ -994,21 +1017,29 @@ class _QuickLogWorkoutSheetState extends State<_QuickLogWorkoutSheet> {
             const SizedBox(height: 14),
 
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Thời lượng: $_minutes phút',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
+                Expanded(
+                  child: Text(
+                    'Thời lượng: $_minutes phút',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.textPrimary,
+                    ),
                   ),
                 ),
-                Text(
-                  'Ước tính ACSM: ~$autoKcal kcal',
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.primary,
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Ước tính ACSM: ~$autoKcal kcal',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primary,
+                    ),
                   ),
                 ),
               ],
