@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-
-import '../theme/app_theme.dart';
 import '../utils/health_analyzer.dart';
 
 class HealthInsightCard extends StatelessWidget {
@@ -10,7 +8,7 @@ class HealthInsightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
+    // Cấu hình màu sắc & Icon theo InsightLevel
     Color bgColor;
     Color borderColor;
     Color textColor;
@@ -18,38 +16,28 @@ class HealthInsightCard extends StatelessWidget {
 
     switch (insight.level) {
       case InsightLevel.danger:
-        bgColor = isDark
-            ? const Color(0xFF3A1A1D)
-            : Colors.red.shade50;
-        borderColor = isDark
-            ? const Color(0xFFE05252).withValues(alpha: 0.45)
-            : Colors.red.shade300;
-        textColor = isDark ? const Color(0xFFFFB4B4) : Colors.red.shade900;
+        bgColor = Colors.red.shade50;
+        borderColor = Colors.red.shade300;
+        textColor = Colors.red.shade900;
         icon = Icons.warning_rounded;
         break;
       case InsightLevel.warning:
-        bgColor = isDark
-            ? const Color(0xFF362A16)
-            : Colors.amber.shade50;
-        borderColor = isDark
-            ? const Color(0xFFEAA54B).withValues(alpha: 0.45)
-            : Colors.amber.shade400;
-        textColor = isDark ? const Color(0xFFFFD89B) : Colors.amber.shade900;
+        bgColor = Colors.amber.shade50;
+        borderColor = Colors.amber.shade400;
+        textColor = Colors.amber.shade900;
         icon = Icons.info_outline_rounded;
         break;
       case InsightLevel.normal:
-        bgColor = isDark
-            ? const Color(0xFF162E23)
-            : Colors.green.shade50;
-        borderColor = isDark
-            ? const Color(0xFF34B37A).withValues(alpha: 0.45)
-            : Colors.green.shade300;
-        textColor = isDark ? const Color(0xFFB5F2D6) : Colors.green.shade900;
+        bgColor = Colors.green.shade50;
+        borderColor = Colors.green.shade300;
+        textColor = Colors.green.shade900;
         icon = Icons.check_circle_outline_rounded;
         break;
     }
 
     return Container(
+      // Không đặt margin: khoảng cách ngang do ListView của màn hình lo,
+      // khoảng cách dọc do Padding bọc bên ngoài, để thẻ thẳng hàng với các thẻ khác.
       padding: const EdgeInsets.all(12.0),
       decoration: BoxDecoration(
         color: bgColor,
@@ -76,10 +64,7 @@ class HealthInsightCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   insight.message,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: textColor.withValues(alpha: 0.92),
-                  ),
+                  style: TextStyle(fontSize: 13, color: textColor.withValues(alpha: 0.9)),
                 ),
               ],
             ),

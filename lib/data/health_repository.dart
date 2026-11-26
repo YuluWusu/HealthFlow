@@ -38,18 +38,12 @@ class HealthRepository extends ChangeNotifier {
   ///
   /// Nếu người dùng chưa có chỉ số nào (tài khoản mẫu hoặc tài khoản vừa
   /// tạo), bộ số liệu khởi tạo được thêm vào để giao diện có dữ liệu hiển thị.
-  Future<void> load(
-    String userId, {
-    double? heightCm,
-    bool seedIfEmpty = true,
-  }) async {
+  Future<void> load(String userId, {double? heightCm}) async {
     _isLoading = true;
     notifyListeners();
 
     try {
-      if (seedIfEmpty) {
-        await _store.seedIfEmpty(userId);
-      }
+      await _store.seedIfEmpty(userId);
 
       if (heightCm != null && heightCm > 0) {
         final stored = await _store.byUser(userId);
@@ -143,6 +137,15 @@ class HealthRepository extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     super.dispose();
+  }
+
+  /// Ghi (thêm mới hoặc thay thế theo id) một chỉ số rồi cập nhật danh sách
+  /// mà KHÔNG bật trạng thái đang tải, nên giao diện không nháy khung chờ.
+  /// Dùng cho dữ liệu ghi nền liên tục như số bước chân.
+  Future<void> upsertQuiet(HealthMetric metric) async {
+    await _store.insert(metric);
+    _metrics = await _store.byUser(metric.userId);
+    if (!_disposed) notifyListeners();
   }
 
   Future<void> addMetric(HealthMetric metric, {double? heightCm}) async {

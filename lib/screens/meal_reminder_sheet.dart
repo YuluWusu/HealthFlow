@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../services/meal_reminder_service.dart';
-import '../services/permission_prompt_service.dart';
 import '../theme/app_theme.dart';
 
 /// Mở bảng cài đặt nhắc giờ ăn (mỗi bữa một giờ riêng, bật/tắt độc lập).
@@ -78,25 +77,16 @@ class _MealReminderSheetState extends State<MealReminderSheet> {
   Future<void> _toggle(ReminderKind kind, bool on) async {
     final current = _configs![kind]!;
     if (on) {
-      final allowed = await PermissionPromptService.ensureExplained(
-        context,
-        AppPermissionKind.notifications,
-      );
-      if (!allowed || !mounted) return;
       final granted = await _service.ensurePermission();
       if (!mounted) return;
       if (!granted) {
-        _toast(
-          'Hãy cấp quyền thông báo trong cài đặt hệ thống để nhận nhắc nhở.',
-        );
+        _toast('Hãy cấp quyền thông báo trong cài đặt hệ thống để nhận nhắc nhở.');
         return;
       }
     }
     await _update(kind, current.copyWith(enabled: on));
     if (on && mounted) {
-      _toast(
-        'Sẽ nhắc ${kind.label.toLowerCase()} lúc ${_configs![kind]!.timeLabel} mỗi ngày.',
-      );
+      _toast('Sẽ nhắc ${kind.label.toLowerCase()} lúc ${_configs![kind]!.timeLabel} mỗi ngày.');
     }
   }
 
@@ -113,16 +103,11 @@ class _MealReminderSheetState extends State<MealReminderSheet> {
     );
     if (picked == null || !mounted) return;
     var next = current.copyWith(hour: picked.hour, minute: picked.minute);
+    // Chọn giờ cho mục đang tắt thì tự bật luôn cho tiện.
     if (!current.enabled) {
-      final allowed = await PermissionPromptService.ensureExplained(
-        context,
-        AppPermissionKind.notifications,
-      );
-      if (allowed && mounted) {
-        final granted = await _service.ensurePermission();
-        if (!mounted) return;
-        if (granted) next = next.copyWith(enabled: true);
-      }
+      final granted = await _service.ensurePermission();
+      if (!mounted) return;
+      if (granted) next = next.copyWith(enabled: true);
     }
     await _update(kind, next);
   }
@@ -130,13 +115,10 @@ class _MealReminderSheetState extends State<MealReminderSheet> {
   @override
   Widget build(BuildContext context) {
     final configs = _configs;
-    final textPrimary = AppTheme.textPrimaryOf(context);
-    final textSecondary = AppTheme.textSecondaryOf(context);
-
     return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceOf(context),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
       child: SafeArea(
@@ -151,24 +133,24 @@ class _MealReminderSheetState extends State<MealReminderSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: textSecondary.withValues(alpha: 0.3),
+                    color: Colors.black12,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
-                'Nhắc giờ ăn & uống nước',
+              const Text(
+                'Nhắc giờ ăn',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: textPrimary,
+                  color: AppTheme.textPrimary,
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              const Text(
                 'Mỗi bữa có một giờ riêng, nhắc lặp lại hằng ngày.',
-                style: TextStyle(fontSize: 12.5, color: textSecondary),
+                style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
               ),
               const SizedBox(height: 14),
               if (configs == null)
@@ -211,15 +193,12 @@ class _ReminderRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = config.enabled;
-    final textPrimary = AppTheme.textPrimaryOf(context);
-    final textSecondary = AppTheme.textSecondaryOf(context);
-
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: enabled
-            ? AppTheme.primary.withValues(alpha: 0.12)
-            : AppTheme.elevatedSurfaceOf(context),
+            ? AppTheme.primary.withValues(alpha: 0.07)
+            : const Color(0xFFF5F7F6),
         borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
@@ -228,23 +207,24 @@ class _ReminderRow extends StatelessWidget {
               Icon(
                 icon,
                 size: 22,
-                color: enabled ? AppTheme.primary : textSecondary,
+                color: enabled ? AppTheme.primary : AppTheme.textSecondary,
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   label,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: textPrimary,
+                    color: AppTheme.textPrimary,
                   ),
                 ),
               ),
               TextButton(
                 onPressed: onPickTime,
                 style: TextButton.styleFrom(
-                  foregroundColor: enabled ? AppTheme.primary : textSecondary,
+                  foregroundColor:
+                      enabled ? AppTheme.primary : AppTheme.textSecondary,
                   textStyle: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,

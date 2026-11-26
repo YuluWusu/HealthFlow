@@ -101,7 +101,7 @@ class _WaterScreenState extends State<WaterScreen> {
     final ml = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.surfaceOf(context),
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -184,7 +184,7 @@ class _WaterScreenState extends State<WaterScreen> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: AppTheme.backgroundOf(context),
+      backgroundColor: AppTheme.lightBlue,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -307,7 +307,7 @@ class _WaterScreenState extends State<WaterScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceOf(context),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -334,11 +334,11 @@ class _WaterScreenState extends State<WaterScreen> {
                             onPressed: _clearCustom,
                             tooltip: 'Xóa số đã nhập',
                             icon: const Icon(Icons.cancel_rounded, size: 20),
-                            color: AppTheme.textSecondaryOf(context),
+                            color: AppTheme.textSecondary,
                           ),
                     isDense: true,
                     filled: true,
-                    fillColor: AppTheme.elevatedSurfaceOf(context),
+                    fillColor: AppTheme.background,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide.none,
@@ -394,10 +394,10 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: TextStyle(
+      style: const TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.bold,
-        color: AppTheme.textPrimaryOf(context),
+        color: AppTheme.textPrimary,
       ),
     );
   }
@@ -420,12 +420,11 @@ class _ProgressCard extends StatelessWidget {
     final progress = goal <= 0 ? 0.0 : (ml / goal).clamp(0.0, 1.0).toDouble();
     final done = ml >= goal;
     final remain = (goal - ml).clamp(0, goal).toInt();
-    final blueTint = AppTheme.tintOf(context, AppTheme.lightBlue, AppTheme.blue);
 
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceOf(context),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppTheme.softShadow(opacity: 0.05, blur: 14),
       ),
@@ -439,7 +438,7 @@ class _ProgressCard extends StatelessWidget {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: blueTint,
+                  color: AppTheme.lightBlue,
                   borderRadius: BorderRadius.circular(15),
                 ),
                 child: const Icon(
@@ -463,9 +462,9 @@ class _ProgressCard extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 3),
                 child: Text(
                   '/ ${_fmtL(goal)} L',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 14,
-                    color: AppTheme.textSecondaryOf(context),
+                    color: AppTheme.textSecondary,
                   ),
                 ),
               ),
@@ -485,7 +484,7 @@ class _ProgressCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 9,
-              backgroundColor: blueTint,
+              backgroundColor: AppTheme.lightBlue,
               valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.blue),
             ),
           ),
@@ -494,9 +493,9 @@ class _ProgressCard extends StatelessWidget {
             done
                 ? 'Đã đạt mục tiêu nước hôm nay. Giữ nhịp này nhé!'
                 : 'Còn thiếu ${_fmtL(remain)} L để đạt mục tiêu.',
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondaryOf(context),
+              color: AppTheme.textSecondary,
             ),
           ),
         ],
@@ -515,7 +514,7 @@ class _QuickButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppTheme.tintOf(context, AppTheme.lightBlue, AppTheme.blue),
+      color: AppTheme.lightBlue,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
@@ -638,9 +637,7 @@ class _UnitChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: selected
-              ? AppTheme.blue
-              : AppTheme.elevatedSurfaceOf(context),
+          color: selected ? AppTheme.blue : AppTheme.background,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
@@ -648,9 +645,7 @@ class _UnitChip extends StatelessWidget {
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
-            color: selected
-                ? Colors.white
-                : AppTheme.textSecondaryOf(context),
+            color: selected ? Colors.white : AppTheme.textSecondary,
           ),
         ),
       ),
@@ -669,7 +664,7 @@ class _DrinkList extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceOf(context),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -685,18 +680,18 @@ class _DrinkList extends StatelessWidget {
                       children: [
                         Text(
                           e.foodName,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.textPrimaryOf(context),
+                            color: AppTheme.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           e.slot.label,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 11,
-                            color: AppTheme.textSecondaryOf(context),
+                            color: AppTheme.textSecondary,
                           ),
                         ),
                       ],
@@ -1109,7 +1104,6 @@ class _WaterBackgroundState extends State<_WaterBackground>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
     return IgnorePointer(
       child: RepaintBoundary(
         child: TweenAnimationBuilder<double>(
@@ -1117,7 +1111,7 @@ class _WaterBackgroundState extends State<_WaterBackground>
           duration: const Duration(milliseconds: 700),
           curve: Curves.easeOutCubic,
           builder: (_, level, __) => CustomPaint(
-            painter: _WavePainter(_c, level, isDark: isDark),
+            painter: _WavePainter(_c, level),
             size: Size.infinite,
           ),
         ),
@@ -1127,11 +1121,10 @@ class _WaterBackgroundState extends State<_WaterBackground>
 }
 
 class _WavePainter extends CustomPainter {
-  _WavePainter(this.t, this.level, {required this.isDark}) : super(repaint: t);
+  _WavePainter(this.t, this.level) : super(repaint: t);
 
   final Animation<double> t;
   final double level;
-  final bool isDark;
 
   static const _bubbles = [
     // x (0..1), bán kính, tốc độ (số nguyên để vòng lặp liền mạch), lệch pha
@@ -1154,21 +1147,11 @@ class _WavePainter extends CustomPainter {
     canvas.drawRect(
       Offset.zero & size,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: isDark
-              ? const [
-                  Color(0xFF0E1D2A),
-                  Color(0xFF0D171F),
-                  AppTheme.darkBackground,
-                ]
-              : const [
-                  Color(0xFFDCEBFA),
-                  Color(0xFFEAF3FC),
-                  Color(0xFFF5F8F6),
-                ],
-          stops: const [0.0, 0.45, 1.0],
+          colors: [Color(0xFFDCEBFA), Color(0xFFEAF3FC), Color(0xFFF5F8F6)],
+          stops: [0.0, 0.45, 1.0],
         ).createShader(Offset.zero & size),
     );
 
@@ -1217,6 +1200,5 @@ class _WavePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_WavePainter old) =>
-      old.level != level || old.isDark != isDark;
+  bool shouldRepaint(_WavePainter old) => old.level != level;
 }

@@ -4,7 +4,6 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 import 'package:image_picker/image_picker.dart';
 
 import '../services/open_food_facts_service.dart';
-import '../services/permission_prompt_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/nutrition_label_parser.dart';
 
@@ -45,13 +44,6 @@ class _ProductEntryScreenState extends State<ProductEntryScreen> {
       double.tryParse(c.text.trim().replaceAll(',', '.')) ?? 0;
 
   Future<void> _scan(ImageSource source) async {
-    final allowed = await PermissionPromptService.ensureExplained(
-      context,
-      source == ImageSource.camera
-          ? AppPermissionKind.camera
-          : AppPermissionKind.photos,
-    );
-    if (!allowed || !mounted) return;
     final picked = await ImagePicker().pickImage(source: source, maxWidth: 2000);
     if (picked == null || !mounted) return;
     setState(() => _reading = true);
@@ -86,12 +78,8 @@ class _ProductEntryScreenState extends State<ProductEntryScreen> {
   void _save() {
     final serving = _v(_serving);
     final kcal = _v(_f['kcal']!);
-    if (_name.text.trim().isEmpty || kcal < 0 || serving <= 0) {
-      setState(() => _error = 'Cần tên sản phẩm, khối lượng > 0 và calo không âm.');
-      return;
-    }
-    if (kcal > 5000) {
-      setState(() => _error = 'Calo sản phẩm quá cao (tối đa 5.000 kcal).');
+    if (_name.text.trim().isEmpty || kcal <= 0 || serving <= 0) {
+      setState(() => _error = 'Cần tên sản phẩm, calo và khối lượng lớn hơn 0.');
       return;
     }
     // Mọi số lưu theo 100 g; nhập theo khẩu phần thì quy đổi.
