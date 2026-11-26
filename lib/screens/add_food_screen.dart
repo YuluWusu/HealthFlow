@@ -12,7 +12,8 @@ import '../models/nutrition.dart';
 import '../theme/app_theme.dart';
 import '../theme/food_images.dart';
 import '../services/audio_service.dart';
-import 'custom_food_sheet.dart';
+import 'create_food_sheet.dart';
+import 'food_groups_screen.dart';
 
 /// Màn hình 7 trong bản thiết kế: thêm món ăn vào nhật ký.
 ///
@@ -41,12 +42,12 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   final TextEditingController _searchController = TextEditingController();
 
   FoodCategory? _selectedCategory;
-  bool _onlyCustom = false;
   MealSlot _selectedSlot = MealSlot.breakfast;
 
   /// `false`: ăn theo món (danh mục). `true`: ăn theo định lượng (gram).
   late bool _byGrams;
   String? _selectedGroup;
+  String? _groupFilter; // id danh mục do người dùng tạo
 
   @override
   void initState() {
@@ -78,25 +79,24 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         ),
         actions: [
           TextButton.icon(
-            onPressed: _openCustomFoodCreator,
-            icon: const Icon(Icons.post_add_rounded, size: 19),
+            onPressed: () => _createFood(app.nutrition),
+            icon: const Icon(Icons.add_rounded, size: 18),
             label: const Text('Tạo món'),
           ),
-          const SizedBox(width: 4),
         ],
       ),
       body: ListenableBuilder(
         listenable: app.nutrition,
         builder: (context, _) {
-          final allMatched = app.nutrition.search(
+          var foods = app.nutrition.search(
             keyword: _searchController.text,
-            category: _onlyCustom ? null : _selectedCategory,
+            category: _selectedCategory,
           );
-          final foods = _onlyCustom
-              ? allMatched
-                  .where((f) => NutritionRepository.isCustomFoodId(f.id))
-                  .toList()
-              : allMatched;
+          final gid = _groupFilter;
+          if (gid != null) {
+            final ids = app.nutrition.groups.where((g) => g.id == gid).expand((g) => g.foodIds).toSet();
+            foods = foods.where((f) => ids.contains(f.id)).toList();
+          }
 
           final ingredients = app.nutrition.searchIngredients(
             keyword: _searchController.text,
@@ -132,6 +132,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 ),
               ),
               _byGrams ? _buildGroupChips() : _buildCategoryChips(),
+              if (!_byGrams) _buildMyGroupChips(app.nutrition),
               const SizedBox(height: 6),
               _buildSlotSelector(),
               const SizedBox(height: 8),
@@ -152,30 +153,19 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                           ))
                     : foods.isEmpty
                     ? _NoResult(
+                        onCreate: () => _createFood(app.nutrition, name: _searchController.text.trim()),
                         keyword: _searchController.text.trim(),
-                        onCreateCustom: _openCustomFoodCreator,
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
                         itemCount: foods.length,
                         itemBuilder: (context, index) {
                           final food = foods[index];
-                          final isCustom =
-                              NutritionRepository.isCustomFoodId(food.id);
                           return _FoodListTile(
                             food: food,
-                            isCustom: isCustom,
+                            // Dấu + cũng mở trang chi tiết để chọn khẩu phần.
                             onTap: () => _openDetail(food),
                             onAdd: () => _openDetail(food),
-                            onEditCustom: isCustom
-                                ? () => showCustomFoodSheet(
-                                      context,
-                                      editingFood: food,
-                                    )
-                                : null,
-                            onDeleteCustom: isCustom
-                                ? () => app.nutrition.deleteCustomFood(food.id)
-                                : null,
                           );
                         },
                       ),
@@ -214,9 +204,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
-                color: selected
-                    ? Colors.white
-                    : AppTheme.textSecondaryOf(context),
+                color: selected ? Colors.white : AppTheme.textSecondary,
               ),
             ),
           ),
@@ -229,9 +217,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       child: Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: AppTheme.surfaceOf(context),
+          color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppTheme.borderColorOf(context)),
+          border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
         ),
         child: Row(
           children: [
@@ -286,23 +274,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     );
   }
 
-  Future<void> _openCustomFoodCreator() async {
-    final created = await showCustomFoodSheet(
-      context,
-      initialName: _searchController.text.trim(),
-      targetSlot: _selectedSlot,
-    );
-    if (created != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Đã lưu "${created.name}" (${created.calories} kcal) vào Món của tôi.',
-          ),
-        ),
-      );
-    }
-  }
-
   Widget _buildCategoryChips() {
     return SizedBox(
       height: 38,
@@ -312,32 +283,58 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         children: [
           _CategoryChip(
             label: 'Tất cả',
-            isSelected: !_onlyCustom && _selectedCategory == null,
-            onTap: () => setState(() {
-              _onlyCustom = false;
-              _selectedCategory = null;
-            }),
-          ),
-          _CategoryChip(
-            label: 'Món của tôi',
-            isSelected: _onlyCustom,
-            onTap: () => setState(() {
-              _onlyCustom = true;
-              _selectedCategory = null;
-            }),
+            isSelected: _selectedCategory == null,
+            onTap: () => setState(() => _selectedCategory = null),
           ),
           for (final category in FoodCategory.values)
             _CategoryChip(
               label: category.label,
-              isSelected: !_onlyCustom && _selectedCategory == category,
-              onTap: () => setState(() {
-                _onlyCustom = false;
-                _selectedCategory = category;
-              }),
+              isSelected: _selectedCategory == category,
+              onTap: () => setState(() => _selectedCategory = category),
             ),
         ],
       ),
     );
+  }
+
+  /// Danh mục do người dùng tạo (Cơm, Phở...); một món có thể thuộc nhiều danh mục.
+  Widget _buildMyGroupChips(NutritionRepository nutrition) {
+    return SizedBox(
+      height: 38,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        children: [
+          ActionChip(
+            avatar: const Icon(Icons.folder_open_rounded, size: 16),
+            label: const Text('Danh mục'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => FoodGroupsScreen(nutrition: nutrition)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          for (final g in nutrition.groups) ...[
+            FilterChip(
+              label: Text(g.name),
+              selected: _groupFilter == g.id,
+              onSelected: (v) => setState(() => _groupFilter = v ? g.id : null),
+            ),
+            const SizedBox(width: 8),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _createFood(NutritionRepository nutrition, {String name = ''}) async {
+    final r = await showCreateFoodSheet(context, nutrition, initialName: name, slot: _selectedSlot);
+    if (r == null || !mounted) return;
+    if (r.addNow) {
+      nutrition.addToCart(r.food, portion: 1);
+      await _commitCart(nutrition, _selectedSlot);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Đã lưu "${r.food.name}"')));
+    }
   }
 
   /// Chọn món sẽ được thêm vào bữu nào.
@@ -348,14 +345,11 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         children: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8, top: 8),
+          const Padding(
+            padding: EdgeInsets.only(right: 8, top: 8),
             child: Text(
               'Thêm vào:',
-              style: TextStyle(
-                fontSize: 11.5,
-                color: AppTheme.textSecondaryOf(context),
-              ),
+              style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
             ),
           ),
           for (final slot in MealSlot.values)
@@ -368,12 +362,12 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 decoration: BoxDecoration(
                   color: _selectedSlot == slot
                       ? AppTheme.primary
-                      : AppTheme.surfaceOf(context),
+                      : Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: _selectedSlot == slot
                         ? AppTheme.primary
-                        : AppTheme.borderColorOf(context),
+                        : Colors.black.withValues(alpha: 0.08),
                   ),
                 ),
                 child: Text(
@@ -383,7 +377,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                     fontWeight: FontWeight.w600,
                     color: _selectedSlot == slot
                         ? Colors.white
-                        : AppTheme.textSecondaryOf(context),
+                        : AppTheme.textSecondary,
                   ),
                 ),
               ),
@@ -469,12 +463,12 @@ class _CategoryChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isSelected ? AppTheme.primary : AppTheme.surfaceOf(context),
+          color: isSelected ? AppTheme.primary : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected
                 ? AppTheme.primary
-                : AppTheme.borderColorOf(context),
+                : Colors.black.withValues(alpha: 0.08),
           ),
         ),
         child: Text(
@@ -482,8 +476,7 @@ class _CategoryChip extends StatelessWidget {
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
-            color:
-                isSelected ? Colors.white : AppTheme.textSecondaryOf(context),
+            color: isSelected ? Colors.white : AppTheme.textSecondary,
           ),
         ),
       ),
@@ -494,19 +487,13 @@ class _CategoryChip extends StatelessWidget {
 /// Một dòng món ăn trong danh sách: chỉ có chữ, không ảnh.
 class _FoodListTile extends StatelessWidget {
   final FoodItem food;
-  final bool isCustom;
   final VoidCallback onTap;
   final VoidCallback onAdd;
-  final VoidCallback? onEditCustom;
-  final VoidCallback? onDeleteCustom;
 
   const _FoodListTile({
     required this.food,
-    this.isCustom = false,
     required this.onTap,
     required this.onAdd,
-    this.onEditCustom,
-    this.onDeleteCustom,
   });
 
   @override
@@ -514,7 +501,7 @@ class _FoodListTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Material(
@@ -530,39 +517,13 @@ class _FoodListTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              food.name,
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          if (isCustom) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppTheme.lightGreen,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Text(
-                                'Tự tạo',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppTheme.primaryDark,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
+                      Text(
+                        food.name,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textPrimary,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -575,18 +536,6 @@ class _FoodListTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (isCustom && (onEditCustom != null || onDeleteCustom != null))
-                  PopupMenuButton<String>(
-                    icon: const Icon(Icons.more_vert_rounded, size: 19),
-                    onSelected: (v) {
-                      if (v == 'edit') onEditCustom?.call();
-                      if (v == 'delete') onDeleteCustom?.call();
-                    },
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'edit', child: Text('Sửa món')),
-                      PopupMenuItem(value: 'delete', child: Text('Xóa món')),
-                    ],
-                  ),
                 IconButton(
                   onPressed: onAdd,
                   icon: const Icon(
@@ -1545,52 +1494,45 @@ class _SlotPicker extends StatelessWidget {
   }
 }
 
-/// Trạng thái không tìm thấy món nào — gợi ý tự tạo món ngay.
+/// Trạng thái không tìm thấy món nào. Cuộn được để không tràn khi bàn phím mở.
 class _NoResult extends StatelessWidget {
-  const _NoResult({this.keyword = '', this.onCreateCustom});
+  const _NoResult({this.onCreate, this.keyword = ''});
 
+  final VoidCallback? onCreate;
   final String keyword;
-  final VoidCallback? onCreateCustom;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.search_off_rounded, size: 46, color: AppTheme.textSecondary),
-            const SizedBox(height: 14),
-            const Text(
-              'Không tìm thấy món ăn phù hợp.\nBạn có thể tự tạo món riêng (tự nhập hoặc ước lượng calo).',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.5,
-                color: AppTheme.textSecondary,
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: box.maxHeight),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.search_off_rounded, size: 46, color: AppTheme.textSecondary),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Không tìm thấy món ăn phù hợp.\nHãy thử từ khóa hoặc nhóm khác.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 13, height: 1.5, color: AppTheme.textSecondary),
+                  ),
+                  if (onCreate != null) ...[
+                    const SizedBox(height: 14),
+                    FilledButton.icon(
+                      onPressed: onCreate,
+                      icon: const Icon(Icons.add_rounded),
+                      label: Text(keyword.isEmpty ? 'Tạo món mới' : 'Tạo món "$keyword"'),
+                    ),
+                  ],
+                ],
               ),
             ),
-            if (onCreateCustom != null) ...[
-              const SizedBox(height: 16),
-              ElevatedButton.icon(
-                onPressed: onCreateCustom,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                icon: const Icon(Icons.post_add_rounded, size: 19),
-                label: Text(
-                  keyword.isEmpty
-                      ? 'Tự tạo món mới'
-                      : 'Tự tạo món "$keyword"',
-                ),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );

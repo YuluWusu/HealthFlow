@@ -76,6 +76,11 @@ void main() {
     final cloud = _FakeCloud();
     final day = DateTime(2026, 11, 12, 8);
     await (await _open(cloud: cloud)).insertEntry(_meal('a', day));
+    // DB trong bộ nhớ của ffi dùng chung giữa các lần mở: xóa dữ liệu máy để giả lập máy mới.
+    final db = await AppDatabase.instance.database;
+    for (final t in ['meal_entries', 'meal_combos', 'water_logs', 'nutrition_kv']) {
+      await db.delete(t);
+    }
     final fresh = await _open(cloud: cloud);
     expect(await fresh.restoreFromCloud('u1'), isTrue);
     expect((await fresh.allEntries('u1')).single.id, 'a');
