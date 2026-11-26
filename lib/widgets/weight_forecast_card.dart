@@ -43,31 +43,31 @@ class WeightForecastCard extends StatelessWidget {
     final f = forecast;
     return AppCard(
       padding: const EdgeInsets.all(16),
-      child: f == null ? _buildEmpty(context) : _buildForecast(context, f),
+      child: f == null ? _buildEmpty() : _buildForecast(f),
     );
   }
 
-  Widget _header(BuildContext context, {Widget? trailing}) {
+  Widget _header({Widget? trailing}) {
     return Row(
       children: [
         Container(
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: AppTheme.tintOf(context, AppTheme.lightBlue, AppTheme.blue),
+            color: AppTheme.lightBlue,
             borderRadius: BorderRadius.circular(12),
           ),
           child: const Icon(Icons.trending_down_rounded,
               color: AppTheme.blue, size: 20),
         ),
         const SizedBox(width: 10),
-        Expanded(
+        const Expanded(
           child: Text(
             'Dự báo cân nặng',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimaryOf(context),
+              color: AppTheme.textPrimary,
             ),
           ),
         ),
@@ -76,38 +76,33 @@ class WeightForecastCard extends StatelessWidget {
     );
   }
 
-  Widget _buildEmpty(BuildContext context) {
+  Widget _buildEmpty() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _header(context),
+        _header(),
         const SizedBox(height: 10),
-        Text(
+        const Text(
           'Cần ít nhất 2 lần cân cách nhau từ 5 ngày trở lên để dự báo. '
           'Hãy ghi cân nặng đều đặn mỗi tuần nhé.',
-          style: TextStyle(fontSize: 13, color: AppTheme.textSecondaryOf(context)),
+          style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
         ),
       ],
     );
   }
 
-  Widget _buildForecast(BuildContext context, WeightForecast f) {
+  Widget _buildForecast(WeightForecast f) {
     final headline = _headline(f);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _header(
-          context,
           trailing: f.isLowConfidence
               ? Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: AppTheme.tintOf(
-                      context,
-                      AppTheme.lightOrange,
-                      AppTheme.orange,
-                    ),
+                    color: AppTheme.lightOrange,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Text(
@@ -127,10 +122,10 @@ class WeightForecastCard extends StatelessWidget {
           children: [
             Text(
               _kg(f.projectedKg),
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimaryOf(context),
+                color: AppTheme.textPrimary,
               ),
             ),
             const SizedBox(width: 8),
@@ -138,9 +133,9 @@ class WeightForecastCard extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 5),
               child: Text(
                 'sau ${f.horizonWeeks} tuần (${_signedKg(f.changeKg)})',
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 13,
-                  color: AppTheme.textSecondaryOf(context),
+                  color: AppTheme.textSecondary,
                 ),
               ),
             ),
@@ -149,10 +144,10 @@ class WeightForecastCard extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           headline,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 13.5,
             fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimaryOf(context),
+            color: AppTheme.textPrimary,
           ),
         ),
         if (f.isFastLoss || f.isFastGain) ...[

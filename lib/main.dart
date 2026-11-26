@@ -8,7 +8,6 @@ import 'data/app_scope.dart';
 import 'data/auth_repository.dart';
 import 'data/auth_scope.dart';
 import 'data/db/app_database.dart';
-import 'data/nutrition_cloud.dart';
 import 'data/nutrition_repository.dart';
 import 'data/health_remote.dart';
 import 'data/health_repository.dart';
@@ -16,14 +15,8 @@ import 'data/health_store.dart';
 import 'data/prefs_nutrition_store.dart';
 import 'data/sqflite_account_store.dart';
 import 'data/sqflite_health_store.dart';
-import 'data/sqflite_nutrition_store.dart';
-import 'data/sqflite_workout_store.dart';
 import 'data/step_tracker.dart';
 import 'data/synced_health_store.dart';
-import 'data/synced_workout_store.dart';
-import 'data/workout_remote.dart';
-import 'data/workout_repository.dart';
-import 'data/workout_store.dart';
 import 'firebase_options.dart';
 import 'screens/main_screen.dart';
 import 'screens/onboarding_screen.dart';
@@ -31,10 +24,6 @@ import 'screens/welcome_screen.dart';
 import 'services/audio_service.dart';
 import 'services/firebase_bootstrap.dart';
 import 'services/meal_reminder_service.dart';
-import 'services/open_food_facts_service.dart';
-import 'services/step_counter_service.dart';
-import 'services/theme_service.dart';
-import 'services/workout_reminder_service.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -59,28 +48,11 @@ Future<void> main() async {
   }
 
   await AudioService().init();
-  await ThemeService.instance.init();
   final prefs = await SharedPreferences.getInstance();
   // Đặt lại lịch nhắc ăn/uống theo múi giờ hiện tại; lỗi ở đây không được làm
   // app không mở được.
   MealReminderService().rescheduleAll().catchError((Object _) {});
-  WorkoutReminderService().reschedule().catchError((Object _) {});
-  // Dinh dưỡng: SQLite chung của nhóm + đồng bộ Firestore; lỗi thì dùng shared_preferences.
-  NutritionRepository? nutrition;
-  if (database != null) {
-    try {
-      final store = await SqfliteNutritionStore.open(
-        database,
-        legacy: prefs,
-        cloud: SyncNutritionCloud(),
-      );
-      LocalBarcodeStore.kv = store;
-      nutrition = NutritionRepository(store: store, kv: store);
-    } catch (e) {
-      debugPrint('Không thể mở kho dinh dưỡng SQLite: $e');
-    }
-  }
-  runApp(HealthFlowApp(prefs: prefs, database: database, nutrition: nutrition));
+  runApp(HealthFlowApp(prefs: prefs, database: database));
 }
 
 /// Ứng dụng HealthFlow.
@@ -88,10 +60,7 @@ Future<void> main() async {
 /// Các repository được tạo một lần ở đây rồi truyền xuống qua [AuthScope] và
 /// [AppScope], nên không màn hình nào phải tự khởi tạo lại dữ liệu.
 class HealthFlowApp extends StatefulWidget {
-  const HealthFlowApp({super.key, this.prefs, this.database, this.nutrition});
-
-  /// Repository dinh dưỡng dựng sẵn (SQLite). Trống thì tự dựng từ [prefs].
-  final NutritionRepository? nutrition;
+  const HealthFlowApp({super.key, this.prefs, this.database});
 
   /// Chỉ dùng để lưu nhật ký dinh dưỡng (module Dinh dưỡng). Để trống thì lưu
   /// trong bộ nhớ tạm (dùng cho kiểm thử).
@@ -124,12 +93,6 @@ class _HealthFlowAppState extends State<HealthFlowApp>
             remote: FirestoreHealthRemote(),
           )
         : InMemoryHealthStore();
-    final WorkoutStore workoutStore = db != null
-        ? SyncedWorkoutStore(
-            local: SqfliteWorkoutStore(db),
-            remote: FirestoreWorkoutRemote(),
-          )
-        : InMemoryWorkoutStore();
     _auth = AuthRepository(
       accountStore: db != null ? SqfliteAccountStore(db) : null,
       healthStore: healthStore,
@@ -138,14 +101,12 @@ class _HealthFlowAppState extends State<HealthFlowApp>
     _data = AppData(
       health: HealthRepository(store: healthStore),
       steps: StepTracker(prefs: prefs),
-      workout: WorkoutRepository(store: workoutStore),
-      nutrition: widget.nutrition ??
-          (prefs == null
-              ? null
-              : NutritionRepository(
-                  store: PrefsNutritionStore(prefs),
-                  prefs: prefs,
-                )),
+      nutrition: prefs == null
+          ? null
+          : NutritionRepository(
+              store: PrefsNutritionStore(prefs),
+              prefs: prefs,
+            ),
     );
     _auth.addListener(_onAuthChanged);
     WidgetsBinding.instance.addObserver(this);
@@ -160,15 +121,12 @@ class _HealthFlowAppState extends State<HealthFlowApp>
     final user = _auth.currentUser;
     if (user == null) return;
     unawaited(_data.health.retrySync(user.id, heightCm: user.heightCm));
-    unawaited(_data.workout.retrySync(user.id));
-    unawaited(_data.nutrition.syncPending(user.id));
   }
 
   void _onAuthChanged() {
     final loggedIn = _auth.isLoggedIn;
     if (_wasLoggedIn && !loggedIn) {
       _data.clearAll();
-      StepCounterService.instance.clear();
     }
     _wasLoggedIn = loggedIn;
   }
@@ -191,9 +149,6 @@ class _HealthFlowAppState extends State<HealthFlowApp>
         child: MaterialApp(
           title: 'HealthFlow',
           debugShowCheckedModeBanner: false,
-          // Giữ lightTheme ở gốc MaterialApp để 3 module Sức khỏe, Tập luyện,
-          // Dinh dưỡng (và mọi màn hình/hộp thoại con của chúng) luôn hiển thị
-          // giao diện Sáng chuẩn, không bao giờ bị xung đột nền đen - chữ đen.
           theme: AppTheme.lightTheme,
           home: const AuthGate(),
         ),
@@ -212,29 +167,23 @@ class AuthGate extends StatelessWidget {
     final auth = AuthScope.of(context);
 
     if (auth.isRestoring) {
-      return const LeaderThemeScope(
-        child: Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        ),
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
       );
     }
 
     if (!auth.isLoggedIn) {
-      return const LeaderThemeScope(
-        child: AnimatedSwitcher(
-          duration: Duration(milliseconds: 250),
-          child: WelcomeScreen(key: ValueKey('welcome')),
-        ),
+      return const AnimatedSwitcher(
+        duration: Duration(milliseconds: 250),
+        child: WelcomeScreen(key: ValueKey('welcome')),
       );
     }
 
     // Nếu người dùng mới đăng nhập lần đầu, hiện onboarding
     if (auth.needsOnboarding) {
-      return const LeaderThemeScope(
-        child: AnimatedSwitcher(
-          duration: Duration(milliseconds: 250),
-          child: OnboardingScreen(key: ValueKey('onboarding')),
-        ),
+      return const AnimatedSwitcher(
+        duration: Duration(milliseconds: 250),
+        child: OnboardingScreen(key: ValueKey('onboarding')),
       );
     }
 

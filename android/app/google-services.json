@@ -14,14 +14,6 @@
       },
       "oauth_client": [
         {
-          "client_id": "355624015361-egjlk8u16hhkektvk8vfvcr0c332m84f.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.example.healthcare",
-            "certificate_hash": "6a85390e2c6655434c1a69ed5a1caa23d7811a78"
-          }
-        },
-        {
           "client_id": "355624015361-s1c1l80njpnbkgmgkh73v8oartmplq40.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -37,13 +29,6 @@
             {
               "client_id": "355624015361-s1c1l80njpnbkgmgkh73v8oartmplq40.apps.googleusercontent.com",
               "client_type": 3
-            },
-            {
-              "client_id": "355624015361-65bo8vmp2ffl9pu2s5r9g9iuqcrqjfo2.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.example.healthcare"
-              }
             }
           ]
         }

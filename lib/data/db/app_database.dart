@@ -39,7 +39,7 @@ class AppDatabase {
         version: kDbVersion,
         onCreate: (db, version) => createAllTables(db),
         onUpgrade: (db, oldVersion, newVersion) => upgradeTables(db, oldVersion, newVersion),
-        onOpen: _ensureAllSchemas,
+        onOpen: HealthTables.ensureSchema,
       );
       _database = db;
       return db;
@@ -61,18 +61,11 @@ class AppDatabase {
         version: version,
         onCreate: (db, v) => createAllTables(db),
         onUpgrade: (db, oldV, newV) => upgradeTables(db, oldV, newV),
-        onOpen: _ensureAllSchemas,
+        onOpen: HealthTables.ensureSchema,
       ),
     );
     _database = db;
     return db;
-  }
-
-  /// Đảm bảo mọi bảng và cột mới đều tồn tại kể cả với file DB cũ.
-  static Future<void> _ensureAllSchemas(Database db) async {
-    await CoreTables.ensureSchema(db);
-    await HealthTables.ensureSchema(db);
-    await WorkoutTables.ensureSchema(db);
   }
 
   /// Tạo toàn bộ bảng của cả 4 module.

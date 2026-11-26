@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/nutrition_store.dart';
 import '../models/ingredient.dart';
-import '../models/food_group.dart';
 import '../models/meal_combo.dart';
 import '../models/nutrition.dart';
 import '../models/nutrition_goals.dart';
@@ -13,7 +12,6 @@ import '../models/recipe.dart';
 import '../utils/achievements.dart';
 import '../utils/meal_suggester.dart';
 import 'ingredient_source.dart';
-import 'sqflite_nutrition_store.dart';
 import 'usda_food_service.dart';
 import 'vietnam_food_source.dart';
 
@@ -131,9 +129,8 @@ class NutritionRepository extends ChangeNotifier {
     UsdaFoodService? usda,
     IngredientSource? ingredientSource,
     SharedPreferences? prefs,
-    KvStore? kv,
-  })  : _prefs = prefs, // ignore: prefer_initializing_formals
-        _kv = kv, // ignore: prefer_initializing_formals
+  // ignore: prefer_initializing_formals
+  })  : _prefs = prefs,
         _store = store ?? InMemoryNutritionStore(),
         _ingredientSource = ingredientSource ?? IngredientSource(),
         _vietnam = vietnam ?? VietnamFoodSource(),
@@ -141,7 +138,6 @@ class NutritionRepository extends ChangeNotifier {
 
   final NutritionStore _store;
   final SharedPreferences? _prefs;
-  final KvStore? _kv;
   final VietnamFoodSource _vietnam;
   final UsdaFoodService _usda;
   final IngredientSource _ingredientSource;
@@ -152,9 +148,6 @@ class NutritionRepository extends ChangeNotifier {
   Map<String, FoodItem> _catalogIndex = const {};
 
   List<FoodItem> _baseCatalog = const [];
-  List<FoodItem> _customFoods = const [];
-  List<FoodGroup> _groups = const [];
-  bool _groupsReady = false;
   List<FoodItem> _catalog = const [];
   List<MealEntry> _todayEntries = const [];
   NutritionSummary _summary = NutritionSummary.empty;
@@ -391,7 +384,6 @@ class NutritionRepository extends ChangeNotifier {
 
     _baseCatalog = List.unmodifiable([...vietnamese, ...fallback]);
     _rebuildCatalog();
-    _seedGroups();
 
     try {
       _ingredients = await _ingredientSource.load();
@@ -407,10 +399,9 @@ class NutritionRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Danh mục hiển thị = món tự tạo + món tự nấu của người dùng + danh mục chung.
+  /// Danh mục hiển thị = món tự nấu của người dùng + danh mục chung.
   void _rebuildCatalog() {
     _catalog = List.unmodifiable([
-      ..._customFoods,
       for (final r in _recipes) r.toFoodItem(),
       ..._baseCatalog,
     ]);
@@ -906,27 +897,10 @@ class NutritionRepository extends ChangeNotifier {
 
   final Map<String, String> _mem = {};
 
-  /// Máy mới/cài lại app: kéo dữ liệu dinh dưỡng của [userId] từ Firestore về SQLite
-  /// (mặc định chỉ khi máy chưa có dữ liệu; [force] thì gộp cả bản ghi còn thiếu). Gọi trước [loadDay]. Không có đám mây thì bỏ qua.
-  Future<void> restoreFromCloud(String userId, {bool force = false}) async {
-    final s = _store;
-    if (s is SqfliteNutritionStore) await s.restoreFromCloud(userId, force: force);
-  }
-
-  /// Đẩy bù các bản ghi dinh dưỡng/nước còn đang chờ (`synced = 0`) lên Cloud Firestore.
-  Future<int> syncPending(String userId) async {
-    final s = _store;
-    if (s is SqfliteNutritionStore) return s.syncPending(userId);
-    return 0;
-  }
-
-  String? _read(String key) =>
-      _kv != null ? _kv.get(key) : (_prefs != null ? _prefs.getString(key) : _mem[key]);
+  String? _read(String key) => _prefs != null ? _prefs.getString(key) : _mem[key];
 
   Future<void> _write(String key, String value) async {
-    if (_kv != null) {
-      await _kv.set(key, value);
-    } else if (_prefs != null) {
+    if (_prefs != null) {
       await _prefs.setString(key, value);
     } else {
       _mem[key] = value;
@@ -934,9 +908,7 @@ class NutritionRepository extends ChangeNotifier {
   }
 
   Future<void> _remove(String key) async {
-    if (_kv != null) {
-      await _kv.remove(key);
-    } else if (_prefs != null) {
+    if (_prefs != null) {
       await _prefs.remove(key);
     } else {
       _mem.remove(key);
@@ -945,8 +917,6 @@ class NutritionRepository extends ChangeNotifier {
 
   static String _favKey(String u) => 'hf_fav_v1_$u';
   static String _recipeKey(String u) => 'hf_recipes_v1_$u';
-  static String _customKey(String u) => 'hf_custom_foods_v1_$u';
-  static String _groupKey(String u) => 'hf_food_groups_v1_$u';
   static String _modeKey(String u) => 'hf_diet_mode_v1_$u';
   static String _macroKey(String u) => 'hf_macro_goal_v1_$u';
   static String _celebKey(String u) => 'hf_goal_celebrated_v1_$u';
@@ -977,12 +947,7 @@ class NutritionRepository extends ChangeNotifier {
   void _loadExtras(String userId) {
     _favorites = _decodeList(_read(_favKey(userId)), FoodItem.fromMap);
     _recipes = _decodeList(_read(_recipeKey(userId)), Recipe.fromMap);
-    _customFoods = _decodeList(_read(_customKey(userId)), FoodItem.fromMap);
-    final rawGroups = _read(_groupKey(userId));
-    _groupsReady = rawGroups != null;
-    _groups = _decodeList(rawGroups, FoodGroup.fromMap);
     _rebuildCatalog();
-    _seedGroups();
 
     final mode = _read(_modeKey(userId));
     _dietModeOverride = mode == null ? null : DietMode.fromStoreName(mode);
@@ -1066,274 +1031,6 @@ class NutritionRepository extends ChangeNotifier {
       _recipeKey(userId),
       jsonEncode([for (final r in _recipes) r.toMap()]),
     );
-  }
-
-  // --- Món tự tạo của người dùng (đồ ăn / đồ uống, kể cả 0 kcal như Coca Zero) ---
-
-  static const String customFoodIdPrefix = 'custom-';
-  static bool isCustomFoodId(String foodId) =>
-      foodId.startsWith(customFoodIdPrefix);
-
-  /// Giới hạn năng lượng hợp lý cho một khẩu phần món tự tạo.
-  static const int maxCustomFoodKcal = 5000;
-
-  List<FoodItem> get customFoods => List.unmodifiable(_customFoods);
-
-  /// Lưu hoặc cập nhật món do người dùng tự thêm.
-  ///
-  /// Hỗ trợ `calories >= 0` (0 kcal cho Coca Zero...). Nếu bỏ trống đạm/carb/béo
-  /// mà calo > 0 thì tự chia macro cân đối theo nhóm món.
-  /// Đồ uống ([isDrink]) ghi dung tích [drinkMl] vào nhãn khẩu phần để mỗi lần
-  /// thêm sẽ tự cộng ml vào lượng nước (xem [drinkMlOf]). Đồ ăn được xếp vào
-  /// các danh mục [groupIds].
-  Future<FoodItem> saveCustomFood({
-    required String userId,
-    required String name,
-    required int calories,
-    FoodCategory category = FoodCategory.other,
-    bool isDrink = false,
-    int drinkMl = 250,
-    String servingLabel = '1 phần',
-    double protein = 0,
-    double carbs = 0,
-    double fat = 0,
-    double sugar = 0,
-    double fiber = 0,
-    double sodium = 0,
-    Set<String> groupIds = const {},
-    String? id,
-  }) async {
-    final cat = isDrink ? FoodCategory.drink : category;
-    final safeCal = calories < 0 ? 0 : calories;
-    var p = protein < 0 ? 0.0 : protein;
-    var c = carbs < 0 ? 0.0 : carbs;
-    var f = fat < 0 ? 0.0 : fat;
-
-    if (safeCal > 0 && p == 0 && c == 0 && f == 0) {
-      if (cat == FoodCategory.drink) {
-        p = double.parse(((safeCal * 0.05) / 4).toStringAsFixed(1));
-        c = double.parse(((safeCal * 0.90) / 4).toStringAsFixed(1));
-        f = double.parse(((safeCal * 0.05) / 9).toStringAsFixed(1));
-      } else {
-        p = double.parse(((safeCal * 0.22) / 4).toStringAsFixed(1));
-        c = double.parse(((safeCal * 0.48) / 4).toStringAsFixed(1));
-        f = double.parse(((safeCal * 0.30) / 9).toStringAsFixed(1));
-      }
-    }
-
-    final label = isDrink
-        ? '$drinkMl ml'
-        : (servingLabel.trim().isEmpty ? '1 phần' : servingLabel.trim());
-    final food = FoodItem(
-      id: id ?? '$customFoodIdPrefix${DateTime.now().microsecondsSinceEpoch}',
-      name: name.trim(),
-      category: cat,
-      calories: safeCal,
-      protein: p,
-      carbs: c,
-      fat: f,
-      servingLabel: label,
-      sugar: sugar < 0 ? 0 : sugar,
-      sodium: sodium < 0 ? 0 : sodium,
-      fiber: fiber < 0 ? 0 : fiber,
-    );
-
-    _customFoods = [
-      food,
-      ..._customFoods.where((item) => item.id != food.id),
-    ];
-    _rebuildCatalog();
-    if (!isDrink) {
-      for (final g in _groups) {
-        if (groupIds.contains(g.id)) g.foodIds.add(food.id);
-      }
-    }
-    notifyListeners();
-    await _write(
-      _customKey(userId),
-      jsonEncode([for (final item in _customFoods) item.toMap()]),
-    );
-    if (!isDrink && groupIds.isNotEmpty) await _saveGroups();
-    return food;
-  }
-
-  Future<void> deleteCustomFood(String foodId) async {
-    final userId = _userId;
-    if (userId == null) return;
-    _customFoods = _customFoods.where((f) => f.id != foodId).toList();
-    _rebuildCatalog();
-    notifyListeners();
-    await _write(
-      _customKey(userId),
-      jsonEncode([for (final item in _customFoods) item.toMap()]),
-    );
-  }
-
-  /// Ước lượng thông minh calo & macro khi người dùng chưa biết số calo chính xác.
-  ({int calories, double protein, double carbs, double fat, String reason})
-      estimateCustomFood({
-    required String name,
-    required FoodCategory category,
-    String cookingStyle = 'normal',
-    String portionSize = 'medium',
-  }) {
-    final folded = _fold(name.trim());
-    const zeroHints = [
-      'zero',
-      'khong duong',
-      'no sugar',
-      '0 calo',
-      '0 kcal',
-      'nuoc loc',
-      'nuoc suoi',
-      'tra da',
-    ];
-    if (zeroHints.any(folded.contains)) {
-      return (
-        calories: 0,
-        protein: 0,
-        carbs: 0,
-        fat: 0,
-        reason: 'Nhận diện đồ uống/món không đường (0 kcal).',
-      );
-    }
-
-    final styleFactor = switch (cookingStyle) {
-      'light' => 0.85,
-      'stir_fry' => 1.2,
-      'fried' => 1.35,
-      _ => 1.0,
-    };
-    final sizeFactor = switch (portionSize) {
-      'small' => 0.75,
-      'large' => 1.3,
-      _ => 1.0,
-    };
-
-    // So khớp mờ với danh mục món có sẵn (ưu tiên khớp nhiều từ khóa nhất).
-    final tokens = folded
-        .split(RegExp(r'\s+'))
-        .where((t) => t.length >= 2)
-        .toList();
-    final matched = <FoodItem>[];
-    if (tokens.isNotEmpty) {
-      for (final item in _baseCatalog) {
-        final itemName = _fold(item.name);
-        if (itemName.contains(folded) ||
-            tokens.every((t) => itemName.contains(t))) {
-          matched.add(item);
-        }
-      }
-      if (matched.isEmpty) {
-        for (final item in _baseCatalog) {
-          final itemName = _fold(item.name);
-          if (tokens.any((t) => itemName.contains(t))) {
-            matched.add(item);
-          }
-        }
-      }
-    }
-
-    double round1(double v) => (v * 10).round() / 10;
-
-    if (matched.isNotEmpty) {
-      final sample = matched.take(3).toList();
-      final avgCal = sample.fold(0, (s, f) => s + f.calories) / sample.length;
-      final avgP = sample.fold(0.0, (s, f) => s + f.protein) / sample.length;
-      final avgC = sample.fold(0.0, (s, f) => s + f.carbs) / sample.length;
-      final avgF = sample.fold(0.0, (s, f) => s + f.fat) / sample.length;
-      final factor = styleFactor * sizeFactor;
-      return (
-        calories: (avgCal * factor).round(),
-        protein: round1(avgP * factor),
-        carbs: round1(avgC * factor),
-        fat: round1(avgF * factor),
-        reason: 'Tham khảo từ "${sample.first.name}" theo cỡ phần và cách nấu.',
-      );
-    }
-
-    final baseCal = switch (category) {
-      FoodCategory.vietnamese => 420,
-      FoodCategory.asian => 480,
-      FoodCategory.drink => 140,
-      FoodCategory.other => 220,
-    };
-    final estCal = (baseCal * styleFactor * sizeFactor).round();
-    final pPct = category == FoodCategory.drink ? 0.05 : 0.22;
-    final cPct = category == FoodCategory.drink ? 0.90 : 0.48;
-    final fPct = category == FoodCategory.drink ? 0.05 : 0.30;
-
-    return (
-      calories: estCal,
-      protein: round1((estCal * pPct) / 4),
-      carbs: round1((estCal * cPct) / 4),
-      fat: round1((estCal * fPct) / 9),
-      reason: 'Ước lượng chuẩn cho nhóm ${category.label} theo khẩu phần đã chọn.',
-    );
-  }
-
-  // --- Danh mục món (nhiều–nhiều) ---
-
-  List<FoodGroup> get groups => _groups;
-
-  /// Các món trong [group], theo thứ tự của danh mục chung.
-  List<FoodItem> foodsInGroup(FoodGroup group) =>
-      [for (final f in _catalog) if (group.foodIds.contains(f.id)) f];
-
-  /// Lần đầu (chưa có dữ liệu): xếp sẵn món Việt vào các danh mục mẫu theo tên.
-  void _seedGroups() {
-    final userId = _userId;
-    if (_groupsReady || userId == null || _baseCatalog.isEmpty) return;
-    _groupsReady = true;
-    _groups = [
-      for (final e in kDefaultGroupKeywords.entries)
-        FoodGroup(
-          id: 'g-${_fold(e.key).replaceAll(RegExp(r'[^a-z0-9]+'), '-')}',
-          name: e.key,
-          foodIds: {
-            for (final f in _baseCatalog)
-              if (e.value.any((k) => matchesGroupKeyword(f.name.toLowerCase(), k)))
-                f.id,
-          },
-        ),
-    ];
-    _saveGroups();
-  }
-
-  Future<void> _saveGroups() {
-    final userId = _userId;
-    if (userId == null) return Future.value();
-    return _write(
-      _groupKey(userId),
-      jsonEncode([for (final g in _groups) g.toMap()]),
-    );
-  }
-
-  /// Thêm danh mục mới; trùng tên (không phân biệt hoa/thường, dấu) thì dùng lại.
-  Future<FoodGroup> addGroup(String name) async {
-    final clean = name.trim();
-    final key = _fold(clean);
-    for (final g in _groups) {
-      if (_fold(g.name) == key) return g;
-    }
-    final group = FoodGroup(id: 'g-${DateTime.now().microsecondsSinceEpoch}', name: clean);
-    _groups = [..._groups, group];
-    notifyListeners();
-    await _saveGroups();
-    return group;
-  }
-
-  Future<void> deleteGroup(String groupId) async {
-    _groups = _groups.where((g) => g.id != groupId).toList();
-    notifyListeners();
-    await _saveGroups();
-  }
-
-  /// Thêm/bớt một món trong một danh mục.
-  Future<void> setFoodInGroup(String foodId, FoodGroup group, bool member) async {
-    member ? group.foodIds.add(foodId) : group.foodIds.remove(foodId);
-    notifyListeners();
-    await _saveGroups();
   }
 
   // --- Chế độ ăn và mục tiêu macro ---
@@ -1465,9 +1162,6 @@ class NutritionRepository extends ChangeNotifier {
     _favorites = const [];
     _recentFoods = const [];
     _recipes = const [];
-    _customFoods = const [];
-    _groups = const [];
-    _groupsReady = false;
     _dietModeOverride = null;
     _customWaterGoalMl = null;
     _macroConfig = null;

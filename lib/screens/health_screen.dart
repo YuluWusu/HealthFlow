@@ -18,11 +18,13 @@ import '../widgets/health_form_fields.dart';
 import '../widgets/health_hero_card.dart';
 import '../widgets/health_insight_card.dart';
 import '../widgets/health_visuals.dart';
+import '../widgets/health_insights_cards.dart';
 import '../widgets/health_smart_tools.dart';
 import '../widgets/screen_backdrop.dart';
 import '../widgets/steps_card.dart';
+import '../services/voice_input.dart';
+import '../utils/voice_metric_parser.dart';
 import '../services/audio_service.dart';
-import 'health_report_sheet.dart';
 
 /// Màn hình theo dõi Sức khỏe với 4 tab:
 /// 1. Tổng quan (Chỉ số & Cảnh báo)
@@ -90,25 +92,14 @@ class _HealthScreenState extends State<HealthScreen> {
               'Sức khỏe',
               style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
             ),
-            actions: [
-              IconButton(
-                tooltip: 'Báo cáo cho bác sĩ (PDF)',
-                icon: const Icon(
-                  Icons.picture_as_pdf_outlined,
-                  color: Colors.white,
-                ),
-                onPressed: () {
-                  AudioService().playTap();
-                  showHealthReportSheet(context);
-                },
-              ),
-            ],
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(52),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                 child: TabBar(
                   dividerColor: Colors.transparent,
+                  // Mặc định mỗi tab chừa 16 px hai bên nên màn hình hẹp bị cắt
+                  // chữ ("Tổng qua"); bớt đệm và tự thu nhỏ chữ cho vừa tab.
                   labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                   labelColor: Colors.white,
                   unselectedLabelColor: Colors.white70,
@@ -441,6 +432,7 @@ class _OverviewTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
+        PersonalAlertsCard(health: health),
         StepsCard(
           tracker: AppScope.of(context).steps,
           health: health,
@@ -459,6 +451,12 @@ class _OverviewTab extends StatelessWidget {
           ),
         ),
         const HealthSmartTools(),
+        const SizedBox(height: 20),
+        HealthProgressSection(
+          health: health,
+          tracker: AppScope.of(context).steps,
+          user: user,
+        ),
         const SizedBox(height: 20),
         if (topCard != null) ...[
           _MetricCard(
@@ -1841,7 +1839,74 @@ class _AddMetricButton extends StatelessWidget {
     final valueController = TextEditingController();
     final secondaryController = TextEditingController();
     final noteController = TextEditingController();
-    String? errorMessage;
+
+    // --- Nhập bằng giọng nói ---------------------------------------------
+    final voice = VoiceInput();
+    var closed = false;
+    var listening = false;
+    var transcript = '';
+    String? voiceNote;
+
+    String formatVoice(double v) =>
+        v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+
+    Future<void> toggleVoice(StateSetter setDialogState) async {
+      if (listening) {
+        await voice.stop();
+        if (!closed) setDialogState(() => listening = false);
+        return;
+      }
+      final ok = await voice.init(
+        onError: (message) {
+          if (closed) return;
+          setDialogState(() {
+            listening = false;
+            voiceNote = 'Không nghe được: $message';
+          });
+        },
+      );
+      if (closed) return;
+      if (!ok) {
+        setDialogState(() => voiceNote =
+            'Thiết bị này không dùng được nhận dạng giọng nói (hoặc chưa cấp quyền micro).');
+        return;
+      }
+      setDialogState(() {
+        listening = true;
+        transcript = '';
+        voiceNote = voice.hasVietnamese
+            ? null
+            : 'Máy chưa có gói tiếng Việt nên kết quả có thể không chính xác.';
+      });
+      await voice.listen(
+        onResult: (text, isFinal) {
+          if (closed) return;
+          setDialogState(() => transcript = text);
+          if (!isFinal) return;
+          final parsed = VoiceMetricParser.parse(text);
+          setDialogState(() {
+            listening = false;
+            if (!parsed.isOk) {
+              voiceNote = parsed.error;
+              return;
+            }
+            selectedType = parsed.type!;
+            valueController.text = formatVoice(parsed.value!);
+            secondaryController.text =
+                parsed.secondary == null ? '' : formatVoice(parsed.secondary!);
+            final error = HealthValidator.validate(
+              selectedType,
+              parsed.value,
+              secondary: parsed.secondary,
+            );
+            voiceNote = error ??
+                (parsed.convertedFromMmol
+                    ? 'Đã đổi từ mmol/L sang mg/dL. Kiểm tra rồi bấm Lưu.'
+                    : 'Đã hiểu: "$text". Kiểm tra rồi bấm Lưu.');
+          });
+        },
+      );
+    }
 
     showDialog<void>(
       context: screenContext,
@@ -1851,14 +1916,41 @@ class _AddMetricButton extends StatelessWidget {
             final needsSecondary = selectedType == HealthMetricType.bloodPressure;
 
             return AlertDialog(
-              title: const Text('Thêm chỉ số'),
+              title: Row(
+                children: [
+                  const Expanded(child: Text('Thêm chỉ số')),
+                  IconButton(
+                    tooltip: listening ? 'Dừng nghe' : 'Nhập bằng giọng nói',
+                    onPressed: () => toggleVoice(setDialogState),
+                    icon: Icon(
+                      listening ? Icons.mic_rounded : Icons.mic_none_rounded,
+                      color: listening ? AppTheme.danger : AppTheme.primary,
+                    ),
+                  ),
+                ],
+              ),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (errorMessage != null) ...[
-                      ErrorBanner(message: errorMessage!),
-                      const SizedBox(height: 12),
+                    if (listening || voiceNote != null) ...[
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppTheme.lightGreen,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          listening
+                              ? (transcript.isEmpty
+                                  ? 'Đang nghe… ví dụ "huyết áp 120 trên 80"'
+                                  : '🎙 $transcript')
+                              : voiceNote!,
+                          style: const TextStyle(fontSize: 12.5, height: 1.35),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
                     ],
                     DropdownButtonFormField<HealthMetricType>(
                       initialValue: selectedType,
@@ -1867,12 +1959,7 @@ class _AddMetricButton extends StatelessWidget {
                         return DropdownMenuItem(value: type, child: Text(type.label));
                       }).toList(),
                       onChanged: (type) {
-                        if (type != null) {
-                          setDialogState(() {
-                            selectedType = type;
-                            errorMessage = null;
-                          });
-                        }
+                        if (type != null) setDialogState(() => selectedType = type);
                       },
                     ),
                     const SizedBox(height: 10),
@@ -1915,30 +2002,20 @@ class _AddMetricButton extends StatelessWidget {
                 ),
                 ElevatedButton(
                   onPressed: () async {
+                   AudioService().playTap();
+
                     final value = HealthValidator.parseNumber(valueController.text);
                     final secondary = needsSecondary
                         ? HealthValidator.parseNumber(secondaryController.text)
                         : null;
 
-                    final error = HealthValidator.validate(
-                          selectedType,
-                          value,
-                          secondary: secondary,
-                        ) ??
-                        HealthValidator.validateRecordedAt(recordedAt) ??
-                        HealthValidator.validateNote(noteController.text);
-                    if (error != null) {
-                      setDialogState(() => errorMessage = error);
-                      return;
-                    }
-
-                    AudioService().playTap();
+                    if (value == null) return;
 
                     final metric = HealthMetric(
                       id: 'metric-${selectedType.storeName}-${DateTime.now().microsecondsSinceEpoch}',
                       userId: currentUser.id,
                       type: selectedType,
-                      value: value!,
+                      value: value,
                       valueSecondary: secondary,
                       recordedAt: recordedAt,
                       note: noteController.text.trim(),
@@ -1957,7 +2034,10 @@ class _AddMetricButton extends StatelessWidget {
           },
         );
       },
-    );
+    ).whenComplete(() {
+      closed = true;
+      voice.dispose();
+    });
   }
 }
 

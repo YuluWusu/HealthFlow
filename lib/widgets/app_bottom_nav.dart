@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
 
-/// Thanh điều hướng dưới cùng với 5 mục theo bản thiết kế (hỗ trợ cả giao diện Sáng & Tối).
+/// Thanh điều hướng dưới cùng với 5 mục theo bản thiết kế.
 class AppBottomNav extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onItemTapped;
@@ -16,17 +16,8 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
-    final navBg = AppTheme.surfaceOf(context);
-    final unselectedColor = AppTheme.textSecondaryOf(context);
-    final selectedColor = Theme.of(context).colorScheme.primary;
-
     const items = [
-      _NavItem(
-        icon: Icons.home_outlined,
-        selectedIcon: Icons.home_rounded,
-        label: 'Trang chủ',
-      ),
+      _NavItem(icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: 'Trang chủ'),
       _NavItem(
         icon: Icons.favorite_border_rounded,
         selectedIcon: Icons.favorite_rounded,
@@ -51,23 +42,8 @@ class AppBottomNav extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: navBg,
-        border: Border(
-          top: BorderSide(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.08)
-                : Colors.black.withValues(alpha: 0.04),
-          ),
-        ),
-        boxShadow: isDark
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.35),
-                  blurRadius: 16,
-                  offset: const Offset(0, -4),
-                ),
-              ]
-            : AppTheme.softShadow(opacity: 0.06, blur: 18),
+        color: Colors.white,
+        boxShadow: AppTheme.softShadow(opacity: 0.06, blur: 18),
       ),
       child: SafeArea(
         top: false,
@@ -95,7 +71,9 @@ class AppBottomNav extends StatelessWidget {
                         child: Icon(
                           isSelected ? item.selectedIcon : item.icon,
                           size: 23,
-                          color: isSelected ? selectedColor : unselectedColor,
+                          color: isSelected
+                              ? AppTheme.primary
+                              : AppTheme.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -107,7 +85,9 @@ class AppBottomNav extends StatelessWidget {
                           fontSize: 10.5,
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? selectedColor : unselectedColor,
+                          color: isSelected
+                              ? AppTheme.primary
+                              : AppTheme.textSecondary,
                         ),
                       ),
                     ],

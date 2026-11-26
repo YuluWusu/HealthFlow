@@ -86,7 +86,7 @@ class InMemoryHealthStore implements HealthStore {
       double? secondary,
     }) {
       return HealthMetric(
-        id: 'seed-$userId-${type.storeName}-$daysAgo',
+        id: 'seed-${type.storeName}-$daysAgo',
         userId: userId,
         type: type,
         value: value,
