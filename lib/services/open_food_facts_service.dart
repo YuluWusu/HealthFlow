@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../data/nutrition_store.dart';
 import '../models/nutrition.dart';
 
 class OpenFoodFactsException implements Exception {
@@ -201,11 +200,8 @@ class OpenFoodFactsService {
 class LocalBarcodeStore {
   static const _key = 'hf_barcode_products_v1';
 
-  /// Được gán ở main để lưu vào SQLite; để trống thì dùng shared_preferences.
-  static KvStore? kv;
-
   static Future<Map<String, dynamic>> _all() async {
-    final raw = kv != null ? kv!.get(_key) : (await SharedPreferences.getInstance()).getString(_key);
+    final raw = (await SharedPreferences.getInstance()).getString(_key);
     return raw == null ? {} : Map<String, dynamic>.from(jsonDecode(raw) as Map);
   }
 
@@ -217,10 +213,6 @@ class LocalBarcodeStore {
   static Future<void> save(BarcodeProduct p) async {
     final all = await _all();
     all[p.code] = p.toMap();
-    if (kv != null) {
-      await kv!.set(_key, jsonEncode(all));
-    } else {
-      await (await SharedPreferences.getInstance()).setString(_key, jsonEncode(all));
-    }
+    await (await SharedPreferences.getInstance()).setString(_key, jsonEncode(all));
   }
 }

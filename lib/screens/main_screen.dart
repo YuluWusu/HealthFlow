@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
-import '../services/step_counter_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_bottom_nav.dart';
 import 'health_screen.dart';
@@ -29,11 +28,11 @@ class _MainScreenState extends State<MainScreen> {
   String? _loadedUserId;
 
   late final List<Widget> _screens = [
-    LeaderThemeScope(child: HomeScreen(onNavigate: _navigateTo)),
+    HomeScreen(onNavigate: _navigateTo),
     const HealthScreen(),
     const WorkoutScreen(),
     const NutritionScreen(),
-    const LeaderThemeScope(child: SettingsScreen()),
+    const SettingsScreen(),
   ];
 
   @override
@@ -69,30 +68,16 @@ class _MainScreenState extends State<MainScreen> {
     _loadedUserId = user.id;
 
     final app = AppScope.of(context);
-    final isDemo = user.email.toLowerCase() == 'minhanh@gmail.com' ||
-        user.id == 'user-demo';
-    app.health
-        .load(
-          user.id,
-          heightCm: user.heightCm,
-          seedIfEmpty: isDemo,
-        )
-        .then((_) {
-      if (mounted) {
-        StepCounterService.instance.load(user.id, health: app.health);
-      }
-    });
+    app.health.load(user.id, heightCm: user.heightCm);
+    // Đếm bước chân thực tế (xin quyền vận động lần đầu, lỗi thì bỏ qua).
+    app.steps.start(userId: user.id, health: app.health).ignore();
     app.nutrition.loadCatalog();
     app.workout.loadCatalog();
-    app.workout.loadForUser(user.id, seedIfEmpty: isDemo);
-    // Máy mới chưa có dữ liệu thì kéo từ Firestore về rồi mới nạp ngày hôm nay.
-    app.nutrition.restoreFromCloud(user.id).whenComplete(() {
-      if (!mounted) return;
-      app.nutrition.loadDay(
-        userId: user.id,
-        calorieGoal: user.dailyCalorieGoal,
-      );
-    });
+    app.nutrition.loadDay(
+      userId: user.id,
+      calorieGoal: user.dailyCalorieGoal,
+    );
+    app.workout.loadDay(user.id);
   }
 
   void _navigateTo(int index) {
@@ -149,12 +134,11 @@ class _MainScreenState extends State<MainScreen> {
           physics: const ClampingScrollPhysics(),
           children: _screens,
         ),
-        bottomNavigationBar: LeaderThemeScope(
-          child: AppBottomNav(
-            selectedIndex: _selectedIndex,
-            onItemTapped: _navigateTo,
-          ),
+        bottomNavigationBar: AppBottomNav(
+          selectedIndex: _selectedIndex,
+          onItemTapped: _navigateTo,
         ),
+        backgroundColor: AppTheme.background,
       ),
     );
   }

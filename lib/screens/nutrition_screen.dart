@@ -45,7 +45,6 @@ class NutritionScreen extends StatelessWidget {
       child: _NutritionBackdrop(
         child: Scaffold(
         backgroundColor: Colors.transparent,
-        endDrawer: NutritionDrawer(nutrition: app.nutrition),
         appBar: AppBar(
           centerTitle: false,
           backgroundColor: Colors.transparent,
@@ -63,13 +62,7 @@ class NutritionScreen extends StatelessWidget {
               icon: const Icon(Icons.notifications_active_outlined),
               onPressed: () => showMealReminderSheet(context),
             ),
-            Builder(
-              builder: (ctx) => IconButton(
-                tooltip: 'Chức năng',
-                icon: const Icon(Icons.menu_rounded),
-                onPressed: () => Scaffold.of(ctx).openEndDrawer(),
-              ),
-            ),
+            const SizedBox(width: 4),
           ],
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(52),
@@ -431,7 +424,7 @@ class _TodayTab extends StatelessWidget {
                   child: _SectionTitle(
                     'Bữa ăn trong ngày',
                     action: 'Thêm món',
-                    onAction: () => _chooseAddFood(context, nutrition),
+                    onAction: () => _openAddFood(context),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -461,6 +454,10 @@ class _TodayTab extends StatelessWidget {
                 _StaggerIn(
                   index: 11,
                   child: StreakCard(nutrition: nutrition),
+                ),
+                _StaggerIn(
+                  index: 12,
+                  child: NutritionToolsCard(nutrition: nutrition),
                 ),
               ]),
             ),
@@ -1187,7 +1184,7 @@ class _MealCard extends StatelessWidget {
               width: double.infinity,
               height: 42,
               child: OutlinedButton.icon(
-                onPressed: () => _chooseAddFood(context, nutrition, slot: slot),
+                onPressed: () => _openAddFood(context, slot: slot),
                 icon: const Icon(Icons.add_rounded, size: 18),
                 label: Text('Thêm món vào ${slot.label.toLowerCase()}'),
                 style: OutlinedButton.styleFrom(
@@ -2804,10 +2801,10 @@ class _FoodSheetState extends State<_FoodSheet> {
                               children: [
                                 if (extra.calcium != null)
                                   _Micro('Canxi',
-                                      '${(extra!.calcium! * _portion * k).round()} mg'),
-                                if (extra?.iron != null)
+                                      '${(extra.calcium! * _portion * k).round()} mg'),
+                                if (extra.iron != null)
                                   _Micro('Sắt',
-                                      '${_grams(extra!.iron! * _portion * k)} mg'),
+                                      '${_grams(extra.iron! * _portion * k)} mg'),
                               ],
                             ),
                           ],
@@ -3233,34 +3230,6 @@ class _StatsTabState extends State<_StatsTab>
     setState(() => _windowEnd = next);
   }
 
-  /// Chọn ngày cuối của khoảng Tuần/Tháng bằng lịch (không phải bấm lùi/tiến nhiều lần).
-  Future<void> _pickWindowEnd() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _windowEnd.isAfter(_today) ? _today : _windowEnd,
-      firstDate: DateTime(_today.year - 2, 1, 1),
-      lastDate: _today,
-      helpText: 'Chọn ngày cuối của khoảng xem',
-      cancelText: 'Hủy',
-      confirmText: 'Xem',
-    );
-    if (picked != null && mounted) setState(() => _windowEnd = picked);
-  }
-
-  /// Chọn ngày cho thống kê "Ngày".
-  Future<void> _pickDay() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: nutrition.selectedDay,
-      firstDate: DateTime(_today.year - 2, 1, 1),
-      lastDate: DateTime(_today.year + 1, 12, 31),
-      helpText: 'Chọn ngày xem',
-      cancelText: 'Hủy',
-      confirmText: 'Xem',
-    );
-    if (picked != null) await nutrition.selectDay(picked);
-  }
-
   @override
   bool get wantKeepAlive => true;
 
@@ -3277,26 +3246,14 @@ class _StatsTabState extends State<_StatsTab>
         if (_range == 0)
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 12),
-            child: InkWell(
-              onTap: _pickDay,
-              borderRadius: BorderRadius.circular(8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    nutrition.isToday
-                        ? 'Thống kê hôm nay'
-                        : 'Thống kê ${_formatDay(nutrition.selectedDay)}',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white70,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  const Icon(Icons.calendar_month_rounded,
-                      size: 16, color: Colors.white70),
-                ],
+            child: Text(
+              nutrition.isToday
+                  ? 'Thống kê hôm nay'
+                  : 'Thống kê ${_formatDay(nutrition.selectedDay)}',
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Colors.white70,
               ),
             ),
           ),
@@ -3317,7 +3274,6 @@ class _StatsTabState extends State<_StatsTab>
             onPrev: () => _shiftWindow(-1),
             onNext: () => _shiftWindow(1),
             onToday: () => setState(() => _windowEnd = _today),
-            onPick: _pickWindowEnd,
           ),
           const SizedBox(height: 14),
           _WeekChartCard(
@@ -4183,41 +4139,6 @@ class _MacroPiePainter extends CustomPainter {
     return oldDelegate.proteinPercent != proteinPercent ||
         oldDelegate.carbsPercent != carbsPercent ||
         oldDelegate.fatPercent != fatPercent;
-  }
-}
-
-/// Nút "Thêm món ăn": chọn tự nấu hay món cụ thể.
-Future<void> _chooseAddFood(BuildContext context, NutritionRepository nutrition, {MealSlot? slot}) async {
-  final pick = await showModalBottomSheet<bool>(
-    context: context,
-    showDragHandle: true,
-    builder: (ctx) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.restaurant_menu_rounded, color: AppTheme.primary),
-            title: const Text('Thêm món cụ thể'),
-            subtitle: const Text('Tìm trong danh sách hoặc tạo món mới'),
-            onTap: () => Navigator.pop(ctx, false),
-          ),
-          ListTile(
-            leading: const Icon(Icons.soup_kitchen_rounded, color: AppTheme.orange),
-            title: const Text('Thêm món tự nấu'),
-            subtitle: const Text('Ghép nguyên liệu thành công thức'),
-            onTap: () => Navigator.pop(ctx, true),
-          ),
-        ],
-      ),
-    ),
-  );
-  if (pick == null || !context.mounted) return;
-  if (pick) {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => RecipeBuilderScreen(nutrition: nutrition)),
-    );
-  } else {
-    await _openAddFood(context, slot: slot);
   }
 }
 
@@ -6234,7 +6155,6 @@ class _WindowNav extends StatelessWidget {
     required this.onPrev,
     required this.onNext,
     required this.onToday,
-    required this.onPick,
   });
 
   final DateTime end;
@@ -6243,9 +6163,6 @@ class _WindowNav extends StatelessWidget {
   final VoidCallback onPrev;
   final VoidCallback onNext;
   final VoidCallback onToday;
-
-  /// Bấm vào khoảng ngày để chọn bằng lịch.
-  final VoidCallback onPick;
 
   @override
   Widget build(BuildContext context) {
@@ -6266,26 +6183,13 @@ class _WindowNav extends StatelessWidget {
             icon: const Icon(Icons.chevron_left_rounded, color: Colors.white),
           ),
           Expanded(
-            child: InkWell(
-              onTap: onPick,
-              borderRadius: BorderRadius.circular(10),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      '${_dm(start)} – ${_dm(end)}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    const Icon(Icons.calendar_month_rounded,
-                        size: 16, color: Colors.white),
-                  ],
+            child: Center(
+              child: Text(
+                '${_dm(start)} – ${_dm(end)}',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
                 ),
               ),
             ),

@@ -349,13 +349,3 @@ class InMemoryNutritionStore implements NutritionStore {
     ];
   }
 }
-
-/// Kho khóa–giá trị cho các cài đặt phụ (yêu thích, công thức, mục tiêu...).
-/// Đọc đồng bộ từ bộ nhớ đệm, ghi bền vững ở phía sau.
-abstract class KvStore {
-  String? get(String key);
-
-  Future<void> set(String key, String value);
-
-  Future<void> remove(String key);
-}

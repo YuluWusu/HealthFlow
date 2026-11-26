@@ -202,30 +202,6 @@ class SyncService extends ChangeNotifier {
     }
   }
 
-  /// Xóa 1 bản ghi khỏi `users/{userId}/{collection}/{docId}`.
-  Future<bool> deleteRecord({
-    required String userId,
-    required String collection,
-    required String docId,
-  }) async {
-    final firestore = FirebaseBootstrap.firestore;
-    if (firestore == null || FirebaseBootstrap.auth?.currentUser == null) {
-      return false;
-    }
-    try {
-      await firestore
-          .collection('users')
-          .doc(userId)
-          .collection(collection)
-          .doc(docId)
-          .delete();
-      return true;
-    } catch (e) {
-      debugPrint('SyncService.deleteRecord error ($collection/$docId): $e');
-      return false;
-    }
-  }
-
   /// API dùng chung cho 3 thành viên:
   /// Kéo toàn bộ collection của một người dùng từ Firestore.
   Future<List<Map<String, Object?>>> pullCollection({
@@ -272,16 +248,12 @@ class SyncService extends ChangeNotifier {
 
       final settingsMap = await _settingsStore.getAllForUser(user.id);
       final healthList = health?.metrics ?? const <HealthMetric>[];
-      final workoutList = workout != null
-          ? (workout.allLogs.isNotEmpty ? workout.allLogs : workout.todayLogs)
-          : const <WorkoutLog>[];
-      final customPlansCount = workout?.customPlans.length ?? 0;
+      final workoutList = workout?.todayLogs ?? const <WorkoutLog>[];
       final mealList = nutrition?.todayEntries ?? const <MealEntry>[];
       final totalItems = 1 +
           settingsMap.length +
           healthList.length +
           workoutList.length +
-          customPlansCount +
           mealList.length;
 
       final firestore = FirebaseBootstrap.firestore;
@@ -309,18 +281,13 @@ class SyncService extends ChangeNotifier {
         if (health != null) {
           await health.syncNow(user.id, heightCm: user.heightCm);
         }
-        if (workout != null) {
-          final pushedViaSyncedStore = await workout.syncNow(user.id);
-          if (!pushedViaSyncedStore) {
-            for (final w in workoutList.take(100)) {
-              batch.set(
-                userDoc.collection('workout_logs').doc(w.id),
-                {...w.toMap(), 'updated_at': nowEpochMs()},
-                SetOptions(merge: true),
-              );
-              batchOps++;
-            }
-          }
+        for (final w in workoutList.take(100)) {
+          batch.set(
+            userDoc.collection('workout_logs').doc(w.id),
+            {...w.toMap(), 'updated_at': nowEpochMs()},
+            SetOptions(merge: true),
+          );
+          batchOps++;
         }
         for (final meal in mealList.take(150)) {
           batch.set(
@@ -346,7 +313,8 @@ class SyncService extends ChangeNotifier {
           );
         }
 
-        final msg = 'Đã đồng bộ $totalItems mục dữ liệu thành công.';
+        final msg =
+            'Đã sao lưu $totalItems mục lên Cloud Firestore và SQLite.';
         await _recordSyncLog(
           userId: user.id,
           action: 'backup',
@@ -368,8 +336,9 @@ class SyncService extends ChangeNotifier {
         );
       }
 
-      // Chế độ lưu trên thiết bị khi tài khoản chưa bật đồng bộ đám mây.
-      final msg = 'Đã sao lưu $totalItems mục dữ liệu an toàn trên thiết bị.';
+      // Chế độ cục bộ khi chưa kết nối Firebase Console hoặc chưa đăng nhập Firebase.
+      final msg =
+          'Đã lưu an toàn $totalItems mục vào SQLite cục bộ. Kết nối Firebase Console để bật đồng bộ đám mây.';
       await _recordSyncLog(
         userId: user.id,
         action: 'backup',
@@ -390,7 +359,7 @@ class SyncService extends ChangeNotifier {
         timestamp: now,
       );
     } catch (e) {
-      final msg = 'Không thể đồng bộ lúc này. Vui lòng kiểm tra kết nối mạng.';
+      final msg = 'Đồng bộ thất bại: $e';
       await _recordSyncLog(
         userId: user.id,
         action: 'backup',
@@ -428,7 +397,7 @@ class SyncService extends ChangeNotifier {
       final fbUser = FirebaseBootstrap.auth?.currentUser;
       if (firestore == null || fbUser == null) {
         const msg =
-            'Tài khoản chưa bật đồng bộ đám mây. Dữ liệu hiện được lưu trực tiếp trên thiết bị.';
+            'Chưa kết nối Firebase Auth/Firestore. Dữ liệu hiện tại đang đọc trực tiếp từ SQLite trên máy.';
         await _recordSyncLog(
           userId: user.id,
           action: 'restore',
@@ -469,22 +438,19 @@ class SyncService extends ChangeNotifier {
             await health.restoreFromCloud(user.id, heightCm: user.heightCm);
       }
 
-      // 3. Nhật ký & chương trình tập luyện: gộp hai chiều qua SyncedWorkoutStore.
+      // 3. Nhật ký tập luyện
       if (workout != null) {
-        final merged = await workout.restoreFromCloud(user.id);
-        if (merged > 0) {
-          restoredCount += merged;
-        } else {
-          final rows =
-              await pullCollection(userId: uid, collection: 'workout_logs');
-          restoredCount += rows.length;
-          await workout.loadDay(user.id);
-        }
+        final rows =
+            await pullCollection(userId: uid, collection: 'workout_logs');
+        restoredCount += rows.length;
+        await workout.loadDay(user.id);
       }
 
       // 4. Nhật ký ăn uống
       if (nutrition != null) {
-        await nutrition.restoreFromCloud(user.id, force: true);
+        final rows =
+            await pullCollection(userId: uid, collection: 'meal_entries');
+        restoredCount += rows.length;
         await nutrition.loadDay(
           userId: user.id,
           calorieGoal: user.dailyCalorieGoal,
@@ -492,8 +458,8 @@ class SyncService extends ChangeNotifier {
       }
 
       final msg = restoredCount > 0
-          ? 'Đã khôi phục $restoredCount mục dữ liệu về thiết bị.'
-          : 'Dữ liệu của bạn đã được cập nhật mới nhất.';
+          ? 'Đã khôi phục $restoredCount mục từ Cloud Firestore.'
+          : 'Tài khoản chưa có bản sao lưu mới hơn trên Cloud Firestore.';
 
       await _recordSyncLog(
         userId: user.id,

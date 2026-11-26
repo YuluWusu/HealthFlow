@@ -163,15 +163,6 @@ class _NutritionGoalSheetState extends State<NutritionGoalSheet> {
     } else if (p + c + f <= 0) {
       setState(() => _error = 'Hãy nhập số gram lớn hơn 0.');
       return;
-    } else {
-      final totalKcal = (p * 4 + c * 4 + f * 9).round();
-      if (totalKcal < 800 || totalKcal > 6000) {
-        setState(
-          () => _error =
-              'Tổng năng lượng từ macro ($totalKcal kcal) phải nằm trong khoảng 800 – 6.000 kcal/ngày.',
-        );
-        return;
-      }
     }
     setState(() {
       _error = null;

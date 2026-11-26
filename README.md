@@ -13,16 +13,17 @@ HealthFlow aims to provide a simple and centralized way for users to record heal
 
 Managing personal health often involves tracking different types of information such as body measurements, blood pressure, meals, calories, and exercise activities.
 
-HealthFlow brings these activities together into a single mobile application with an **Offline-first Hybrid Storage Architecture** combining **SQLite (`sqflite`)** for local persistence and **Firebase (Authentication & Cloud Firestore)** for cloud authentication and backup/sync.
+HealthFlow brings these activities together into a single mobile application. 
+Currently, the project focuses on delivering a rich, interactive user interface built with Flutter, using an **In-Memory Data Store** to simulate backend and local storage interactions.
 
 The application is designed around four main areas:
 
-* **Account Management, Dashboard & Cloud Sync** – Firebase Auth + SQLite accounts, onboarding, settings, reminders, and cloud backup/restore.
+* **Account Management** – Registration, login, and personal profile management.
 * **Health Tracking** – Recording and monitoring personal health metrics.
-* **Nutrition** – Managing meals, calories, water intake, and macronutrients.
+* **Nutrition** – Managing meals, calories, and macronutrients.
 * **Workout** – Browsing exercises and recording completed workouts.
 
-A centralized **Dashboard** provides a quick overview of the user's daily health, nutrition, workout, hydration, and streak achievements.
+A centralized **Dashboard** provides a quick overview of the user's recent health and wellness data.
 
 ---
 
@@ -30,122 +31,135 @@ A centralized **Dashboard** provides a quick overview of the user's daily health
 
 ### 🔐 Authentication & Profile
 
-* User registration & login powered by **Firebase Authentication** + **SQLite (`SqfliteAccountStore`)** offline fallback
-* **Google Sign-In** (`google_sign_in`) and **Forgot Password** (`sendPasswordResetEmail` / local SQLite reset)
-* Multi-step **Onboarding** flow with persisted completion state
-* Personal profile management (display name, gender, avatar, height, weight, target weight)
-* Health goal & daily calorie goal configuration
-* Password change & account deletion
+* User registration and login (Mocked with InMemory store)
+* Personal profile management
+* Health goal configuration
+* Daily calorie goal
+* Personal information such as height and current weight
 
 ### ❤️ Health Tracking
 
 Users can record and monitor health-related data, including:
 
-* Weight, Blood pressure, Heart rate, Blood glucose, Sleep, Daily steps
-* Automatic **BMI** calculation and trend tracking over time
-* Health score & PDF/CSV report export
+* Weight
+* Blood pressure
+* Heart rate
+* Blood glucose
+* Sleep
+* Daily steps
+
+The system can calculate **BMI** based on height and weight and display changes in health metrics over time.
 
 ### 🍎 Nutrition Tracking
 
-* Vietnamese & USDA food databases, barcode scanner, and on-device ML Kit label/food recognition
-* Meal logging (Breakfast, Lunch, Dinner, Snack), custom recipes, and meal combos
-* Macro & micronutrient tracking (Calories, Protein, Carbs, Fat, Sugar, Sodium, Fiber)
-* Water intake tracking & meal/hydration reminders
+* Search for food items
+* Select meal type (Breakfast, Lunch, Dinner, Snack)
+* Record food portions
+* View daily nutrition summaries (Calories, Protein, Carbohydrates, Fat)
+* Compare nutrition intake with daily goals
 
 ### 🏋️ Workout Tracking
 
-* Browse workout catalog by category and intensity
-* Active workout timer, duration tracking, and calories burned
+* Browse available workouts
+* Track workout duration and calories burned
 
-### 📊 Dashboard & Settings
+### 📊 Dashboard
 
-* Centralized Dashboard showing daily calories, workouts, health metrics, macro ring, water progress, and **Streak & Achievement Badges**
-* Live **Notification Drawer** aggregating daily hydration/calorie/workout progress, active reminders, and sync status
-* **Cloud Backup & Restore** (`SyncService`) with SQLite `sync_logs` history viewer
-* App-wide settings (`AppSettingsStore`) persisted in SQLite (`app_settings` table)
+The Dashboard acts as the central hub of the application.
+
+It is designed to provide a quick overview of:
+
+* Recent health metrics
+* BMI
+* Daily calorie progress
+* Nutrition summary
+* Workout progress
 
 ---
 
 ## 🏗️ Architecture
 
-HealthFlow uses an **Offline-first Layered Architecture** separating UI, state management, repositories, local SQLite storage, and Firebase cloud sync:
+HealthFlow is designed with a layered architecture to separate UI, application state, and data access.
 
 ```text
-┌───────────────────────────────────────────────────────────┐
-│                         UI Layer                          │
-│                   Screens & Widgets                       │
-└─────────────────────────────┬─────────────────────────────┘
-                              │
-┌─────────────────────────────▼─────────────────────────────┐
-│                State & Repository Layer                   │
-│         ChangeNotifier Repositories + Scopes              │
-└──────────────┬─────────────────────────────┬──────────────┘
-               │                             │
-┌──────────────▼──────────────┐ ┌────────────▼──────────────┐
-│     Local SQLite Store      │ │    Firebase Cloud Layer   │
-│   AppDatabase (sqflite)     │ │  FirebaseAuth & Firestore │
-│  healthflow.db (Offline)    │ │   SyncService (Backup)    │
-└─────────────────────────────┘ └───────────────────────────┘
+┌──────────────────────────────┐
+│             UI               │
+│       Screens / Widgets      │
+└──────────────┬───────────────┘
+               │
+┌──────────────▼───────────────┐
+│      State Management        │
+│     ChangeNotifier           │
+└──────────────┬───────────────┘
+               │
+┌──────────────▼───────────────┐
+│         Repository           │
+│   Data & Business Access     │
+└──────────────┬───────────────┘
+               │
+┌──────────────▼───────────────┐
+│      In-Memory Stores        │
+│    (Mock Data Storage)       │
+└──────────────────────────────┘
 ```
 
-### Shared SQLite Database Schema (`lib/data/db/`)
-Each module owns its own table file in `lib/data/db/tables/` to avoid merge conflicts:
-* `core_tables.dart` — `users`, `app_settings`, `sync_logs`
-* `health_tables.dart` — `health_metrics`
-* `workout_tables.dart` — `workouts`, `workout_logs`
-* `nutrition_tables.dart` — `food_items`, `meal_entries`, `meal_combos`, `water_logs`
-
-All tables follow shared conventions in `lib/data/db/db_conventions.dart` (`id`, `user_id`, `updated_at`, `synced`).
+This structure is intended to make the project easier to maintain and extend later when a real backend or database is integrated.
 
 ---
 
 ## 🛠️ Tech Stack
 
 ### Frontend
-* Flutter & Dart (`^3.13.2`)
-* Material Design & Custom Theme (`BeVietnamPro` font)
 
-### Local Persistence & Cloud Backend
-* **SQLite (`sqflite` / `sqflite_common_ffi`)** – Primary offline local database (`healthflow.db`)
-* **Firebase Core & Firebase Auth** – Email/Password authentication, password reset, Google Sign-In
-* **Cloud Firestore** – Cloud profile & user data backup/restore (`users/{uid}/...`)
-* **SharedPreferences** – Legacy session/nutrition compatibility
+* Flutter
+* Dart
+* Material Design
+
+### State Management & Data
+
+* Provider / ChangeNotifier
+* In-Memory Collections (simulating database)
+
+> **Note**: Firebase and SQLite integrations are planned for future phases. The current version runs fully in-memory and resets state upon restart.
 
 ---
 
 ## 📂 Project Structure
 
+The project structure is organized by responsibility:
+
 ```text
 lib/
 ├── main.dart
-├── firebase_options.dart
 │
 ├── data/
-│   ├── db/
-│   │   ├── app_database.dart
-│   │   ├── db_conventions.dart
-│   │   ├── README_DB_CONVENTIONS.md
-│   │   └── tables/
-│   │       ├── core_tables.dart
-│   │       ├── health_tables.dart
-│   │       ├── nutrition_tables.dart
-│   │       └── workout_tables.dart
 │   ├── account_store.dart
-│   ├── sqflite_account_store.dart
-│   ├── app_settings_store.dart
 │   ├── auth_repository.dart
 │   ├── health_repository.dart
+│   ├── health_store.dart
 │   ├── nutrition_repository.dart
-│   └── workout_repository.dart
+│   ├── nutrition_store.dart
+│   ├── workout_repository.dart
+│   └── workout_store.dart
 │
 ├── models/
+│   ├── health_metric.dart
+│   ├── nutrition.dart
+│   ├── user.dart
+│   └── workout.dart
+│
 ├── screens/
-├── services/
-│   ├── firebase_bootstrap.dart
-│   ├── sync_service.dart
-│   ├── audio_service.dart
-│   ├── meal_reminder_service.dart
-│   └── notification_service.dart
+│   ├── add_food_screen.dart
+│   ├── health_screen.dart
+│   ├── home_screen.dart
+│   ├── login_screen.dart
+│   ├── main_screen.dart
+│   ├── nutrition_screen.dart
+│   ├── register_screen.dart
+│   ├── settings_screen.dart
+│   ├── welcome_screen.dart
+│   └── workout_screen.dart
+│
 ├── theme/
 ├── utils/
 └── widgets/
@@ -159,16 +173,13 @@ lib/
 * UI/UX planning and requirement analysis.
 
 ### Phase 2 — Flutter UI Development ✅
-* Complete navigation structure, Authentication, Dashboard, Health, Nutrition, and Workout screens.
+* Complete navigation structure.
+* Authentication, Dashboard, Health, Nutrition, and Workout screens.
+* In-memory mocked data layer.
 
-### Phase 3 — SQLite & Firebase Integration 🚧 (In Progress)
-* ✅ Shared SQLite foundation (`AppDatabase`, modular table schemas, `SqfliteAccountStore`, `AppSettingsStore`)
-* ✅ Firebase Auth (Email/Password, Google Sign-In, Password Reset) + Cloud Firestore `SyncService`
-* ✅ Dashboard & Settings upgrades (Streak summary, live Notification Drawer, Backup/Restore & Sync Logs)
-* ⏳ Module SQLite stores for Health, Workout, and Nutrition teams
-
-### Phase 4 — External API Integration ⏳ (Planned)
-* Additional external health/nutrition API integrations.
+### Phase 3 — Data Integration 🚧 (Next up)
+* SQLite / Sqflite integration
+* Firebase Authentication & Cloud Firestore
 
 ---
 

@@ -18,7 +18,9 @@ import '../widgets/health_form_fields.dart';
 import '../widgets/health_hero_card.dart';
 import '../widgets/health_insight_card.dart';
 import '../widgets/health_visuals.dart';
+import '../widgets/health_smart_tools.dart';
 import '../widgets/screen_backdrop.dart';
+import '../widgets/steps_card.dart';
 import '../services/audio_service.dart';
 
 /// Màn hình theo dõi Sức khỏe với 4 tab:
@@ -90,9 +92,12 @@ class _HealthScreenState extends State<HealthScreen> {
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(52),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                 child: TabBar(
                   dividerColor: Colors.transparent,
+                  // Mặc định mỗi tab chừa 16 px hai bên nên màn hình hẹp bị cắt
+                  // chữ ("Tổng qua"); bớt đệm và tự thu nhỏ chữ cho vừa tab.
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                   labelColor: Colors.white,
                   unselectedLabelColor: Colors.white70,
                   indicatorSize: TabBarIndicatorSize.tab,
@@ -107,10 +112,10 @@ class _HealthScreenState extends State<HealthScreen> {
                   ),
                   unselectedLabelStyle: const TextStyle(fontSize: 13),
                   tabs: const [
-                    Tab(text: 'Tổng quan'),
-                    Tab(text: 'Lịch'),
-                    Tab(text: 'Chỉ số'),
-                    Tab(text: 'Lịch sử'),
+                    Tab(child: _TabLabel('Tổng quan')),
+                    Tab(child: _TabLabel('Lịch')),
+                    Tab(child: _TabLabel('Chỉ số')),
+                    Tab(child: _TabLabel('Lịch sử')),
                   ],
                 ),
               ),
@@ -143,6 +148,21 @@ class _HealthScreenState extends State<HealthScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Nhãn tab một dòng, tự thu nhỏ để không bao giờ bị cắt chữ.
+class _TabLabel extends StatelessWidget {
+  const _TabLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(text, maxLines: 1, softWrap: false),
     );
   }
 }
@@ -409,6 +429,25 @@ class _OverviewTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
+        StepsCard(
+          tracker: AppScope.of(context).steps,
+          health: health,
+          user: user,
+        ),
+        const SizedBox(height: 20),
+        const Padding(
+          padding: EdgeInsets.only(left: 4, bottom: 12),
+          child: Text(
+            'Công cụ thông minh',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+        ),
+        const HealthSmartTools(),
+        const SizedBox(height: 20),
         if (topCard != null) ...[
           _MetricCard(
             data: topCard,
