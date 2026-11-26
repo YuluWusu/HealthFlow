@@ -457,46 +457,54 @@ class _WeeklyGoalSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    const Text(
-                      'Mục tiêu hàng tuần',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
-                      ),
-                    ),
-                    if (streak.currentStreak > 0) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.orange.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+                Expanded(
+                  child: Row(
+                    children: [
+                      const Flexible(
                         child: Text(
-                          '🔥 ${streak.currentStreak} ngày',
-                          style: const TextStyle(
-                            fontSize: 11.5,
+                          'Mục tiêu hàng tuần',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15.5,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.orange,
+                            color: AppTheme.textPrimary,
                           ),
                         ),
                       ),
+                      if (streak.currentStreak > 0) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.orange.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            '🔥 ${streak.currentStreak} ngày',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.orange,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       '${streak.thisWeekActiveDays}/${settings.weeklyDaysGoal} ngày',
                       style: const TextStyle(
+                        fontSize: 13.5,
                         color: AppTheme.primary,
                         fontWeight: FontWeight.bold,
                       ),
@@ -612,19 +620,30 @@ class _WeeklyGoalSection extends StatelessWidget {
                           color: AppTheme.textPrimary,
                         ),
                       ),
-                      const Spacer(),
-                      const Icon(
-                        Icons.schedule_rounded,
-                        size: 17,
-                        color: AppTheme.primary,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        '${workout.minutesToday}/${workout.effectiveDailyMinuteGoal} phút hôm nay (${workout.goalPercent}%)',
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.textPrimary,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            const Icon(
+                              Icons.schedule_rounded,
+                              size: 17,
+                              color: AppTheme.primary,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                '${workout.minutesToday}/${workout.effectiveDailyMinuteGoal} phút hôm nay (${workout.goalPercent}%)',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.textPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
