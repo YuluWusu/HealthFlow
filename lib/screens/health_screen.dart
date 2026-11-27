@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'
     show HapticFeedback, SystemUiOverlayStyle;
 import 'package:flutter/foundation.dart' show ValueListenable;
+
 import '../data/app_scope.dart';
 import '../data/auth_repository.dart';
 import '../data/auth_scope.dart';
@@ -19,6 +20,9 @@ import '../widgets/health_hero_card.dart';
 import '../widgets/health_insight_card.dart';
 import '../widgets/health_visuals.dart';
 import '../widgets/health_smart_tools.dart';
+import '../widgets/health_insights_cards.dart';
+import '../services/voice_input.dart';
+import '../utils/voice_metric_parser.dart';
 import '../widgets/screen_backdrop.dart';
 import '../widgets/steps_card.dart';
 import '../services/audio_service.dart';
@@ -45,8 +49,9 @@ class _ChartRequest {
 }
 
 class _HealthScreenState extends State<HealthScreen> {
-  final ValueNotifier<_ChartRequest> _chartRequest =
-      ValueNotifier(const _ChartRequest(HealthMetricType.weight));
+  final ValueNotifier<_ChartRequest> _chartRequest = ValueNotifier(
+    const _ChartRequest(HealthMetricType.weight),
+  );
 
   @override
   void dispose() {
@@ -88,7 +93,10 @@ class _HealthScreenState extends State<HealthScreen> {
             systemOverlayStyle: SystemUiOverlayStyle.light,
             title: const Text(
               'Sức khỏe',
-              style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
             ),
             actions: [
               IconButton(
@@ -441,6 +449,7 @@ class _OverviewTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
+        PersonalAlertsCard(health: health),
         StepsCard(
           tracker: AppScope.of(context).steps,
           health: health,
@@ -459,6 +468,12 @@ class _OverviewTab extends StatelessWidget {
           ),
         ),
         const HealthSmartTools(),
+        const SizedBox(height: 20),
+        HealthProgressSection(
+          health: health,
+          tracker: AppScope.of(context).steps,
+          user: user,
+        ),
         const SizedBox(height: 20),
         if (topCard != null) ...[
           _MetricCard(
@@ -548,8 +563,16 @@ class _CalendarTabState extends State<_CalendarTab> {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final daysInMonth = DateTime(_focusedMonth.year, _focusedMonth.month + 1, 0).day;
-    final firstWeekday = DateTime(_focusedMonth.year, _focusedMonth.month, 1).weekday; // 1 = Th 2, 7 = CN
+    final daysInMonth = DateTime(
+      _focusedMonth.year,
+      _focusedMonth.month + 1,
+      0,
+    ).day;
+    final firstWeekday = DateTime(
+      _focusedMonth.year,
+      _focusedMonth.month,
+      1,
+    ).weekday; // 1 = Th 2, 7 = CN
 
     // Gom nhóm bản ghi theo ngày trong tháng đang xem
     final metricsByDay = <int, List<HealthMetric>>{};
@@ -620,7 +643,9 @@ class _CalendarTabState extends State<_CalendarTab> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
-                          color: isWeekend ? AppTheme.danger : AppTheme.textSecondary,
+                          color: isWeekend
+                              ? AppTheme.danger
+                              : AppTheme.textSecondary,
                         ),
                       ),
                     ),
@@ -644,7 +669,11 @@ class _CalendarTabState extends State<_CalendarTab> {
                   }
 
                   final dayNum = index - (firstWeekday - 1) + 1;
-                  final cellDate = DateTime(_focusedMonth.year, _focusedMonth.month, dayNum);
+                  final cellDate = DateTime(
+                    _focusedMonth.year,
+                    _focusedMonth.month,
+                    dayNum,
+                  );
                   final isSelected = _isSameDay(cellDate, _selectedDay);
                   final isToday = _isSameDay(cellDate, now);
                   final hasData = metricsByDay.containsKey(dayNum);
@@ -656,7 +685,9 @@ class _CalendarTabState extends State<_CalendarTab> {
                       decoration: BoxDecoration(
                         color: isSelected
                             ? AppTheme.primary
-                            : (isToday ? AppTheme.lightGreen : Colors.transparent),
+                            : (isToday
+                                  ? AppTheme.lightGreen
+                                  : Colors.transparent),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Column(
@@ -672,8 +703,8 @@ class _CalendarTabState extends State<_CalendarTab> {
                               color: isSelected
                                   ? Colors.white
                                   : (isToday
-                                      ? AppTheme.primary
-                                      : AppTheme.textPrimary),
+                                        ? AppTheme.primary
+                                        : AppTheme.textPrimary),
                             ),
                           ),
                           const SizedBox(height: 3),
@@ -683,7 +714,9 @@ class _CalendarTabState extends State<_CalendarTab> {
                               width: 5,
                               height: 5,
                               decoration: BoxDecoration(
-                                color: isSelected ? Colors.white : AppTheme.primary,
+                                color: isSelected
+                                    ? Colors.white
+                                    : AppTheme.primary,
                                 shape: BoxShape.circle,
                               ),
                             )
@@ -827,8 +860,9 @@ class _ChartTabState extends State<_ChartTab> {
                     side: const BorderSide(color: AppTheme.primary),
                     labelStyle: TextStyle(
                       fontSize: 13,
-                      fontWeight:
-                          _type == type ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: _type == type
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                       color: _type == type
                           ? Colors.white
                           : AppTheme.textPrimary,
@@ -937,7 +971,8 @@ class _ChartTabState extends State<_ChartTab> {
 
     final primaryValues = [for (final m in series) m.value];
     final secondaryValues = [
-      if (isPressure) for (final m in series) m.valueSecondary!,
+      if (isPressure)
+        for (final m in series) m.valueSecondary!,
     ];
 
     final lines = [
@@ -946,8 +981,9 @@ class _ChartTabState extends State<_ChartTab> {
     ];
 
     final summary = SeriesSummary.of(primaryValues)!;
-    final secondarySummary =
-        isPressure ? SeriesSummary.of(secondaryValues) : null;
+    final secondarySummary = isPressure
+        ? SeriesSummary.of(secondaryValues)
+        : null;
 
     String stat(double Function(SeriesSummary) pick) {
       final main = fmt(pick(summary));
@@ -984,7 +1020,10 @@ class _ChartTabState extends State<_ChartTab> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: AppTheme.background,
                   borderRadius: BorderRadius.circular(20),
@@ -1105,10 +1144,7 @@ class _ChartTabState extends State<_ChartTab> {
           Row(
             children: [
               Expanded(
-                child: _StatTile(
-                  label: 'Thấp nhất',
-                  value: stat((s) => s.min),
-                ),
+                child: _StatTile(label: 'Thấp nhất', value: stat((s) => s.min)),
               ),
               Expanded(
                 child: _StatTile(
@@ -1117,10 +1153,7 @@ class _ChartTabState extends State<_ChartTab> {
                 ),
               ),
               Expanded(
-                child: _StatTile(
-                  label: 'Cao nhất',
-                  value: stat((s) => s.max),
-                ),
+                child: _StatTile(label: 'Cao nhất', value: stat((s) => s.max)),
               ),
             ],
           ),
@@ -1262,7 +1295,8 @@ class _TrendChartPainter extends CustomPainter {
 
     double xOf(int index) {
       if (singleX) return plot.center.dx;
-      return plot.left + times[index].difference(start).inMinutes / span * plot.width;
+      return plot.left +
+          times[index].difference(start).inMinutes / span * plot.width;
     }
 
     final gridPaint = Paint()
@@ -1278,7 +1312,10 @@ class _TrendChartPainter extends CustomPainter {
         9.5,
         AppTheme.textSecondary,
       );
-      label.paint(canvas, Offset(plot.left - 6 - label.width, y - label.height / 2));
+      label.paint(
+        canvas,
+        Offset(plot.left - 6 - label.width, y - label.height / 2),
+      );
     }
 
     final range = band;
@@ -1359,8 +1396,12 @@ class _HistoryTab extends StatelessWidget {
             note: metric.note,
             value: metric.displayValue,
             color: _metricColor(metric.type),
-            onEdit: user == null ? null : () => _showEditDialog(context, metric),
-            onDelete: user == null ? null : () => _confirmDelete(context, metric),
+            onEdit: user == null
+                ? null
+                : () => _showEditDialog(context, metric),
+            onDelete: user == null
+                ? null
+                : () => _confirmDelete(context, metric),
           ),
         const SizedBox(height: 8),
         _AddMetricButton(health: health, user: user),
@@ -1374,7 +1415,9 @@ class _HistoryTab extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Xóa bản ghi?'),
-        content: Text('Bạn có chắc muốn xóa "${metric.type.label}: ${metric.displayValue}" không?'),
+        content: Text(
+          'Bạn có chắc muốn xóa "${metric.type.label}: ${metric.displayValue}" không?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
@@ -1382,7 +1425,7 @@ class _HistoryTab extends StatelessWidget {
           ),
           TextButton(
             onPressed: () async {
-                   AudioService().playTap();
+              AudioService().playTap();
 
               Navigator.of(dialogContext).pop();
               await health.deleteMetric(metric.id, user!.id);
@@ -1426,17 +1469,23 @@ class _HistoryTab extends StatelessWidget {
                     ],
                     TextField(
                       controller: valueController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       decoration: InputDecoration(
                         labelText: 'Giá trị',
-                        suffixText: needsSecondary ? 'tâm thu' : metric.type.unit,
+                        suffixText: needsSecondary
+                            ? 'tâm thu'
+                            : metric.type.unit,
                       ),
                     ),
                     if (needsSecondary) ...[
                       const SizedBox(height: 10),
                       TextField(
                         controller: secondaryController,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
                         decoration: const InputDecoration(
                           labelText: 'Huyết áp dưới',
                           suffixText: 'tâm trương',
@@ -1446,7 +1495,8 @@ class _HistoryTab extends StatelessWidget {
                     const SizedBox(height: 10),
                     HealthDateTimeField(
                       value: recordedAt,
-                      onChanged: (date) => setDialogState(() => recordedAt = date),
+                      onChanged: (date) =>
+                          setDialogState(() => recordedAt = date),
                     ),
                     const SizedBox(height: 10),
                     TextField(
@@ -1463,16 +1513,19 @@ class _HistoryTab extends StatelessWidget {
                 ),
                 ElevatedButton(
                   onPressed: () async {
-                   AudioService().playTap();
+                    AudioService().playTap();
 
-                    final value = HealthValidator.parseNumber(valueController.text);
+                    final value = HealthValidator.parseNumber(
+                      valueController.text,
+                    );
                     final secondary = needsSecondary
                         ? HealthValidator.parseNumber(secondaryController.text)
                         : null;
 
                     // Kiểm tra giống form thêm: khoảng hợp lý, không ở tương
                     // lai, ghi chú không quá dài.
-                    final error = HealthValidator.validate(
+                    final error =
+                        HealthValidator.validate(
                           metric.type,
                           value,
                           secondary: secondary,
@@ -1493,7 +1546,8 @@ class _HistoryTab extends StatelessWidget {
                       ),
                       heightCm: auth.currentUser?.heightCm,
                     );
-                    if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                    if (dialogContext.mounted)
+                      Navigator.of(dialogContext).pop();
                     if (metric.type == HealthMetricType.weight) {
                       await _syncProfileWeight(auth, health);
                     }
@@ -1535,8 +1589,10 @@ class _HistoryTab extends StatelessWidget {
 
   static String _formatDateTime(DateTime date) {
     final now = DateTime.now();
-    final isToday = date.year == now.year && date.month == now.month && date.day == now.day;
-    final time = '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+    final isToday =
+        date.year == now.year && date.month == now.month && date.day == now.day;
+    final time =
+        '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
     if (isToday) return 'Hôm nay, $time';
     return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}, $time';
   }
@@ -1765,12 +1821,18 @@ class _HistoryRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   date,
-                  style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                  style: const TextStyle(
+                    color: AppTheme.textSecondary,
+                    fontSize: 12,
+                  ),
                 ),
                 if (note.isNotEmpty) ...[
                   const SizedBox(height: 2),
@@ -1788,7 +1850,11 @@ class _HistoryRow extends StatelessWidget {
           ),
           Text(
             value,
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: color),
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+              color: color,
+            ),
           ),
           if (onEdit != null)
             IconButton(
@@ -1797,7 +1863,11 @@ class _HistoryRow extends StatelessWidget {
             ),
           if (onDelete != null)
             IconButton(
-              icon: const Icon(Icons.delete_outline_rounded, color: AppTheme.danger, size: 20),
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                color: AppTheme.danger,
+                size: 20,
+              ),
               onPressed: onDelete,
             ),
         ],
@@ -1820,12 +1890,17 @@ class _AddMetricButton extends StatelessWidget {
       child: ElevatedButton.icon(
         onPressed: () => _showAddMetricDialog(context),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Thêm chỉ số', style: TextStyle(fontWeight: FontWeight.bold)),
+        label: const Text(
+          'Thêm chỉ số',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppTheme.primary,
           foregroundColor: Colors.white,
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
       ),
     );
@@ -1843,12 +1918,84 @@ class _AddMetricButton extends StatelessWidget {
     final noteController = TextEditingController();
     String? errorMessage;
 
+    final voice = VoiceInput();
+    var listening = false;
+    var closed = false;
+    String? voiceHint;
+
     showDialog<void>(
       context: screenContext,
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (dialogInnerContext, setDialogState) {
-            final needsSecondary = selectedType == HealthMetricType.bloodPressure;
+            final needsSecondary =
+                selectedType == HealthMetricType.bloodPressure;
+
+            String fmt(double v) =>
+                v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
+            void applyVoice(String text, bool isFinal) {
+              if (closed || !dialogInnerContext.mounted) return;
+              if (!isFinal) {
+                setDialogState(() => voiceHint = '"$text"');
+                return;
+              }
+              final r = VoiceMetricParser.parse(text);
+              setDialogState(() {
+                listening = false;
+                if (!r.isOk) {
+                  voiceHint = r.error;
+                  return;
+                }
+                final type = r.type!;
+                if (!HealthMetricType.userEntered.contains(type)) {
+                  voiceHint = 'Loại chỉ số này không nhập tay được.';
+                  return;
+                }
+                selectedType = type;
+                valueController.text = fmt(r.value!);
+                secondaryController.text = r.secondary != null
+                    ? fmt(r.secondary!)
+                    : '';
+                errorMessage = null;
+                voiceHint = r.convertedFromMmol
+                    ? 'Đã đổi mmol/L sang mg/dL. Hãy kiểm tra lại rồi bấm Lưu.'
+                    : 'Đã điền: "$text". Hãy kiểm tra lại rồi bấm Lưu.';
+              });
+            }
+
+            Future<void> toggleVoice() async {
+              if (listening) {
+                await voice.stop();
+                if (!closed && dialogInnerContext.mounted) {
+                  setDialogState(() => listening = false);
+                }
+                return;
+              }
+              final ok = await voice.init(
+                onError: (message) {
+                  if (closed || !dialogInnerContext.mounted) return;
+                  setDialogState(() {
+                    listening = false;
+                    voiceHint = 'Lỗi micro: $message';
+                  });
+                },
+              );
+              if (closed || !dialogInnerContext.mounted) return;
+              if (!ok) {
+                setDialogState(
+                  () => voiceHint = 'Không dùng được micro. Hãy cấp quyền micro cho ứng dụng.',
+                );
+                return;
+              }
+              setDialogState(() {
+                listening = true;
+                voiceHint = voice.hasVietnamese
+                    ? 'Đang nghe... ví dụ: "huyết áp 120 trên 80"'
+                    : 'Máy chưa có gói tiếng Việt, kết quả có thể kém chính xác.';
+              });
+              await voice.listen(onResult: applyVoice);
+            }
 
             return AlertDialog(
               title: const Text('Thêm chỉ số'),
@@ -1860,11 +2007,39 @@ class _AddMetricButton extends StatelessWidget {
                       ErrorBanner(message: errorMessage!),
                       const SizedBox(height: 12),
                     ],
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        onPressed: toggleVoice,
+                        icon: Icon(
+                          listening ? Icons.stop_rounded : Icons.mic_rounded,
+                        ),
+                        label: Text(listening ? 'Dừng' : 'Nói để nhập'),
+                      ),
+                    ),
+                    if (voiceHint != null) ...[
+                      const SizedBox(height: 6),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          voiceHint!,
+                          style: Theme.of(dialogInnerContext)
+                              .textTheme
+                              .bodySmall,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
                     DropdownButtonFormField<HealthMetricType>(
                       initialValue: selectedType,
-                      decoration: const InputDecoration(labelText: 'Loại chỉ số'),
+                      decoration: const InputDecoration(
+                        labelText: 'Loại chỉ số',
+                      ),
                       items: HealthMetricType.userEntered.map((type) {
-                        return DropdownMenuItem(value: type, child: Text(type.label));
+                        return DropdownMenuItem(
+                          value: type,
+                          child: Text(type.label),
+                        );
                       }).toList(),
                       onChanged: (type) {
                         if (type != null) {
@@ -1878,17 +2053,23 @@ class _AddMetricButton extends StatelessWidget {
                     const SizedBox(height: 10),
                     TextField(
                       controller: valueController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       decoration: InputDecoration(
                         labelText: 'Giá trị',
-                        suffixText: needsSecondary ? 'tâm thu' : selectedType.unit,
+                        suffixText: needsSecondary
+                            ? 'tâm thu'
+                            : selectedType.unit,
                       ),
                     ),
                     if (needsSecondary) ...[
                       const SizedBox(height: 10),
                       TextField(
                         controller: secondaryController,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
                         decoration: const InputDecoration(
                           labelText: 'Huyết áp dưới',
                           suffixText: 'tâm trương',
@@ -1898,7 +2079,8 @@ class _AddMetricButton extends StatelessWidget {
                     const SizedBox(height: 10),
                     HealthDateTimeField(
                       value: recordedAt,
-                      onChanged: (date) => setDialogState(() => recordedAt = date),
+                      onChanged: (date) =>
+                          setDialogState(() => recordedAt = date),
                     ),
                     const SizedBox(height: 10),
                     TextField(
@@ -1915,12 +2097,15 @@ class _AddMetricButton extends StatelessWidget {
                 ),
                 ElevatedButton(
                   onPressed: () async {
-                    final value = HealthValidator.parseNumber(valueController.text);
+                    final value = HealthValidator.parseNumber(
+                      valueController.text,
+                    );
                     final secondary = needsSecondary
                         ? HealthValidator.parseNumber(secondaryController.text)
                         : null;
 
-                    final error = HealthValidator.validate(
+                    final error =
+                        HealthValidator.validate(
                           selectedType,
                           value,
                           secondary: secondary,
@@ -1944,8 +2129,12 @@ class _AddMetricButton extends StatelessWidget {
                       note: noteController.text.trim(),
                     );
 
-                    await health.addMetric(metric, heightCm: auth.currentUser?.heightCm);
-                    if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                    await health.addMetric(
+                      metric,
+                      heightCm: auth.currentUser?.heightCm,
+                    );
+                    if (dialogContext.mounted)
+                      Navigator.of(dialogContext).pop();
                     if (selectedType == HealthMetricType.weight) {
                       await _syncProfileWeight(auth, health);
                     }
@@ -1957,7 +2146,10 @@ class _AddMetricButton extends StatelessWidget {
           },
         );
       },
-    );
+    ).whenComplete(() {
+      closed = true;
+      voice.dispose();
+    });
   }
 }
 
@@ -1979,7 +2171,11 @@ class _EmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, height: 1.5, color: Colors.white70),
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.5,
+                color: Colors.white70,
+              ),
             ),
           ],
         ),

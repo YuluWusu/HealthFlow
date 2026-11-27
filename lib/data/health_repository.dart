@@ -145,6 +145,31 @@ class HealthRepository extends ChangeNotifier {
     super.dispose();
   }
 
+  /// Thêm nhiều chỉ số cùng lúc (ví dụ dữ liệu mẫu) rồi cập nhật danh sách một
+  /// lần, không bật trạng thái đang tải.
+  Future<void> addAll(List<HealthMetric> items) async {
+    if (items.isEmpty) return;
+    for (final metric in items) {
+      await _store.insert(metric);
+    }
+    _metrics = await _store.byUser(items.first.userId);
+    if (!_disposed) notifyListeners();
+  }
+
+  /// Xóa toàn bộ dữ liệu mẫu (id bắt đầu bằng `demo-`). Trả về số bản ghi đã xóa.
+  Future<int> removeDemo(String userId) async {
+    final demo = [for (final m in _metrics) if (m.id.startsWith('demo-')) m];
+    for (final m in demo) {
+      await _store.delete(m.id);
+      await _store.delete(HealthMetric.bmiIdFor(m.id));
+    }
+    _metrics = await _store.byUser(userId);
+    if (!_disposed) notifyListeners();
+    return demo.length;
+  }
+
+  bool get hasDemoData => _metrics.any((m) => m.id.startsWith('demo-'));
+
   /// Ghi (thêm mới hoặc thay thế theo id) một chỉ số rồi cập nhật danh sách
   /// mà KHÔNG bật trạng thái đang tải, nên giao diện không nháy khung chờ.
   /// Dùng cho dữ liệu ghi nền liên tục như số bước chân.

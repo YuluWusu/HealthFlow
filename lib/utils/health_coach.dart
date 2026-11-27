@@ -1,5 +1,8 @@
 import '../models/health_metric.dart';
+import 'health_achievements.dart';
 import 'health_assessor.dart';
+import 'health_correlations.dart';
+import 'personal_baseline.dart';
 
 /// Hành động gợi ý đi kèm câu trả lời của trợ lý.
 enum CoachAction { measureHeartRate, breathing }
@@ -39,6 +42,7 @@ class HealthCoach {
     this.heightCm,
     this.weightKg,
     this.stepsToday = 0,
+    this.stepGoal = 8000,
     DateTime? now,
   })  : now = now ?? DateTime.now(),
         metrics = ([...metrics]
@@ -48,6 +52,7 @@ class HealthCoach {
   final double? heightCm;
   final double? weightKg;
   final int stepsToday;
+  final int stepGoal;
   final DateTime now;
 
   static const String disclaimer =
@@ -238,6 +243,12 @@ class HealthCoach {
         return _stress();
       case _Intent.diet:
         return _diet();
+      case _Intent.anomaly:
+        return _anomaly();
+      case _Intent.patterns:
+        return _patterns();
+      case _Intent.achievements:
+        return _achievements();
       case _Intent.greeting:
         return CoachReply(
           'Chào bạn! Mình là trợ lý sức khỏe của HealthFlow. Mình đọc số liệu '
@@ -326,6 +337,12 @@ class HealthCoach {
       lines.add('👟 Bước chân TB 7 ngày: ${_num(avgSteps)} bước/ngày');
     }
 
+    final alerts = PersonalBaseline.detect(metrics, now: now);
+    if (alerts.isNotEmpty) {
+      lines.add('⚠️ Lệch khỏi thường lệ của bạn: '
+          '${alerts.take(2).map((a) => a.title).join('; ')}');
+    }
+
     final focus = worstLabel == null
         ? 'Các chỉ số bạn đang theo dõi đều ổn. Hãy giữ thói quen đo đều đặn.'
         : 'Điều đáng chú ý nhất lúc này là $worstLabel. Hỏi mình để biết cách cải thiện.';
@@ -402,6 +419,80 @@ class HealthCoach {
       '📝 Số ngày có đo: ${measuredDays.length}/7\n\n'
       'Gợi ý cho tuần tới:\n${tips.map((t) => '• $t').join('\n')}',
       suggestions: const ['Tôi nên làm gì để ngủ ngon hơn?', 'Số bước chân của tôi'],
+    );
+  }
+
+  CoachReply _anomaly() {
+    final alerts = PersonalBaseline.detect(metrics, now: now);
+    if (alerts.isEmpty) {
+      final count = metrics
+          .where((m) => !m.type.isDerived && m.type != HealthMetricType.steps)
+          .length;
+      return CoachReply(
+        count < 10
+            ? 'Mình cần thêm dữ liệu để biết thói quen của bạn: ghi chỉ số vài ngày '
+                'liên tiếp (ít nhất 6 lần đo trên 5 ngày) thì mình mới phát hiện được '
+                'chỉ số nào lệch khỏi mức quen thuộc.'
+            : '✅ Mình đã so các chỉ số gần nhất với thói quen của chính bạn và chưa '
+                'thấy gì lệch bất thường.\n\n$disclaimer',
+        suggestions: const ['Tóm tắt tuần này', 'Mối liên hệ giữa các chỉ số của tôi'],
+      );
+    }
+    final lines = [
+      for (final a in alerts)
+        '${a.severity == PersonalAlertSeverity.watch ? '🟡' : '🔵'} ${a.title}\n${a.message}',
+    ];
+    final heartUp = alerts.any(
+      (a) => a.type == HealthMetricType.heartRate && a.isIncrease,
+    );
+    return CoachReply(
+      'So với chính thói quen của bạn, mình thấy:\n\n${lines.join('\n\n')}\n\n$disclaimer',
+      action: heartUp ? CoachAction.breathing : CoachAction.measureHeartRate,
+      suggestions: const ['Mối liên hệ giữa các chỉ số của tôi', 'Giúp tôi giảm căng thẳng'],
+    );
+  }
+
+  CoachReply _patterns() {
+    final found = HealthCorrelations.find(metrics, now: now);
+    if (found.isEmpty) {
+      return const CoachReply(
+        'Mình chưa thấy mối liên hệ nào đủ rõ. Cần ít nhất 7 ngày có đủ cả hai loại dữ '
+        'liệu (ví dụ giấc ngủ và nhịp tim) mới so sánh được. Hãy ghi đều đặn thêm vài ngày nhé.',
+        suggestions: ['Có gì bất thường trong chỉ số của tôi?'],
+      );
+    }
+    final lines = [
+      for (final c in found)
+        '${c.emoji} ${c.title} (${c.n} ngày): ${c.message}',
+    ];
+    return CoachReply(
+      'Mình tìm thấy các mối liên hệ trong dữ liệu của bạn:\n\n${lines.join('\n\n')}\n\n'
+      'Lưu ý: đây là mối liên hệ thống kê, chưa chắc là nguyên nhân.',
+      suggestions: const ['Tôi nên làm gì để ngủ ngon hơn?', 'Số bước chân của tôi'],
+    );
+  }
+
+  CoachReply _achievements() {
+    final p = HealthAchievements.compute(
+      metrics,
+      todaySteps: stepsToday,
+      stepGoal: stepGoal,
+      now: now,
+    );
+    final challenges = [
+      for (final c in p.challenges)
+        '${c.done ? '✅' : '⬜'} ${c.emoji} ${c.title}: ${c.current > c.target ? c.target : c.current}/${c.target} ${c.unit}',
+    ];
+    final close = [for (final b in p.badges) if (!b.unlocked) b]
+      ..sort((a, b) => b.progress.compareTo(a.progress));
+    final next = close.take(2).map((b) => '${b.emoji} ${b.title} (${b.progressText})');
+    return CoachReply(
+      '🏆 Cấp ${p.level} · ${p.levelTitle} · ${p.points} điểm '
+      '(còn ${p.pointsToNext} điểm lên cấp)\n'
+      '🔥 Chuỗi ghi chỉ số: ${p.streakDays} ngày\n\n'
+      'Thử thách tuần này (còn ${p.daysLeftInWeek} ngày):\n${challenges.join('\n')}\n\n'
+      '${next.isEmpty ? 'Bạn đã mở khóa tất cả huy hiệu!' : 'Huy hiệu sắp đạt: ${next.join(', ')}'}',
+      suggestions: const ['Tóm tắt tuần này', 'Số bước chân của tôi'],
     );
   }
 
@@ -686,6 +777,9 @@ enum _Intent {
   steps(['buoc', 'di bo', 'van dong', 'tap the duc', 'hoat dong']),
   stress(['cang thang', 'stress', 'lo au', 'met moi', 'tho', 'thu gian', 'buon', 'ap luc']),
   diet(['an uong', 'dinh duong', 'thuc don', 'an gi', 'che do an', 'calo', 'muoi']),
+  anomaly(['bat thuong', 'la thuong', 'lech', 'canh bao', 'khac thuong', 'vuot nguong', 'dot ngot']),
+  patterns(['moi lien he', 'tuong quan', 'lien quan', 'anh huong', 'quy luat', 'phat hien', 'tai sao', 'vi sao', 'nguyen nhan']),
+  achievements(['huy hieu', 'thu thach', 'thanh tich', 'cap do', 'diem so', 'chuoi ngay']),
   greeting(['xin chao', 'chao', 'hello', 'hi', 'alo']);
 
   const _Intent(this.keywords);
