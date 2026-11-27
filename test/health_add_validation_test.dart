@@ -33,21 +33,25 @@ void main() {
     addTearDown(tester.view.reset);
 
     final auth = AuthRepository();
-    await tester.runAsync(() => auth.login(
-          email: InMemoryAccountStore.demoEmail,
-          password: InMemoryAccountStore.demoPassword,
-        ));
+    await tester.runAsync(
+      () => auth.login(
+        email: InMemoryAccountStore.demoEmail,
+        password: InMemoryAccountStore.demoPassword,
+      ),
+    );
     final user = auth.currentUser!;
 
     // Có sẵn 1 bản ghi để repository thoát trạng thái đang tải.
     final health = HealthRepository(store: InMemoryHealthStore());
-    await health.addMetric(HealthMetric(
-      id: 'h1',
-      userId: user.id,
-      type: HealthMetricType.heartRate,
-      value: 72,
-      recordedAt: DateTime.now(),
-    ));
+    await health.addMetric(
+      HealthMetric(
+        id: 'h1',
+        userId: user.id,
+        type: HealthMetricType.heartRate,
+        value: 72,
+        recordedAt: DateTime.now(),
+      ),
+    );
 
     await tester.pumpWidget(
       AuthScope(
@@ -60,6 +64,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Thêm chỉ số').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Thêm chỉ số').first);
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
@@ -67,9 +73,9 @@ void main() {
   }
 
   Finder dialogFields() => find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.byType(TextField),
-      );
+    of: find.byType(AlertDialog),
+    matching: find.byType(TextField),
+  );
 
   Future<void> chooseType(WidgetTester tester, String label) async {
     await tester.tap(find.byType(DropdownButtonFormField<HealthMetricType>));
