@@ -193,14 +193,15 @@ class _HealthGoalScreenState extends State<HealthGoalScreen> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: AdaptiveLayout.isLandscape(context) ? 46 : kToolbarHeight,
-          title: const Text('Mục tiêu sức khỏe', style: TextStyle(fontWeight: FontWeight.bold)),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-        ),
+        appBar: AdaptiveLayout.isLandscape(context)
+            ? null
+            : AppBar(
+                title: const Text('Mục tiêu sức khỏe', style: TextStyle(fontWeight: FontWeight.bold)),
+                leading: IconButton(
+                  icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ),
         body: Builder(
           builder: (context) {
             final isLandscape = AdaptiveLayout.isLandscape(context);
@@ -369,41 +370,45 @@ class _HealthGoalScreenState extends State<HealthGoalScreen> {
                   );
 
             if (isLandscape) {
-              return AdaptiveTwoPane(
-                leftFlex: 4,
-                rightFlex: 7,
-                centerLeftVertically: true,
-                left: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AppCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            user.healthGoal,
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.textPrimaryOf(context),
+              return SafeArea(
+                child: AdaptiveTwoPane(
+                  leftFlex: 4,
+                  rightFlex: 7,
+                  centerLeftVertically: false,
+                  left: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const InlineLandscapeHeader(title: 'Mục tiêu sức khỏe'),
+                      const SizedBox(height: 6),
+                      AppCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              user.healthGoal,
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.textPrimaryOf(context),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            '${user.dailyCalorieGoal} kcal/ngày · BMI ${user.bmi.toStringAsFixed(1)}',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppTheme.textSecondaryOf(context),
+                            const SizedBox(height: 6),
+                            Text(
+                              '${user.dailyCalorieGoal} kcal/ngày · BMI ${user.bmi.toStringAsFixed(1)}',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: AppTheme.textSecondaryOf(context),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    actionButtons,
-                  ],
+                      const SizedBox(height: 16),
+                      actionButtons,
+                    ],
+                  ),
+                  right: formCard,
                 ),
-                right: formCard,
               );
             }
 

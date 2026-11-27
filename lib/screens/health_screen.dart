@@ -1546,8 +1546,9 @@ class _HistoryTab extends StatelessWidget {
                       ),
                       heightCm: auth.currentUser?.heightCm,
                     );
-                    if (dialogContext.mounted)
+                    if (dialogContext.mounted) {
                       Navigator.of(dialogContext).pop();
+                    }
                     if (metric.type == HealthMetricType.weight) {
                       await _syncProfileWeight(auth, health);
                     }
@@ -2133,8 +2134,9 @@ class _AddMetricButton extends StatelessWidget {
                       metric,
                       heightCm: auth.currentUser?.heightCm,
                     );
-                    if (dialogContext.mounted)
+                    if (dialogContext.mounted) {
                       Navigator.of(dialogContext).pop();
+                    }
                     if (selectedType == HealthMetricType.weight) {
                       await _syncProfileWeight(auth, health);
                     }

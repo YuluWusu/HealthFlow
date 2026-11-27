@@ -217,17 +217,18 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: AdaptiveLayout.isLandscape(context) ? 46 : kToolbarHeight,
-          title: const Text(
-            'Thông tin cá nhân',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-        ),
+        appBar: AdaptiveLayout.isLandscape(context)
+            ? null
+            : AppBar(
+                title: const Text(
+                  'Thông tin cá nhân',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                leading: IconButton(
+                  icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ),
         body: Builder(
           builder: (context) {
             final isLandscape = AdaptiveLayout.isLandscape(context);
@@ -473,19 +474,23 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
             );
 
             if (isLandscape) {
-              return AdaptiveTwoPane(
-                leftFlex: 4,
-                rightFlex: 7,
-                centerLeftVertically: true,
-                left: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    avatarBlock,
-                    const SizedBox(height: 20),
-                    actionButtons,
-                  ],
+              return SafeArea(
+                child: AdaptiveTwoPane(
+                  leftFlex: 4,
+                  rightFlex: 7,
+                  centerLeftVertically: false,
+                  left: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const InlineLandscapeHeader(title: 'Thông tin cá nhân'),
+                      const SizedBox(height: 6),
+                      avatarBlock,
+                      const SizedBox(height: 18),
+                      actionButtons,
+                    ],
+                  ),
+                  right: formCard,
                 ),
-                right: formCard,
               );
             }
 

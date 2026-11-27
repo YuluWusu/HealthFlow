@@ -134,6 +134,32 @@ class _BreathingScreenState extends State<BreathingScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+
+    final startStopButton = SizedBox(
+      width: double.infinity,
+      height: isLandscape ? 46 : 52,
+      child: ElevatedButton.icon(
+        onPressed: _running ? () => _stop() : _start,
+        icon: Icon(
+          _running ? Icons.stop_rounded : Icons.play_arrow_rounded,
+        ),
+        label: Text(
+          _running ? 'Dừng' : (_finished ? 'Thở lại' : 'Bắt đầu'),
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _running ? Colors.white24 : AppTheme.blue,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+    );
+
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -144,66 +170,137 @@ class _BreathingScreenState extends State<BreathingScreen>
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          title: const Text(
-            'Thở thư giãn',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-        ),
+        appBar: isLandscape
+            ? null
+            : AppBar(
+                backgroundColor: Colors.transparent,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                title: const Text(
+                  'Thở thư giãn',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-            child: Column(
-              children: [
-                Expanded(child: Center(child: _buildCircle())),
-                if (_finished)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 12),
-                    child: Text(
-                      'Hoàn thành! Hãy để ý cơ thể bạn đã dịu hơn chưa. '
-                      'Bạn có thể đo lại nhịp tim để so sánh.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white, height: 1.4),
-                    ),
-                  ),
-                if (!_running) ...[
-                  _buildPatternPicker(),
-                  const SizedBox(height: 12),
-                  _buildDurationPicker(),
-                  const SizedBox(height: 16),
-                ],
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton.icon(
-                    onPressed: _running ? () => _stop() : _start,
-                    icon: Icon(_running ? Icons.stop_rounded : Icons.play_arrow_rounded),
-                    label: Text(
-                      _running ? 'Dừng' : (_finished ? 'Thở lại' : 'Bắt đầu'),
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _running ? Colors.white24 : AppTheme.blue,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+          child: isLandscape
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: 5,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                IconButton(
+                                  visualDensity: VisualDensity.compact,
+                                  tooltip: 'Quay lại',
+                                  onPressed: () =>
+                                      Navigator.of(context).maybePop(),
+                                  icon: const Icon(
+                                    Icons.arrow_back_ios_new_rounded,
+                                    color: Colors.white,
+                                    size: 18,
+                                  ),
+                                ),
+                                const Expanded(
+                                  child: Text(
+                                    'Thở thư giãn',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Expanded(
+                              child: Center(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: _buildCircle(compact: true),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        flex: 5,
+                        child: Center(
+                          child: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (_finished)
+                                  const Padding(
+                                    padding: EdgeInsets.only(bottom: 12),
+                                    child: Text(
+                                      'Hoàn thành! Hãy để ý cơ thể bạn đã dịu hơn chưa. '
+                                      'Bạn có thể đo lại nhịp tim để so sánh.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ),
+                                if (!_running) ...[
+                                  _buildPatternPicker(),
+                                  const SizedBox(height: 10),
+                                  _buildDurationPicker(),
+                                  const SizedBox(height: 14),
+                                ],
+                                startStopButton,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                  child: Column(
+                    children: [
+                      Expanded(child: Center(child: _buildCircle())),
+                      if (_finished)
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: 12),
+                          child: Text(
+                            'Hoàn thành! Hãy để ý cơ thể bạn đã dịu hơn chưa. '
+                            'Bạn có thể đo lại nhịp tim để so sánh.',
+                            textAlign: TextAlign.center,
+                            style:
+                                TextStyle(color: Colors.white, height: 1.4),
+                          ),
+                        ),
+                      if (!_running) ...[
+                        _buildPatternPicker(),
+                        const SizedBox(height: 12),
+                        _buildDurationPicker(),
+                        const SizedBox(height: 16),
+                      ],
+                      startStopButton,
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
         ),
       ),
     );
   }
 
-  Widget _buildCircle() {
+  Widget _buildCircle({bool compact = false}) {
+    final boxDim = compact ? 200.0 : 290.0;
+    final minCircle = compact ? 90.0 : 120.0;
+    final rangeCircle = compact ? 95.0 : 160.0;
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
@@ -212,7 +309,7 @@ class _BreathingScreenState extends State<BreathingScreen>
             ? _pattern.at(_controller.value * _pattern.cycleSeconds)
             : null;
         final scale = info?.scale ?? 0.6;
-        final size = 120 + 160 * scale;
+        final size = minCircle + rangeCircle * scale;
         final remain = info == null
             ? 0
             : (info.phase.seconds * (1 - info.frac)).ceil();
@@ -226,8 +323,8 @@ class _BreathingScreenState extends State<BreathingScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              width: 290,
-              height: 290,
+              width: boxDim,
+              height: boxDim,
               child: Center(
                 child: Container(
                   width: size,
@@ -298,20 +395,19 @@ class _BreathingScreenState extends State<BreathingScreen>
   }
 
   Widget _buildDurationPicker() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      alignment: WrapAlignment.center,
       children: [
         for (final m in const [1, 3, 5])
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: ChoiceChip(
-              label: Text('$m phút'),
-              selected: _minutes == m,
-              onSelected: (_) => setState(() => _minutes = m),
-              selectedColor: AppTheme.blue,
-              labelStyle: TextStyle(
-                color: _minutes == m ? Colors.white : AppTheme.textPrimary,
-              ),
+          ChoiceChip(
+            label: Text('$m phút'),
+            selected: _minutes == m,
+            onSelected: (_) => setState(() => _minutes = m),
+            selectedColor: AppTheme.blue,
+            labelStyle: TextStyle(
+              color: _minutes == m ? Colors.white : AppTheme.textPrimary,
             ),
           ),
       ],

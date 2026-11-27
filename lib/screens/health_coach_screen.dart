@@ -193,6 +193,8 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
   Widget build(BuildContext context) {
     final remote = RemoteCoachService.isConfigured;
     final last = _messages.isEmpty ? null : _messages.last;
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
 
     return Container(
       decoration: const BoxDecoration(
@@ -205,28 +207,61 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
+          toolbarHeight: isLandscape ? 42 : kToolbarHeight,
           backgroundColor: Colors.transparent,
           foregroundColor: Colors.white,
           elevation: 0,
-          title: const Text(
-            'Trợ lý AI sức khỏe',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(28),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 8, left: 16, right: 16),
-              child: Align(
-                alignment: Alignment.centerLeft,
+          title: Row(
+            children: [
+              const Flexible(
                 child: Text(
-                  remote
-                      ? '✨ AI nâng cao (Gemini). Số liệu tóm tắt, không kèm tên/email, được gửi đi để tạo câu trả lời.'
-                      : '🔒 Chạy ngay trên máy, số liệu không rời khỏi điện thoại.',
-                  style: const TextStyle(color: Colors.white70, fontSize: 11.5),
+                  'Trợ lý AI sức khỏe',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
-            ),
+              if (isLandscape) ...[
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    remote ? '✨ Gemini AI' : '🔒 Xử lý cục bộ',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
+          bottom: isLandscape
+              ? null
+              : PreferredSize(
+                  preferredSize: const Size.fromHeight(28),
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      bottom: 8,
+                      left: 16,
+                      right: 16,
+                    ),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        remote
+                            ? '✨ AI nâng cao (Gemini). Số liệu tóm tắt, không kèm tên/email, được gửi đi để tạo câu trả lời.'
+                            : '🔒 Chạy ngay trên máy, số liệu không rời khỏi điện thoại.',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
         ),
         body: Column(
           children: [

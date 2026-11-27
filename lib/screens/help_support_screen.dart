@@ -442,31 +442,38 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
 
           return Scaffold(
             backgroundColor: AppTheme.backgroundOf(context),
-            appBar: AppBar(
-              toolbarHeight: isLandscape ? 46 : kToolbarHeight,
-              leading: IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-                tooltip: 'Quay lại',
-              ),
-              title: const Text(
-                'Trợ giúp & hỗ trợ',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
-            body: isLandscape
-                ? AdaptiveTwoPane(
-                    leftFlex: 5,
-                    rightFlex: 6,
-                    left: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        contactCard,
-                        const SizedBox(height: 16),
-                        faqAndVersionBlock,
-                      ],
+            appBar: isLandscape
+                ? null
+                : AppBar(
+                    leading: IconButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 20,
+                      ),
+                      tooltip: 'Quay lại',
                     ),
-                    right: feedbackCard,
+                    title: const Text(
+                      'Trợ giúp & hỗ trợ',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+            body: isLandscape
+                ? SafeArea(
+                    child: AdaptiveTwoPane(
+                      leftFlex: 5,
+                      rightFlex: 6,
+                      left: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const InlineLandscapeHeader(title: 'Trợ giúp & hỗ trợ'),
+                          contactCard,
+                          const SizedBox(height: 16),
+                          faqAndVersionBlock,
+                        ],
+                      ),
+                      right: feedbackCard,
+                    ),
                   )
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),

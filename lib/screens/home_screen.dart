@@ -22,6 +22,7 @@ import '../services/sync_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/achievements.dart';
 import '../widgets/adaptive_layout.dart';
+import '../widgets/home_interactive_hub.dart';
 import '../widgets/user_avatar.dart';
 import 'add_food_screen.dart';
 import 'water_screen.dart';
@@ -123,14 +124,53 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   return AdaptiveTwoPane(
                     leftFlex: 5,
                     rightFlex: 6,
-                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+                    padding: const EdgeInsets.fromLTRB(18, 10, 18, 20),
                     left: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _buildAnimatedChild(0, _buildHeader(context, user)),
+                        _buildAnimatedChild(
+                          0,
+                          _buildHeader(context, app, user, compact: true),
+                        ),
+                        const SizedBox(height: 14),
+                        _buildAnimatedChild(
+                          1,
+                          SmartToolsBentoStrip(
+                            onQuickWeight: user == null
+                                ? null
+                                : () => _quickLogWeight(context, app, user),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        _buildAnimatedChild(
+                          2,
+                          VitalityCompanionCard(app: app, user: user),
+                        ),
+                        const SizedBox(height: 14),
+                        _buildAnimatedChild(
+                          3,
+                          MoodEnergyCheckInCard(
+                            app: app,
+                            user: user,
+                            onNavigateTab: widget.onNavigate,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        _buildAnimatedChild(
+                          4,
+                          DailyMiniQuestCard(userId: user?.id),
+                        ),
                         const SizedBox(height: 16),
+                        _buildAnimatedChild(9, _buildQuickAccess()),
+                        const SizedBox(height: 14),
+                        _buildAnimatedChild(10, const _DailyTip()),
+                      ],
+                    ),
+                    right: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                         _buildAnimatedChild(1, _buildStatsRow(app, user)),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
                         _buildAnimatedChild(
                           2,
                           _CalorieCard(
@@ -142,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             },
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
                         _buildAnimatedChild(
                           3,
                           _ActivityRow(
@@ -156,14 +196,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           ),
                         ),
                         const SizedBox(height: 18),
-                        _buildAnimatedChild(9, _buildQuickAccess()),
-                        const SizedBox(height: 16),
-                        _buildAnimatedChild(10, const _DailyTip()),
-                      ],
-                    ),
-                    right: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
                         _buildAnimatedChild(4, _buildHealthSection(app, user)),
                         const SizedBox(height: 18),
                         _buildAnimatedChild(5, _buildMealSection(app)),
@@ -179,14 +211,42 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 }
 
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
                   children: [
-                    _buildAnimatedChild(0, _buildHeader(context, user)),
-                    const SizedBox(height: 20),
+                    _buildAnimatedChild(0, _buildHeader(context, app, user)),
+                    const SizedBox(height: 16),
+                    _buildAnimatedChild(
+                      1,
+                      SmartToolsBentoStrip(
+                        onQuickWeight: user == null
+                            ? null
+                            : () => _quickLogWeight(context, app, user),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
                     _buildAnimatedChild(1, _buildStatsRow(app, user)),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 18),
                     _buildAnimatedChild(
                       2,
+                      VitalityCompanionCard(app: app, user: user),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildAnimatedChild(
+                      2,
+                      MoodEnergyCheckInCard(
+                        app: app,
+                        user: user,
+                        onNavigateTab: widget.onNavigate,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildAnimatedChild(
+                      3,
+                      DailyMiniQuestCard(userId: user?.id),
+                    ),
+                    const SizedBox(height: 18),
+                    _buildAnimatedChild(
+                      3,
                       _CalorieCard(
                         summary: app.nutrition.summary,
                         burnedCalories: app.workout.caloriesBurnedToday,
@@ -258,7 +318,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   // Header
   // ---------------------------------------------------------------------------
 
-  Widget _buildHeader(BuildContext context, User? user) {
+  Widget _buildHeader(
+    BuildContext context,
+    AppData app,
+    User? user, {
+    bool compact = false,
+  }) {
     final now = DateTime.now();
     const weekdays = [
       'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm',
@@ -270,16 +335,21 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     final displayName = user?.effectiveDisplayName ?? 'bạn';
     final avatarImage = _getAvatarImage(user);
     final greeting = _getGreeting();
+    final wellnessScore = computeDailyWellnessScore(app: app, user: user);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Ngày tháng và trạng thái đồng bộ dữ liệu
+        // Thanh thông tin mảnh gọn phía trên (không chiếm chiều cao dư thừa)
         Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 12),
+          padding: const EdgeInsets.only(left: 4, bottom: 10),
           child: Row(
             children: [
-              Icon(Icons.calendar_today_rounded, color: AppTheme.textSecondaryOf(context), size: 14),
+              Icon(
+                Icons.calendar_today_rounded,
+                color: AppTheme.textSecondaryOf(context),
+                size: 13.5,
+              ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -287,7 +357,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textSecondaryOf(context),
                     letterSpacing: 0.2,
@@ -304,134 +374,145 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             ],
           ),
         ),
-        // Header thông tin người dùng với hình nền mờ
+        // Bento Hero Card hiện đại kèm Điểm Sinh Lực 0-100
         Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(26),
             boxShadow: [
               BoxShadow(
-                color: AppTheme.primary.withValues(alpha: 0.35),
-                blurRadius: 24,
-                offset: const Offset(0, 12),
+                color: AppTheme.primary.withValues(alpha: 0.3),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
               ),
             ],
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(26),
             child: Stack(
               children: [
                 Positioned.fill(
                   child: ImageFiltered(
                     imageFilter: ImageFilter.blur(sigmaX: 1.0, sigmaY: 1.0),
                     child: Image(
-                      image: const ResizeImage(AssetImage('assets/images/auth/auth_bg.jpg'), height: 400),
+                      image: const ResizeImage(
+                        AssetImage('assets/images/auth/auth_bg.jpg'),
+                        height: 400,
+                      ),
                       fit: BoxFit.cover,
-                      color: Colors.black.withValues(alpha: 0.35),
+                      color: Colors.black.withValues(alpha: 0.38),
                       colorBlendMode: BlendMode.darken,
                     ),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: EdgeInsets.all(compact ? 16 : 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '$greeting,',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white.withValues(alpha: 0.9),
-                            letterSpacing: 0.2,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          '$displayName 👋',
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            letterSpacing: -0.5,
-                            height: 1.2,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        if (user != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.25),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(Icons.flag_rounded,
-                                    color: Colors.white, size: 13),
-                                const SizedBox(width: 5),
                                 Text(
-                                  user.healthGoal,
-                                  style: const TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w600,
+                                  '$greeting,',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.white.withValues(alpha: 0.9),
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '$displayName 👋',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: compact ? 20 : 23,
+                                    fontWeight: FontWeight.bold,
                                     color: Colors.white,
+                                    letterSpacing: -0.5,
+                                    height: 1.2,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Column(
-                    children: [
-                      // Ảnh đại diện có viền gradient
-                      GestureDetector(
-                        onTap: () {
-                          AudioService().playTap();
-                          widget.onNavigate?.call(4);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(
-                              colors: [
-                                Colors.white.withValues(alpha: 0.6),
-                                Colors.white.withValues(alpha: 0.2),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
+                          const SizedBox(width: 8),
+                          _GlassButton(
+                            icon: Icons.notifications_active_rounded,
+                            onTap: () => Scaffold.of(context).openEndDrawer(),
+                          ),
+                          const SizedBox(width: 8),
+                          GestureDetector(
+                            onTap: () {
+                              AudioService().playTap();
+                              widget.onNavigate?.call(4);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(2.5),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Colors.white.withValues(alpha: 0.7),
+                                    Colors.white.withValues(alpha: 0.2),
+                                  ],
+                                ),
+                              ),
+                              child: CircleAvatar(
+                                radius: compact ? 20 : 22,
+                                backgroundColor:
+                                    Colors.white.withValues(alpha: 0.2),
+                                backgroundImage: avatarImage,
+                                onBackgroundImageError: (_, __) {},
+                              ),
                             ),
                           ),
-                          child: CircleAvatar(
-                            radius: 28,
-                            backgroundColor: Colors.white.withValues(alpha: 0.2),
-                            backgroundImage: avatarImage,
-                            onBackgroundImageError: (_, __) {},
-                          ),
-                        ),
+                        ],
                       ),
                       const SizedBox(height: 12),
-                      // Nút thông báo
-                      _GlassButton(
-                        icon: Icons.notifications_active_rounded,
-                        onTap: () => Scaffold.of(context).openEndDrawer(),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          DailyWellnessScoreBadge(score: wellnessScore),
+                          if (user != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.flag_rounded,
+                                    color: Colors.white,
+                                    size: 13,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    user.healthGoal,
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
                       ),
                     ],
-                  ),
-                ],
-              ),
-            ],
                   ),
                 ),
               ],

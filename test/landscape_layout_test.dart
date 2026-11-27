@@ -237,4 +237,93 @@ void main() {
       expect(find.byType(HealthLandscapeView), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'Thanh điều hướng bên trái không tràn khi có tai thỏ/camera đục lỗ (44px) & tương tác Trang chủ mới hoạt động mượt',
+    (tester) async {
+      tester.view.physicalSize = const Size(844, 390);
+      tester.view.devicePixelRatio = 1;
+      // Mô phỏng vùng an toàn tai thỏ / đục lỗ 44px bên trái như trên điện thoại thật.
+      tester.view.padding = const FakeViewPadding(
+        left: 44,
+        right: 16,
+        top: 24,
+        bottom: 16,
+      );
+      tester.view.viewPadding = const FakeViewPadding(
+        left: 44,
+        right: 16,
+        top: 24,
+        bottom: 16,
+      );
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(const HealthFlowApp());
+      await pumpFrames(tester);
+
+      await tester.tap(find.text('ĐĂNG NHẬP'));
+      await pumpFrames(tester);
+      await tester.tap(find.text('Điền sẵn tài khoản này'));
+      await pumpFrames(tester, count: 4);
+      await tester.ensureVisible(
+        find.widgetWithText(PrimaryButton, 'Đăng nhập'),
+      );
+      await pumpFrames(tester, count: 4);
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Đăng nhập'));
+      await pumpFrames(tester);
+
+      // AdaptiveSideNav hiển thị đầy đủ nhãn không bị cắt dù có padding 44px bên trái
+      expect(find.byType(AdaptiveSideNav), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AdaptiveSideNav),
+          matching: find.text('Trang chủ'),
+        ),
+        findsOneWidget,
+      );
+
+      // Hero Header mới có Điểm sinh lực
+      expect(find.text('Điểm sinh lực'), findsOneWidget);
+
+      // Tương tác 1: Chạm mầm cây đồng hành Flowy
+      final plantFinder = find.byKey(const ValueKey('vitality_plant_avatar'));
+      await tester.ensureVisible(plantFinder);
+      await pumpFrames(tester, count: 4);
+      await tester.tap(plantFinder);
+      await pumpFrames(tester, count: 6);
+      expect(
+        find.textContaining('Uống thêm một ngụm nước mát'),
+        findsOneWidget,
+      );
+
+      // Tương tác 2: Chọn cảm xúc trong ngày -> mở gợi ý cá nhân hóa
+      await tester.ensureVisible(find.text('Hứng khởi'));
+      await pumpFrames(tester, count: 4);
+      await tester.tap(find.text('Hứng khởi'));
+      await pumpFrames(tester, count: 4);
+      expect(find.text('Mở Tập luyện'), findsOneWidget);
+
+      // Tương tác 3: Đổi thử thách mini & hoàn thành nhận XP ngay
+      await tester.ensureVisible(find.byTooltip('Đổi thử thách khác'));
+      await pumpFrames(tester, count: 4);
+      await tester.tap(find.byTooltip('Đổi thử thách khác'));
+      await pumpFrames(tester, count: 4);
+      expect(find.text('Quy tắc mắt 20-20-20'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Xong ngay'));
+      await pumpFrames(tester, count: 4);
+      await tester.tap(find.text('Xong ngay'));
+      await pumpFrames(tester, count: 4);
+      expect(find.text('Thử thách · 10 XP'), findsOneWidget);
+
+      // Tương tác 4: Mở Thở 4-7-8 từ dải Bento ở chế độ ngang (không tràn màn thấp)
+      await tester.ensureVisible(find.text('Thở 4-7-8'));
+      await pumpFrames(tester, count: 4);
+      await tester.tap(find.text('Thở 4-7-8'));
+      await pumpFrames(tester);
+      expect(find.text('Thở thư giãn'), findsOneWidget);
+      await tester.tap(find.byTooltip('Quay lại'));
+      await pumpFrames(tester);
+    },
+  );
 }

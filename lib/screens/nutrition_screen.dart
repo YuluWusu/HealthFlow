@@ -68,58 +68,107 @@ class NutritionScreen extends StatelessWidget {
               )
             : null,
         appBar: AppBar(
-          toolbarHeight: land ? 40 : null,
+          toolbarHeight: land ? 44 : null,
           centerTitle: false,
           backgroundColor: Colors.transparent,
           foregroundColor: Colors.white,
           surfaceTintColor: Colors.transparent,
           scrolledUnderElevation: 0,
           systemOverlayStyle: SystemUiOverlayStyle.light,
-          title: const Text(
-            'Dinh dưỡng',
-            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-          ),
+          title: land
+              ? Row(
+                  children: [
+                    const Text(
+                      'Dinh dưỡng',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: SizedBox(
+                        height: 36,
+                        child: TabBar(
+                          dividerColor: Colors.transparent,
+                          labelColor: Colors.white,
+                          unselectedLabelColor: Colors.white70,
+                          indicatorSize: TabBarIndicatorSize.tab,
+                          indicatorPadding:
+                              const EdgeInsets.symmetric(vertical: 2),
+                          indicator: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.22),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          labelStyle: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          unselectedLabelStyle:
+                              const TextStyle(fontSize: 12.5),
+                          tabs: const [
+                            Tab(text: 'Hôm nay'),
+                            Tab(text: 'Thực đơn'),
+                            Tab(text: 'Thống kê'),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : const Text(
+                  'Dinh dưỡng',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
           actions: [
             IconButton(
+              visualDensity: land ? VisualDensity.compact : null,
               tooltip: 'Nhắc giờ ăn',
               icon: const Icon(Icons.notifications_active_outlined),
               onPressed: () => showMealReminderSheet(context),
             ),
             Builder(
               builder: (ctx) => IconButton(
+                visualDensity: land ? VisualDensity.compact : null,
                 tooltip: 'Chức năng',
                 icon: const Icon(Icons.menu_rounded),
                 onPressed: () => Scaffold.of(ctx).openEndDrawer(),
               ),
             ),
           ],
-          bottom: PreferredSize(
-            preferredSize: Size.fromHeight(land ? 40 : 52),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, land ? 2 : 8),
-              child: TabBar(
-                dividerColor: Colors.transparent,
-                labelColor: Colors.white,
-                unselectedLabelColor: Colors.white70,
-                indicatorSize: TabBarIndicatorSize.tab,
-                indicatorPadding: const EdgeInsets.symmetric(vertical: 4),
-                indicator: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(14),
+          bottom: land
+              ? null
+              : PreferredSize(
+                  preferredSize: const Size.fromHeight(52),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: TabBar(
+                      dividerColor: Colors.transparent,
+                      labelColor: Colors.white,
+                      unselectedLabelColor: Colors.white70,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      indicatorPadding: const EdgeInsets.symmetric(vertical: 4),
+                      indicator: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      labelStyle: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      unselectedLabelStyle: const TextStyle(fontSize: 13.5),
+                      tabs: const [
+                        Tab(text: 'Hôm nay'),
+                        Tab(text: 'Thực đơn'),
+                        Tab(text: 'Thống kê'),
+                      ],
+                    ),
+                  ),
                 ),
-                labelStyle: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.bold,
-                ),
-                unselectedLabelStyle: const TextStyle(fontSize: 13.5),
-                tabs: const [
-                  Tab(text: 'Hôm nay'),
-                  Tab(text: 'Thực đơn'),
-                  Tab(text: 'Thống kê'),
-                ],
-              ),
-            ),
-          ),
         ),
         body: ListenableBuilder(
           listenable: app.nutrition,
@@ -474,21 +523,29 @@ class _TodayTab extends StatelessWidget {
         ),
 ];
 
-    // Màn ngang: ngày ở trên, 2 cột cuộn độc lập (tổng quan | các bữa ăn).
+    // Màn ngang: 2 cột cuộn độc lập, thanh ngày nằm gọn ở đầu cột trái để không
+    // chiếm chiều cao cố định phía trên toàn màn hình.
     if (MediaQuery.orientationOf(context) == Orientation.landscape) {
       Widget col(List<Widget> kids) => ListView(
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 88), // chừa chỗ cho nút nổi
+            padding: const EdgeInsets.fromLTRB(10, 6, 10, 88), // chừa chỗ cho nút nổi
             children: kids,
           );
-      return Column(
+      return Row(
         children: [
-          _DayNavigator(nutrition: nutrition),
           Expanded(
-            child: Row(
-              children: [
-                Expanded(child: Padding(padding: const EdgeInsets.only(left: 10), child: col(left))),
-                Expanded(child: Padding(padding: const EdgeInsets.only(right: 10), child: col(right))),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.only(left: 10),
+              child: col([
+                _DayNavigator(nutrition: nutrition, compact: true),
+                const SizedBox(height: 4),
+                ...left,
+              ]),
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: col(right),
             ),
           ),
         ],
@@ -627,9 +684,13 @@ class _PinnedDayBarDelegate extends SliverPersistentHeaderDelegate {
 
 /// Thanh chọn ngày: ‹ Thứ hai, 05/10 › + chọn nhanh bằng lịch.
 class _DayNavigator extends StatelessWidget {
-  const _DayNavigator({required this.nutrition});
+  const _DayNavigator({
+    required this.nutrition,
+    this.compact = false,
+  });
 
   final NutritionRepository nutrition;
+  final bool compact;
 
   Future<void> _pick(BuildContext context) async {
     final now = DateTime.now();
@@ -662,6 +723,7 @@ class _DayNavigator extends StatelessWidget {
     return Row(
       children: [
         IconButton(
+          visualDensity: compact ? VisualDensity.compact : VisualDensity.standard,
           tooltip: 'Ngày trước',
           onPressed: () => _shift(-1),
           icon: const Icon(Icons.chevron_left_rounded),
@@ -672,39 +734,63 @@ class _DayNavigator extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             onTap: () => _pick(context),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.calendar_month_rounded,
-                        size: 16,
-                        color: Colors.white,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        _formatDay(day),
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
+              padding: EdgeInsets.symmetric(vertical: compact ? 3 : 6),
+              child: compact
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.calendar_month_rounded,
+                          size: 15,
                           color: Colors.white,
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    label,
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      color: Colors.white70,
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            '${_formatDay(day)} · $label',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.calendar_month_rounded,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              _formatDay(day),
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          label,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-              ),
             ),
           ),
         ),
@@ -722,6 +808,7 @@ class _DayNavigator extends StatelessWidget {
             child: const Text('Hôm nay'),
           ),
         IconButton(
+          visualDensity: compact ? VisualDensity.compact : VisualDensity.standard,
           tooltip: 'Ngày sau',
           onPressed: () => _shift(1),
           icon: const Icon(Icons.chevron_right_rounded),
@@ -809,12 +896,16 @@ class _EnergyCard extends StatelessWidget {
                           size: 18,
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          title,
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.92),
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
+                        Expanded(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.92),
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
@@ -2850,10 +2941,10 @@ class _FoodSheetState extends State<_FoodSheet> {
                               children: [
                                 if (extra.calcium != null)
                                   _Micro('Canxi',
-                                      '${(extra!.calcium! * _portion * k).round()} mg'),
-                                if (extra?.iron != null)
+                                      '${(extra.calcium! * _portion * k).round()} mg'),
+                                if (extra.iron != null)
                                   _Micro('Sắt',
-                                      '${_grams(extra!.iron! * _portion * k)} mg'),
+                                      '${_grams(extra.iron! * _portion * k)} mg'),
                               ],
                             ),
                           ],

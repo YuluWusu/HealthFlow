@@ -185,20 +185,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
           return Scaffold(
             extendBodyBehindAppBar: !isLandscape,
             backgroundColor: AppTheme.backgroundOf(context),
-            appBar: AppBar(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              toolbarHeight: isLandscape ? 42 : kToolbarHeight,
-              leading: IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  size: 20,
-                  color: textPrimary,
-                ),
-                tooltip: 'Quay lại',
-              ),
-            ),
+            appBar: isLandscape
+                ? null
+                : AppBar(
+                    backgroundColor: Colors.transparent,
+                    elevation: 0,
+                    leading: IconButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 20,
+                        color: textPrimary,
+                      ),
+                      tooltip: 'Quay lại',
+                    ),
+                  ),
             body: Stack(
               fit: StackFit.expand,
               children: [
@@ -218,30 +219,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ? AdaptiveTwoPane(
                             leftFlex: 4,
                             rightFlex: 7,
-                            centerLeftVertically: true,
-                            padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
+                            centerLeftVertically: false,
+                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                             left: Column(
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  'Tạo tài khoản',
-                                  style: TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    color: textPrimary,
-                                  ),
+                                const InlineLandscapeHeader(
+                                  title: 'Tạo tài khoản',
                                 ),
-                                const SizedBox(height: 8),
                                 Text(
                                   'Sử dụng địa chỉ Gmail thật để nhận liên kết xác thực tài khoản và đồng bộ dữ liệu trên mọi thiết bị.',
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 12.5,
                                     height: 1.45,
                                     color: textSecondary,
                                   ),
                                 ),
-                                const SizedBox(height: 20),
+                                const SizedBox(height: 16),
                                 socialAndLoginFooter,
                               ],
                             ),
@@ -559,15 +554,18 @@ class _OrDivider extends StatelessWidget {
       children: [
         Expanded(child: Divider(color: lineColor, height: 1)),
         Flexible(
+          flex: 3,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Text(
-              'Hoặc đăng ký nhanh bằng',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12.5,
-                color: AppTheme.textSecondaryOf(context),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                'Hoặc đăng ký nhanh',
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.textSecondaryOf(context),
+                ),
               ),
             ),
           ),

@@ -53,12 +53,105 @@ class AdaptiveLayout {
   static const double minLandscapeWidth = 560;
   static const double twoColumnGap = 20;
   static const EdgeInsets landscapePadding =
-      EdgeInsets.fromLTRB(20, 12, 20, 20);
+      EdgeInsets.fromLTRB(20, 10, 20, 16);
 
   /// `true` khi thiết bị đang xoay nằm ngang và đủ rộng để chia bố cục ngang.
   static bool isLandscape(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     return size.width > size.height && size.width >= minLandscapeWidth;
+  }
+}
+
+/// Tiêu đề gọn đặt trực tiếp bên trong cột trái khi xoay ngang, thay thế cho
+/// `AppBar` toàn chiều ngang chiếm mất diện tích dọc của màn hình.
+class InlineLandscapeHeader extends StatelessWidget {
+  const InlineLandscapeHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.showBack = true,
+    this.onBack,
+    this.trailing,
+  });
+
+  final String title;
+  final String? subtitle;
+  final bool showBack;
+  final VoidCallback? onBack;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          if (showBack) ...[
+            Material(
+              color: AppTheme.surfaceOf(context),
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: onBack ?? () => Navigator.of(context).maybePop(),
+                child: Tooltip(
+                  message: 'Quay lại',
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppTheme.borderColorOf(context)),
+                    ),
+                    child: Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      size: 16,
+                      color: textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    color: textPrimary,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
   }
 }
 
@@ -101,9 +194,7 @@ class AdaptiveTwoPane extends StatelessWidget {
                       minHeight:
                           centerLeftVertically ? constraints.maxHeight : 0,
                     ),
-                    child: centerLeftVertically
-                        ? Center(child: left)
-                        : left,
+                    child: centerLeftVertically ? Center(child: left) : left,
                   ),
                 );
               },
@@ -149,7 +240,9 @@ class TeammateLandscapeSlot extends StatelessWidget {
 }
 
 /// Thanh điều hướng dọc bên trái hoặc bên phải khi xoay ngang điện thoại.
-/// Có thể đổi bên (trái ↔ phải) hoặc thu gọn thành nút nổi [CompactNavButton].
+/// Tự động cộng phần tai thỏ / camera đục lỗ (`SafeArea`) vào tổng bề rộng để
+/// phần nội dung bên trong luôn đủ `96 px`, hiển thị trọn vẹn chữ tiếng Việt
+/// và không bao giờ bị lỗi `RIGHT OVERFLOWED`.
 class AdaptiveSideNav extends StatelessWidget {
   const AdaptiveSideNav({
     super.key,
@@ -159,6 +252,8 @@ class AdaptiveSideNav extends StatelessWidget {
     required this.onCollapse,
     required this.isRightSide,
   });
+
+  static const double _innerWidth = 96;
 
   final int selectedIndex;
   final ValueChanged<int> onItemTapped;
@@ -176,8 +271,17 @@ class AdaptiveSideNav extends StatelessWidget {
         ? Colors.white.withValues(alpha: 0.08)
         : Colors.black.withValues(alpha: 0.05);
 
+    final mediaPadding = MediaQuery.paddingOf(context);
+    final edgeInset = isRightSide ? mediaPadding.right : mediaPadding.left;
+
     return Container(
-      width: 86,
+      width: _innerWidth + edgeInset,
+      padding: EdgeInsets.only(
+        left: isRightSide ? 0 : edgeInset,
+        right: isRightSide ? edgeInset : 0,
+        top: mediaPadding.top > 0 ? mediaPadding.top : 4,
+        bottom: mediaPadding.bottom > 0 ? mediaPadding.bottom : 4,
+      ),
       decoration: BoxDecoration(
         color: navBg,
         border: Border(
@@ -198,97 +302,92 @@ class AdaptiveSideNav extends StatelessWidget {
               ]
             : AppTheme.softShadow(opacity: 0.06, blur: 16),
       ),
-      child: SafeArea(
-        right: isRightSide,
-        left: !isRightSide,
-        child: Column(
-          children: [
-            const SizedBox(height: 6),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      child: Column(
+        children: [
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                IconButton(
-                  visualDensity: VisualDensity.compact,
+                _SideNavToolButton(
                   tooltip: 'Đổi bên thanh điều hướng',
-                  onPressed: () {
+                  icon: Icons.swap_horiz_rounded,
+                  color: unselectedColor,
+                  onTap: () {
                     AudioService().playTap();
                     onToggleSide();
                   },
-                  icon: Icon(
-                    Icons.swap_horiz_rounded,
-                    size: 18,
-                    color: unselectedColor,
-                  ),
                 ),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
+                const SizedBox(width: 6),
+                _SideNavToolButton(
                   tooltip: 'Thu gọn thành nút nổi',
-                  onPressed: () {
+                  icon: Icons.close_fullscreen_rounded,
+                  color: unselectedColor,
+                  onTap: () {
                     AudioService().playTap();
                     onCollapse();
                   },
-                  icon: Icon(
-                    Icons.close_fullscreen_rounded,
-                    size: 17,
-                    color: unselectedColor,
-                  ),
                 ),
               ],
             ),
-            const Divider(height: 6, indent: 12, endIndent: 12),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Column(
-                  children: List.generate(kMainNavDestinations.length, (index) {
-                    final isSelected = selectedIndex == index;
-                    final item = kMainNavDestinations[index];
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 3,
-                      ),
-                      child: InkWell(
-                        onTap: () {
-                          AudioService().playTap();
-                          onItemTapped(index);
-                        },
-                        borderRadius: BorderRadius.circular(14),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 8,
-                            horizontal: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppTheme.tintOf(
-                                    context,
-                                    AppTheme.lightGreen,
-                                    AppTheme.primary,
-                                  )
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                isSelected ? item.selectedIcon : item.icon,
-                                size: 22,
-                                color: isSelected
-                                    ? selectedColor
-                                    : unselectedColor,
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
+          ),
+          const SizedBox(height: 4),
+          Divider(height: 6, indent: 12, endIndent: 12, color: borderColor),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                children: List.generate(kMainNavDestinations.length, (index) {
+                  final isSelected = selectedIndex == index;
+                  final item = kMainNavDestinations[index];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2.5,
+                    ),
+                    child: InkWell(
+                      onTap: () {
+                        AudioService().playTap();
+                        onItemTapped(index);
+                      },
+                      borderRadius: BorderRadius.circular(14),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 7,
+                          horizontal: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppTheme.tintOf(
+                                  context,
+                                  AppTheme.lightGreen,
+                                  AppTheme.primary,
+                                )
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              isSelected ? item.selectedIcon : item.icon,
+                              size: 21,
+                              color: isSelected
+                                  ? selectedColor
+                                  : unselectedColor,
+                            ),
+                            const SizedBox(height: 3),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
                                 item.label,
                                 maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 10.5,
                                   fontWeight: isSelected
                                       ? FontWeight.w700
                                       : FontWeight.w500,
@@ -297,16 +396,50 @@ class AdaptiveSideNav extends StatelessWidget {
                                       : unselectedColor,
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
-                    );
-                  }),
-                ),
+                    ),
+                  );
+                }),
               ),
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SideNavToolButton extends StatelessWidget {
+  const _SideNavToolButton({
+    required this.tooltip,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: AppTheme.backgroundOf(context),
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: onTap,
+          child: SizedBox(
+            width: 34,
+            height: 28,
+            child: Icon(icon, size: 16, color: color),
+          ),
         ),
       ),
     );
@@ -474,7 +607,7 @@ class CompactNavButton extends StatelessWidget {
     final current = kMainNavDestinations[selectedIndex];
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(10),
         child: Material(
           color: AppTheme.primary,
           elevation: 6,
@@ -488,8 +621,8 @@ class CompactNavButton extends StatelessWidget {
               message: 'Mở menu điều hướng',
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
+                  horizontal: 13,
+                  vertical: 9,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -497,14 +630,14 @@ class CompactNavButton extends StatelessWidget {
                     const Icon(
                       Icons.widgets_rounded,
                       color: Colors.white,
-                      size: 18,
+                      size: 17,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       current.label,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 12.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

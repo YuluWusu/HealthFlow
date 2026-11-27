@@ -92,35 +92,39 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment:
                 isLandscape ? CrossAxisAlignment.start : CrossAxisAlignment.stretch,
             children: [
-              Align(
-                alignment: isLandscape ? Alignment.centerLeft : Alignment.center,
-                child: const FitLifeLogo(size: 56),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Đăng nhập',
-                textAlign: isLandscape ? TextAlign.left : TextAlign.center,
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Tiếp tục hành trình sống khỏe của bạn',
-                textAlign: isLandscape ? TextAlign.left : TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  color: textSecondary,
-                ),
-              ),
-              if (_infoMessage != null) ...[
+              if (isLandscape)
+                const InlineLandscapeHeader(
+                  title: 'Đăng nhập',
+                  subtitle: 'Tiếp tục hành trình sống khỏe của bạn',
+                )
+              else ...[
+                const Center(child: FitLifeLogo(size: 56)),
                 const SizedBox(height: 16),
+                Text(
+                  'Đăng nhập',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                    color: textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Tiếp tục hành trình sống khỏe của bạn',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    color: textSecondary,
+                  ),
+                ),
+              ],
+              if (_infoMessage != null) ...[
+                const SizedBox(height: 12),
                 _VerificationInfoBox(message: _infoMessage!),
               ],
               if (isLandscape && !_isSubmitting) ...[
-                const SizedBox(height: 18),
+                const SizedBox(height: 12),
                 _buildDemoHint(context),
               ],
             ],
@@ -293,20 +297,21 @@ class _LoginScreenState extends State<LoginScreen> {
           return Scaffold(
             extendBodyBehindAppBar: !isLandscape,
             backgroundColor: AppTheme.backgroundOf(context),
-            appBar: AppBar(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              toolbarHeight: isLandscape ? 42 : kToolbarHeight,
-              leading: IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  size: 20,
-                  color: textPrimary,
-                ),
-                tooltip: 'Quay lại',
-              ),
-            ),
+            appBar: isLandscape
+                ? null
+                : AppBar(
+                    backgroundColor: Colors.transparent,
+                    elevation: 0,
+                    leading: IconButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 20,
+                        color: textPrimary,
+                      ),
+                      tooltip: 'Quay lại',
+                    ),
+                  ),
             body: Stack(
               fit: StackFit.expand,
               children: [

@@ -20,6 +20,10 @@ class WorkoutRepository extends ChangeNotifier {
         _apiService = apiService ?? ExerciseApiService();
 
   static const String keyGoalSettings = 'goal_settings_v1';
+  static int _idSeq = 0;
+
+  static String _nextLogId() =>
+      'log-${DateTime.now().microsecondsSinceEpoch}-${++_idSeq}';
 
   /// Mục tiêu số phút tập mặc định mỗi ngày (giữ hằng số cho Dashboard).
   static const int dailyMinuteGoal = 60;
@@ -185,7 +189,7 @@ class WorkoutRepository extends ChangeNotifier {
     DateTime? completedAt,
   }) async {
     final log = WorkoutLog.fromWorkout(
-      id: 'log-${DateTime.now().microsecondsSinceEpoch}',
+      id: _nextLogId(),
       userId: userId,
       workout: workout,
       completedAt: completedAt ?? DateTime.now(),
@@ -226,7 +230,7 @@ class WorkoutRepository extends ChangeNotifier {
           );
 
     final log = WorkoutLog(
-      id: 'log-${DateTime.now().microsecondsSinceEpoch}',
+      id: _nextLogId(),
       userId: userId,
       workoutId: 'manual-${WorkoutCalculator.normalizeVietnamese(workoutName).replaceAll(' ', '-')}',
       workoutName: workoutName.trim(),

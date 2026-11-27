@@ -183,11 +183,11 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             return Row(
               children: [
                 SizedBox(width: 340, child: SingleChildScrollView(child: Column(children: header))),
-                Expanded(child: Column(children: [list, if (cart != null) cart])),
+                Expanded(child: Column(children: [list, ?cart])),
               ],
             );
           }
-          return Column(children: [...header, list, if (cart != null) cart]);
+          return Column(children: [...header, list, ?cart]);
         },
       ),
     );

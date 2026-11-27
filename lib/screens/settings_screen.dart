@@ -179,20 +179,34 @@ class SettingsScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: isLandscape ? 46 : kToolbarHeight,
-        title: const Text(
-          'Cài đặt',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-      ),
+      appBar: isLandscape
+          ? null
+          : AppBar(
+              title: const Text(
+                'Cài đặt',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
       body: isLandscape
-          ? AdaptiveTwoPane(
-              leftFlex: 5,
-              rightFlex: 6,
-              padding: const EdgeInsets.fromLTRB(20, 6, 20, 20),
-              left: accountAndSyncColumn,
-              right: preferencesAndSecurityColumn,
+          ? SafeArea(
+              left: false,
+              child: AdaptiveTwoPane(
+                leftFlex: 5,
+                rightFlex: 6,
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                left: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const InlineLandscapeHeader(
+                      title: 'Cài đặt',
+                      subtitle: 'Tài khoản, đồng bộ & tùy chọn cá nhân',
+                      showBack: false,
+                    ),
+                    accountAndSyncColumn,
+                  ],
+                ),
+                right: preferencesAndSecurityColumn,
+              ),
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),

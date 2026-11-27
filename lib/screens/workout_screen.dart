@@ -23,6 +23,7 @@ class WorkoutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final auth = AuthScope.of(context);
+    final land = MediaQuery.orientationOf(context) == Orientation.landscape;
 
     return DefaultTabController(
       length: 2,
@@ -30,24 +31,71 @@ class WorkoutScreen extends StatelessWidget {
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
+            toolbarHeight: land ? 44 : null,
             centerTitle: false,
             backgroundColor: Colors.transparent,
             foregroundColor: Colors.white,
             surfaceTintColor: Colors.transparent,
             scrolledUnderElevation: 0,
             systemOverlayStyle: SystemUiOverlayStyle.light,
-            title: const Text(
-              'Tập luyện',
-              style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-            ),
+            title: land
+                ? Row(
+                    children: [
+                      const Text(
+                        'Tập luyện',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: SizedBox(
+                          height: 36,
+                          child: TabBar(
+                            dividerColor: Colors.transparent,
+                            labelColor: Colors.white,
+                            unselectedLabelColor: Colors.white70,
+                            indicatorSize: TabBarIndicatorSize.tab,
+                            indicatorPadding:
+                                const EdgeInsets.symmetric(vertical: 2),
+                            indicator: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.22),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            labelStyle: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            unselectedLabelStyle:
+                                const TextStyle(fontSize: 12.5),
+                            tabs: const [
+                              Tab(text: 'Tổng quan'),
+                              Tab(text: 'Báo cáo'),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : const Text(
+                    'Tập luyện',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
             actions: [
               IconButton(
+                visualDensity: land ? VisualDensity.compact : null,
                 tooltip: 'Từ điển 52+ bài tập & Tra cứu WGER',
                 icon: const Icon(Icons.search_rounded, color: Colors.white),
                 onPressed: () =>
                     showExerciseEncyclopediaSheet(context, app.workout),
               ),
               IconButton(
+                visualDensity: land ? VisualDensity.compact : null,
                 tooltip: 'Ghi nhanh buổi tập',
                 icon: const Icon(
                   Icons.add_circle_outline_rounded,
@@ -60,6 +108,7 @@ class WorkoutScreen extends StatelessWidget {
                 builder: (context, _) {
                   final active = WorkoutReminderService.instance.config.enabled;
                   return IconButton(
+                    visualDensity: land ? VisualDensity.compact : null,
                     tooltip: 'Nhắc nhở tập luyện hằng ngày',
                     onPressed: () => showWorkoutReminderSheet(context),
                     icon: Stack(
@@ -91,32 +140,35 @@ class WorkoutScreen extends StatelessWidget {
               ),
               const SizedBox(width: 4),
             ],
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(52),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: TabBar(
-                  dividerColor: Colors.transparent,
-                  labelColor: Colors.white,
-                  unselectedLabelColor: Colors.white70,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  indicatorPadding: const EdgeInsets.symmetric(vertical: 4),
-                  indicator: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(14),
+            bottom: land
+                ? null
+                : PreferredSize(
+                    preferredSize: const Size.fromHeight(52),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: TabBar(
+                        dividerColor: Colors.transparent,
+                        labelColor: Colors.white,
+                        unselectedLabelColor: Colors.white70,
+                        indicatorSize: TabBarIndicatorSize.tab,
+                        indicatorPadding:
+                            const EdgeInsets.symmetric(vertical: 4),
+                        indicator: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        labelStyle: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        unselectedLabelStyle: const TextStyle(fontSize: 13.5),
+                        tabs: const [
+                          Tab(text: 'Tổng quan'),
+                          Tab(text: 'Báo cáo'),
+                        ],
+                      ),
+                    ),
                   ),
-                  labelStyle: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  unselectedLabelStyle: const TextStyle(fontSize: 13.5),
-                  tabs: const [
-                    Tab(text: 'Tổng quan'),
-                    Tab(text: 'Báo cáo'),
-                  ],
-                ),
-              ),
-            ),
           ),
           body: ListenableBuilder(
             listenable: Listenable.merge([app.workout, auth]),

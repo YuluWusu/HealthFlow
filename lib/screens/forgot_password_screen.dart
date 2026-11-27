@@ -437,22 +437,29 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: isLandscape ? 44 : kToolbarHeight,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          tooltip: 'Quay lại',
-        ),
-        title: const Text('Khôi phục mật khẩu'),
-      ),
+      appBar: isLandscape
+          ? null
+          : AppBar(
+              leading: IconButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+                tooltip: 'Quay lại',
+              ),
+              title: const Text('Khôi phục mật khẩu'),
+            ),
       body: SafeArea(
         child: isLandscape
             ? AdaptiveTwoPane(
                 leftFlex: 5,
                 rightFlex: 6,
-                centerLeftVertically: true,
-                left: headerBlock,
+                centerLeftVertically: false,
+                left: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const InlineLandscapeHeader(title: 'Khôi phục mật khẩu'),
+                    headerBlock,
+                  ],
+                ),
                 right: formBlock,
               )
             : SingleChildScrollView(

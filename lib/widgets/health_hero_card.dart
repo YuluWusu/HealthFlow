@@ -209,9 +209,13 @@ class _LegendDot extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 5),
-        Text(
-          '$label $count',
-          style: const TextStyle(color: Colors.white70, fontSize: 11.5),
+        Flexible(
+          child: Text(
+            '$label $count',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white70, fontSize: 11.5),
+          ),
         ),
       ],
     );
