@@ -15,6 +15,12 @@ class NutritionTables {
   /// Cài đặt phụ của module (yêu thích, công thức, mục tiêu, cốc nước...).
   static const String tableKv = 'nutrition_kv';
 
+  /// Hàng đợi tombstone lưu vết các bản ghi dinh dưỡng đã xóa khi offline
+  /// để tự động xóa bù trên Cloud Firestore khi có mạng lại.
+  static const String tableDeletions = 'nutrition_deletions';
+
+  static Future<void> ensureSchema(Database db) => create(db);
+
   static Future<void> create(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableFoodItems (
@@ -91,6 +97,15 @@ class NutritionTables {
         v TEXT NOT NULL,
         updated_at INTEGER NOT NULL,
         synced INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS $tableDeletions (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        col TEXT NOT NULL,
+        deleted_at INTEGER NOT NULL
       )
     ''');
   }

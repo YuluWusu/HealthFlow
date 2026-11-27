@@ -121,6 +121,17 @@ class PrefsNutritionStore implements NutritionStore {
     return null;
   }
 
+  @override
+  Future<void> saveFoodItem(FoodItem food, {String? userId}) async {
+    _catalog.removeWhere((f) => f.id == food.id);
+    _catalog.add(food);
+  }
+
+  @override
+  Future<void> deleteFoodItem(String foodId, {String? userId}) async {
+    _catalog.removeWhere((f) => f.id == foodId);
+  }
+
   static bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 

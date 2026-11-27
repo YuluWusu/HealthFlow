@@ -1149,6 +1149,7 @@ class NutritionRepository extends ChangeNotifier {
       }
     }
     notifyListeners();
+    await _store.saveFoodItem(food, userId: userId);
     await _write(
       _customKey(userId),
       jsonEncode([for (final item in _customFoods) item.toMap()]),
@@ -1163,6 +1164,7 @@ class NutritionRepository extends ChangeNotifier {
     _customFoods = _customFoods.where((f) => f.id != foodId).toList();
     _rebuildCatalog();
     notifyListeners();
+    await _store.deleteFoodItem(foodId, userId: userId);
     await _write(
       _customKey(userId),
       jsonEncode([for (final item in _customFoods) item.toMap()]),

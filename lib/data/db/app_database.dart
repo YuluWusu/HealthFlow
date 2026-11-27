@@ -73,6 +73,7 @@ class AppDatabase {
     await CoreTables.ensureSchema(db);
     await HealthTables.ensureSchema(db);
     await WorkoutTables.ensureSchema(db);
+    await NutritionTables.ensureSchema(db);
   }
 
   /// Tạo toàn bộ bảng của cả 4 module.

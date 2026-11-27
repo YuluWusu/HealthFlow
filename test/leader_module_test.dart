@@ -98,6 +98,7 @@ void main() {
         'meal_combos',
         'water_logs',
         'nutrition_kv',
+        'nutrition_deletions',
       ]));
 
       final cols = await db.rawQuery('PRAGMA table_info(users)');

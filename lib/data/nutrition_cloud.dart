@@ -2,7 +2,13 @@ import '../services/sync_service.dart';
 
 /// Cổng tới đám mây cho module Dinh dưỡng: `users/{userId}/{col}/{id}`.
 abstract class NutritionCloud {
-  static const cols = ['meal_entries', 'meal_combos', 'water_logs', 'nutrition_kv'];
+  static const cols = [
+    'food_items',
+    'meal_entries',
+    'meal_combos',
+    'water_logs',
+    'nutrition_kv',
+  ];
 
   Future<void> put(String userId, String col, String id, Map<String, Object?> data);
 

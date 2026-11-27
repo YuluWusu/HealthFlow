@@ -3,10 +3,16 @@ import '../models/nutrition.dart';
 
 /// Lớp lưu trữ dinh dưỡng: danh mục món ăn và nhật ký ăn uống.
 abstract class NutritionStore {
-  /// Danh mục món ăn dùng chung cho mọi người dùng.
+  /// Danh mục món ăn dùng chung và món tự tạo lưu trong kho.
   Future<List<FoodItem>> catalog();
 
   Future<FoodItem?> findFood(String foodId);
+
+  /// Lưu hoặc cập nhật một món ăn trực tiếp vào kho (`food_items`).
+  Future<void> saveFoodItem(FoodItem food, {String? userId}) async {}
+
+  /// Xóa một món ăn khỏi kho (`food_items`).
+  Future<void> deleteFoodItem(String foodId, {String? userId}) async {}
 
   /// Các món người dùng đã ăn trong một ngày.
   Future<List<MealEntry>> entriesByDay(String userId, DateTime day);
@@ -81,6 +87,17 @@ class InMemoryNutritionStore implements NutritionStore {
       if (food.id == foodId) return food;
     }
     return null;
+  }
+
+  @override
+  Future<void> saveFoodItem(FoodItem food, {String? userId}) async {
+    _catalog.removeWhere((f) => f.id == food.id);
+    _catalog.add(food);
+  }
+
+  @override
+  Future<void> deleteFoodItem(String foodId, {String? userId}) async {
+    _catalog.removeWhere((f) => f.id == foodId);
   }
 
   @override
