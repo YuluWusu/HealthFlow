@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:healthcare/data/auth_repository.dart';
 import 'package:healthcare/main.dart';
+import 'package:healthcare/screens/help_support_screen.dart';
 import 'package:healthcare/screens/landscape/health_landscape_view.dart';
 import 'package:healthcare/screens/landscape/nutrition_landscape_view.dart';
 import 'package:healthcare/screens/landscape/workout_landscape_view.dart';
@@ -59,13 +60,28 @@ void main() {
       expect(find.byType(AdaptiveTwoPane), findsOneWidget);
       expect(find.text('Điền sẵn tài khoản này'), findsOneWidget);
 
-      // Mở Quên mật khẩu ở chế độ ngang
+      // Mở Quên mật khẩu ở chế độ ngang: không có nút phụ dưới đáy, bấm Xác minh tài khoản không nhảy thẳng sang đổi MK
       await tester.ensureVisible(find.text('Quên mật khẩu?'));
       await pumpFrames(tester, count: 4);
       await tester.tap(find.text('Quên mật khẩu?'));
       await pumpFrames(tester);
       expect(find.text('Khôi phục mật khẩu'), findsOneWidget);
       expect(find.byType(AdaptiveTwoPane), findsOneWidget);
+      expect(
+        find.text('Hoặc gửi liên kết đặt lại qua hộp thư Gmail'),
+        findsNothing,
+      );
+      expect(
+        find.widgetWithText(PrimaryButton, 'Xác minh tài khoản'),
+        findsOneWidget,
+      );
+
+      await tester.enterText(find.byType(TextFormField).first, 'minhanh@gmail.com');
+      await pumpFrames(tester, count: 2);
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Xác minh tài khoản'));
+      await pumpFrames(tester);
+      expect(find.text('Xác nhận liên kết trong Gmail'), findsOneWidget);
+      expect(find.text('Mật khẩu mới'), findsNothing);
 
       await tester.tap(find.byTooltip('Quay lại'));
       await pumpFrames(tester);
@@ -174,11 +190,29 @@ void main() {
       await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded).last);
       await pumpFrames(tester);
 
+      Uri? dialedUri;
+      HelpSupportScreen.debugUrlLauncher = (uri) async {
+        dialedUri = uri;
+        return true;
+      };
+      addTearDown(() => HelpSupportScreen.debugUrlLauncher = null);
+
       await tester.ensureVisible(find.text('Trợ giúp & hỗ trợ'));
       await pumpFrames(tester, count: 4);
       await tester.tap(find.text('Trợ giúp & hỗ trợ'));
       await pumpFrames(tester);
-      expect(find.text('Gửi góp ý qua Gmail'), findsOneWidget);
+      expect(find.text('Gửi góp ý ngay'), findsOneWidget);
+
+      final phoneRow = find.byKey(const ValueKey('support_phone_row'));
+      await tester.ensureVisible(phoneRow);
+      await pumpFrames(tester, count: 4);
+      await tester.tap(phoneRow);
+      await pumpFrames(tester, count: 4);
+      expect(dialedUri?.scheme, 'tel');
+      expect(dialedUri?.path, '+84357534303');
+
+      await tester.ensureVisible(find.byTooltip('Quay lại'));
+      await pumpFrames(tester, count: 4);
       await tester.tap(find.byTooltip('Quay lại'));
       await pumpFrames(tester);
 
@@ -296,6 +330,21 @@ void main() {
         findsOneWidget,
       );
 
+      // Tương tác 1b: Bể sóng sinh khí & chạm nổ bong bóng xả stress
+      final tankFinder = find.byKey(const ValueKey('energy_bubble_tank_canvas'));
+      await tester.ensureVisible(tankFinder);
+      await pumpFrames(tester, count: 4);
+      await tester.tap(tankFinder);
+      await pumpFrames(tester, count: 4);
+      expect(find.text('Combo x1'), findsOneWidget);
+      expect(find.text('Đã nổ: 1 bong bóng'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Cơn lốc bong bóng'));
+      await pumpFrames(tester, count: 4);
+      await tester.tap(find.text('Cơn lốc bong bóng'));
+      await pumpFrames(tester, count: 4);
+      expect(find.text('Combo x3'), findsOneWidget);
+
       // Tương tác 2: Chọn cảm xúc trong ngày -> mở gợi ý cá nhân hóa
       await tester.ensureVisible(find.text('Hứng khởi'));
       await pumpFrames(tester, count: 4);
@@ -324,6 +373,70 @@ void main() {
       expect(find.text('Thở thư giãn'), findsOneWidget);
       await tester.tap(find.byTooltip('Quay lại'));
       await pumpFrames(tester);
+    },
+  );
+
+  testWidgets(
+    'Xoay màn hình dọc <-> ngang khi đang ở Cài đặt hoặc Dinh dưỡng giữ nguyên đúng trang đang mở (không nhảy về Trang chủ)',
+    (tester) async {
+      // Khởi đầu ở màn dọc (390 x 844)
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(const HealthFlowApp());
+      await pumpFrames(tester);
+
+      await tester.tap(find.text('ĐĂNG NHẬP'));
+      await pumpFrames(tester);
+      await tester.tap(find.text('Điền sẵn tài khoản này'));
+      await pumpFrames(tester, count: 4);
+      await tester.ensureVisible(
+        find.widgetWithText(PrimaryButton, 'Đăng nhập'),
+      );
+      await pumpFrames(tester, count: 4);
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Đăng nhập'));
+      await pumpFrames(tester);
+
+      // Chuyển sang tab Cài đặt (index = 4) khi đang cầm dọc
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppBottomNav),
+          matching: find.text('Cài đặt'),
+        ),
+      );
+      await pumpFrames(tester);
+      expect(find.text('minhanh@gmail.com'), findsOneWidget);
+      expect(find.text('Điểm sinh lực'), findsNothing);
+
+      // Xoay ngang điện thoại (844 x 390): phải giữ nguyên màn Cài đặt, KHÔNG bị nhảy về Trang chủ!
+      tester.view.physicalSize = const Size(844, 390);
+      await pumpFrames(tester);
+
+      expect(
+        tester.widget<AdaptiveSideNav>(find.byType(AdaptiveSideNav)).selectedIndex,
+        4,
+      );
+      expect(find.text('minhanh@gmail.com'), findsOneWidget);
+      expect(find.text('Điểm sinh lực'), findsNothing);
+
+      // Đang ở ngang chuyển sang Dinh dưỡng (index = 3), rồi xoay dọc lại -> vẫn giữ đúng Dinh dưỡng!
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AdaptiveSideNav),
+          matching: find.text('Dinh dưỡng'),
+        ),
+      );
+      await pumpFrames(tester);
+      expect(find.byType(NutritionLandscapeView), findsOneWidget);
+
+      tester.view.physicalSize = const Size(390, 844);
+      await pumpFrames(tester);
+      expect(
+        tester.widget<AppBottomNav>(find.byType(AppBottomNav)).selectedIndex,
+        3,
+      );
+      expect(find.text('Điểm sinh lực'), findsNothing);
     },
   );
 }

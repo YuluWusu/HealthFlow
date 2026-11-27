@@ -149,6 +149,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         const SizedBox(height: 14),
                         _buildAnimatedChild(
                           3,
+                          EnergyBubbleTankCard(app: app, user: user),
+                        ),
+                        const SizedBox(height: 14),
+                        _buildAnimatedChild(
+                          3,
                           MoodEnergyCheckInCard(
                             app: app,
                             user: user,
@@ -229,6 +234,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     _buildAnimatedChild(
                       2,
                       VitalityCompanionCard(app: app, user: user),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildAnimatedChild(
+                      2,
+                      EnergyBubbleTankCard(app: app, user: user),
                     ),
                     const SizedBox(height: 16),
                     _buildAnimatedChild(

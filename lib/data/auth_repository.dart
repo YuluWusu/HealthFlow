@@ -767,23 +767,184 @@ class AuthRepository extends ChangeNotifier {
     await _accounts.update(updated);
   }
 
-  /// Gửi liên kết đặt lại mật khẩu thật về hộp thư Gmail qua Firebase Auth,
-  /// nhưng CHỈ gửi sau khi đã kiểm tra tài khoản đó thực sự tồn tại và đã kích hoạt!
+  /// Thời gian chờ chống spam gửi liên kết khôi phục mật khẩu liên tục.
+  static const Duration resetLinkCooldown = Duration(seconds: 45);
+
+  /// Ghi nhận thời điểm gửi liên kết khôi phục gần nhất theo từng email.
+  final Map<String, DateTime> _lastResetSentAt = {};
+
+  /// Mã xác minh khôi phục cục bộ khi chạy ngoại tuyến / kiểm thử không có Firebase.
+  final Map<String, String> _offlineResetCodes = {};
+
+  /// Xóa bộ đếm chống spam (hỗ trợ kiểm thử tự động).
+  void clearResetCooldownsForTest() {
+    _lastResetSentAt.clear();
+    _offlineResetCodes.clear();
+  }
+
+  /// Số giây còn phải chờ trước khi được gửi lại liên kết cho [email] (0 nếu được gửi ngay).
+  int remainingResetCooldownSeconds(String email) {
+    final mail = email.trim().toLowerCase();
+    final last = _lastResetSentAt[mail];
+    if (last == null) return 0;
+    final elapsed = DateTime.now().difference(last);
+    if (elapsed >= resetLinkCooldown) return 0;
+    return (resetLinkCooldown - elapsed).inSeconds.clamp(1, 300);
+  }
+
+  /// Trích xuất mã `oobCode` từ đường dẫn đặt lại mật khẩu trong Gmail hoặc mã rời.
+  static String? extractOobCode(String linkOrCode) {
+    final raw = linkOrCode.trim();
+    if (raw.isEmpty) return null;
+
+    // Nếu người dùng dán nguyên đoạn văn bản có lẫn URL từ email:
+    final urlMatch = RegExp(r'https?://[^\s<>"]+').firstMatch(raw);
+    final candidate = urlMatch?.group(0) ?? raw;
+
+    final uri = Uri.tryParse(candidate);
+    if (uri != null && uri.hasScheme) {
+      final directCode = uri.queryParameters['oobCode'];
+      if (directCode != null && directCode.trim().isNotEmpty) {
+        return directCode.trim();
+      }
+      // Trường hợp Firebase Dynamic Links bọc link thực bên trong tham số `link`:
+      final nestedLink = uri.queryParameters['link'];
+      if (nestedLink != null) {
+        final nestedUri = Uri.tryParse(nestedLink);
+        final nestedCode = nestedUri?.queryParameters['oobCode'];
+        if (nestedCode != null && nestedCode.trim().isNotEmpty) {
+          return nestedCode.trim();
+        }
+      }
+      return null;
+    }
+
+    // Người dùng dán trực tiếp chuỗi mã không khoảng trắng
+    if (!raw.contains(' ') && raw.length >= 6) {
+      return raw;
+    }
+    return null;
+  }
+
+  /// Bước 1 của Quên mật khẩu (bảo mật chống spam / đổi trộm mật khẩu):
+  /// Kiểm tra tài khoản tồn tại, áp dụng giới hạn chống spam và gửi liên kết
+  /// xác minh đặt lại mật khẩu về hộp thư Gmail thật trước khi cho phép đổi mật khẩu.
   Future<String> sendPasswordResetLink(String email) async {
     final user = await verifyRegisteredEmail(email);
     final mail = user.email.trim().toLowerCase();
-    final fbAuth = FirebaseBootstrap.auth;
-    if (fbAuth == null) {
-      throw const AuthException(
-        'Thiết bị đang ở chế độ ngoại tuyến, hãy đặt lại mật khẩu trực tiếp ngay trên màn hình này.',
+
+    final waitSec = remainingResetCooldownSeconds(mail);
+    if (waitSec > 0) {
+      throw AuthException(
+        'Vui lòng đợi $waitSec giây trước khi yêu cầu gửi lại liên kết xác minh.',
       );
     }
+
+    final fbAuth = FirebaseBootstrap.auth;
+    if (fbAuth == null) {
+      // Chế độ ngoại tuyến / kiểm thử: sinh mã xác minh 6 số thay vì cho đổi thẳng.
+      final code =
+          ((DateTime.now().millisecondsSinceEpoch % 900000) + 100000).toString();
+      _offlineResetCodes[mail] = code;
+      _lastResetSentAt[mail] = DateTime.now();
+      return 'Thiết bị đang ngoại tuyến. Mã xác minh cục bộ cho $mail là: $code';
+    }
+
     try {
       await fbAuth.sendPasswordResetEmail(email: mail);
-      return 'Đã gửi email khôi phục từ Firebase tới hộp thư $mail. Vui lòng mở ứng dụng Gmail (kiểm tra cả mục Thư rác / Spam) để bấm vào liên kết đặt lại mật khẩu.';
+      _lastResetSentAt[mail] = DateTime.now();
+      return 'Đã gửi liên kết xác minh khôi phục mật khẩu tới hộp thư $mail. Vui lòng mở Gmail (kiểm tra cả mục Thư rác / Spam) để xác nhận.';
     } on fb_auth.FirebaseAuthException catch (e) {
       throw AuthException(_mapFirebaseAuthError(e));
     }
+  }
+
+  /// Mã xác minh ngoại tuyến gần nhất (phục vụ kiểm thử tự động khi không có Firebase).
+  String? debugOfflineResetCodeFor(String email) =>
+      _offlineResetCodes[email.trim().toLowerCase()];
+
+  /// Bước 1.5: Xác minh đường dẫn / mã từ hộp thư Gmail là thật và khớp đúng [email].
+  /// Trả về `oobCode` hợp lệ để mở khóa bước nhập mật khẩu mới ngay trong ứng dụng.
+  Future<String> verifyPasswordResetToken({
+    required String email,
+    required String linkOrCode,
+  }) async {
+    final mail = email.trim().toLowerCase();
+    final oobCode = extractOobCode(linkOrCode);
+    if (oobCode == null || oobCode.isEmpty) {
+      throw const AuthException(
+        'Liên kết hoặc mã xác minh không hợp lệ. Hãy sao chép đúng đường dẫn trong email từ hộp thư Gmail.',
+      );
+    }
+
+    await _delay();
+
+    final fbAuth = FirebaseBootstrap.auth;
+    if (fbAuth != null) {
+      try {
+        final tokenEmail =
+            (await fbAuth.verifyPasswordResetCode(oobCode)).trim().toLowerCase();
+        if (tokenEmail.isNotEmpty && tokenEmail != mail) {
+          throw const AuthException(
+            'Liên kết xác minh này không thuộc về địa chỉ email bạn đã nhập.',
+          );
+        }
+        return oobCode;
+      } on fb_auth.FirebaseAuthException catch (_) {
+        throw const AuthException(
+          'Liên kết xác minh không hợp lệ hoặc đã hết hạn. Vui lòng kiểm tra lại hộp thư hoặc yêu cầu gửi lại.',
+        );
+      }
+    }
+
+    final expected = _offlineResetCodes[mail];
+    if (expected == null || expected != oobCode) {
+      throw const AuthException(
+        'Mã xác minh không chính xác hoặc đã hết hạn.',
+      );
+    }
+    return oobCode;
+  }
+
+  /// Bước 2: Đặt lại mật khẩu mới sau khi đã xác minh thành công liên kết/mã từ hộp thư.
+  Future<void> confirmPasswordResetWithToken({
+    required String email,
+    required String oobCode,
+    required String newPassword,
+    required String confirmPassword,
+  }) async {
+    if (newPassword.length < 6) {
+      throw const AuthException('Mật khẩu mới cần ít nhất 6 ký tự.');
+    }
+    if (newPassword != confirmPassword) {
+      throw const AuthException('Mật khẩu nhập lại không khớp.');
+    }
+
+    final user = await verifyRegisteredEmail(email);
+    final mail = user.email.trim().toLowerCase();
+
+    final fbAuth = FirebaseBootstrap.auth;
+    if (fbAuth != null) {
+      try {
+        await fbAuth.confirmPasswordReset(
+          code: oobCode,
+          newPassword: newPassword,
+        );
+      } on fb_auth.FirebaseAuthException catch (e) {
+        throw AuthException(_mapFirebaseAuthError(e));
+      }
+    } else {
+      final expected = _offlineResetCodes[mail];
+      if (expected == null || expected != oobCode) {
+        throw const AuthException('Phiên xác minh đã hết hạn. Vui lòng thử lại.');
+      }
+      _offlineResetCodes.remove(mail);
+    }
+
+    final updated = user.copyWith(
+      passwordHash: hashPassword(newPassword, mail),
+    );
+    await _accounts.update(updated);
   }
 
   /// Hàm tương thích với bộ kiểm thử cũ: kiểm tra email & đặt lại mật khẩu.

@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:healthcare/data/account_store.dart';
@@ -14,6 +18,7 @@ import 'package:healthcare/data/sqflite_nutrition_store.dart';
 import 'package:healthcare/models/nutrition.dart';
 import 'package:healthcare/models/nutrition_goals.dart';
 import 'package:healthcare/models/user.dart';
+import 'package:healthcare/services/direct_mail_service.dart';
 import 'package:healthcare/services/firebase_bootstrap.dart';
 import 'package:healthcare/services/sync_service.dart';
 import 'package:healthcare/services/theme_service.dart';
@@ -393,6 +398,96 @@ void main() {
       final logs = await syncService.recentLogs(demo.id);
       expect(logs, isNotEmpty);
       expect(logs.first.action, 'backup');
+    });
+  });
+
+  group('Bảo mật Quên mật khẩu chống spam & Gửi góp ý trực tiếp', () {
+    test('extractOobCode tách đúng mã từ URL Firebase, Dynamic Link và mã rời',
+        () {
+      expect(
+        AuthRepository.extractOobCode(
+          'https://healthflow-demo.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=ABC_123_XYZ&apiKey=key',
+        ),
+        'ABC_123_XYZ',
+      );
+      expect(
+        AuthRepository.extractOobCode('RAW_TOKEN_998877'),
+        'RAW_TOKEN_998877',
+      );
+    });
+
+    test('chặn spam gửi liên kết liên tục và bắt buộc xác minh mã trước khi đổi MK',
+        () async {
+      final auth = AuthRepository(
+        accountStore: accountStore,
+        syncService: syncService,
+      );
+      await accountStore.ensureDemoSeeded();
+
+      final msg = await auth.sendPasswordResetLink(InMemoryAccountStore.demoEmail);
+      expect(msg, isNotEmpty);
+
+      // Gửi spam liên tiếp trong 45 giây phải bị chặn ngay
+      expect(
+        () => auth.sendPasswordResetLink(InMemoryAccountStore.demoEmail),
+        throwsA(isA<AuthException>()),
+      );
+
+      // Mã sai không được mở khóa đổi mật khẩu
+      expect(
+        () => auth.verifyPasswordResetToken(
+          email: InMemoryAccountStore.demoEmail,
+          linkOrCode: '000000',
+        ),
+        throwsA(isA<AuthException>()),
+      );
+
+      final realCode =
+          auth.debugOfflineResetCodeFor(InMemoryAccountStore.demoEmail)!;
+      final verifiedToken = await auth.verifyPasswordResetToken(
+        email: InMemoryAccountStore.demoEmail,
+        linkOrCode: realCode,
+      );
+      await auth.confirmPasswordResetWithToken(
+        email: InMemoryAccountStore.demoEmail,
+        oobCode: verifiedToken,
+        newPassword: 'securePassword2026',
+        confirmPassword: 'securePassword2026',
+      );
+
+      await auth.login(
+        email: InMemoryAccountStore.demoEmail,
+        password: 'securePassword2026',
+      );
+      expect(auth.isLoggedIn, isTrue);
+    });
+
+    test('DirectMailService gửi góp ý trực tiếp qua HTTPS không cần mở app Gmail',
+        () async {
+      Map<String, Object?>? sentBody;
+      final mockClient = MockClient((req) async {
+        sentBody = Map<String, Object?>.from(jsonDecode(req.body) as Map);
+        return http.Response(
+          jsonEncode({'success': 'true', 'message': 'Email sent'}),
+          200,
+        );
+      });
+
+      final service = DirectMailService(client: mockClient);
+      final result = await service.sendSupportEmail(
+        targetEmail: 'yuluwusu@gmail.com',
+        senderName: 'Minh Anh',
+        senderEmail: 'minhanh@gmail.com',
+        category: 'Góp ý tính năng',
+        rating: 5,
+        subject: '[HealthFlow] Test',
+        body: 'Giao diện trang chủ rất mượt và đẹp!',
+        appVersion: '1.4.0',
+      );
+
+      expect(result.sent, isTrue);
+      expect(sentBody?['_replyto'], 'minhanh@gmail.com');
+      expect(sentBody?['Nội dung chi tiết'], contains('Giao diện trang chủ'));
     });
   });
 }

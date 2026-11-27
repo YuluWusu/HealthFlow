@@ -27,7 +27,9 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
-  late final PageController _pageController;
+  late PageController _pageController;
+  final GlobalKey _pageViewKey = GlobalKey();
+  bool? _lastIsLandscape;
 
   /// Tùy chọn thanh điều hướng khi điện thoại nằm ngang:
   /// - [_isNavOnRight]: đẩy thanh điều hướng sang trái hoặc phải màn hình.
@@ -140,7 +142,29 @@ class _MainScreenState extends State<MainScreen> {
     final isLandscape = AdaptiveLayout.isLandscape(context);
     final activeScreens = isLandscape ? _landscapeScreens : _portraitScreens;
 
+    // Khi xoay dọc <-> ngang, đảm bảo PageController luôn neo đúng tab đang chọn
+    // (không bao giờ bị nhảy ngầm về trang 0 - Trang chủ).
+    if (_lastIsLandscape != isLandscape) {
+      final wasInitialized = _lastIsLandscape != null;
+      _lastIsLandscape = isLandscape;
+      if (wasInitialized) {
+        if (!_pageController.hasClients) {
+          _pageController.dispose();
+          _pageController = PageController(initialPage: _selectedIndex);
+        } else {
+          final targetIndex = _selectedIndex;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || !_pageController.hasClients) return;
+            if (_pageController.page?.round() != targetIndex) {
+              _pageController.jumpToPage(targetIndex);
+            }
+          });
+        }
+      }
+    }
+
     final pageView = PageView(
+      key: _pageViewKey,
       controller: _pageController,
       onPageChanged: _onPageChanged,
       physics: const ClampingScrollPhysics(),
@@ -182,46 +206,46 @@ class _MainScreenState extends State<MainScreen> {
           SystemNavigator.pop();
         }
       },
-      child: isLandscape
-          ? Scaffold(
-              body: Row(
+      // Dùng chung một cấu trúc cây Scaffold -> Row -> Expanded -> Stack cho cả
+      // dọc và ngang để PageView không bao giờ bị hủy & dựng lại về trang 0 khi xoay máy.
+      child: Scaffold(
+        body: Row(
+          children: [
+            if (isLandscape && !_isNavOnRight && !_isNavCollapsed) sideNav,
+            Expanded(
+              child: Stack(
                 children: [
-                  if (!_isNavOnRight && !_isNavCollapsed) sideNav,
-                  Expanded(
-                    child: Stack(
-                      children: [
-                        pageView,
-                        if (_isNavCollapsed)
-                          Align(
-                            alignment: _isNavOnRight
-                                ? Alignment.topRight
-                                : Alignment.topLeft,
-                            child: LeaderThemeScope(
-                              child: CompactNavButton(
-                                selectedIndex: _selectedIndex,
-                                onItemTapped: _navigateTo,
-                                isRightSide: _isNavOnRight,
-                                onExpandRail: () =>
-                                    setState(() => _isNavCollapsed = false),
-                              ),
-                            ),
-                          ),
-                      ],
+                  pageView,
+                  if (isLandscape && _isNavCollapsed)
+                    Align(
+                      alignment: _isNavOnRight
+                          ? Alignment.topRight
+                          : Alignment.topLeft,
+                      child: LeaderThemeScope(
+                        child: CompactNavButton(
+                          selectedIndex: _selectedIndex,
+                          onItemTapped: _navigateTo,
+                          isRightSide: _isNavOnRight,
+                          onExpandRail: () =>
+                              setState(() => _isNavCollapsed = false),
+                        ),
+                      ),
                     ),
-                  ),
-                  if (_isNavOnRight && !_isNavCollapsed) sideNav,
                 ],
               ),
-            )
-          : Scaffold(
-              body: pageView,
-              bottomNavigationBar: LeaderThemeScope(
+            ),
+            if (isLandscape && _isNavOnRight && !_isNavCollapsed) sideNav,
+          ],
+        ),
+        bottomNavigationBar: isLandscape
+            ? null
+            : LeaderThemeScope(
                 child: AppBottomNav(
                   selectedIndex: _selectedIndex,
                   onItemTapped: _navigateTo,
                 ),
               ),
-            ),
+      ),
     );
   }
 }

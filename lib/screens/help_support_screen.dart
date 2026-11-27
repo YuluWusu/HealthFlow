@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../data/auth_scope.dart';
 import '../services/audio_service.dart';
+import '../services/direct_mail_service.dart';
 import '../services/firebase_bootstrap.dart';
 import '../theme/app_theme.dart';
 import '../widgets/adaptive_layout.dart';
@@ -16,13 +17,21 @@ const String kHealthFlowVersion = '1.4.0';
 /// Email nhận góp ý / hỗ trợ của nhóm phát triển.
 const String kSupportEmail = 'yuluwusu@gmail.com';
 
+/// Số điện thoại hỗ trợ trực tiếp.
+const String kSupportPhoneDisplay = '+84 357 534 303';
+const String kSupportPhoneTel = '+84357534303';
+
 /// Màn hình Trợ giúp & Hỗ trợ riêng:
-/// - Thông tin liên hệ trực tiếp
-/// - Gửi yêu cầu / góp ý / đánh giá qua Gmail tới [kSupportEmail]
-///   (kèm lưu bản sao lên Cloud Firestore khi khả dụng)
+/// - Thông tin liên hệ trực tiếp (bấm vào số điện thoại mở thẳng ứng dụng Gọi điện)
+/// - Gửi yêu cầu / góp ý / đánh giá trực tiếp ngay trong ứng dụng tới [kSupportEmail]
+///   mà không cần chuyển sang ứng dụng Gmail để bấm gửi lại lần hai
+///   (đồng thời lưu bản sao lên Cloud Firestore khi khả dụng)
 /// - Câu hỏi thường gặp (FAQ)
 class HelpSupportScreen extends StatefulWidget {
   const HelpSupportScreen({super.key});
+
+  /// Tùy biến hàm mở đường dẫn bên ngoài để phục vụ kiểm thử tự động.
+  static Future<bool> Function(Uri uri)? debugUrlLauncher;
 
   @override
   State<HelpSupportScreen> createState() => _HelpSupportScreenState();
@@ -38,28 +47,58 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
 
   final _subjectController = TextEditingController();
   final _messageController = TextEditingController();
+  final _messageFocusNode = FocusNode();
 
   String _category = _categories.first;
   int _rating = 5;
   bool _isSending = false;
   String? _error;
+  String? _successNotice;
 
   @override
   void dispose() {
     _subjectController.dispose();
     _messageController.dispose();
+    _messageFocusNode.dispose();
     super.dispose();
   }
 
   Future<void> _copyText(String value, String label) async {
     await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Đã sao chép $label: $value')),
-    );
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text('Đã sao chép $label: $value')),
+      );
   }
 
-  Future<void> _sendFeedback() async {
+  /// Bấm vào dòng Điện thoại -> mở ngay ứng dụng Gọi điện của máy trỏ tới số hỗ trợ.
+  Future<void> _dialSupportPhone() async {
+    AudioService().playTap();
+    final telUri = Uri(scheme: 'tel', path: kSupportPhoneTel);
+    var opened = false;
+    try {
+      final customLauncher = HelpSupportScreen.debugUrlLauncher;
+      if (customLauncher != null) {
+        opened = await customLauncher(telUri);
+      } else {
+        opened = await launchUrl(
+          telUri,
+          mode: LaunchMode.externalApplication,
+        );
+      }
+    } catch (_) {
+      opened = false;
+    }
+
+    if (!opened && mounted) {
+      await _copyText(kSupportPhoneDisplay, 'số điện thoại');
+    }
+  }
+
+  /// Gửi góp ý trực tiếp ngay trong ứng dụng (không mở app Gmail bên ngoài).
+  Future<void> _sendFeedbackDirectly() async {
     if (_isSending) return;
     final subjectInput = _subjectController.text.trim();
     final bodyInput = _messageController.text.trim();
@@ -67,14 +106,17 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     if (bodyInput.length < 10) {
       setState(() {
         _error = 'Vui lòng nhập nội dung chi tiết tối thiểu 10 ký tự.';
+        _successNotice = null;
       });
       return;
     }
 
+    FocusScope.of(context).unfocus();
     AudioService().playTap();
     setState(() {
       _isSending = true;
       _error = null;
+      _successNotice = null;
     });
 
     final user = AuthScope.of(context, listen: false).currentUser;
@@ -83,16 +125,6 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     final subject = subjectInput.isNotEmpty
         ? '[HealthFlow v$kHealthFlowVersion · $_category] $subjectInput'
         : '[HealthFlow v$kHealthFlowVersion · $_category] Góp ý từ $senderName';
-
-    final emailBody = [
-      'Loại yêu cầu: $_category',
-      'Đánh giá: $_rating/5 sao',
-      'Người gửi: $senderName ($senderEmail)',
-      'Phiên bản ứng dụng: $kHealthFlowVersion',
-      '',
-      'Nội dung:',
-      bodyInput,
-    ].join('\n');
 
     var savedToCloud = false;
     final firestore = FirebaseBootstrap.firestore;
@@ -111,67 +143,37 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
           'createdAt': FieldValue.serverTimestamp(),
         });
         savedToCloud = true;
-      } catch (_) {
-        // Không chặn mở Gmail nếu lưu Firestore lỗi tạm thời.
-      }
+      } catch (_) {}
     }
 
-    final mailtoUri = Uri(
-      scheme: 'mailto',
-      path: kSupportEmail,
-      query: _encodeQueryParameters({
-        'subject': subject,
-        'body': emailBody,
-      }),
+    final mailResult = await DirectMailService.instance.sendSupportEmail(
+      targetEmail: kSupportEmail,
+      senderName: senderName,
+      senderEmail: senderEmail,
+      category: _category,
+      rating: _rating,
+      subject: subject,
+      body: bodyInput,
+      appVersion: kHealthFlowVersion,
     );
-
-    var openedMailApp = false;
-    try {
-      openedMailApp = await launchUrl(
-        mailtoUri,
-        mode: LaunchMode.externalApplication,
-      );
-    } catch (_) {
-      openedMailApp = false;
-    }
 
     if (!mounted) return;
     setState(() => _isSending = false);
 
-    if (openedMailApp) {
+    if (mailResult.sent || savedToCloud) {
+      AudioService().playSuccess();
       _subjectController.clear();
       _messageController.clear();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            savedToCloud
-                ? 'Đã mở Gmail với nội dung soạn sẵn và lưu bản sao yêu cầu. Hãy bấm Gửi trong Gmail để hoàn tất.'
-                : 'Đã mở ứng dụng Gmail với nội dung soạn sẵn. Hãy bấm Gửi để hoàn tất.',
-          ),
-        ),
-      );
+      final msg = mailResult.sent
+          ? mailResult.message
+          : 'Đã ghi nhận yêu cầu hỗ trợ của bạn lên hệ thống đám mây HealthFlow!';
+      setState(() => _successNotice = msg);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(msg)));
     } else {
-      await _copyText(kSupportEmail, 'email hỗ trợ');
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            savedToCloud
-                ? 'Thiết bị chưa cài ứng dụng Email, nhưng yêu cầu của bạn đã được ghi nhận trên hệ thống.'
-                : 'Thiết bị chưa có ứng dụng Email mặc định. Bạn có thể gửi trực tiếp tới $kSupportEmail.',
-          ),
-        ),
-      );
+      setState(() => _error = mailResult.message);
     }
-  }
-
-  static String _encodeQueryParameters(Map<String, String> params) {
-    return params.entries
-        .map(
-          (e) =>
-              '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}',
-        )
-        .join('&');
   }
 
   @override
@@ -202,14 +204,26 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                   icon: Icons.mail_outline_rounded,
                   title: 'Gmail hỗ trợ',
                   value: kSupportEmail,
-                  onTap: () => _copyText(kSupportEmail, 'email hỗ trợ'),
+                  trailingIcon: Icons.edit_note_rounded,
+                  trailingLabel: 'Soạn dưới đây',
+                  onTap: () {
+                    AudioService().playTap();
+                    _messageFocusNode.requestFocus();
+                  },
+                  onLongPress: () => _copyText(kSupportEmail, 'email hỗ trợ'),
                 ),
                 const Divider(height: 20),
                 _ContactRow(
-                  icon: Icons.phone_outlined,
-                  title: 'Điện thoại',
-                  value: '+84 357 534 303',
-                  onTap: () => _copyText('+84 357 534 303', 'số điện thoại'),
+                  key: const ValueKey('support_phone_row'),
+                  icon: Icons.phone_in_talk_rounded,
+                  title: 'Điện thoại (chạm để gọi)',
+                  value: kSupportPhoneDisplay,
+                  trailingIcon: Icons.call_rounded,
+                  trailingLabel: 'Gọi ngay',
+                  highlightTrailing: true,
+                  onTap: _dialSupportPhone,
+                  onLongPress: () =>
+                      _copyText(kSupportPhoneDisplay, 'số điện thoại'),
                 ),
                 const Divider(height: 20),
                 const _ContactRow(
@@ -248,7 +262,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Nội dung sẽ được chuyển qua Gmail tới $kSupportEmail để nhóm phát triển đọc và phản hồi trực tiếp cho bạn.',
+                  'Bấm gửi là yêu cầu sẽ được chuyển thẳng tới $kSupportEmail ngay trong ứng dụng, không cần mở Gmail thủ công.',
                   style: TextStyle(
                     fontSize: 12.5,
                     height: 1.4,
@@ -331,12 +345,18 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _messageController,
+                  focusNode: _messageFocusNode,
                   enabled: !_isSending,
                   maxLines: 5,
                   minLines: 3,
                   textCapitalization: TextCapitalization.sentences,
                   onChanged: (_) {
-                    if (_error != null) setState(() => _error = null);
+                    if (_error != null || _successNotice != null) {
+                      setState(() {
+                        _error = null;
+                        _successNotice = null;
+                      });
+                    }
                   },
                   decoration: const InputDecoration(
                     labelText: 'Nội dung góp ý / yêu cầu *',
@@ -355,6 +375,36 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                     ),
                   ),
                 ],
+                if (_successNotice != null) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.mark_email_read_rounded,
+                          size: 18,
+                          color: AppTheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _successNotice!,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: textPrimary,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
@@ -367,7 +417,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    onPressed: _isSending ? null : _sendFeedback,
+                    onPressed: _isSending ? null : _sendFeedbackDirectly,
                     icon: _isSending
                         ? const SizedBox(
                             width: 18,
@@ -379,7 +429,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                           )
                         : const Icon(Icons.send_rounded, size: 18),
                     label: Text(
-                      _isSending ? 'Đang gửi...' : 'Gửi góp ý qua Gmail',
+                      _isSending ? 'Đang gửi trực tiếp...' : 'Gửi góp ý ngay',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -494,16 +544,25 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
 
 class _ContactRow extends StatelessWidget {
   const _ContactRow({
+    super.key,
     required this.icon,
     required this.title,
     required this.value,
+    this.trailingIcon,
+    this.trailingLabel,
+    this.highlightTrailing = false,
     this.onTap,
+    this.onLongPress,
   });
 
   final IconData icon;
   final String title;
   final String value;
+  final IconData? trailingIcon;
+  final String? trailingLabel;
+  final bool highlightTrailing;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -512,46 +571,84 @@ class _ContactRow extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       borderRadius: BorderRadius.circular(10),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: AppTheme.tintOf(
-                context,
-                AppTheme.lightGreen,
-                AppTheme.primary,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: AppTheme.tintOf(
+                  context,
+                  AppTheme.lightGreen,
+                  AppTheme.primary,
+                ),
+                borderRadius: BorderRadius.circular(10),
               ),
-              borderRadius: BorderRadius.circular(10),
+              child: Icon(icon, size: 19, color: AppTheme.primary),
             ),
-            child: Icon(icon, size: 19, color: AppTheme.primary),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(fontSize: 11.5, color: textSecondary),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: textPrimary,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(fontSize: 11.5, color: textSecondary),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 2),
+                  Text(
+                    value,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: textPrimary,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          if (onTap != null)
-            Icon(Icons.copy_rounded, size: 16, color: textSecondary),
-        ],
+            if (trailingLabel != null)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: highlightTrailing
+                      ? AppTheme.primary.withValues(alpha: 0.14)
+                      : AppTheme.backgroundOf(context),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (trailingIcon != null) ...[
+                      Icon(
+                        trailingIcon,
+                        size: 13.5,
+                        color: highlightTrailing
+                            ? AppTheme.primary
+                            : textSecondary,
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                    Text(
+                      trailingLabel!,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: highlightTrailing
+                            ? AppTheme.primary
+                            : textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -1432,3 +1432,478 @@ class _SmartShortcutTile extends StatelessWidget {
     );
   }
 }
+
+// =============================================================================
+// 5. BỂ SÓNG SINH KHÍ & CHẠM NỔ BONG BÓNG XẢ STRESS (Hiệu ứng động trực tiếp)
+// =============================================================================
+
+class _FloatingBubble {
+  _FloatingBubble({
+    required this.xFrac,
+    required this.yFrac,
+    required this.radius,
+    required this.speed,
+    required this.wobbleSeed,
+    required this.color,
+  });
+
+  double xFrac;
+  double yFrac;
+  double radius;
+  double speed;
+  double wobbleSeed;
+  Color color;
+}
+
+class _PopBurst {
+  _PopBurst({
+    required this.origin,
+    required this.color,
+    required this.bornAt,
+  });
+
+  final Offset origin;
+  final Color color;
+  final double bornAt;
+}
+
+/// Thẻ bể sóng nước chuyển động thời gian thực kèm trò chơi chạm nổ bong bóng
+/// xả stress với pháo hoa hạt sáng và bộ đếm Combo trực quan.
+class EnergyBubbleTankCard extends StatefulWidget {
+  const EnergyBubbleTankCard({
+    super.key,
+    required this.app,
+    required this.user,
+  });
+
+  final AppData app;
+  final User? user;
+
+  @override
+  State<EnergyBubbleTankCard> createState() => _EnergyBubbleTankCardState();
+}
+
+class _EnergyBubbleTankCardState extends State<EnergyBubbleTankCard>
+    with SingleTickerProviderStateMixin {
+  static const List<Color> _palette = [
+    Color(0xFF34D399),
+    Color(0xFF38BDF8),
+    Color(0xFFA78BFA),
+    Color(0xFFF472B6),
+    Color(0xFFFBBF24),
+  ];
+
+  static const List<String> _popCheers = [
+    'Tan biến căng thẳng! ✨',
+    'Bừng sáng sinh lực! ⚡',
+    'Tinh thần sảng khoái! 🫧',
+    'Combo xả stress cực đã! 🔥',
+    'Tâm trí nhẹ tênh! 🍃',
+  ];
+
+  late final AnimationController _waveController;
+  final math.Random _rng = math.Random(42);
+  final List<_FloatingBubble> _bubbles = [];
+  final List<_PopBurst> _bursts = [];
+
+  double _clock = 0;
+  double _lastTickValue = 0;
+  int _poppedCount = 0;
+  int _combo = 0;
+  String _statusLine = 'Chạm vào các bong bóng đang bay để xả stress nhé!';
+
+  @override
+  void initState() {
+    super.initState();
+    for (var i = 0; i < 9; i++) {
+      _bubbles.add(_spawnBubble(randomY: true));
+    }
+    _waveController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 4000),
+    )
+      ..addListener(_tickPhysics)
+      ..repeat();
+  }
+
+  @override
+  void dispose() {
+    _waveController.dispose();
+    super.dispose();
+  }
+
+  _FloatingBubble _spawnBubble({bool randomY = false}) {
+    return _FloatingBubble(
+      xFrac: 0.1 + _rng.nextDouble() * 0.8,
+      yFrac: randomY ? (0.15 + _rng.nextDouble() * 0.8) : (1.05 + _rng.nextDouble() * 0.2),
+      radius: 13 + _rng.nextDouble() * 11,
+      speed: 0.14 + _rng.nextDouble() * 0.16,
+      wobbleSeed: _rng.nextDouble() * math.pi * 2,
+      color: _palette[_rng.nextInt(_palette.length)],
+    );
+  }
+
+  void _tickPhysics() {
+    final v = _waveController.value;
+    var dv = v - _lastTickValue;
+    if (dv < 0) dv += 1.0;
+    _lastTickValue = v;
+
+    final dt = (dv * 4.0).clamp(0.0, 0.12);
+    _clock += dt;
+
+    for (var i = 0; i < _bubbles.length; i++) {
+      final b = _bubbles[i];
+      b.yFrac -= b.speed * dt;
+      if (b.yFrac < -0.15) {
+        _bubbles[i] = _spawnBubble();
+      }
+    }
+
+    _bursts.removeWhere((burst) => (_clock - burst.bornAt) > 0.65);
+  }
+
+  void _handleCanvasTap(Offset localPos, Size canvasSize) {
+    HapticFeedback.lightImpact();
+    AudioService().playTap();
+
+    int? hitIndex;
+    var bestDist = double.infinity;
+
+    for (var i = 0; i < _bubbles.length; i++) {
+      final b = _bubbles[i];
+      final bx = (b.xFrac + math.sin(_clock * 2.2 + b.wobbleSeed) * 0.03) *
+          canvasSize.width;
+      final by = b.yFrac * canvasSize.height;
+      final d = (Offset(bx, by) - localPos).distance;
+      if (d <= b.radius + 22 && d < bestDist) {
+        bestDist = d;
+        hitIndex = i;
+      }
+    }
+
+    Color burstColor = _palette[_poppedCount % _palette.length];
+    Offset burstCenter = localPos;
+
+    if (hitIndex != null) {
+      final hit = _bubbles[hitIndex];
+      burstColor = hit.color;
+      burstCenter = Offset(
+        (hit.xFrac + math.sin(_clock * 2.2 + hit.wobbleSeed) * 0.03) *
+            canvasSize.width,
+        hit.yFrac * canvasSize.height,
+      );
+      _bubbles[hitIndex] = _spawnBubble();
+    }
+
+    setState(() {
+      _poppedCount++;
+      _combo++;
+      _bursts.add(
+        _PopBurst(origin: burstCenter, color: burstColor, bornAt: _clock),
+      );
+      _statusLine = _popCheers[_poppedCount % _popCheers.length];
+    });
+  }
+
+  void _spawnWhirlwind() {
+    HapticFeedback.mediumImpact();
+    AudioService().playTap();
+    setState(() {
+      for (var i = 0; i < 6 && _bubbles.length < 18; i++) {
+        _bubbles.add(_spawnBubble(randomY: true));
+      }
+      for (final b in _bubbles) {
+        b.yFrac = 0.25 + _rng.nextDouble() * 0.7;
+        b.speed = 0.22 + _rng.nextDouble() * 0.18;
+      }
+      _combo += 2;
+      _statusLine = 'Cơn lốc bong bóng năng lượng đã kích hoạt! 🌊';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+
+    final waterGoal =
+        NutritionRepository.waterGoalFor(widget.user?.weightKg ?? 55);
+    final waterFill = waterGoal > 0
+        ? (widget.app.nutrition.waterMl / waterGoal).clamp(0.28, 0.85)
+        : 0.45;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceOf(context),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppTheme.borderColorOf(context)),
+        boxShadow: isDark ? null : AppTheme.softShadow(opacity: 0.05),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Flexible(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppTheme.blue.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.bubble_chart_rounded,
+                        size: 15,
+                        color: AppTheme.blue,
+                      ),
+                      SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          'Bể Sóng Sinh Khí',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.blue,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (_combo > 0)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+                  decoration: BoxDecoration(
+                    color: AppTheme.pink.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    'Combo x$_combo',
+                    maxLines: 1,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.pink,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            _statusLine,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: textPrimary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 148,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final canvasSize = Size(constraints.maxWidth, 148);
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: GestureDetector(
+                    key: const ValueKey('energy_bubble_tank_canvas'),
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: (details) =>
+                        _handleCanvasTap(details.localPosition, canvasSize),
+                    child: AnimatedBuilder(
+                      animation: _waveController,
+                      builder: (context, _) {
+                        return CustomPaint(
+                          size: canvasSize,
+                          painter: _EnergyTankPainter(
+                            clock: _clock,
+                            waterFill: waterFill,
+                            bubbles: _bubbles,
+                            bursts: _bursts,
+                            isDark: isDark,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                'Đã nổ: $_poppedCount bong bóng',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: textSecondary,
+                ),
+              ),
+              _MiniActionPill(
+                icon: Icons.auto_awesome_motion_rounded,
+                label: 'Cơn lốc bong bóng',
+                color: AppTheme.purple,
+                onTap: _spawnWhirlwind,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EnergyTankPainter extends CustomPainter {
+  _EnergyTankPainter({
+    required this.clock,
+    required this.waterFill,
+    required this.bubbles,
+    required this.bursts,
+    required this.isDark,
+  });
+
+  final double clock;
+  final double waterFill;
+  final List<_FloatingBubble> bubbles;
+  final List<_PopBurst> bursts;
+  final bool isDark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Nền bể kính chuyển sắc sâu
+    final bgRect = Offset.zero & size;
+    final bgPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: isDark
+            ? const [Color(0xFF0E2235), Color(0xFF091826)]
+            : const [Color(0xFFE0F4FF), Color(0xFFC7EBFF)],
+      ).createShader(bgRect);
+    canvas.drawRect(bgRect, bgPaint);
+
+    // Hai lớp sóng nước chuyển động lệch pha mượt mà
+    final baseLevel = size.height * (1.0 - waterFill);
+    _drawWave(
+      canvas: canvas,
+      size: size,
+      baseY: baseLevel + 5,
+      amplitude: 6,
+      phase: clock * 2.1,
+      color: isDark
+          ? const Color(0xFF0284C7).withValues(alpha: 0.36)
+          : const Color(0xFF38BDF8).withValues(alpha: 0.34),
+    );
+    _drawWave(
+      canvas: canvas,
+      size: size,
+      baseY: baseLevel,
+      amplitude: 7.5,
+      phase: -clock * 2.8 + 1.1,
+      color: isDark
+          ? const Color(0xFF10B981).withValues(alpha: 0.42)
+          : const Color(0xFF2BB673).withValues(alpha: 0.32),
+    );
+
+    // Vẽ các bong bóng ánh sáng bay lên
+    for (final b in bubbles) {
+      final bx =
+          (b.xFrac + math.sin(clock * 2.2 + b.wobbleSeed) * 0.03) * size.width;
+      final by = b.yFrac * size.height;
+      final center = Offset(bx, by);
+
+      final fillPaint = Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.35, -0.35),
+          colors: [
+            Colors.white.withValues(alpha: 0.85),
+            b.color.withValues(alpha: 0.55),
+            b.color.withValues(alpha: 0.25),
+          ],
+        ).createShader(Rect.fromCircle(center: center, radius: b.radius));
+      canvas.drawCircle(center, b.radius, fillPaint);
+
+      final rimPaint = Paint()
+        ..color = Colors.white.withValues(alpha: 0.65)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2;
+      canvas.drawCircle(center, b.radius, rimPaint);
+
+      // Điểm phản quang nhỏ trên bong bóng
+      canvas.drawCircle(
+        center + Offset(-b.radius * 0.32, -b.radius * 0.32),
+        b.radius * 0.22,
+        Paint()..color = Colors.white.withValues(alpha: 0.85),
+      );
+    }
+
+    // Vẽ hiệu ứng pháo hoa hạt sáng & vòng gợn sóng tại vị trí vừa chạm nổ
+    for (final burst in bursts) {
+      final t = ((clock - burst.bornAt) / 0.65).clamp(0.0, 1.0);
+      final alpha = (1.0 - t).clamp(0.0, 1.0);
+
+      final ringPaint = Paint()
+        ..color = burst.color.withValues(alpha: alpha * 0.7)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4 * (1.0 - t * 0.5);
+      canvas.drawCircle(burst.origin, 10 + t * 34, ringPaint);
+
+      final sparkPaint = Paint()
+        ..color = burst.color.withValues(alpha: alpha);
+      for (var i = 0; i < 8; i++) {
+        final angle = (i * math.pi * 2) / 8 + t * 0.5;
+        final dist = 8 + Curves.easeOut.transform(t) * 32;
+        final pos = burst.origin +
+            Offset(math.cos(angle) * dist, math.sin(angle) * dist);
+        canvas.drawCircle(pos, 3.4 * (1.0 - t * 0.7), sparkPaint);
+      }
+    }
+  }
+
+  void _drawWave({
+    required Canvas canvas,
+    required Size size,
+    required double baseY,
+    required double amplitude,
+    required double phase,
+    required Color color,
+  }) {
+    final path = Path()..moveTo(0, size.height);
+    path.lineTo(0, baseY);
+    const steps = 28;
+    for (var i = 0; i <= steps; i++) {
+      final x = (size.width / steps) * i;
+      final y =
+          baseY + math.sin((i / steps) * math.pi * 2 + phase) * amplitude;
+      path.lineTo(x, y);
+    }
+    path
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(covariant _EnergyTankPainter oldDelegate) => true;
+}
