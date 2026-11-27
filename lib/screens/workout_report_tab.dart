@@ -47,9 +47,17 @@ enum _ReportPeriod {
 /// Tab 2 "Báo cáo" của màn hình Tập luyện — 100% dữ liệu thực từ SQLite,
 /// biểu đồ tương tác, phân bổ nhóm cơ, lời khuyên, huy hiệu và cân nặng thật.
 class WorkoutReportTab extends StatefulWidget {
-  const WorkoutReportTab({super.key, required this.workout});
+  const WorkoutReportTab({
+    super.key,
+    required this.workout,
+    this.shrinkWrapEmbedded = false,
+  });
 
   final WorkoutRepository workout;
+
+  /// Khi đặt `true` (nhúng trong cột phải của `WorkoutLandscapeView` vốn đã có
+  /// `SingleChildScrollView`), trả về `Column` thay vì `ListView` để cuộn mượt.
+  final bool shrinkWrapEmbedded;
 
   @override
   State<WorkoutReportTab> createState() => _WorkoutReportTabState();
@@ -68,115 +76,124 @@ class _WorkoutReportTabState extends State<WorkoutReportTab> {
     final streak = widget.workout.streakInfo;
     final achievements = widget.workout.achievements;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
-      children: [
-        // 1. Thanh chọn kỳ hạn + Xuất báo cáo PDF/CSV
-        Row(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final p in _ReportPeriod.values)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 6),
-                        child: GestureDetector(
-                          onTap: () => setState(() {
-                            _period = p;
-                            _selectedBarIndex = null;
-                          }),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 13,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
+    final children = <Widget>[
+      // 1. Thanh chọn kỳ hạn + Xuất báo cáo PDF/CSV
+      Row(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final p in _ReportPeriod.values)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: GestureDetector(
+                        onTap: () => setState(() {
+                          _period = p;
+                          _selectedBarIndex = null;
+                        }),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 13,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _period == p
+                                ? Colors.white
+                                : Colors.white.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: Text(
+                            p.label,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.bold,
                               color: _period == p
-                                  ? Colors.white
-                                  : Colors.white.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                            child: Text(
-                              p.label,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.bold,
-                                color: _period == p
-                                    ? AppTheme.primary
-                                    : Colors.white,
-                              ),
+                                  ? AppTheme.primary
+                                  : Colors.white,
                             ),
                           ),
                         ),
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
             ),
-            const SizedBox(width: 8),
-            InkWell(
-              onTap: () => showWorkoutReportSheet(context, widget.workout),
-              borderRadius: BorderRadius.circular(18),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                decoration: BoxDecoration(
-                  color: AppTheme.primary,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.ios_share_rounded,
-                      size: 15,
+          ),
+          const SizedBox(width: 8),
+          InkWell(
+            onTap: () => showWorkoutReportSheet(context, widget.workout),
+            borderRadius: BorderRadius.circular(18),
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                color: AppTheme.primary,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.ios_share_rounded,
+                    size: 15,
+                    color: Colors.white,
+                  ),
+                  SizedBox(width: 5),
+                  Text(
+                    'PDF/CSV',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
-                    SizedBox(width: 5),
-                    Text(
-                      'PDF/CSV',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 16),
+          ),
+        ],
+      ),
+      const SizedBox(height: 16),
 
-        // 2. Thẻ thống kê nhanh thực tế
-        _QuickStatsCard(summary: summary),
-        const SizedBox(height: 18),
+      // 2. Thẻ thống kê nhanh thực tế
+      _QuickStatsCard(summary: summary),
+      const SizedBox(height: 18),
 
-        // 3. Biểu đồ cột tương tác (Calo đốt / Số phút)
-        _buildActivityChartCard(summary),
-        const SizedBox(height: 18),
+      // 3. Biểu đồ cột tương tác (Calo đốt / Số phút)
+      _buildActivityChartCard(summary),
+      const SizedBox(height: 18),
 
-        // 4. Lịch điểm danh tuần thực tế + Streak + Nhật ký gần đây
-        _HistoryAndStreakSection(
-          workout: widget.workout,
-          streak: streak,
-        ),
-        const SizedBox(height: 18),
+      // 4. Lịch điểm danh tuần thực tế + Streak + Nhật ký gần đây
+      _HistoryAndStreakSection(
+        workout: widget.workout,
+        streak: streak,
+      ),
+      const SizedBox(height: 18),
 
-        // 5. Phân bổ nhóm cơ & Nhận xét huấn luyện
-        _MuscleAndInsightsCard(summary: summary),
-        const SizedBox(height: 18),
+      // 5. Phân bổ nhóm cơ & Nhận xét huấn luyện
+      _MuscleAndInsightsCard(summary: summary),
+      const SizedBox(height: 18),
 
-        // 6. Huy hiệu thành tích tập luyện
-        _AchievementsCard(achievements: achievements),
-        const SizedBox(height: 18),
+      // 6. Huy hiệu thành tích tập luyện
+      _AchievementsCard(achievements: achievements),
+      const SizedBox(height: 18),
 
-        // 7. Theo dõi cân nặng thật liên thông với HealthRepository & Hồ sơ
-        const _RealWeightSection(),
-      ],
+      // 7. Theo dõi cân nặng thật liên thông với HealthRepository & Hồ sơ
+      const _RealWeightSection(),
+    ];
+
+    if (widget.shrinkWrapEmbedded) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
+      children: children,
     );
   }
 
@@ -253,7 +270,7 @@ class _WorkoutReportTabState extends State<WorkoutReportTab> {
           ],
           const SizedBox(height: 16),
           SizedBox(
-            height: 150,
+            height: 152,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: List.generate(series.length, (i) {
@@ -271,20 +288,24 @@ class _WorkoutReportTabState extends State<WorkoutReportTab> {
                         if (val > 0 && series.length <= 8)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 4),
-                            child: Text(
-                              '$val',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: isSel
-                                    ? AppTheme.primary
-                                    : AppTheme.textSecondary,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                '$val',
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: isSel
+                                      ? AppTheme.primary
+                                      : AppTheme.textSecondary,
+                                ),
                               ),
                             ),
                           ),
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 220),
-                          height: val == 0 ? 6 : (18 + ratio * 92),
+                          height: val == 0 ? 6 : (16 + ratio * 82),
                           margin: const EdgeInsets.symmetric(horizontal: 3),
                           decoration: BoxDecoration(
                             color: val == 0
@@ -296,17 +317,21 @@ class _WorkoutReportTabState extends State<WorkoutReportTab> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(
-                          series.length <= 7
-                              ? '${item.date.day}/${item.date.month}'
-                              : '${item.date.day}',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight:
-                                isSel ? FontWeight.bold : FontWeight.w500,
-                            color: isSel
-                                ? AppTheme.primary
-                                : AppTheme.textSecondary,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            series.length <= 7
+                                ? '${item.date.day}/${item.date.month}'
+                                : '${item.date.day}',
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight:
+                                  isSel ? FontWeight.bold : FontWeight.w500,
+                              color: isSel
+                                  ? AppTheme.primary
+                                  : AppTheme.textSecondary,
+                            ),
                           ),
                         ),
                       ],
@@ -455,14 +480,18 @@ class _HistoryAndStreakSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              InkWell(
-                onTap: () => openWorkoutHistoryScreen(context, workout),
-                child: const Text(
-                  'Tất cả bản ghi >',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.primary,
+              Flexible(
+                child: InkWell(
+                  onTap: () => openWorkoutHistoryScreen(context, workout),
+                  child: const Text(
+                    'Tất cả bản ghi >',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primary,
+                    ),
                   ),
                 ),
               ),
@@ -471,76 +500,97 @@ class _HistoryAndStreakSection extends StatelessWidget {
           const SizedBox(height: 16),
 
           // Lịch tuần THẬT từ SQLite (không còn giả lập isPast)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(7, (i) {
-              final item = streak.weekDays[i];
-              final isToday = item.date.year == now.year &&
-                  item.date.month == now.month &&
-                  item.date.day == now.day;
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final circleSize =
+                  ((constraints.maxWidth / 7) - 4).clamp(20.0, 34.0);
+              return Row(
+                children: List.generate(7, (i) {
+                  final item = streak.weekDays[i];
+                  final isToday = item.date.year == now.year &&
+                      item.date.month == now.month &&
+                      item.date.day == now.day;
 
-              return Column(
-                children: [
-                  Text(
-                    labels[i],
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.textSecondary.withValues(alpha: 0.8),
-                    ),
-                  ),
-                  const SizedBox(height: 7),
-                  if (item.workedOut)
-                    Container(
-                      width: 34,
-                      height: 34,
-                      decoration: const BoxDecoration(
-                        color: AppTheme.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        color: Colors.white,
-                        size: 18,
-                      ),
-                    )
-                  else if (isToday)
-                    Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppTheme.primary, width: 2),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        '${item.date.day}',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.primary,
-                        ),
-                      ),
-                    )
-                  else
-                    SizedBox(
-                      width: 34,
-                      height: 34,
-                      child: Center(
-                        child: Text(
-                          '${item.date.day}',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color:
-                                AppTheme.textSecondary.withValues(alpha: 0.65),
+                  return Expanded(
+                    child: Column(
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            labels[i],
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color:
+                                  AppTheme.textSecondary.withValues(alpha: 0.8),
+                            ),
                           ),
                         ),
-                      ),
+                        const SizedBox(height: 7),
+                        if (item.workedOut)
+                          Container(
+                            width: circleSize,
+                            height: circleSize,
+                            decoration: const BoxDecoration(
+                              color: AppTheme.primary,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.check_rounded,
+                              color: Colors.white,
+                              size: (circleSize * 0.54).clamp(12.0, 18.0),
+                            ),
+                          )
+                        else if (isToday)
+                          Container(
+                            width: circleSize,
+                            height: circleSize,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: AppTheme.primary,
+                                width: 2,
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                '${item.date.day}',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.primary,
+                                ),
+                              ),
+                            ),
+                          )
+                        else
+                          SizedBox(
+                            width: circleSize,
+                            height: circleSize,
+                            child: Center(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  '${item.date.day}',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppTheme.textSecondary
+                                        .withValues(alpha: 0.65),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                ],
+                  );
+                }),
               );
-            }),
+            },
           ),
 
           const SizedBox(height: 16),
@@ -634,12 +684,17 @@ class _HistoryAndStreakSection extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Text(
-                      '${log.minutes}p · ${log.caloriesBurned} kcal',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.primary,
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        '${log.minutes}p · ${log.caloriesBurned} kcal',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.primary,
+                        ),
                       ),
                     ),
                   ],
@@ -723,11 +778,15 @@ class _MuscleAndInsightsCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          '${m.sessions} buổi · ${m.minutes} phút (${(m.ratio * 100).round()}%)',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppTheme.textSecondary,
+                        Flexible(
+                          child: Text(
+                            '${m.sessions} buổi · ${m.minutes} phút (${(m.ratio * 100).round()}%)',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.textSecondary,
+                            ),
                           ),
                         ),
                       ],
@@ -1063,16 +1122,20 @@ class _RealWeightSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Theo dõi cân nặng',
-                    style: TextStyle(
-                      fontSize: 16.5,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
+                  const Expanded(
+                    child: Text(
+                      'Theo dõi cân nặng',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textPrimary,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   InkWell(
                     onTap: () => _showLogWeightDialog(context),
                     borderRadius: BorderRadius.circular(20),
@@ -1116,6 +1179,8 @@ class _RealWeightSection extends StatelessWidget {
                           currentWeight > 0
                               ? '${currentWeight.toStringAsFixed(1)} kg'
                               : '-- kg',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w800,
@@ -1125,6 +1190,8 @@ class _RealWeightSection extends StatelessWidget {
                         if (user != null && user.bmi > 0)
                           Text(
                             'BMI ${user.bmi.toStringAsFixed(1)} · ${user.bmiLabel}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -1134,25 +1201,32 @@ class _RealWeightSection extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        'Cao nhất: ${maxWeight > 0 ? maxWeight.toStringAsFixed(1) : '--'} kg',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppTheme.textSecondary,
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          'Cao nhất: ${maxWeight > 0 ? maxWeight.toStringAsFixed(1) : '--'} kg',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.textSecondary,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Thấp nhất: ${minWeight > 0 ? minWeight.toStringAsFixed(1) : '--'} kg',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppTheme.textSecondary,
+                        const SizedBox(height: 4),
+                        Text(
+                          'Thấp nhất: ${minWeight > 0 ? minWeight.toStringAsFixed(1) : '--'} kg',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.textSecondary,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),

@@ -2,15 +2,24 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:healthcare/data/app_scope.dart';
+import 'package:healthcare/data/auth_repository.dart';
+import 'package:healthcare/data/auth_scope.dart';
 import 'package:healthcare/data/exercise_catalog_source.dart';
 import 'package:healthcare/data/workout_repository.dart';
 import 'package:healthcare/models/workout.dart';
+import 'package:healthcare/screens/custom_workout_screens.dart';
+import 'package:healthcare/screens/landscape/workout_landscape_view.dart';
+import 'package:healthcare/screens/workout_history_sheet.dart';
 import 'package:healthcare/services/workout_reminder_service.dart';
 import 'package:healthcare/services/workout_report_service.dart';
+import 'package:healthcare/widgets/adaptive_layout.dart';
 
 void main() {
   group('WorkoutRepository nghiệp vụ nâng cao', () {
@@ -209,5 +218,248 @@ void main() {
       expect(pdfBytes.length, greaterThan(1000));
       expect(String.fromCharCodes(pdfBytes.sublist(0, 5)), '%PDF-');
     });
+  });
+
+  group('Giao diện nằm ngang (Landscape) module Tập luyện', () {
+    setUp(() {
+      AuthRepository.simulatedLatency = Duration.zero;
+      SharedPreferences.setMockInitialValues({});
+      PaintingBinding.instance.imageCache.maximumSize = 20;
+    });
+
+    tearDown(() {
+      AuthRepository.simulatedLatency = const Duration(milliseconds: 450);
+      PaintingBinding.instance.imageCache.clear();
+      PaintingBinding.instance.imageCache.clearLiveImages();
+    });
+
+    Future<void> pumpFrames(
+      WidgetTester tester, {
+      int count = 8,
+      Duration step = const Duration(milliseconds: 80),
+    }) async {
+      for (var i = 0; i < count; i++) {
+        await tester.pump(step);
+      }
+    }
+
+    testWidgets(
+      'Toàn bộ luồng Tập luyện xoay ngang (844x390): WorkoutLandscapeView 2 cột, Báo cáo, Chi tiết, ActiveWorkout, Tự tạo & Lịch sử không tràn',
+      (tester) async {
+        tester.view.physicalSize = const Size(844, 390);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        final auth = AuthRepository();
+        final appData = AppData();
+        addTearDown(() {
+          appData.dispose();
+          auth.dispose();
+        });
+
+        await auth.register(
+          fullName: 'Huỳnh Công Tạo',
+          email: 'huynhcongtao2026@gmail.com',
+          password: 'password123',
+          confirmPassword: 'password123',
+        );
+        final user = await auth.login(
+          email: 'huynhcongtao2026@gmail.com',
+          password: 'password123',
+        );
+        await appData.workout.loadCatalog();
+        await appData.workout.loadForUser(user.id, seedIfEmpty: true);
+
+        await tester.pumpWidget(
+          AuthScope(
+            repository: auth,
+            child: AppScope(
+              data: appData,
+              child: const MaterialApp(
+                home: Scaffold(
+                  body: Padding(
+                    // Mô phỏng thanh điều hướng bên của MainScreen
+                    padding: EdgeInsets.only(left: 105),
+                    child: WorkoutLandscapeView(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await pumpFrames(tester);
+
+        expect(find.byType(WorkoutLandscapeView), findsOneWidget);
+        expect(find.byType(AdaptiveTwoPane), findsOneWidget);
+        expect(find.text('Bài tập & Nhóm cơ'), findsOneWidget);
+        expect(find.text('Báo cáo & Phân tích'), findsOneWidget);
+
+        // 1. Chuyển sang chế độ Báo cáo & Phân tích trên cột phải
+        await tester.tap(find.text('Báo cáo & Phân tích'));
+        await pumpFrames(tester);
+        expect(find.text('Biểu đồ vận động'), findsOneWidget);
+
+        // Chuyển lại Bài tập & Nhóm cơ
+        await tester.tap(find.text('Bài tập & Nhóm cơ'));
+        await pumpFrames(tester);
+
+        // 2. Mở bảng đặt mục tiêu hàng tuần ở chế độ ngang
+        await tester.ensureVisible(find.text('Mục tiêu hàng tuần'));
+        await pumpFrames(tester, count: 3);
+        await tester.tap(find.text('Mục tiêu hàng tuần'));
+        await pumpFrames(tester);
+        expect(find.text('Lưu mục tiêu'), findsOneWidget);
+        await tester.ensureVisible(find.text('Lưu mục tiêu'));
+        await pumpFrames(tester, count: 3);
+        await tester.tap(find.text('Lưu mục tiêu'));
+        await pumpFrames(tester);
+
+        // 3. Mở Kho 52+ động tác ở chế độ ngang
+        await tester.ensureVisible(
+          find.byTooltip('Kho 52+ động tác & Tra cứu WGER'),
+        );
+        await pumpFrames(tester, count: 3);
+        await tester.tap(find.byTooltip('Kho 52+ động tác & Tra cứu WGER'));
+        await pumpFrames(tester);
+        expect(find.textContaining('Kho bài tập'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.close_rounded));
+        await pumpFrames(tester);
+
+        // 4. Mở Nhật ký & Lịch tháng ở chế độ ngang
+        await tester.ensureVisible(find.text('Lịch tháng >'));
+        await pumpFrames(tester, count: 3);
+        await tester.tap(find.text('Lịch tháng >'));
+        await pumpFrames(tester);
+        expect(find.byType(WorkoutHistoryScreen), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+        await pumpFrames(tester);
+
+        // 5. Mở Chương trình tự tạo -> Thiết kế chương trình -> Thêm bài ở chế độ ngang
+        await tester.ensureVisible(find.text('Lộ trình tự tạo của bạn'));
+        await pumpFrames(tester, count: 3);
+        await tester.tap(find.text('Lộ trình tự tạo của bạn'));
+        await pumpFrames(tester);
+        expect(find.byType(CustomWorkoutListScreen), findsOneWidget);
+        await tester.tap(find.text('Tạo chương trình'));
+        await pumpFrames(tester);
+        expect(find.byType(EditCustomWorkoutScreen), findsOneWidget);
+        await tester.tap(find.text('Thêm bài'));
+        await pumpFrames(tester);
+        expect(find.text('Chọn bài tập thêm vào lộ trình'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.close_rounded));
+        await pumpFrames(tester);
+        await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+        await pumpFrames(tester);
+        await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+        await pumpFrames(tester);
+
+        // 6. Mở Chi tiết lộ trình -> Bắt đầu tập -> Chuẩn bị -> Tập -> Nghỉ -> Hoàn thành
+        await tester.ensureVisible(find.text('Bụng Trung bình'));
+        await pumpFrames(tester, count: 4);
+        await tester.tap(find.text('Bụng Trung bình'));
+        await pumpFrames(tester);
+        expect(find.text('Khởi đầu tập luyện'), findsOneWidget);
+
+        await tester.tap(find.text('Khởi đầu tập luyện'));
+        await pumpFrames(tester, count: 4);
+        expect(find.text('ĐÃ SẴN SÀNG TẬP!'), findsOneWidget);
+
+        // Bỏ qua chuẩn bị -> vào bài tập đầu tiên
+        await tester.tap(find.byTooltip('Bắt đầu ngay'));
+        await pumpFrames(tester, count: 4);
+
+        // Kiểm tra hộp thoại tạm dừng không bị tràn khi xoay ngang
+        await tester.tap(find.byTooltip('Quay lại'));
+        await pumpFrames(tester, count: 4);
+        expect(find.text('Tiếp tục tập luyện'), findsOneWidget);
+        await tester.tap(find.text('Tiếp tục tập luyện'));
+        await pumpFrames(tester, count: 4);
+
+        // Hoàn thành bài 1 -> chuyển sang màn Nghỉ ngơi
+        if (find.byIcon(Icons.check_rounded).evaluate().isNotEmpty) {
+          await tester.tap(find.byIcon(Icons.check_rounded));
+        } else {
+          await tester.tap(find.byIcon(Icons.skip_next_rounded));
+        }
+        await pumpFrames(tester, count: 4);
+        expect(find.text('NGHỈ NGƠI & HÍT THỞ SÂU'), findsOneWidget);
+
+        // Lưu phần đã tập & Kết thúc -> màn Hoàn thành 2 cột
+        await tester.tap(find.byTooltip('Quay lại'));
+        await pumpFrames(tester, count: 4);
+        await tester.ensureVisible(find.text('Lưu phần đã tập & Kết thúc'));
+        await pumpFrames(tester, count: 3);
+        await tester.tap(find.text('Lưu phần đã tập & Kết thúc'));
+        await pumpFrames(tester, count: 6);
+        expect(find.text('Hoàn tất & Lưu nhật ký'), findsOneWidget);
+
+        await tester.ensureVisible(find.text('Hoàn tất & Lưu nhật ký'));
+        await pumpFrames(tester, count: 3);
+        await tester.tap(find.text('Hoàn tất & Lưu nhật ký'));
+        await pumpFrames(tester, count: 4);
+      },
+    );
+
+    testWidgets(
+      'Màn hình ngang siêu nhỏ (640x360 có thanh điều hướng bên): WorkoutLandscapeView & Báo cáo không tràn 1 pixel nào',
+      (tester) async {
+        tester.view.physicalSize = const Size(640, 360);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        final auth = AuthRepository();
+        final appData = AppData();
+        addTearDown(() {
+          appData.dispose();
+          auth.dispose();
+        });
+
+        await appData.workout.loadCatalog();
+        await appData.workout.loadForUser('u1', seedIfEmpty: true);
+        await appData.workout.saveCustomPlan(
+          userId: 'u1',
+          name: 'Lộ trình HIIT Toàn thân buổi sáng',
+          restSeconds: 25,
+          exercises: const [
+            ConfiguredExercise(
+              exerciseId: 'plank',
+              name: 'Plank',
+              reps: '00:45',
+              imageAsset: 'assets/images/exercise/exercise_plank.png',
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          AuthScope(
+            repository: auth,
+            child: AppScope(
+              data: appData,
+              child: const MaterialApp(
+                home: Scaffold(
+                  body: Padding(
+                    // Mô phỏng thanh điều hướng bên chiếm 105px ở màn 640x360
+                    padding: EdgeInsets.only(left: 105),
+                    child: WorkoutLandscapeView(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await pumpFrames(tester);
+
+        expect(find.byType(WorkoutLandscapeView), findsOneWidget);
+        expect(
+          find.text('Lộ trình HIIT Toàn thân buổi sáng'),
+          findsOneWidget,
+        );
+
+        // Chuyển sang Báo cáo & Phân tích ở cột hẹp 640x360
+        await tester.tap(find.text('Báo cáo & Phân tích'));
+        await pumpFrames(tester);
+        expect(find.text('Biểu đồ vận động'), findsOneWidget);
+      },
+    );
   });
 }
