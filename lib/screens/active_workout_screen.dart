@@ -11,6 +11,7 @@ import '../services/workout_reminder_service.dart';
 import '../services/workout_report_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/workout_calculator.dart';
+import '../widgets/adaptive_layout.dart';
 import 'exercise_detail_sheet.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -423,19 +424,21 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
 
     final action = await showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 76,
-                height: 76,
+                width: 68,
+                height: 68,
                 decoration: BoxDecoration(
                   color: Colors.white,
                   shape: BoxShape.circle,
@@ -447,33 +450,34 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                   ],
                 ),
                 child: const Center(
-                  child: Text('💪', style: TextStyle(fontSize: 38)),
+                  child: Text('💪', style: TextStyle(fontSize: 34)),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               Text(
                 '$_completedExercisesCount/${_safeExercises.length} động tác đã hoàn thành · ${_fmt(_totalSeconds)}',
+                textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.bold,
                   color: AppTheme.primary,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               const Text(
                 'Mồ hôi nhiều hơn,\ntỏa sáng sau!',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 23,
+                  fontSize: 22,
                   fontWeight: FontWeight.w900,
                   color: Colors.black,
                   height: 1.25,
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
-                height: 52,
+                height: 50,
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(context, 'resume'),
                   style: ElevatedButton.styleFrom(
@@ -494,7 +498,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                 const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
-                  height: 50,
+                  height: 48,
                   child: OutlinedButton.icon(
                     onPressed: () => Navigator.pop(context, 'save_partial'),
                     icon: const Icon(Icons.check_circle_outline, size: 19),
@@ -515,7 +519,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
               const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
-                height: 50,
+                height: 48,
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context, 'restart'),
                   style: OutlinedButton.styleFrom(
@@ -582,7 +586,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
         backgroundColor:
             _phase == _Phase.rest ? AppTheme.primary : Colors.white,
         body: SafeArea(
-          top: _phase != _Phase.completed,
+          top: _phase != _Phase.completed ||
+              AdaptiveLayout.isLandscape(context),
           child: _body(),
         ),
       ),
@@ -668,98 +673,183 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   // ═════════════════════════════════════════════════════════════════════════════
   Widget _buildPreparation() {
     final ex = _safeExercises[_currentIndex];
-    return Column(
-      children: [
-        _topBar(),
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              GestureDetector(
-                onTap: _openCurrentExerciseGuide,
-                child: _exerciseImage(ex, 210),
-              ),
-              const SizedBox(height: 28),
-              const Text(
-                'ĐÃ SẴN SÀNG TẬP!',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w900,
-                  color: AppTheme.primary,
+    final isLandscape = AdaptiveLayout.isLandscape(context);
+
+    Widget countdownRing({double size = 100, double fontSize = 38}) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const SizedBox(width: 48),
+          SizedBox(
+            width: size,
+            height: size,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CircularProgressIndicator(
+                  value: _timeTotal > 0 ? _timeLeft / _timeTotal : 0,
+                  strokeWidth: 7,
+                  backgroundColor: Colors.grey.shade200,
+                  valueColor: const AlwaysStoppedAnimation(AppTheme.primary),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 36),
-                child: Text(
-                  ex['name'] as String,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    height: 1.3,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 6),
-              GestureDetector(
-                onTap: _openCurrentExerciseGuide,
-                child: const Text(
-                  'Xem hướng dẫn kỹ thuật >',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.primary,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 32),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const SizedBox(width: 48),
-                  SizedBox(
-                    width: 100,
-                    height: 100,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        CircularProgressIndicator(
-                          value: _timeTotal > 0 ? _timeLeft / _timeTotal : 0,
-                          strokeWidth: 7,
-                          backgroundColor: Colors.grey.shade200,
-                          valueColor: const AlwaysStoppedAnimation(
-                            AppTheme.primary,
-                          ),
-                        ),
-                        Center(
-                          child: Text(
-                            '$_timeLeft',
-                            style: const TextStyle(
-                              fontSize: 38,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
+                Center(
+                  child: Text(
+                    '$_timeLeft',
+                    style: TextStyle(
+                      fontSize: fontSize,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(width: 20),
-                  IconButton(
-                    tooltip: 'Bắt đầu ngay',
-                    onPressed: () {
-                      _timer?.cancel();
-                      _startExercise();
-                    },
-                    icon: const Icon(
-                      Icons.chevron_right,
-                      size: 36,
-                      color: Colors.black54,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 20),
+          IconButton(
+            tooltip: 'Bắt đầu ngay',
+            onPressed: () {
+              _timer?.cancel();
+              _startExercise();
+            },
+            icon: const Icon(
+              Icons.chevron_right,
+              size: 36,
+              color: Colors.black54,
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (isLandscape) {
+      return Column(
+        children: [
+          _topBar(),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final imgH = (constraints.maxHeight - 12)
+                            .clamp(80.0, 210.0);
+                        return Center(
+                          child: GestureDetector(
+                            onTap: _openCurrentExerciseGuide,
+                            child: _exerciseImage(ex, imgH),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 24),
+                  Expanded(
+                    flex: 6,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text(
+                            'ĐÃ SẴN SÀNG TẬP!',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                              color: AppTheme.primary,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            ex['name'] as String,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              height: 1.25,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          GestureDetector(
+                            onTap: _openCurrentExerciseGuide,
+                            child: const Text(
+                              'Xem hướng dẫn kỹ thuật >',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.primary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          countdownRing(size: 82, fontSize: 30),
+                        ],
+                      ),
                     ),
                   ),
                 ],
               ),
-            ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Column(
+      children: [
+        _topBar(),
+        Expanded(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  GestureDetector(
+                    onTap: _openCurrentExerciseGuide,
+                    child: _exerciseImage(ex, 210),
+                  ),
+                  const SizedBox(height: 28),
+                  const Text(
+                    'ĐÃ SẴN SÀNG TẬP!',
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w900,
+                      color: AppTheme.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 36),
+                    child: Text(
+                      ex['name'] as String,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        height: 1.3,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  GestureDetector(
+                    onTap: _openCurrentExerciseGuide,
+                    child: const Text(
+                      'Xem hướng dẫn kỹ thuật >',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.primary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  countdownRing(),
+                ],
+              ),
+            ),
           ),
         ),
       ],
@@ -775,6 +865,200 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     final reps = ex['reps'] as String? ?? 'x12';
     final isTimeBased = reps.contains(':');
     final hasNext = _currentIndex < list.length - 1;
+    final isLandscape = AdaptiveLayout.isLandscape(context);
+
+    Widget nextBanner() {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: AppTheme.background,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.playlist_play_rounded,
+              size: 18,
+              color: AppTheme.textSecondary,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Tiếp theo: ${list[_currentIndex + 1]['name']}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              list[_currentIndex + 1]['reps'] as String? ?? '',
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.primary,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    Widget titleWithGuide({double fontSize = 22}) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(
+            child: Text(
+              ex['name'] as String,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: fontSize,
+                fontWeight: FontWeight.bold,
+                height: 1.3,
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          InkWell(
+            onTap: _openCurrentExerciseGuide,
+            borderRadius: BorderRadius.circular(14),
+            child: const Padding(
+              padding: EdgeInsets.all(4),
+              child: Icon(
+                Icons.info_outline_rounded,
+                size: 20,
+                color: AppTheme.primary,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    Widget counterBlock({double fontSize = 56}) {
+      if (isTimeBased) {
+        return Column(
+          children: [
+            Text(
+              _fmt(_timeLeft),
+              style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w900),
+            ),
+            const SizedBox(height: 6),
+            TextButton.icon(
+              onPressed: () {
+                setState(() {
+                  _timeLeft += 10;
+                  _timeTotal += 10;
+                });
+              },
+              icon: const Icon(Icons.add_rounded, size: 16),
+              label: const Text('+10s thử thách'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppTheme.primary,
+                backgroundColor: AppTheme.primary.withValues(alpha: 0.08),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+              ),
+            ),
+          ],
+        );
+      }
+      return Column(
+        children: [
+          Text(
+            reps,
+            style: TextStyle(
+              fontSize: fontSize - 2,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Text(
+              'Hoàn thành đủ số lần rồi bấm dấu ✓',
+              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (isLandscape) {
+      return Column(
+        children: [
+          _topBar(),
+          LinearProgressIndicator(
+            value: (_currentIndex + 1) / list.length,
+            minHeight: 5,
+            backgroundColor: Colors.grey.shade200,
+            valueColor: const AlwaysStoppedAnimation(AppTheme.primary),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final imgH = (constraints.maxHeight - 8)
+                                  .clamp(72.0, 190.0);
+                              return Center(
+                                child: GestureDetector(
+                                  onTap: _openCurrentExerciseGuide,
+                                  child: _exerciseImage(ex, imgH),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        if (hasNext) ...[
+                          const SizedBox(height: 6),
+                          nextBanner(),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    flex: 6,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          titleWithGuide(fontSize: 19),
+                          const SizedBox(height: 10),
+                          counterBlock(fontSize: 44),
+                          const SizedBox(height: 14),
+                          isTimeBased ? _timerControls() : _repsControls(),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
 
     return Column(
       children: [
@@ -797,134 +1081,15 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
               const SizedBox(height: 20),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 28),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        ex['name'] as String,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          height: 1.3,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    InkWell(
-                      onTap: _openCurrentExerciseGuide,
-                      borderRadius: BorderRadius.circular(14),
-                      child: const Padding(
-                        padding: EdgeInsets.all(4),
-                        child: Icon(
-                          Icons.info_outline_rounded,
-                          size: 20,
-                          color: AppTheme.primary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                child: titleWithGuide(),
               ),
               const SizedBox(height: 18),
-              if (isTimeBased) ...[
-                Text(
-                  _fmt(_timeLeft),
-                  style: const TextStyle(
-                    fontSize: 56,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                TextButton.icon(
-                  onPressed: () {
-                    setState(() {
-                      _timeLeft += 10;
-                      _timeTotal += 10;
-                    });
-                  },
-                  icon: const Icon(Icons.add_rounded, size: 16),
-                  label: const Text('+10s thử thách'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppTheme.primary,
-                    backgroundColor: AppTheme.primary.withValues(alpha: 0.08),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 4,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                  ),
-                ),
-              ] else ...[
-                Text(
-                  reps,
-                  style: const TextStyle(
-                    fontSize: 54,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    'Hoàn thành đủ số lần rồi bấm dấu ✓',
-                    style:
-                        TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
-                  ),
-                ),
-              ],
+              counterBlock(),
               const Spacer(),
               if (hasNext)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.background,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.playlist_play_rounded,
-                          size: 18,
-                          color: AppTheme.textSecondary,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Tiếp theo: ${list[_currentIndex + 1]['name']}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.textSecondary,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          list[_currentIndex + 1]['reps'] as String? ?? '',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.primary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  child: nextBanner(),
                 ),
               Padding(
                 padding:
@@ -1018,6 +1183,213 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   Widget _buildRest() {
     final list = _safeExercises;
     final nextEx = list[_currentIndex + 1];
+    final isLandscape = AdaptiveLayout.isLandscape(context);
+
+    Widget nextCard() {
+      return InkWell(
+        onTap: _openCurrentExerciseGuide,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.16),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'TIẾP THEO ${_currentIndex + 2}/${list.length}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white70,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      nextEx['name'] as String,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                nextEx['reps'] as String,
+                style: const TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Icon(
+                Icons.info_outline_rounded,
+                color: Colors.white70,
+                size: 18,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget restActionButtons({double height = 54}) {
+      return Row(
+        children: [
+          Expanded(
+            child: SizedBox(
+              height: height,
+              child: ElevatedButton(
+                onPressed: () => setState(() => _timeLeft += 20),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white.withValues(alpha: 0.2),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                ),
+                child: const Text(
+                  '+20s',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: SizedBox(
+              height: height,
+              child: ElevatedButton(
+                onPressed: () {
+                  _timer?.cancel();
+                  _currentIndex++;
+                  _startExercise();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppTheme.primary,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                ),
+                child: const Text(
+                  'Bỏ qua',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (isLandscape) {
+      return Column(
+        children: [
+          _topBar(color: Colors.white),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          GestureDetector(
+                            onTap: _openCurrentExerciseGuide,
+                            child: Container(
+                              width: 118,
+                              height: 118,
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              padding: const EdgeInsets.all(16),
+                              child: _exerciseImage(nextEx, 82),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          nextCard(),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 24),
+                  Expanded(
+                    flex: 6,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text(
+                            'NGHỈ NGƠI & HÍT THỞ SÂU',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _fmt(_timeLeft),
+                            style: const TextStyle(
+                              fontSize: 48,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          TextButton(
+                            onPressed: _openTimerSettingsDialog,
+                            style: TextButton.styleFrom(
+                              backgroundColor:
+                                  Colors.white.withValues(alpha: 0.15),
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 6,
+                              ),
+                            ),
+                            child: const Text(
+                              'Chỉnh sửa thời gian nghỉ',
+                              style: TextStyle(fontSize: 13),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          restActionButtons(height: 48),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
     return Column(
       children: [
         _topBar(color: Colors.white),
@@ -1041,63 +1413,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                   ),
                 ),
                 const SizedBox(height: 22),
-                InkWell(
-                  onTap: _openCurrentExerciseGuide,
-                  borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'TIẾP THEO ${_currentIndex + 2}/${list.length}',
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white70,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                nextEx['name'] as String,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Text(
-                          nextEx['reps'] as String,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        const Icon(
-                          Icons.info_outline_rounded,
-                          color: Colors.white70,
-                          size: 18,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                nextCard(),
                 const Spacer(),
                 const Text(
                   'NGHỈ NGƠI & HÍT THỞ SÂU',
@@ -1136,62 +1452,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                   ),
                 ),
                 const SizedBox(height: 26),
-                Row(
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 54,
-                        child: ElevatedButton(
-                          onPressed: () => setState(() => _timeLeft += 20),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                                Colors.white.withValues(alpha: 0.2),
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                          ),
-                          child: const Text(
-                            '+20s',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: SizedBox(
-                        height: 54,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            _timer?.cancel();
-                            _currentIndex++;
-                            _startExercise();
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: AppTheme.primary,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                          ),
-                          child: const Text(
-                            'Bỏ qua',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                restActionButtons(),
                 const SizedBox(height: 28),
               ],
             ),
@@ -1209,6 +1470,248 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     final earnedKcal =
         _savedLog?.caloriesBurned ?? _calculateEarnedCalories(user?.weightKg);
     final streakDays = widget.repository.streakInfo.currentStreak;
+    final isLandscape = AdaptiveLayout.isLandscape(context);
+
+    Widget feedbackCard() {
+      return Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Bạn cảm thấy thế nào?',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Đánh giá được lưu vào nhật ký để hệ thống đưa ra lời khuyên phục hồi phù hợp',
+              style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _feedbackOption(WorkoutFeedback.hard, '😣', 'Quá khó'),
+                _feedbackOption(WorkoutFeedback.justRight, '😊', 'Đúng rồi'),
+                _feedbackOption(WorkoutFeedback.easy, '😏', 'Quá dễ'),
+              ],
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _noteController,
+              maxLines: 2,
+              decoration: InputDecoration(
+                hintText:
+                    'Ghi chú buổi tập (VD: Đỡ mỏi lưng, tăng thêm 5 cái chống đẩy...)',
+                hintStyle: const TextStyle(fontSize: 13),
+                filled: true,
+                fillColor: AppTheme.background,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+                contentPadding: const EdgeInsets.all(12),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    Widget finishButton() {
+      return SizedBox(
+        width: double.infinity,
+        height: 52,
+        child: ElevatedButton(
+          onPressed: () async {
+            await _persistFeedbackAndNote();
+            if (mounted) Navigator.pop(context);
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.primary,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(30),
+            ),
+          ),
+          child: const Text(
+            'Hoàn tất & Lưu nhật ký',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+        ),
+      );
+    }
+
+    if (isLandscape) {
+      return AdaptiveTwoPane(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        leftFlex: 5,
+        rightFlex: 6,
+        gap: 20,
+        left: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: SizedBox(
+                height: 185,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(
+                      'assets/images/exercise/workout_hero_bg.png',
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        color: AppTheme.primary,
+                      ),
+                    ),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.black38, Colors.black87],
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      right: 8,
+                      child: Row(
+                        children: [
+                          IconButton(
+                            icon: const Icon(
+                              Icons.arrow_back,
+                              color: Colors.white,
+                            ),
+                            onPressed: () async {
+                              await _persistFeedbackAndNote();
+                              if (mounted) Navigator.pop(context);
+                            },
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            tooltip: 'Nhắc nhở',
+                            icon: const Icon(
+                              Icons.notifications_active_outlined,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                            onPressed: () => showWorkoutReminderSheet(context),
+                          ),
+                          IconButton(
+                            tooltip: 'Chia sẻ thành tích',
+                            icon: const Icon(
+                              Icons.share_outlined,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                            onPressed: () {
+                              WorkoutReportService.instance
+                                  .shareCompletedSummary(
+                                workoutName: widget.workout.name,
+                                exercisesCount: _completedExercisesCount,
+                                durationText: _fmt(_totalSeconds),
+                                calories: earnedKcal,
+                                streakDays: streakDays,
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                    Positioned(
+                      left: 16,
+                      right: 16,
+                      bottom: 14,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (streakDays > 0)
+                            Container(
+                              margin: const EdgeInsets.only(bottom: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.orange,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Text(
+                                '🔥 Chuỗi $streakDays ngày liên tiếp',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          const Text(
+                            'Hoàn thành buổi tập!',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                            ),
+                          ),
+                          Text(
+                            '${widget.workout.name} · Mức ${widget.workout.intensity.label}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              decoration: BoxDecoration(
+                color: AppTheme.background,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _statCol('Động tác', '$_completedExercisesCount'),
+                  _statCol('Kcal đốt', '$earnedKcal'),
+                  _statCol('Thời gian', _fmt(_totalSeconds)),
+                ],
+              ),
+            ),
+          ],
+        ),
+        right: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            feedbackCard(),
+            const SizedBox(height: 14),
+            finishButton(),
+          ],
+        ),
+      );
+    }
 
     return SingleChildScrollView(
       child: Column(
@@ -1365,96 +1868,15 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
             ),
           ),
 
-          // Đánh giá độ khó & ghi chú cá nhân (lưu thẳng vào SQLite)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Bạn cảm thấy thế nào?',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Đánh giá được lưu vào nhật ký để hệ thống đưa ra lời khuyên phục hồi phù hợp',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _feedbackOption(WorkoutFeedback.hard, '😣', 'Quá khó'),
-                      _feedbackOption(
-                        WorkoutFeedback.justRight,
-                        '😊',
-                        'Đúng rồi',
-                      ),
-                      _feedbackOption(WorkoutFeedback.easy, '😏', 'Quá dễ'),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  TextField(
-                    controller: _noteController,
-                    maxLines: 2,
-                    decoration: InputDecoration(
-                      hintText:
-                          'Ghi chú buổi tập (VD: Đỡ mỏi lưng, tăng thêm 5 cái chống đẩy...)',
-                      hintStyle: const TextStyle(fontSize: 13),
-                      filled: true,
-                      fillColor: AppTheme.background,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                      contentPadding: const EdgeInsets.all(12),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            child: feedbackCard(),
           ),
           const SizedBox(height: 22),
 
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: SizedBox(
-              height: 54,
-              child: ElevatedButton(
-                onPressed: () async {
-                  await _persistFeedbackAndNote();
-                  if (mounted) Navigator.pop(context);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primary,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                ),
-                child: const Text(
-                  'Hoàn tất & Lưu nhật ký',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
+            child: finishButton(),
           ),
           const SizedBox(height: 32),
         ],

@@ -6,6 +6,7 @@ import '../models/workout.dart';
 import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/workout_calculator.dart';
+import '../widgets/adaptive_layout.dart';
 
 /// Mở màn hình Lịch sử Tập luyện đầy đủ (Lịch tháng có chấm ngày tập, bộ lọc,
 /// sửa/xóa hoàn tác và ghi nhanh buổi tập).
@@ -208,6 +209,147 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
           final totalMins = filtered.fold<int>(0, (s, l) => s + l.minutes);
           final totalKcal =
               filtered.fold<int>(0, (s, l) => s + l.caloriesBurned);
+          final isLandscape = AdaptiveLayout.isLandscape(context);
+
+          Widget summaryAndLogs() {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 10,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        _selectedDate == null
+                            ? 'Đang xem: ${filtered.length} buổi tập'
+                            : 'Ngày ${_selectedDate!.day}/${_selectedDate!.month}: ${filtered.length} buổi',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.textPrimary,
+                        ),
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '$totalMins phút · $totalKcal kcal',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.primary,
+                            ),
+                          ),
+                          if (_selectedDate != null) ...[
+                            const SizedBox(width: 8),
+                            InkWell(
+                              onTap: () => setState(() => _selectedDate = null),
+                              child: const Text(
+                                'Bỏ lọc ngày',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppTheme.blue,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (filtered.isEmpty)
+                  Container(
+                    padding: const EdgeInsets.all(28),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.fitness_center_rounded,
+                          size: 46,
+                          color: AppTheme.textSecondary.withValues(alpha: 0.35),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Chưa có buổi tập nào khớp bộ lọc',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Bấm "Ghi buổi tập" để lưu hoạt động chạy bộ, cầu lông, gym hoặc bắt đầu một lộ trình.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: AppTheme.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  for (final log in filtered) _buildLogCard(log),
+              ],
+            );
+          }
+
+          if (isLandscape) {
+            return AdaptiveTwoPane(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
+              leftFlex: 5,
+              rightFlex: 6,
+              gap: 18,
+              left: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildMonthCalendar(activeDayKeys, compact: true),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final cat in _categories)
+                        ChoiceChip(
+                          label: Text(cat),
+                          selected: cat == _selectedCategory,
+                          selectedColor: AppTheme.primary,
+                          backgroundColor: Colors.white,
+                          labelStyle: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: cat == _selectedCategory
+                                ? Colors.white
+                                : AppTheme.textSecondary,
+                          ),
+                          onSelected: (_) =>
+                              setState(() => _selectedCategory = cat),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+              right: summaryAndLogs(),
+            );
+          }
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 92),
@@ -244,244 +386,159 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
               ),
               const SizedBox(height: 14),
 
-              // 3. Thanh tóm tắt kết quả đang lọc
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _selectedDate == null
-                            ? 'Đang xem: ${filtered.length} buổi tập'
-                            : 'Ngày ${_selectedDate!.day}/${_selectedDate!.month}: ${filtered.length} buổi',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.textPrimary,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '$totalMins phút · $totalKcal kcal',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.primary,
-                      ),
-                    ),
-                    if (_selectedDate != null) ...[
-                      const SizedBox(width: 8),
-                      InkWell(
-                        onTap: () => setState(() => _selectedDate = null),
-                        child: const Text(
-                          'Bỏ lọc ngày',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppTheme.blue,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // 4. Danh sách bản ghi
-              if (filtered.isEmpty)
-                Container(
-                  padding: const EdgeInsets.all(28),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.fitness_center_rounded,
-                        size: 46,
-                        color: AppTheme.textSecondary.withValues(alpha: 0.35),
-                      ),
-                      const SizedBox(height: 10),
-                      const Text(
-                        'Chưa có buổi tập nào khớp bộ lọc',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Bấm "Ghi buổi tập" để lưu hoạt động chạy bộ, cầu lông, gym hoặc bắt đầu một lộ trình.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: AppTheme.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                for (final log in filtered)
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                      boxShadow: AppTheme.softShadow(opacity: 0.03),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: AppTheme.primary.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(13),
-                              ),
-                              child: const Icon(
-                                Icons.bolt_rounded,
-                                color: AppTheme.primary,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    log.workoutName,
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppTheme.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    '${_formatDateTime(log.completedAt)} · ${log.category}',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: AppTheme.textSecondary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            PopupMenuButton<String>(
-                              color: Colors.white,
-                              onSelected: (action) {
-                                if (action == 'edit') {
-                                  showQuickLogWorkoutSheet(
-                                    context,
-                                    widget.workout,
-                                    existingLog: log,
-                                  );
-                                } else if (action == 'repeat') {
-                                  _repeatLog(log);
-                                } else if (action == 'delete') {
-                                  _deleteWithUndo(log);
-                                }
-                              },
-                              itemBuilder: (_) => const [
-                                PopupMenuItem(
-                                  value: 'repeat',
-                                  child: Row(
-                                    children: [
-                                      Icon(Icons.replay_rounded, size: 19),
-                                      SizedBox(width: 10),
-                                      Text('Tập lại buổi này'),
-                                    ],
-                                  ),
-                                ),
-                                PopupMenuItem(
-                                  value: 'edit',
-                                  child: Row(
-                                    children: [
-                                      Icon(Icons.edit_outlined, size: 19),
-                                      SizedBox(width: 10),
-                                      Text('Chỉnh sửa'),
-                                    ],
-                                  ),
-                                ),
-                                PopupMenuItem(
-                                  value: 'delete',
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.delete_outline_rounded,
-                                        size: 19,
-                                        color: Colors.redAccent,
-                                      ),
-                                      SizedBox(width: 10),
-                                      Text(
-                                        'Xóa bản ghi',
-                                        style:
-                                            TextStyle(color: Colors.redAccent),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
-                          children: [
-                            _metaChip(
-                              Icons.schedule_rounded,
-                              '${log.minutes} phút',
-                              AppTheme.primary,
-                            ),
-                            _metaChip(
-                              Icons.local_fire_department_rounded,
-                              '${log.caloriesBurned} kcal',
-                              AppTheme.orange,
-                            ),
-                            _metaChip(
-                              Icons.speed_rounded,
-                              'Cường độ ${log.intensity.label}',
-                              AppTheme.blue,
-                            ),
-                            if (log.feedback != WorkoutFeedback.none)
-                              _metaChip(
-                                Icons.sentiment_satisfied_alt_rounded,
-                                '${log.feedback.emoji} ${log.feedback.label}',
-                                AppTheme.textSecondary,
-                              ),
-                          ],
-                        ),
-                        if (log.note.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            '📝 ${log.note}',
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontStyle: FontStyle.italic,
-                              color: AppTheme.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
+              // 3 & 4. Tóm tắt và danh sách bản ghi
+              summaryAndLogs(),
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildLogCard(WorkoutLog log) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: AppTheme.softShadow(opacity: 0.03),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppTheme.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: const Icon(Icons.bolt_rounded, color: AppTheme.primary),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      log.workoutName,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${_formatDateTime(log.completedAt)} · ${log.category}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              PopupMenuButton<String>(
+                color: Colors.white,
+                onSelected: (action) {
+                  if (action == 'edit') {
+                    showQuickLogWorkoutSheet(
+                      context,
+                      widget.workout,
+                      existingLog: log,
+                    );
+                  } else if (action == 'repeat') {
+                    _repeatLog(log);
+                  } else if (action == 'delete') {
+                    _deleteWithUndo(log);
+                  }
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(
+                    value: 'repeat',
+                    child: Row(
+                      children: [
+                        Icon(Icons.replay_rounded, size: 19),
+                        SizedBox(width: 10),
+                        Text('Tập lại buổi này'),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'edit',
+                    child: Row(
+                      children: [
+                        Icon(Icons.edit_outlined, size: 19),
+                        SizedBox(width: 10),
+                        Text('Chỉnh sửa'),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.delete_outline_rounded,
+                          size: 19,
+                          color: Colors.redAccent,
+                        ),
+                        SizedBox(width: 10),
+                        Text(
+                          'Xóa bản ghi',
+                          style: TextStyle(color: Colors.redAccent),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              _metaChip(
+                Icons.schedule_rounded,
+                '${log.minutes} phút',
+                AppTheme.primary,
+              ),
+              _metaChip(
+                Icons.local_fire_department_rounded,
+                '${log.caloriesBurned} kcal',
+                AppTheme.orange,
+              ),
+              _metaChip(
+                Icons.speed_rounded,
+                'Cường độ ${log.intensity.label}',
+                AppTheme.blue,
+              ),
+              if (log.feedback != WorkoutFeedback.none)
+                _metaChip(
+                  Icons.sentiment_satisfied_alt_rounded,
+                  '${log.feedback.emoji} ${log.feedback.label}',
+                  AppTheme.textSecondary,
+                ),
+            ],
+          ),
+          if (log.note.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              '📝 ${log.note}',
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontStyle: FontStyle.italic,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -511,7 +568,10 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
     );
   }
 
-  Widget _buildMonthCalendar(Map<DateTime, int> activeDayKeys) {
+  Widget _buildMonthCalendar(
+    Map<DateTime, int> activeDayKeys, {
+    bool compact = false,
+  }) {
     final firstOfMonth = DateTime(_focusedMonth.year, _focusedMonth.month, 1);
     final daysInMonth =
         DateTime(_focusedMonth.year, _focusedMonth.month + 1, 0).day;
@@ -519,7 +579,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
     final now = DateTime.now();
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(compact ? 12 : 16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -531,6 +591,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               IconButton(
+                visualDensity: compact ? VisualDensity.compact : null,
                 onPressed: () {
                   setState(() {
                     _focusedMonth = DateTime(
@@ -544,13 +605,14 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
               ),
               Text(
                 'Tháng ${_focusedMonth.month} / ${_focusedMonth.year}',
-                style: const TextStyle(
-                  fontSize: 16,
+                style: TextStyle(
+                  fontSize: compact ? 15 : 16,
                   fontWeight: FontWeight.bold,
                   color: AppTheme.textPrimary,
                 ),
               ),
               IconButton(
+                visualDensity: compact ? VisualDensity.compact : null,
                 onPressed: () {
                   setState(() {
                     _focusedMonth = DateTime(
@@ -564,7 +626,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -577,16 +639,16 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
               Text('CN', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: leadingEmpty + daysInMonth,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 7,
-              mainAxisSpacing: 6,
+              mainAxisSpacing: compact ? 4 : 6,
               crossAxisSpacing: 4,
-              childAspectRatio: 1.05,
+              childAspectRatio: compact ? 1.32 : 1.05,
             ),
             itemBuilder: (context, index) {
               if (index < leadingEmpty) return const SizedBox.shrink();

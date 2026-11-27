@@ -9,6 +9,7 @@ import '../data/workout_repository.dart';
 import '../models/workout.dart';
 import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/adaptive_layout.dart';
 import 'active_workout_screen.dart';
 import 'exercise_detail_sheet.dart';
 
@@ -137,14 +138,14 @@ class CustomWorkoutListScreen extends StatelessWidget {
           final plans = app.workout.customPlans;
           if (plans.isEmpty) {
             return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      width: 76,
-                      height: 76,
+                      width: 68,
+                      height: 68,
                       decoration: BoxDecoration(
                         color: AppTheme.primary.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
@@ -152,12 +153,13 @@ class CustomWorkoutListScreen extends StatelessWidget {
                       child: const Icon(
                         Icons.fitness_center_rounded,
                         color: AppTheme.primary,
-                        size: 36,
+                        size: 32,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                     const Text(
                       'Chưa có chương trình tự tạo nào',
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
@@ -188,11 +190,14 @@ class CustomWorkoutListScreen extends StatelessWidget {
               return Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                  color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: AppTheme.softShadow(opacity: 0.04),
                 ),
-                child: ListTile(
+                child: Material(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 8,
@@ -253,6 +258,7 @@ class CustomWorkoutListScreen extends StatelessWidget {
                             plan,
                           ),
                         ),
+                  ),
                 ),
               );
             },
@@ -467,202 +473,336 @@ class CustomWorkoutDetailScreen extends StatelessWidget {
             ],
           ),
           body: SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          plan.name,
-                          style: const TextStyle(
-                            fontSize: 25,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
-                          ),
-                        ),
-                      ),
-                      if (user != null)
-                        IconButton(
-                          tooltip: 'Chỉnh sửa chương trình',
-                          onPressed: () => _edit(context, plan, user.id),
-                          icon: const Icon(
-                            Icons.tune_rounded,
-                            color: AppTheme.primary,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Wrap(
-                    spacing: 14,
-                    runSpacing: 6,
-                    children: [
-                      _infoInline(
-                        Icons.schedule_rounded,
-                        '${plan.estimatedMinutes} phút',
-                      ),
-                      _infoInline(
-                        Icons.fitness_center_rounded,
-                        '${plan.exercises.length} bài tập',
-                      ),
-                      _infoInline(
-                        Icons.local_fire_department_rounded,
-                        '~$kcal kcal',
-                      ),
-                      _infoInline(
-                        Icons.hourglass_bottom_rounded,
-                        'Nghỉ ${plan.restSeconds}s',
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: ElevatedButton.icon(
-                      onPressed: plan.exercises.isEmpty
-                          ? null
-                          : () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => ActiveWorkoutScreen(
-                                    repository: repository,
-                                    workout: plan.toWorkout(
-                                      weightKg: user?.weightKg,
-                                    ),
-                                    exercises: plan.toExerciseMaps(),
-                                    initialRestSeconds: plan.restSeconds,
-                                  ),
-                                ),
-                              );
-                            },
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: const Text(
-                        'Bắt đầu tập ngay',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primary,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24),
-                  child: Text(
-                    'Danh sách động tác (chạm để xem hướng dẫn)',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 6,
-                    ),
-                    itemCount: plan.exercises.length,
-                    itemBuilder: (context, index) {
-                      final ex = plan.exercises[index];
-                      return InkWell(
-                        onTap: () => showExerciseDetailByMap(
-                          context,
-                          ex.toExerciseMap(),
-                          userWeightKg: user?.weightKg,
-                        ),
-                        borderRadius: BorderRadius.circular(14),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 8,
-                          ),
-                          child: Row(
-                            children: [
-                              Text(
-                                '${index + 1}'.padLeft(2, '0'),
+            child: AdaptiveLayout.isLandscape(context)
+                ? AdaptiveTwoPane(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                    leftFlex: 5,
+                    rightFlex: 6,
+                    gap: 22,
+                    left: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                plan.name,
                                 style: const TextStyle(
+                                  fontSize: 22,
                                   fontWeight: FontWeight.bold,
-                                  color: AppTheme.textSecondary,
+                                  color: Colors.black,
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: Image.asset(
-                                  ex.imageAsset,
-                                  width: 58,
-                                  height: 58,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => Container(
-                                    width: 58,
-                                    height: 58,
-                                    color: AppTheme.lightGreen,
-                                    child: const Icon(
-                                      Icons.fitness_center_rounded,
-                                      color: AppTheme.primary,
-                                    ),
-                                  ),
+                            ),
+                            if (user != null)
+                              IconButton(
+                                tooltip: 'Chỉnh sửa chương trình',
+                                onPressed: () => _edit(context, plan, user.id),
+                                icon: const Icon(
+                                  Icons.tune_rounded,
+                                  color: AppTheme.primary,
                                 ),
                               ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      ex.name,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 15,
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 14,
+                          runSpacing: 6,
+                          children: [
+                            _infoInline(
+                              Icons.schedule_rounded,
+                              '${plan.estimatedMinutes} phút',
+                            ),
+                            _infoInline(
+                              Icons.fitness_center_rounded,
+                              '${plan.exercises.length} bài tập',
+                            ),
+                            _infoInline(
+                              Icons.local_fire_department_rounded,
+                              '~$kcal kcal',
+                            ),
+                            _infoInline(
+                              Icons.hourglass_bottom_rounded,
+                              'Nghỉ ${plan.restSeconds}s',
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 48,
+                          child: ElevatedButton.icon(
+                            onPressed: plan.exercises.isEmpty
+                                ? null
+                                : () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => ActiveWorkoutScreen(
+                                          repository: repository,
+                                          workout: plan.toWorkout(
+                                            weightKg: user?.weightKg,
+                                          ),
+                                          exercises: plan.toExerciseMaps(),
+                                          initialRestSeconds: plan.restSeconds,
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      '${ex.reps} · ${ex.muscleGroup}',
-                                      style: const TextStyle(
-                                        fontSize: 12.5,
-                                        color: AppTheme.textSecondary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                    );
+                                  },
+                            icon: const Icon(Icons.play_arrow_rounded),
+                            label: const Text(
+                              'Bắt đầu tập ngay',
+                              style: TextStyle(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.bold,
                               ),
-                              const Icon(
-                                Icons.info_outline_rounded,
-                                size: 20,
-                                color: AppTheme.primary,
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.primary,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
                               ),
-                            ],
+                            ),
                           ),
                         ),
-                      );
-                    },
+                      ],
+                    ),
+                    right: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Danh sách động tác (chạm để xem hướng dẫn)',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        for (var index = 0;
+                            index < plan.exercises.length;
+                            index++)
+                          _buildPlanExerciseItem(
+                            context,
+                            plan.exercises[index],
+                            index,
+                            user?.weightKg,
+                          ),
+                      ],
+                    ),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 6,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                plan.name,
+                                style: const TextStyle(
+                                  fontSize: 25,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ),
+                            if (user != null)
+                              IconButton(
+                                tooltip: 'Chỉnh sửa chương trình',
+                                onPressed: () => _edit(context, plan, user.id),
+                                icon: const Icon(
+                                  Icons.tune_rounded,
+                                  color: AppTheme.primary,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Wrap(
+                          spacing: 14,
+                          runSpacing: 6,
+                          children: [
+                            _infoInline(
+                              Icons.schedule_rounded,
+                              '${plan.estimatedMinutes} phút',
+                            ),
+                            _infoInline(
+                              Icons.fitness_center_rounded,
+                              '${plan.exercises.length} bài tập',
+                            ),
+                            _infoInline(
+                              Icons.local_fire_department_rounded,
+                              '~$kcal kcal',
+                            ),
+                            _infoInline(
+                              Icons.hourglass_bottom_rounded,
+                              'Nghỉ ${plan.restSeconds}s',
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: SizedBox(
+                          width: double.infinity,
+                          height: 52,
+                          child: ElevatedButton.icon(
+                            onPressed: plan.exercises.isEmpty
+                                ? null
+                                : () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => ActiveWorkoutScreen(
+                                          repository: repository,
+                                          workout: plan.toWorkout(
+                                            weightKg: user?.weightKg,
+                                          ),
+                                          exercises: plan.toExerciseMaps(),
+                                          initialRestSeconds: plan.restSeconds,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                            icon: const Icon(Icons.play_arrow_rounded),
+                            label: const Text(
+                              'Bắt đầu tập ngay',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.primary,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 24),
+                        child: Text(
+                          'Danh sách động tác (chạm để xem hướng dẫn)',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Expanded(
+                        child: ListView.builder(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 6,
+                          ),
+                          itemCount: plan.exercises.length,
+                          itemBuilder: (context, index) =>
+                              _buildPlanExerciseItem(
+                            context,
+                            plan.exercises[index],
+                            index,
+                            user?.weightKg,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
           ),
         );
       },
+    );
+  }
+
+  Widget _buildPlanExerciseItem(
+    BuildContext context,
+    ConfiguredExercise ex,
+    int index,
+    double? userWeightKg,
+  ) {
+    return InkWell(
+      onTap: () => showExerciseDetailByMap(
+        context,
+        ex.toExerciseMap(),
+        userWeightKg: userWeightKg,
+      ),
+      borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        child: Row(
+          children: [
+            Text(
+              '${index + 1}'.padLeft(2, '0'),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+            const SizedBox(width: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.asset(
+                ex.imageAsset,
+                width: 58,
+                height: 58,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => Container(
+                  width: 58,
+                  height: 58,
+                  color: AppTheme.lightGreen,
+                  child: const Icon(
+                    Icons.fitness_center_rounded,
+                    color: AppTheme.primary,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    ex.name,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '${ex.reps} · ${ex.muscleGroup}',
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: AppTheme.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.info_outline_rounded,
+              size: 20,
+              color: AppTheme.primary,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -887,6 +1027,157 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
         ? 0
         : previewPlan.estimateCalories(weightKg: user?.weightKg);
 
+    final isLandscape = AdaptiveLayout.isLandscape(context);
+
+    Widget exercisesArea() {
+      if (_exercises.isEmpty) {
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: TextButton.icon(
+              onPressed: _addExercises,
+              icon: const Icon(Icons.add_rounded, size: 22),
+              label: const Text(
+                'Bấm để chọn bài tập từ thư viện 52+ động tác',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        );
+      }
+      return ReorderableListView.builder(
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        itemCount: _exercises.length,
+        buildDefaultDragHandles: false,
+        onReorder: (oldIndex, newIndex) {
+          setState(() {
+            if (newIndex > oldIndex) newIndex -= 1;
+            final item = _exercises.removeAt(oldIndex);
+            _exercises.insert(newIndex, item);
+          });
+        },
+        itemBuilder: (context, index) {
+          final ex = _exercises[index];
+          return Container(
+            key: ValueKey(ex.exerciseId),
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: AppTheme.background.withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                ReorderableDragStartListener(
+                  index: index,
+                  child: const Icon(
+                    Icons.drag_handle_rounded,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                GestureDetector(
+                  onTap: () => showExerciseDetailByMap(
+                    context,
+                    ex.toExerciseMap(),
+                    userWeightKg: user?.weightKg,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.asset(
+                      ex.imageAsset,
+                      width: 54,
+                      height: 54,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        width: 54,
+                        height: 54,
+                        color: AppTheme.lightGreen,
+                        child: const Icon(
+                          Icons.fitness_center_rounded,
+                          color: AppTheme.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        ex.name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          _roundStepBtn(
+                            Icons.remove,
+                            () => _adjustAmount(index, -1),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            ex.reps,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _roundStepBtn(
+                            Icons.add,
+                            () => _adjustAmount(index, 1),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Xóa khỏi chương trình',
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    size: 20,
+                    color: AppTheme.textSecondary,
+                  ),
+                  onPressed: () => setState(() => _exercises.removeAt(index)),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    }
+
+    Widget saveBtn() {
+      return SizedBox(
+        width: double.infinity,
+        height: 50,
+        child: ElevatedButton(
+          onPressed: _save,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.primary,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(30),
+            ),
+          ),
+          child: const Text(
+            'Lưu chương trình vào SQLite',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -907,260 +1198,259 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
         ),
       ),
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 6),
-              child: TextField(
-                controller: _nameController,
-                style: const TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
-                ),
-                decoration: InputDecoration(
-                  labelText: 'Tên chương trình tập',
-                  filled: true,
-                  fillColor: AppTheme.background,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide.none,
-                  ),
-                  suffixIcon: const Icon(Icons.edit_outlined, size: 18),
-                ),
-              ),
-            ),
-
-            // Tùy chọn cường độ & thời gian nghỉ
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-              child: Row(
+        child: isLandscape
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(
-                    child: Wrap(
-                      spacing: 6,
-                      children: [
-                        for (final level in WorkoutIntensity.values)
-                          ChoiceChip(
-                            label: Text(level.label),
-                            selected: _intensity == level,
-                            selectedColor:
-                                AppTheme.primary.withValues(alpha: 0.16),
-                            labelStyle: TextStyle(
-                              fontSize: 12,
+                    flex: 5,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 12, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TextField(
+                            controller: _nameController,
+                            style: const TextStyle(
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: _intensity == level
-                                  ? AppTheme.primary
-                                  : AppTheme.textSecondary,
+                              color: AppTheme.textPrimary,
                             ),
-                            onSelected: (_) =>
-                                setState(() => _intensity = level),
+                            decoration: InputDecoration(
+                              labelText: 'Tên chương trình tập',
+                              filled: true,
+                              fillColor: AppTheme.background,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide: BorderSide.none,
+                              ),
+                              suffixIcon:
+                                  const Icon(Icons.edit_outlined, size: 18),
+                            ),
                           ),
-                      ],
-                    ),
-                  ),
-                  DropdownButton<int>(
-                    value: [15, 25, 30, 45, 60].contains(_restSeconds)
-                        ? _restSeconds
-                        : 30,
-                    underline: const SizedBox.shrink(),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primary,
-                    ),
-                    items: const [15, 25, 30, 45, 60]
-                        .map(
-                          (s) => DropdownMenuItem(
-                            value: s,
-                            child: Text('Nghỉ ${s}s'),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (v) {
-                      if (v != null) setState(() => _restSeconds = v);
-                    },
-                  ),
-                ],
-              ),
-            ),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Động tác (${_exercises.length}) · ~$estMins phút · ~$estKcal kcal',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
-                      ),
-                    ),
-                  ),
-                  TextButton.icon(
-                    onPressed: _addExercises,
-                    icon: const Icon(Icons.add_circle_outline, size: 18),
-                    label: const Text('Thêm bài'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppTheme.primary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            Expanded(
-              child: _exercises.isEmpty
-                  ? Center(
-                      child: TextButton.icon(
-                        onPressed: _addExercises,
-                        icon: const Icon(Icons.add_rounded, size: 22),
-                        label: const Text(
-                          'Bấm để chọn bài tập từ thư viện 52+ động tác',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    )
-                  : ReorderableListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      itemCount: _exercises.length,
-                      buildDefaultDragHandles: false,
-                      onReorder: (oldIndex, newIndex) {
-                        setState(() {
-                          if (newIndex > oldIndex) newIndex -= 1;
-                          final item = _exercises.removeAt(oldIndex);
-                          _exercises.insert(newIndex, item);
-                        });
-                      },
-                      itemBuilder: (context, index) {
-                        final ex = _exercises[index];
-                        return Container(
-                          key: ValueKey(ex.exerciseId),
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: AppTheme.background.withValues(alpha: 0.6),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
                             children: [
-                              ReorderableDragStartListener(
-                                index: index,
-                                child: const Icon(
-                                  Icons.drag_handle_rounded,
-                                  color: AppTheme.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              GestureDetector(
-                                onTap: () => showExerciseDetailByMap(
-                                  context,
-                                  ex.toExerciseMap(),
-                                  userWeightKg: user?.weightKg,
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Image.asset(
-                                    ex.imageAsset,
-                                    width: 54,
-                                    height: 54,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) => Container(
-                                      width: 54,
-                                      height: 54,
-                                      color: AppTheme.lightGreen,
-                                      child: const Icon(
-                                        Icons.fitness_center_rounded,
-                                        color: AppTheme.primary,
-                                      ),
-                                    ),
+                              for (final level in WorkoutIntensity.values)
+                                ChoiceChip(
+                                  label: Text(level.label),
+                                  selected: _intensity == level,
+                                  selectedColor:
+                                      AppTheme.primary.withValues(alpha: 0.16),
+                                  labelStyle: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: _intensity == level
+                                        ? AppTheme.primary
+                                        : AppTheme.textSecondary,
                                   ),
+                                  onSelected: (_) =>
+                                      setState(() => _intensity = level),
                                 ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      ex.name,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Row(
-                                      children: [
-                                        _roundStepBtn(
-                                          Icons.remove,
-                                          () => _adjustAmount(index, -1),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          ex.reps,
-                                          style: const TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.bold,
-                                            color: AppTheme.primary,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        _roundStepBtn(
-                                          Icons.add,
-                                          () => _adjustAmount(index, 1),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              IconButton(
-                                tooltip: 'Xóa khỏi chương trình',
-                                icon: const Icon(
-                                  Icons.close_rounded,
-                                  size: 20,
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              const Text(
+                                'Nghỉ giữa hiệp:',
+                                style: TextStyle(
+                                  fontSize: 13,
                                   color: AppTheme.textSecondary,
+                                  fontWeight: FontWeight.w600,
                                 ),
-                                onPressed: () =>
-                                    setState(() => _exercises.removeAt(index)),
+                              ),
+                              const SizedBox(width: 8),
+                              DropdownButton<int>(
+                                value: [15, 25, 30, 45, 60]
+                                        .contains(_restSeconds)
+                                    ? _restSeconds
+                                    : 30,
+                                underline: const SizedBox.shrink(),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.primary,
+                                ),
+                                items: const [15, 25, 30, 45, 60]
+                                    .map(
+                                      (s) => DropdownMenuItem(
+                                        value: s,
+                                        child: Text('Nghỉ ${s}s'),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: (v) {
+                                  if (v != null) {
+                                    setState(() => _restSeconds = v);
+                                  }
+                                },
                               ),
                             ],
                           ),
-                        );
-                      },
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${_exercises.length} bài · ~$estMins phút · ~$estKcal kcal',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.textPrimary,
+                                  ),
+                                ),
+                              ),
+                              TextButton.icon(
+                                onPressed: _addExercises,
+                                icon: const Icon(
+                                  Icons.add_circle_outline,
+                                  size: 18,
+                                ),
+                                label: const Text('Thêm bài'),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: AppTheme.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          saveBtn(),
+                        ],
+                      ),
                     ),
-            ),
+                  ),
+                  const VerticalDivider(width: 1),
+                  Expanded(
+                    flex: 6,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: exercisesArea(),
+                    ),
+                  ),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 6),
+                    child: TextField(
+                      controller: _nameController,
+                      style: const TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textPrimary,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: 'Tên chương trình tập',
+                        filled: true,
+                        fillColor: AppTheme.background,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide.none,
+                        ),
+                        suffixIcon: const Icon(Icons.edit_outlined, size: 18),
+                      ),
+                    ),
+                  ),
 
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: _save,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
+                  // Tùy chọn cường độ & thời gian nghỉ
+                  Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Wrap(
+                            spacing: 6,
+                            children: [
+                              for (final level in WorkoutIntensity.values)
+                                ChoiceChip(
+                                  label: Text(level.label),
+                                  selected: _intensity == level,
+                                  selectedColor:
+                                      AppTheme.primary.withValues(alpha: 0.16),
+                                  labelStyle: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: _intensity == level
+                                        ? AppTheme.primary
+                                        : AppTheme.textSecondary,
+                                  ),
+                                  onSelected: (_) =>
+                                      setState(() => _intensity = level),
+                                ),
+                            ],
+                          ),
+                        ),
+                        DropdownButton<int>(
+                          value: [15, 25, 30, 45, 60].contains(_restSeconds)
+                              ? _restSeconds
+                              : 30,
+                          underline: const SizedBox.shrink(),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.primary,
+                          ),
+                          items: const [15, 25, 30, 45, 60]
+                              .map(
+                                (s) => DropdownMenuItem(
+                                  value: s,
+                                  child: Text('Nghỉ ${s}s'),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (v) {
+                            if (v != null) setState(() => _restSeconds = v);
+                          },
+                        ),
+                      ],
                     ),
                   ),
-                  child: const Text(
-                    'Lưu chương trình vào SQLite',
-                    style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold),
+
+                  Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Động tác (${_exercises.length}) · ~$estMins phút · ~$estKcal kcal',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.textPrimary,
+                            ),
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: _addExercises,
+                          icon: const Icon(Icons.add_circle_outline, size: 18),
+                          label: const Text('Thêm bài'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppTheme.primary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+
+                  Expanded(child: exercisesArea()),
+
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                    child: saveBtn(),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -1272,6 +1562,149 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
       difficulty: _selectedDifficulty,
     );
     final groups = ['Tất cả', ...ExerciseCatalogSource.muscleGroups];
+    final isLandscape = AdaptiveLayout.isLandscape(context);
+
+    Widget searchBox() {
+      return TextField(
+        controller: _searchCtrl,
+        onChanged: _onQueryChanged,
+        decoration: InputDecoration(
+          prefixIcon:
+              const Icon(Icons.search_rounded, color: AppTheme.primary),
+          suffixIcon: _searchCtrl.text.isEmpty
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.clear_rounded, size: 18),
+                  onPressed: () {
+                    _searchCtrl.clear();
+                    _onQueryChanged('');
+                  },
+                ),
+          hintText: 'Tìm không dấu (VD: gap bung, squat, plank...)',
+          hintStyle: const TextStyle(fontSize: 13),
+          filled: true,
+          fillColor: AppTheme.background,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(24),
+            borderSide: BorderSide.none,
+          ),
+          contentPadding: const EdgeInsets.symmetric(vertical: 0),
+        ),
+      );
+    }
+
+    Widget confirmButton() {
+      return SizedBox(
+        width: double.infinity,
+        height: 48,
+        child: ElevatedButton(
+          onPressed: () => Navigator.pop(context, _selected),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.primary,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(30),
+            ),
+          ),
+          child: Text(
+            _selected.isEmpty
+                ? 'Đóng'
+                : 'Thêm ${_selected.length} bài tập đã chọn',
+            style: const TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      );
+    }
+
+    Widget resultsList({double bottomPad = 90}) {
+      return ListView(
+        padding: EdgeInsets.fromLTRB(18, 8, 18, bottomPad),
+        children: [
+          Text(
+            'Thư viện chuẩn tại nhà (${localItems.length} bài)',
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.primary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (localItems.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Text(
+                'Không có bài cục bộ khớp bộ lọc. Đang tra cứu mở rộng từ WGER...',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+            )
+          else
+            for (final ex in localItems) _buildExerciseRow(ex, user?.weightKg),
+
+          if (_loadingOnline) ...[
+            const SizedBox(height: 14),
+            const Row(
+              children: [
+                SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Đang tìm thêm trên thư viện quốc tế WGER...',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: AppTheme.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+
+          if (_onlineNotice != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppTheme.background,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                _onlineNotice!,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+            ),
+          ],
+
+          if (_onlineResults.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Text(
+              '🌐 Mở rộng từ WGER Quốc tế (${_onlineResults.length} bài)',
+              style: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.blue,
+              ),
+            ),
+            const SizedBox(height: 10),
+            for (final ex in _onlineResults)
+              _buildExerciseRow(ex, user?.weightKg),
+          ],
+        ],
+      );
+    }
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -1284,6 +1717,8 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
           widget.browseOnly
               ? 'Kho bài tập (${ExerciseCatalogSource.instance.all.length}+ động tác)'
               : 'Chọn bài tập thêm vào lộ trình',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -1298,219 +1733,176 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
         ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: widget.browseOnly
+      floatingActionButton: (widget.browseOnly || isLandscape)
           ? null
           : Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context, _selected),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                  ),
-                  child: Text(
-                    _selected.isEmpty
-                        ? 'Đóng'
-                        : 'Thêm ${_selected.length} bài tập đã chọn',
-                    style: const TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
+              child: confirmButton(),
             ),
-      body: Column(
-        children: [
-          // Ô tìm kiếm tiếng Việt không dấu + WGER API
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
-            child: TextField(
-              controller: _searchCtrl,
-              onChanged: _onQueryChanged,
-              decoration: InputDecoration(
-                prefixIcon:
-                    const Icon(Icons.search_rounded, color: AppTheme.primary),
-                suffixIcon: _searchCtrl.text.isEmpty
-                    ? null
-                    : IconButton(
-                        icon: const Icon(Icons.clear_rounded, size: 18),
-                        onPressed: () {
-                          _searchCtrl.clear();
-                          _onQueryChanged('');
-                        },
-                      ),
-                hintText:
-                    'Tìm không dấu (VD: gap bung, squat, chong day, plank...)',
-                hintStyle: const TextStyle(fontSize: 13.5),
-                filled: true,
-                fillColor: AppTheme.background,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding: const EdgeInsets.symmetric(vertical: 0),
-              ),
-            ),
-          ),
-
-          // Bộ lọc nhóm cơ
-          SizedBox(
-            height: 38,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              scrollDirection: Axis.horizontal,
-              itemCount: groups.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (_, idx) {
-                final g = groups[idx];
-                final sel = g == _selectedMuscle;
-                return ChoiceChip(
-                  label: Text(g),
-                  selected: sel,
-                  selectedColor: AppTheme.primary,
-                  backgroundColor: AppTheme.background,
-                  labelStyle: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: sel ? Colors.white : AppTheme.textPrimary,
-                  ),
-                  onSelected: (_) => setState(() => _selectedMuscle = g),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 6),
-
-          // Bộ lọc độ khó
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Row(
+      body: isLandscape
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Độ khó:',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                for (final diff in [null, ...WorkoutIntensity.values])
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: ChoiceChip(
-                      label: Text(diff?.label ?? 'Tất cả'),
-                      selected: _selectedDifficulty == diff,
-                      selectedColor: AppTheme.primary.withValues(alpha: 0.15),
-                      labelStyle: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.bold,
-                        color: _selectedDifficulty == diff
-                            ? AppTheme.primary
-                            : AppTheme.textSecondary,
-                      ),
-                      onSelected: (_) =>
-                          setState(() => _selectedDifficulty = diff),
+                SizedBox(
+                  width: 276,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(18, 4, 14, 18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        searchBox(),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Nhóm cơ',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final g in groups)
+                              ChoiceChip(
+                                label: Text(g),
+                                selected: g == _selectedMuscle,
+                                selectedColor: AppTheme.primary,
+                                backgroundColor: AppTheme.background,
+                                labelStyle: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: g == _selectedMuscle
+                                      ? Colors.white
+                                      : AppTheme.textPrimary,
+                                ),
+                                onSelected: (_) =>
+                                    setState(() => _selectedMuscle = g),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Độ khó',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final diff in [
+                              null,
+                              ...WorkoutIntensity.values,
+                            ])
+                              ChoiceChip(
+                                label: Text(diff?.label ?? 'Tất cả'),
+                                selected: _selectedDifficulty == diff,
+                                selectedColor:
+                                    AppTheme.primary.withValues(alpha: 0.15),
+                                labelStyle: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: _selectedDifficulty == diff
+                                      ? AppTheme.primary
+                                      : AppTheme.textSecondary,
+                                ),
+                                onSelected: (_) =>
+                                    setState(() => _selectedDifficulty = diff),
+                              ),
+                          ],
+                        ),
+                        if (!widget.browseOnly) ...[
+                          const SizedBox(height: 16),
+                          confirmButton(),
+                        ],
+                      ],
                     ),
                   ),
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: resultsList(bottomPad: 20)),
               ],
-            ),
-          ),
-
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 90),
+            )
+          : Column(
               children: [
-                Text(
-                  'Thư viện chuẩn tại nhà (${localItems.length} bài)',
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.primary,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
+                  child: searchBox(),
+                ),
+                SizedBox(
+                  height: 38,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    scrollDirection: Axis.horizontal,
+                    itemCount: groups.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    itemBuilder: (_, idx) {
+                      final g = groups[idx];
+                      final sel = g == _selectedMuscle;
+                      return ChoiceChip(
+                        label: Text(g),
+                        selected: sel,
+                        selectedColor: AppTheme.primary,
+                        backgroundColor: AppTheme.background,
+                        labelStyle: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: sel ? Colors.white : AppTheme.textPrimary,
+                        ),
+                        onSelected: (_) => setState(() => _selectedMuscle = g),
+                      );
+                    },
                   ),
                 ),
-                const SizedBox(height: 10),
-                if (localItems.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Text(
-                      'Không có bài cục bộ khớp bộ lọc. Đang tra cứu mở rộng từ WGER...',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ),
-                  )
-                else
-                  for (final ex in localItems)
-                    _buildExerciseRow(ex, user?.weightKg),
-
-                if (_loadingOnline) ...[
-                  const SizedBox(height: 14),
-                  const Row(
+                const SizedBox(height: 6),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: Row(
                     children: [
-                      SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                      SizedBox(width: 10),
-                      Text(
-                        'Đang tìm thêm trên thư viện quốc tế WGER...',
+                      const Text(
+                        'Độ khó:',
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
                           color: AppTheme.textSecondary,
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      for (final diff in [null, ...WorkoutIntensity.values])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: ChoiceChip(
+                            label: Text(diff?.label ?? 'Tất cả'),
+                            selected: _selectedDifficulty == diff,
+                            selectedColor:
+                                AppTheme.primary.withValues(alpha: 0.15),
+                            labelStyle: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                              color: _selectedDifficulty == diff
+                                  ? AppTheme.primary
+                                  : AppTheme.textSecondary,
+                            ),
+                            onSelected: (_) =>
+                                setState(() => _selectedDifficulty = diff),
+                          ),
+                        ),
                     ],
                   ),
-                ],
-
-                if (_onlineNotice != null) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: AppTheme.background,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      _onlineNotice!,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ),
-                  ),
-                ],
-
-                if (_onlineResults.isNotEmpty) ...[
-                  const SizedBox(height: 18),
-                  Text(
-                    '🌐 Mở rộng từ WGER Quốc tế (${_onlineResults.length} bài)',
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.blue,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  for (final ex in _onlineResults)
-                    _buildExerciseRow(ex, user?.weightKg),
-                ],
+                ),
+                Expanded(
+                  child: resultsList(bottomPad: widget.browseOnly ? 24 : 90),
+                ),
               ],
             ),
-          ),
-        ],
-      ),
     );
   }
 
