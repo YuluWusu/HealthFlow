@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:flutter/services.dart'
+    show HapticFeedback, SystemUiOverlayStyle;
 
 import '../theme/app_theme.dart';
 
@@ -175,10 +176,21 @@ class _BreathingScreenState extends State<BreathingScreen>
             : AppBar(
                 backgroundColor: Colors.transparent,
                 foregroundColor: Colors.white,
+                surfaceTintColor: Colors.transparent,
+                systemOverlayStyle: SystemUiOverlayStyle.light,
+                iconTheme: const IconThemeData(color: Colors.white),
+                titleTextStyle: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
                 elevation: 0,
                 title: const Text(
                   'Thở thư giãn',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
         body: SafeArea(
@@ -385,6 +397,9 @@ class _BreathingScreenState extends State<BreathingScreen>
             selected: identical(p, _pattern),
             onSelected: (_) => setState(() => _pattern = p),
             selectedColor: AppTheme.blue,
+            backgroundColor: Colors.white.withValues(alpha: 0.92),
+            checkmarkColor: Colors.white,
+            side: BorderSide.none,
             labelStyle: TextStyle(
               color: identical(p, _pattern) ? Colors.white : AppTheme.textPrimary,
               fontWeight: FontWeight.w600,
@@ -406,8 +421,12 @@ class _BreathingScreenState extends State<BreathingScreen>
             selected: _minutes == m,
             onSelected: (_) => setState(() => _minutes = m),
             selectedColor: AppTheme.blue,
+            backgroundColor: Colors.white.withValues(alpha: 0.92),
+            checkmarkColor: Colors.white,
+            side: BorderSide.none,
             labelStyle: TextStyle(
               color: _minutes == m ? Colors.white : AppTheme.textPrimary,
+              fontWeight: FontWeight.w600,
             ),
           ),
       ],

@@ -6,6 +6,7 @@ import '../data/health_repository.dart';
 import '../data/step_accumulator.dart';
 import '../data/step_tracker.dart';
 import '../models/user.dart';
+import '../screens/step_tracker_screen.dart';
 import '../theme/app_theme.dart';
 import '../utils/steps_summary.dart';
 
@@ -62,11 +63,10 @@ class StepsCard extends StatelessWidget {
             type: MaterialType.transparency,
             child: InkWell(
               borderRadius: BorderRadius.circular(18),
-              onTap: () => showStepsDetail(
-                context,
-                tracker: tracker,
-                health: health,
-                user: user,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const StepTrackerScreen(),
+                ),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(16),

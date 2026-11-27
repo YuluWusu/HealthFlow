@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../screens/breathing_screen.dart';
 import '../screens/health_coach_screen.dart';
 import '../screens/heart_rate_measure_screen.dart';
+import '../screens/step_tracker_screen.dart';
 
 class _Tool {
   const _Tool(this.icon, this.title, this.subtitle, this.colors, this.builder);
@@ -20,6 +21,13 @@ class HealthSmartTools extends StatelessWidget {
   const HealthSmartTools({super.key});
 
   static final List<_Tool> _tools = [
+    _Tool(
+      Icons.directions_walk_rounded,
+      'Đi bộ & Bước',
+      'Đếm bước & bấm giờ đi bộ',
+      const [Color(0xFF0D9488), Color(0xFF2BB673)],
+      (_) => const StepTrackerScreen(),
+    ),
     _Tool(
       Icons.monitor_heart_rounded,
       'Đo nhịp tim',

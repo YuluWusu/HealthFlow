@@ -83,6 +83,17 @@ class StepCounterService extends ChangeNotifier {
     }
   }
 
+  void syncTotal(String userId, int totalSteps) {
+    _loadedUserId = userId;
+    final next = totalSteps.clamp(0, 150000);
+    if (_todaySteps == next) return;
+    _todaySteps = next;
+    notifyListeners();
+    AppSettingsStore.instance
+        .setString(_settingKey(DateTime.now()), '$next', userId: userId)
+        .ignore();
+  }
+
   void clear() {
     _todaySteps = 0;
     _loadedUserId = null;

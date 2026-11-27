@@ -7,30 +7,55 @@ import 'add_food_screen.dart';
 
 /// Hỏi tên danh mục mới. Trả `null` nếu hủy hoặc để trống.
 Future<String?> askGroupName(BuildContext context) async {
-  final controller = TextEditingController();
   final name = await showDialog<String>(
     context: context,
-    builder: (ctx) => AlertDialog(
+    builder: (_) => const _AskGroupNameDialog(),
+  );
+  final clean = name?.trim() ?? '';
+  return clean.isEmpty ? null : clean;
+}
+
+class _AskGroupNameDialog extends StatefulWidget {
+  const _AskGroupNameDialog();
+
+  @override
+  State<_AskGroupNameDialog> createState() => _AskGroupNameDialogState();
+}
+
+class _AskGroupNameDialogState extends State<_AskGroupNameDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
       title: const Text('Danh mục mới'),
       content: TextField(
-        controller: controller,
+        controller: _controller,
         autofocus: true,
         textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(hintText: 'Ví dụ: Cơm, Phở, Món nước...'),
-        onSubmitted: (v) => Navigator.pop(ctx, v),
+        decoration: const InputDecoration(
+          hintText: 'Ví dụ: Cơm, Phở, Món nước...',
+        ),
+        onSubmitted: (v) => Navigator.pop(context, v),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Hủy')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Hủy'),
+        ),
         FilledButton(
-          onPressed: () => Navigator.pop(ctx, controller.text),
+          onPressed: () => Navigator.pop(context, _controller.text),
           child: const Text('Thêm'),
         ),
       ],
-    ),
-  );
-  controller.dispose();
-  final clean = name?.trim() ?? '';
-  return clean.isEmpty ? null : clean;
+    );
+  }
 }
 
 /// Xem toàn bộ danh mục món và thêm danh mục mới.

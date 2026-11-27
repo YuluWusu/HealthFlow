@@ -7,11 +7,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/app_scope.dart';
 import '../data/nutrition_repository.dart';
+import '../models/health_metric.dart';
 import '../models/user.dart';
 import '../screens/breathing_screen.dart';
 import '../screens/health_coach_screen.dart';
 import '../screens/heart_rate_measure_screen.dart';
+import '../screens/step_tracker_screen.dart';
 import '../services/audio_service.dart';
+import '../services/step_counter_service.dart';
 import '../theme/app_theme.dart';
 
 /// Tính điểm phong độ sức khỏe hôm nay (0 – 100) từ dữ liệu thực tế của cả 3 module.
@@ -1282,80 +1285,249 @@ class SmartToolsBentoStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final app = AppScope.of(context);
+    return Column(
       children: [
-        Expanded(
-          child: _SmartShortcutTile(
-            icon: Icons.monitor_heart_rounded,
-            label: 'Đo nhịp tim',
-            sub: 'Camera 30s',
-            color: AppTheme.pink,
-            onTap: () {
-              AudioService().playTap();
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const HeartRateMeasureScreen(),
+        // Hai thẻ tương tác nổi bật cho Đo nhịp tim & Đi bộ đếm bước chân
+        ListenableBuilder(
+          listenable: Listenable.merge([
+            app.steps,
+            app.health,
+            StepCounterService.instance,
+          ]),
+          builder: (context, _) {
+            final liveSteps = math.max(
+              app.steps.todaySteps,
+              StepCounterService.instance.todaySteps,
+            );
+            final latestHr = app.health.latestOf(HealthMetricType.heartRate);
+            final hrText = latestHr != null
+                ? '${latestHr.value.round()} bpm gần nhất'
+                : 'Đo bằng camera 30s';
+            final stepText = liveSteps > 0
+                ? '$liveSteps / ${app.steps.goal} bước'
+                : 'Tự động & bấm giờ';
+
+            return Row(
+              children: [
+                Expanded(
+                  child: _FeaturedInteractiveToolCard(
+                    key: const ValueKey('home_hero_heart_rate_card'),
+                    icon: Icons.monitor_heart_rounded,
+                    title: 'Đo nhịp tim',
+                    subtitle: hrText,
+                    badge: 'Mở đo >',
+                    gradient: const [Color(0xFFE11D48), Color(0xFFF43F5E)],
+                    onTap: () {
+                      AudioService().playTap();
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const HeartRateMeasureScreen(),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              );
-            },
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _SmartShortcutTile(
-            icon: Icons.auto_awesome_rounded,
-            label: 'Trợ lý AI',
-            sub: 'Hỏi sức khỏe',
-            color: AppTheme.primary,
-            onTap: () {
-              AudioService().playTap();
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const HealthCoachScreen(),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _FeaturedInteractiveToolCard(
+                    key: const ValueKey('home_hero_step_tracker_card'),
+                    icon: Icons.directions_walk_rounded,
+                    title: 'Đi bộ & Bước',
+                    subtitle: stepText,
+                    badge: 'Theo dõi >',
+                    gradient: const [Color(0xFF0D9488), Color(0xFF10B981)],
+                    onTap: () {
+                      AudioService().playTap();
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const StepTrackerScreen(),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              );
-            },
-          ),
+              ],
+            );
+          },
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _SmartShortcutTile(
-            icon: Icons.self_improvement_rounded,
-            label: 'Thở 4-7-8',
-            sub: 'Giảm stress',
-            color: AppTheme.blue,
-            onTap: () {
-              AudioService().playTap();
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const BreathingScreen(),
-                ),
-              );
-            },
-          ),
-        ),
-        if (onQuickWeight != null) ...[
-          const SizedBox(width: 10),
-          Expanded(
-            child: _SmartShortcutTile(
-              icon: Icons.monitor_weight_outlined,
-              label: 'Cân nhanh',
-              sub: 'Cập nhật BMI',
-              color: AppTheme.purple,
-              onTap: () {
-                AudioService().playTap();
-                onQuickWeight!();
-              },
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _SmartShortcutTile(
+                icon: Icons.auto_awesome_rounded,
+                label: 'Trợ lý AI',
+                sub: 'Gemini tư vấn',
+                color: AppTheme.primary,
+                onTap: () {
+                  AudioService().playTap();
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const HealthCoachScreen(),
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+            const SizedBox(width: 10),
+            Expanded(
+              child: _SmartShortcutTile(
+                icon: Icons.self_improvement_rounded,
+                label: 'Thở 4-7-8',
+                sub: 'Giảm stress',
+                color: AppTheme.blue,
+                onTap: () {
+                  AudioService().playTap();
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const BreathingScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+            if (onQuickWeight != null) ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: _SmartShortcutTile(
+                  key: const ValueKey('home_quick_weight_tile'),
+                  icon: Icons.monitor_weight_outlined,
+                  label: 'Cân nhanh',
+                  sub: 'Cập nhật BMI',
+                  color: AppTheme.purple,
+                  onTap: () {
+                    AudioService().playTap();
+                    onQuickWeight!();
+                  },
+                ),
+              ),
+            ],
+          ],
+        ),
       ],
+    );
+  }
+}
+
+class _FeaturedInteractiveToolCard extends StatelessWidget {
+  const _FeaturedInteractiveToolCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.badge,
+    required this.gradient,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String badge;
+  final List<Color> gradient;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Ink(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: gradient,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: gradient.first.withValues(alpha: 0.25),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.22),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(icon, color: Colors.white, size: 18),
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.20),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          badge,
+                          maxLines: 1,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  color: Colors.white70,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
 
 class _SmartShortcutTile extends StatelessWidget {
   const _SmartShortcutTile({
+    super.key,
     required this.icon,
     required this.label,
     required this.sub,

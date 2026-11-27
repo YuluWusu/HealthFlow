@@ -18,10 +18,26 @@ import 'package:http/http.dart' as http;
 /// cài đặt. Với bản phát hành thật, nên gọi qua máy chủ trung gian của bạn.
 class RemoteCoachService {
   static const String _apiKey = String.fromEnvironment('GEMINI_API_KEY');
-  static const String _model =
-      String.fromEnvironment('GEMINI_MODEL', defaultValue: 'gemini-2.5-flash');
+  static const String _model = String.fromEnvironment(
+    'GEMINI_MODEL',
+    defaultValue: 'gemini-3-flash-preview',
+  );
 
-  static bool get isConfigured => _apiKey.isNotEmpty;
+  static String get _cleanApiKey => _apiKey.trim();
+
+  static bool get isConfigured => _cleanApiKey.isNotEmpty;
+
+  static List<String> get _candidateModels {
+    final primary = _model.trim().isEmpty
+        ? 'gemini-3-flash-preview'
+        : _model.trim();
+    return <String>{
+      primary,
+      'gemini-3-flash-preview',
+      'gemini-3.1-flash-lite-preview',
+      'gemini-2.5-flash',
+    }.toList(growable: false);
+  }
 
   static const String _system =
       'Bạn là trợ lý sức khỏe của ứng dụng HealthFlow, trả lời bằng tiếng Việt, '
@@ -51,52 +67,63 @@ class RemoteCoachService {
     }
     buffer.write('Câu hỏi mới của người dùng: $question');
 
-    try {
-      final response = await http
-          .post(
-            Uri.parse(
-              'https://generativelanguage.googleapis.com/v1beta/models/$_model:generateContent',
-            ),
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': _apiKey,
-            },
-            body: jsonEncode({
-              'systemInstruction': {
-                'parts': [
-                  {'text': _system},
-                ],
-              },
-              'contents': [
-                {
-                  'role': 'user',
-                  'parts': [
-                    {'text': buffer.toString()},
-                  ],
-                },
-              ],
-              'generationConfig': {'temperature': 0.4, 'maxOutputTokens': 700},
-            }),
-          )
-          .timeout(const Duration(seconds: 20));
+    final requestBody = jsonEncode({
+      'systemInstruction': {
+        'parts': [
+          {'text': _system},
+        ],
+      },
+      'contents': [
+        {
+          'role': 'user',
+          'parts': [
+            {'text': buffer.toString()},
+          ],
+        },
+      ],
+      'generationConfig': {'temperature': 0.4, 'maxOutputTokens': 700},
+    });
 
-      if (response.statusCode != 200) {
-        debugPrint('RemoteCoachService: HTTP ${response.statusCode}');
-        return null;
+    for (final candidate in _candidateModels) {
+      try {
+        final response = await http
+            .post(
+              Uri.parse(
+                'https://generativelanguage.googleapis.com/v1beta/models/$candidate:generateContent',
+              ),
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': _cleanApiKey,
+              },
+              body: requestBody,
+            )
+            .timeout(const Duration(seconds: 20));
+
+        if (response.statusCode != 200) {
+          debugPrint(
+            'RemoteCoachService ($candidate): HTTP ${response.statusCode}',
+          );
+          if (response.statusCode == 400 ||
+              response.statusCode == 401 ||
+              response.statusCode == 403) {
+            return null;
+          }
+          continue;
+        }
+        final data = jsonDecode(utf8.decode(response.bodyBytes));
+        final candidates = data is Map ? data['candidates'] : null;
+        if (candidates is! List || candidates.isEmpty) continue;
+        final parts = (candidates.first as Map)['content']?['parts'];
+        if (parts is! List) continue;
+        final text = parts
+            .map((p) => p is Map ? (p['text'] ?? '').toString() : '')
+            .join()
+            .trim();
+        if (text.isNotEmpty) return text;
+      } catch (e) {
+        debugPrint('RemoteCoachService ($candidate) lỗi: $e');
       }
-      final data = jsonDecode(utf8.decode(response.bodyBytes));
-      final candidates = data is Map ? data['candidates'] : null;
-      if (candidates is! List || candidates.isEmpty) return null;
-      final parts = (candidates.first as Map)['content']?['parts'];
-      if (parts is! List) return null;
-      final text = parts
-          .map((p) => p is Map ? (p['text'] ?? '').toString() : '')
-          .join()
-          .trim();
-      return text.isEmpty ? null : text;
-    } catch (e) {
-      debugPrint('RemoteCoachService lỗi: $e');
-      return null;
     }
+    return null;
   }
 }

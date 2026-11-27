@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
@@ -210,6 +211,14 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
           toolbarHeight: isLandscape ? 42 : kToolbarHeight,
           backgroundColor: Colors.transparent,
           foregroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          systemOverlayStyle: SystemUiOverlayStyle.light,
+          iconTheme: const IconThemeData(color: Colors.white),
+          titleTextStyle: const TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
           elevation: 0,
           title: Row(
             children: [
@@ -218,7 +227,10 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
                   'Trợ lý AI sức khỏe',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               if (isLandscape) ...[
@@ -289,8 +301,12 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
                   separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (context, i) => ActionChip(
                     label: Text(last.suggestions[i]),
-                    labelStyle: const TextStyle(fontSize: 12.5),
-                    backgroundColor: Colors.white.withValues(alpha: 0.9),
+                    labelStyle: const TextStyle(
+                      fontSize: 12.5,
+                      color: AppTheme.textPrimary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    backgroundColor: Colors.white.withValues(alpha: 0.94),
                     side: BorderSide.none,
                     onPressed: () => _send(last.suggestions[i]),
                   ),
@@ -307,8 +323,12 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
                         controller: _controller,
                         textInputAction: TextInputAction.send,
                         onSubmitted: _send,
+                        style: const TextStyle(color: AppTheme.textPrimary),
                         decoration: InputDecoration(
                           hintText: 'Hỏi về huyết áp, giấc ngủ, nhịp tim...',
+                          hintStyle: const TextStyle(
+                            color: AppTheme.textSecondary,
+                          ),
                           filled: true,
                           fillColor: Colors.white,
                           contentPadding: const EdgeInsets.symmetric(

@@ -108,35 +108,10 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
   }
 
   Future<void> _enterManually() async {
-    final controller = TextEditingController();
     final code = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Nhập mã vạch'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: const InputDecoration(
-            hintText: 'Dãy số dưới mã vạch (vd. 8934563138165)',
-          ),
-          onSubmitted: (v) => Navigator.of(ctx).pop(v),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Hủy'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(controller.text),
-            style: FilledButton.styleFrom(backgroundColor: AppTheme.primary),
-            child: const Text('Tra cứu'),
-          ),
-        ],
-      ),
+      builder: (_) => const _ManualBarcodeDialog(),
     );
-    controller.dispose();
     if (code == null || code.trim().isEmpty || !mounted) return;
     await _lookup(code.trim());
   }
@@ -491,6 +466,51 @@ class _ProductSheetState extends State<_ProductSheet> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ManualBarcodeDialog extends StatefulWidget {
+  const _ManualBarcodeDialog();
+
+  @override
+  State<_ManualBarcodeDialog> createState() => _ManualBarcodeDialogState();
+}
+
+class _ManualBarcodeDialogState extends State<_ManualBarcodeDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Nhập mã vạch'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        decoration: const InputDecoration(
+          hintText: 'Dãy số dưới mã vạch (vd. 8934563138165)',
+        ),
+        onSubmitted: (v) => Navigator.of(context).pop(v),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Hủy'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          style: FilledButton.styleFrom(backgroundColor: AppTheme.primary),
+          child: const Text('Tra cứu'),
+        ),
+      ],
     );
   }
 }

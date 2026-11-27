@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter, HapticFeedback;
 
 import '../data/app_scope.dart';
+import '../data/auth_repository.dart';
 import '../data/auth_scope.dart';
 import '../data/health_repository.dart';
 import '../data/nutrition_repository.dart';
@@ -25,6 +26,7 @@ import '../widgets/adaptive_layout.dart';
 import '../widgets/home_interactive_hub.dart';
 import '../widgets/user_avatar.dart';
 import 'add_food_screen.dart';
+import 'step_tracker_screen.dart';
 import 'water_screen.dart';
 
 /// Trang chủ (Dashboard) theo bản thiết kế: lời chào, thẻ năng lượng, các chỉ
@@ -623,59 +625,41 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     final auth = AuthScope.of(context, listen: false);
     final messenger = ScaffoldMessenger.of(context);
     final latest = app.health.latestOf(HealthMetricType.weight);
-    final ctrl = TextEditingController(
-      text: (latest?.value ?? user.weightKg).toStringAsFixed(1),
-    );
+    final initialWeight = latest?.value ?? user.weightKg;
     final saved = await showDialog<double>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Ghi nhanh cân nặng'),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-          decoration: const InputDecoration(
-            labelText: 'Cân nặng hiện tại',
-            suffixText: 'kg',
-            prefixIcon: Icon(Icons.monitor_weight_outlined, size: 20),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Hủy'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final w = double.tryParse(ctrl.text.trim().replaceAll(',', '.'));
-              if (w != null && w >= 10 && w <= 300) {
-                Navigator.of(dialogContext).pop(w);
-              }
-            },
-            child: const Text('Lưu'),
-          ),
-        ],
-      ),
+      builder: (_) => _QuickWeightDialog(initialWeight: initialWeight),
     );
-    ctrl.dispose();
     if (saved == null || !mounted) return;
-    final metric = await auth.updateProfile(
-      weightKg: saved,
-      recordWeightMetric: true,
-    );
-    if (metric != null) {
-      await app.health.load(
-        user.id,
-        heightCm: user.heightCm,
-        seedIfEmpty: user.email == 'minhanh@gmail.com',
+    try {
+      final metric = await auth.updateProfile(
+        weightKg: saved,
+        recordWeightMetric: true,
       );
-    }
-    if (mounted) {
-      messenger.showSnackBar(
-        SnackBar(content: Text('Đã ghi nhận cân nặng ${saved.toStringAsFixed(1)} kg.')),
-      );
+      if (metric != null) {
+        await app.health.load(
+          user.id,
+          heightCm: user.heightCm,
+          seedIfEmpty: user.email == 'minhanh@gmail.com',
+        );
+      }
+      if (mounted) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                'Đã ghi nhận cân nặng ${saved.toStringAsFixed(1)} kg.',
+              ),
+            ),
+          );
+      }
+    } on AuthException catch (e) {
+      if (mounted) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(e.message)));
+      }
     }
   }
 
@@ -2193,7 +2177,81 @@ class _HealthMetricCard extends StatelessWidget {
   }
 }
 
-/// Thẻ theo dõi & cộng nhanh số bước chân hằng ngày.
+/// Hộp thoại cập nhật nhanh cân nặng (tự quản lý vòng đời [TextEditingController]
+/// trong `State.dispose` để không bao giờ gây lỗi màn hình đỏ khi đóng hộp thoại).
+class _QuickWeightDialog extends StatefulWidget {
+  const _QuickWeightDialog({required this.initialWeight});
+
+  final double initialWeight;
+
+  @override
+  State<_QuickWeightDialog> createState() => _QuickWeightDialogState();
+}
+
+class _QuickWeightDialogState extends State<_QuickWeightDialog> {
+  late final TextEditingController _ctrl;
+  String? _errorText;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = TextEditingController(
+      text: widget.initialWeight > 0
+          ? widget.initialWeight.toStringAsFixed(1)
+          : '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final w = double.tryParse(_ctrl.text.trim().replaceAll(',', '.'));
+    if (w == null || w < 10 || w > 300) {
+      setState(() => _errorText = 'Nhập cân nặng hợp lệ từ 10 đến 300 kg.');
+      return;
+    }
+    Navigator.of(context).pop(w);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: const Text('Ghi nhanh cân nặng'),
+      content: TextField(
+        controller: _ctrl,
+        autofocus: true,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+        ],
+        onSubmitted: (_) => _submit(),
+        decoration: InputDecoration(
+          labelText: 'Cân nặng hiện tại',
+          suffixText: 'kg',
+          errorText: _errorText,
+          prefixIcon: const Icon(Icons.monitor_weight_outlined, size: 20),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Hủy'),
+        ),
+        ElevatedButton(
+          onPressed: _submit,
+          child: const Text('Lưu'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Thẻ theo dõi & cộng nhanh số bước chân hằng ngày (chạm vào để mở màn hình Đi bộ).
 class _StepCounterCard extends StatelessWidget {
   const _StepCounterCard({required this.user, required this.health});
 
@@ -2202,102 +2260,125 @@ class _StepCounterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tracker = AppScope.of(context).steps;
     return ListenableBuilder(
-      listenable: StepCounterService.instance,
+      listenable: Listenable.merge([
+        tracker,
+        StepCounterService.instance,
+        health,
+      ]),
       builder: (context, _) {
-        final steps = StepCounterService.instance.todaySteps;
-        const goal = StepCounterService.defaultGoal;
+        final steps = math.max(
+          tracker.todaySteps,
+          StepCounterService.instance.todaySteps,
+        );
+        final goal = tracker.goal;
         final progress = (steps / goal).clamp(0.0, 1.0);
         final kcalEstimate = (steps * 0.04).round();
 
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppTheme.surfaceOf(context),
+        return Material(
+          color: AppTheme.surfaceOf(context),
+          borderRadius: BorderRadius.circular(20),
+          child: InkWell(
             borderRadius: BorderRadius.circular(20),
-            boxShadow: AppTheme.softShadow(opacity: 0.04),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+            onTap: () {
+              AudioService().playTap();
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const StepTrackerScreen(),
+                ),
+              );
+            },
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: AppTheme.softShadow(opacity: 0.04),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: AppTheme.lightGreen,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.directions_walk_rounded,
-                      color: AppTheme.primary,
-                      size: 21,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '$steps / $goal bước',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.textPrimaryOf(context),
-                          ),
+                  Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: AppTheme.lightGreen,
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        Text(
-                          'Ước tính tiêu hao ~$kcalEstimate kcal hôm nay',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppTheme.textSecondaryOf(context),
-                          ),
+                        child: const Icon(
+                          Icons.directions_walk_rounded,
+                          color: AppTheme.primary,
+                          size: 21,
                         ),
-                      ],
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '$steps / $goal bước',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.textPrimaryOf(context),
+                              ),
+                            ),
+                            Text(
+                              '~$kcalEstimate kcal · Chạm mở giao diện Đi bộ',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppTheme.textSecondaryOf(context),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      ActionChip(
+                        label: const Text('+500'),
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () {
+                          HapticFeedback.selectionClick();
+                          tracker.addManualSteps(
+                            500,
+                            userId: user.id,
+                            health: health,
+                          );
+                          StepCounterService.instance.addSteps(
+                            user.id,
+                            500,
+                            health: health,
+                            heightCm: user.heightCm,
+                          );
+                        },
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: AppTheme.primary,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 6,
+                      backgroundColor: AppTheme.lightGreen,
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                        AppTheme.primary,
+                      ),
                     ),
-                  ),
-                  ActionChip(
-                    label: const Text('+500'),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () {
-                      HapticFeedback.selectionClick();
-                      StepCounterService.instance.addSteps(
-                        user.id,
-                        500,
-                        health: health,
-                        heightCm: user.heightCm,
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 4),
-                  ActionChip(
-                    label: const Text('+1k'),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () {
-                      HapticFeedback.selectionClick();
-                      StepCounterService.instance.addSteps(
-                        user.id,
-                        1000,
-                        health: health,
-                        heightCm: user.heightCm,
-                      );
-                    },
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 6,
-                  backgroundColor: AppTheme.lightGreen,
-                  valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
-                ),
-              ),
-            ],
+            ),
           ),
         );
       },

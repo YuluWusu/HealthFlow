@@ -183,6 +183,38 @@ class StepTracker extends ChangeNotifier {
     _notify();
   }
 
+  /// Cộng thêm [delta] bước chủ động (từ nút cộng nhanh hoặc phiên bấm giờ đi bộ)
+  /// và lưu ngay xuống SQLite + đồng bộ Cloud Firestore qua [HealthRepository].
+  Future<void> addManualSteps(
+    int delta, {
+    String? userId,
+    HealthRepository? health,
+  }) async {
+    if (delta <= 0) return;
+    if (userId != null && _userId == null) {
+      _userId = userId;
+      _restore();
+    }
+    if (health != null && _health == null) {
+      _health = health;
+    }
+    final now = DateTime.now();
+    final todayKey = StepAccumulator.dayKeyOf(now);
+    if (_acc.dayKey.isEmpty) {
+      _acc.dayKey = todayKey;
+    } else if (_acc.dayKey != todayKey) {
+      await _writeDay(_acc.dayKey, _acc.today, closed: true);
+      _acc.today = 0;
+      _acc.dayKey = todayKey;
+    }
+    _acc.today = (_acc.today + delta).clamp(0, 150000);
+    _persist();
+    _lastWrittenSteps = _acc.today;
+    _lastWriteAt = now;
+    await _writeDay(_acc.dayKey, _acc.today, closed: false);
+    _notify();
+  }
+
   /// Thử xin lại quyền (nút trên thẻ khi đã bị từ chối).
   Future<void> retry() async {
     final userId = _userId;
