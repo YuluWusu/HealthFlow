@@ -74,7 +74,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
           tooltip: 'Quay lại',
         ),
         title: const Text(
-          'Thêm vào bữa ăn',
+          'Thêm món ăn',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
@@ -105,8 +105,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
           final cartCount = app.nutrition.cartCount;
 
-          return Column(
-            children: [
+          final header = <Widget>[
               _buildModeToggle(),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
@@ -132,14 +131,12 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 ),
               ),
               _byGrams ? _buildGroupChips() : _buildCategoryChips(),
-              if (!_byGrams) ...[
-                const SizedBox(height: 10),
-                _buildMyGroupChips(app.nutrition),
-              ],
-              const SizedBox(height: 10),
+              if (!_byGrams) _buildMyGroupChips(app.nutrition),
+              const SizedBox(height: 6),
               _buildSlotSelector(),
               const SizedBox(height: 8),
-              Expanded(
+          ];
+          final list = Expanded(
                 child: _byGrams
                     ? (ingredients.isEmpty
                         ? const _NoResult()
@@ -172,16 +169,25 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                           );
                         },
                       ),
-              ),
-              if (cartCount > 0)
-                _CartBar(
+          );
+          final cart = cartCount > 0
+              ? _CartBar(
                   count: cartCount,
                   calories: app.nutrition.cartCalories,
                   onOpen: () => _openCart(app.nutrition),
                   onContinue: () => _commitCart(app.nutrition, _selectedSlot),
-                ),
-            ],
-          );
+                )
+              : null;
+          // Màn ngang: bộ lọc nằm cột trái (cuộn được), danh sách món chiếm phần còn lại.
+          if (MediaQuery.orientationOf(context) == Orientation.landscape) {
+            return Row(
+              children: [
+                SizedBox(width: 340, child: SingleChildScrollView(child: Column(children: header))),
+                Expanded(child: Column(children: [list, if (cart != null) cart])),
+              ],
+            );
+          }
+          return Column(children: [...header, list, if (cart != null) cart]);
         },
       ),
     );
@@ -234,18 +240,31 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     );
   }
 
+  /// Hàng chip: màn dọc cuộn ngang; màn ngang (cột lọc hẹp) xuống dòng để thấy hết, dễ chạm.
+  Widget _chipRow(double height, List<Widget> kids) {
+    if (MediaQuery.orientationOf(context) == Orientation.landscape) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
+        child: Wrap(spacing: 4, runSpacing: 6, children: kids),
+      );
+    }
+    return SizedBox(
+      height: height,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        children: kids,
+      ),
+    );
+  }
+
   /// Chip nhóm nguyên liệu (Tinh bột, Đạm, Rau củ...).
   Widget _buildGroupChips() {
     final groups = <String>[];
     for (final i in AppScope.of(context).nutrition.ingredients) {
       if (!groups.contains(i.group)) groups.add(i.group);
     }
-    return SizedBox(
-      height: 38,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        children: [
+    return _chipRow(38, [
           _CategoryChip(
             label: 'Tất cả',
             isSelected: _selectedGroup == null,
@@ -257,9 +276,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               isSelected: _selectedGroup == g,
               onTap: () => setState(() => _selectedGroup = g),
             ),
-        ],
-      ),
-    );
+        ]);
   }
 
   /// Nhập số gram của một nguyên liệu rồi bỏ vào giỏ.
@@ -278,12 +295,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   }
 
   Widget _buildCategoryChips() {
-    return SizedBox(
-      height: 38,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        children: [
+    return _chipRow(38, [
           _CategoryChip(
             label: 'Tất cả',
             isSelected: _selectedCategory == null,
@@ -295,19 +307,12 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               isSelected: _selectedCategory == category,
               onTap: () => setState(() => _selectedCategory = category),
             ),
-        ],
-      ),
-    );
+        ]);
   }
 
   /// Danh mục do người dùng tạo (Cơm, Phở...); một món có thể thuộc nhiều danh mục.
   Widget _buildMyGroupChips(NutritionRepository nutrition) {
-    return SizedBox(
-      height: 42,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        children: [
+    return _chipRow(38, [
           ActionChip(
             avatar: const Icon(Icons.folder_open_rounded, size: 16),
             label: const Text('Danh mục'),
@@ -324,9 +329,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             ),
             const SizedBox(width: 8),
           ],
-        ],
-      ),
-    );
+        ]);
   }
 
   Future<void> _createFood(NutritionRepository nutrition, {String name = ''}) async {
@@ -342,12 +345,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   /// Chọn món sẽ được thêm vào bữu nào.
   Widget _buildSlotSelector() {
-    return SizedBox(
-      height: 34,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        children: [
+    return _chipRow(34, [
           const Padding(
             padding: EdgeInsets.only(right: 8, top: 8),
             child: Text(
@@ -385,9 +383,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 ),
               ),
             ),
-        ],
-      ),
-    );
+        ]);
   }
 
   /// Mở trang chi tiết; khi người dùng bỏ món vào giỏ, trang trả về bữa đã chọn.
