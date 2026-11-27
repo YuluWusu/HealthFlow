@@ -39,6 +39,8 @@ class NutritionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
+    // Màn ngang rất thấp: thu gọn thanh tiêu đề/tab để dành chỗ cho nội dung.
+    final land = MediaQuery.orientationOf(context) == Orientation.landscape;
 
     return DefaultTabController(
       length: 3,
@@ -46,7 +48,27 @@ class NutritionScreen extends StatelessWidget {
         child: Scaffold(
         backgroundColor: Colors.transparent,
         endDrawer: NutritionDrawer(nutrition: app.nutrition),
+        // Màn ngang: nút nổi để thêm món bằng một chạm, khỏi cuộn tìm nút trong thẻ.
+        // Chỉ hiện ở tab Hôm nay để không che nội dung tab Thực đơn / Thống kê.
+        floatingActionButton: land
+            ? Builder(
+                builder: (ctx) {
+                  final tabs = DefaultTabController.of(ctx);
+                  return AnimatedBuilder(
+                    animation: tabs.animation!,
+                    builder: (_, __) => tabs.index == 0
+                        ? FloatingActionButton.extended(
+                            onPressed: () => _chooseAddFood(context, app.nutrition),
+                            icon: const Icon(Icons.add_rounded),
+                            label: const Text('Thêm món'),
+                          )
+                        : const SizedBox.shrink(),
+                  );
+                },
+              )
+            : null,
         appBar: AppBar(
+          toolbarHeight: land ? 40 : null,
           centerTitle: false,
           backgroundColor: Colors.transparent,
           foregroundColor: Colors.white,
@@ -72,9 +94,9 @@ class NutritionScreen extends StatelessWidget {
             ),
           ],
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(52),
+            preferredSize: Size.fromHeight(land ? 40 : 52),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: EdgeInsets.fromLTRB(16, 0, 16, land ? 2 : 8),
               child: TabBar(
                 dividerColor: Colors.transparent,
                 labelColor: Colors.white,
@@ -102,13 +124,14 @@ class NutritionScreen extends StatelessWidget {
         body: ListenableBuilder(
           listenable: app.nutrition,
           builder: (context, _) {
-            return TabBarView(
+            // Màn ngang: giới hạn bề rộng để thẻ không bị kéo giãn quá mức.
+            return Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1000), child: TabBarView(
               children: [
                 _TodayTab(nutrition: app.nutrition),
                 _MenuTab(nutrition: app.nutrition),
                 _StatsTab(nutrition: app.nutrition),
               ],
-            );
+            )));
           },
         ),
         ),
@@ -378,92 +401,115 @@ class _TodayTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final summary = nutrition.summary;
 
+      final left = <Widget>[
+        _StaggerIn(
+          index: 0,
+          child: _EnergyCard(
+            summary: summary,
+            title: nutrition.isToday
+                ? 'Tổng calo hôm nay'
+                : nutrition.isFutureDay
+                    ? 'Calo dự kiến ${_shortDay(nutrition.selectedDay)}'
+                    : 'Tổng calo ${_shortDay(nutrition.selectedDay)}',
+          ),
+        ),
+        const SizedBox(height: 14),
+        // Không vẽ gì: chỉ phát âm thanh/chúc mừng khi vừa đạt mục tiêu.
+        GoalCelebrationListener(nutrition: nutrition),
+        _StaggerIn(
+          index: 1,
+          child: MacroGoalsCard(nutrition: nutrition),
+        ),
+        _StaggerIn(
+          index: 2,
+          child: _WaterCard(nutrition: nutrition),
+        ),
+        const SizedBox(height: 14),
+        _StaggerIn(
+          index: 3,
+          child: QuickAddCard(nutrition: nutrition),
+        ),
+        const SizedBox(height: 14),
+        _StaggerIn(
+          index: 4,
+          child: SeasoningCard(nutrition: nutrition),
+        ),
+];
+      final right = <Widget>[                const SizedBox(height: 10),
+        _StaggerIn(
+          index: 4,
+          child: _SectionTitle(
+            'Bữa ăn trong ngày',
+            action: 'Thêm món',
+            onAction: () => _chooseAddFood(context, nutrition),
+          ),
+        ),
+        const SizedBox(height: 8),
+        for (final slot in MealSlot.values)
+          _StaggerIn(
+            index: 5 + slot.index,
+            child: _MealCard(
+              slot: slot,
+              description: nutrition.mealDescription(slot),
+              calories: nutrition.mealCalories(slot),
+              totalCalories: summary.calories,
+              entries: nutrition.todayEntries
+                  .where((entry) => entry.slot == slot)
+                  .toList(),
+              nutrition: nutrition,
+            ),
+          ),
+        const SizedBox(height: 10),
+        _StaggerIn(
+          index: 9,
+          child: NutrientBalanceCard(nutrition: nutrition),
+        ),
+        _StaggerIn(
+          index: 10,
+          child: MealSuggestionCard(nutrition: nutrition),
+        ),
+        _StaggerIn(
+          index: 11,
+          child: StreakCard(nutrition: nutrition),
+        ),
+];
+
+    // Màn ngang: ngày ở trên, 2 cột cuộn độc lập (tổng quan | các bữa ăn).
+    if (MediaQuery.orientationOf(context) == Orientation.landscape) {
+      Widget col(List<Widget> kids) => ListView(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 88), // chừa chỗ cho nút nổi
+            children: kids,
+          );
+      return Column(
+        children: [
+          _DayNavigator(nutrition: nutrition),
+          Expanded(
+            child: Row(
+              children: [
+                Expanded(child: Padding(padding: const EdgeInsets.only(left: 10), child: col(left))),
+                Expanded(child: Padding(padding: const EdgeInsets.only(right: 10), child: col(right))),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
     return _ScrollTopView(
       builder: (scroll) => CustomScrollView(
         controller: scroll,
         slivers: [
           // Thanh chọn ngày được ghim ở mép trên khi cuộn qua các bữa ăn.
           SliverPersistentHeader(
-            pinned: true,
+            // Màn ngang: không ghim thanh ngày để khỏi chiếm chỗ khi cuộn.
+            pinned: MediaQuery.orientationOf(context) == Orientation.portrait,
             delegate: _PinnedDayBarDelegate(
               child: _DayNavigator(nutrition: nutrition),
             ),
           ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                _StaggerIn(
-                  index: 0,
-                  child: _EnergyCard(
-                    summary: summary,
-                    title: nutrition.isToday
-                        ? 'Tổng calo hôm nay'
-                        : nutrition.isFutureDay
-                            ? 'Calo dự kiến ${_shortDay(nutrition.selectedDay)}'
-                            : 'Tổng calo ${_shortDay(nutrition.selectedDay)}',
-                  ),
-                ),
-                const SizedBox(height: 14),
-                // Không vẽ gì: chỉ phát âm thanh/chúc mừng khi vừa đạt mục tiêu.
-                GoalCelebrationListener(nutrition: nutrition),
-                _StaggerIn(
-                  index: 1,
-                  child: MacroGoalsCard(nutrition: nutrition),
-                ),
-                _StaggerIn(
-                  index: 2,
-                  child: _WaterCard(nutrition: nutrition),
-                ),
-                const SizedBox(height: 14),
-                _StaggerIn(
-                  index: 3,
-                  child: QuickAddCard(nutrition: nutrition),
-                ),
-                const SizedBox(height: 14),
-                _StaggerIn(
-                  index: 4,
-                  child: SeasoningCard(nutrition: nutrition),
-                ),
-                const SizedBox(height: 10),
-                _StaggerIn(
-                  index: 4,
-                  child: _SectionTitle(
-                    'Bữa ăn trong ngày',
-                    action: 'Thêm món',
-                    onAction: () => _chooseAddFood(context, nutrition),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                for (final slot in MealSlot.values)
-                  _StaggerIn(
-                    index: 5 + slot.index,
-                    child: _MealCard(
-                      slot: slot,
-                      description: nutrition.mealDescription(slot),
-                      calories: nutrition.mealCalories(slot),
-                      totalCalories: summary.calories,
-                      entries: nutrition.todayEntries
-                          .where((entry) => entry.slot == slot)
-                          .toList(),
-                      nutrition: nutrition,
-                    ),
-                  ),
-                const SizedBox(height: 10),
-                _StaggerIn(
-                  index: 9,
-                  child: NutrientBalanceCard(nutrition: nutrition),
-                ),
-                _StaggerIn(
-                  index: 10,
-                  child: MealSuggestionCard(nutrition: nutrition),
-                ),
-                _StaggerIn(
-                  index: 11,
-                  child: StreakCard(nutrition: nutrition),
-                ),
-              ]),
-            ),
+            sliver: SliverList(delegate: SliverChildListDelegate([...left, ...right])),
           ),
         ],
       ),
@@ -2804,10 +2850,10 @@ class _FoodSheetState extends State<_FoodSheet> {
                               children: [
                                 if (extra.calcium != null)
                                   _Micro('Canxi',
-                                      '${(extra.calcium! * _portion * k).round()} mg'),
-                                if (extra.iron != null)
+                                      '${(extra!.calcium! * _portion * k).round()} mg'),
+                                if (extra?.iron != null)
                                   _Micro('Sắt',
-                                      '${_grams(extra.iron! * _portion * k)} mg'),
+                                      '${_grams(extra!.iron! * _portion * k)} mg'),
                               ],
                             ),
                           ],
