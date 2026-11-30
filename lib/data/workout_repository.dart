@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../models/calisthenics_models.dart';
 import '../models/workout.dart';
 import '../utils/workout_calculator.dart';
 import 'exercise_catalog_source.dart';
@@ -20,6 +21,7 @@ class WorkoutRepository extends ChangeNotifier {
         _apiService = apiService ?? ExerciseApiService();
 
   static const String keyGoalSettings = 'goal_settings_v1';
+  static const String keyCalisthenicsRecords = 'calisthenics_records_v1';
 
   /// Mục tiêu số phút tập mặc định mỗi ngày (giữ hằng số cho Dashboard).
   static const int dailyMinuteGoal = 60;
@@ -41,13 +43,18 @@ class WorkoutRepository extends ChangeNotifier {
   List<WorkoutLog> _allLogs = const [];
   List<CustomWorkoutPlan> _customPlans = const [];
   WorkoutGoalSettings _goalSettings = const WorkoutGoalSettings();
+  CalisthenicsRecords _calisthenicsRecords = const CalisthenicsRecords();
 
   List<Workout> get catalog => _catalog;
   List<WorkoutLog> get todayLogs => _todayLogs;
   List<WorkoutLog> get allLogs => _allLogs;
   List<CustomWorkoutPlan> get customPlans => _customPlans;
   WorkoutGoalSettings get goalSettings => _goalSettings;
+  CalisthenicsRecords get calisthenicsRecords => _calisthenicsRecords;
   DateTime get selectedDay => _selectedDay;
+
+  StreetWorkoutRank get streetRank =>
+      _calisthenicsRecords.computeRank(completedSessions: _allLogs.length);
 
   List<ExerciseItem> get exerciseCatalog => ExerciseCatalogSource.instance.all;
 
@@ -118,6 +125,8 @@ class WorkoutRepository extends ChangeNotifier {
 
     final rawGoal = await _store.getSetting(userId, keyGoalSettings);
     _goalSettings = WorkoutGoalSettings.decode(rawGoal);
+    final rawCali = await _store.getSetting(userId, keyCalisthenicsRecords);
+    _calisthenicsRecords = CalisthenicsRecords.decode(rawCali);
     _customPlans = await _store.customPlans(userId);
     await loadDay(userId);
 
@@ -128,6 +137,9 @@ class WorkoutRepository extends ChangeNotifier {
         if (changed > 0 && _activeUserId == userId) {
           final updatedGoal = await _store.getSetting(userId, keyGoalSettings);
           _goalSettings = WorkoutGoalSettings.decode(updatedGoal);
+          final updatedCali =
+              await _store.getSetting(userId, keyCalisthenicsRecords);
+          _calisthenicsRecords = CalisthenicsRecords.decode(updatedCali);
           _customPlans = await _store.customPlans(userId);
           await loadDay(userId);
         }
@@ -144,6 +156,10 @@ class WorkoutRepository extends ChangeNotifier {
     final rawGoal = await _store.getSetting(userId, keyGoalSettings);
     if (rawGoal != null) {
       _goalSettings = WorkoutGoalSettings.decode(rawGoal);
+    }
+    final rawCali = await _store.getSetting(userId, keyCalisthenicsRecords);
+    if (rawCali != null) {
+      _calisthenicsRecords = CalisthenicsRecords.decode(rawCali);
     }
     _customPlans = await _store.customPlans(userId);
     notifyListeners();
@@ -376,12 +392,52 @@ class WorkoutRepository extends ChangeNotifier {
     return changed;
   }
 
+  // ── Quản lý Cây Kỹ Năng & Kỷ Lục Cá Nhân (PR) Calisthenics ──────────────────
+
+  /// Bật / tắt trạng thái đã mở khóa một bậc kỹ năng trong Skill Tree.
+  Future<void> toggleSkillStepUnlocked(String userId, String stepId) async {
+    _calisthenicsRecords = _calisthenicsRecords.toggleStep(stepId);
+    await _store.setSetting(
+      userId,
+      keyCalisthenicsRecords,
+      _calisthenicsRecords.encode(),
+    );
+    notifyListeners();
+  }
+
+  /// Cập nhật kỷ lục cá nhân (Max Reps hoặc Max Hold giây).
+  /// Trả về `true` nếu lập kỷ lục mới cao hơn kỷ lục cũ.
+  Future<bool> updatePersonalRecord(
+    String userId, {
+    required String key,
+    required int value,
+    required bool isHold,
+    bool onlyIfGreater = false,
+  }) async {
+    final prev = _calisthenicsRecords.valueOf(key, isHold: isHold);
+    final isNewPr = value > prev;
+    if (onlyIfGreater && !isNewPr) return false;
+    _calisthenicsRecords = _calisthenicsRecords.withRecord(
+      key: key,
+      value: value,
+      isHold: isHold,
+    );
+    await _store.setSetting(
+      userId,
+      keyCalisthenicsRecords,
+      _calisthenicsRecords.encode(),
+    );
+    notifyListeners();
+    return isNewPr;
+  }
+
   void clear() {
     _activeUserId = null;
     _todayLogs = const [];
     _allLogs = const [];
     _customPlans = const [];
     _goalSettings = const WorkoutGoalSettings();
+    _calisthenicsRecords = const CalisthenicsRecords();
     notifyListeners();
   }
 }

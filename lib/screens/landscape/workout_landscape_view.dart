@@ -9,6 +9,9 @@ import '../../services/workout_reminder_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/workout_calculator.dart';
 import '../../widgets/adaptive_layout.dart';
+import '../../widgets/calisthenics_hub_sections.dart';
+import '../calisthenics_builder_sheet.dart';
+import '../calisthenics_skill_screen.dart';
 import '../custom_workout_screens.dart';
 import '../workout_history_sheet.dart';
 import '../workout_report_sheet.dart';
@@ -43,19 +46,12 @@ class _WorkoutLandscapeViewState extends State<WorkoutLandscapeView> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          'assets/images/exercise/workout_hero_bg.png',
-          fit: BoxFit.cover,
-          alignment: Alignment.topCenter,
-          errorBuilder: (_, _, _) =>
-              const ColoredBox(color: Color(0xFF162019)),
-        ),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xA6000000), Color(0xD9000000)],
+              colors: [Color(0xFF1E8B60), Color(0xFF2AA171)],
             ),
           ),
         ),
@@ -81,7 +77,7 @@ class _WorkoutLandscapeViewState extends State<WorkoutLandscapeView> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _LandscapeHeaderBar(workout: app.workout),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
                       _LandscapeWeeklyGoalCard(workout: app.workout),
                       const SizedBox(height: 14),
                       _LandscapeCustomPlansCard(
@@ -144,18 +140,18 @@ class _LandscapeHeaderBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Tập luyện',
+                'Bài tập',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
                   color: Colors.white,
                 ),
               ),
               SizedBox(height: 2),
               Text(
-                'Theo dõi vận động & lộ trình cá nhân',
+                'Nhóm cơ · Sức bền · Kỹ năng',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 12, color: Colors.white70),
@@ -574,7 +570,7 @@ class _LandscapeCustomPlansCard extends StatelessWidget {
           const SizedBox(height: 8),
           if (plans.isEmpty)
             const Text(
-              'Ghép 52+ động tác chuẩn, tùy chỉnh số lần lặp và giờ nghỉ lưu bền vững vào SQLite.',
+              'Tự ghép hít đất, kéo xà, squat và đặt giờ nghỉ riêng.',
               style: TextStyle(
                 fontSize: 12,
                 color: Colors.white70,
@@ -908,143 +904,128 @@ class _LandscapeDiscoverPane extends StatelessWidget {
   final int selectedMuscleIndex;
   final ValueChanged<int> onSelectMuscle;
 
+  static const List<String> _filters = [
+    'Bụng',
+    'Ngực',
+    'Vai & Lưng',
+    'Kỹ năng',
+    'Sức bền',
+    'Cánh tay',
+    'Chân',
+    'Toàn thân',
+    'Mông',
+    'Cẳng tay',
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final groups = ExerciseCatalogSource.muscleGroups;
-    final safeIdx = selectedMuscleIndex.clamp(0, groups.length - 1);
-    final selectedMuscle = groups[safeIdx];
+    final safeIdx = selectedMuscleIndex.clamp(0, _filters.length - 1);
+    final selected = _filters[safeIdx];
+    final isSkills = selected == 'Kỹ năng';
+    final isEndurance = selected == 'Sức bền';
 
-    final levelWorkouts = [
-      Workout(
-        id: '${selectedMuscle}_beginner',
-        name: '$selectedMuscle Người bắt đầu',
-        durationMinutes: 16,
-        caloriesBurned: 85,
-        intensity: WorkoutIntensity.light,
-        category: selectedMuscle,
-        met: 4.0,
-        exerciseCount: 4,
-      ),
-      Workout(
-        id: '${selectedMuscle}_intermediate',
-        name: '$selectedMuscle Trung bình',
-        durationMinutes: 25,
-        caloriesBurned: 155,
-        intensity: WorkoutIntensity.moderate,
-        category: selectedMuscle,
-        met: 6.0,
-        exerciseCount: 5,
-      ),
-      Workout(
-        id: '${selectedMuscle}_advanced',
-        name: '$selectedMuscle Nâng cao',
-        durationMinutes: 22,
-        caloriesBurned: 210,
-        intensity: WorkoutIntensity.intense,
-        category: selectedMuscle,
-        met: 8.2,
-        exerciseCount: 6,
-      ),
-    ];
+    final List<Workout> levelWorkouts;
+    if (isSkills) {
+      levelWorkouts = const [];
+    } else if (isEndurance) {
+      levelWorkouts = workout.catalog;
+    } else {
+      levelWorkouts = [
+        Workout(
+          id: '${selected}_beginner',
+          name: '$selected Người bắt đầu',
+          durationMinutes: 16,
+          caloriesBurned: 85,
+          intensity: WorkoutIntensity.light,
+          category: selected,
+          met: 4.0,
+          exerciseCount: 4,
+        ),
+        Workout(
+          id: '${selected}_intermediate',
+          name: '$selected Trung bình',
+          durationMinutes: 25,
+          caloriesBurned: 155,
+          intensity: WorkoutIntensity.moderate,
+          category: selected,
+          met: 6.0,
+          exerciseCount: 5,
+        ),
+        Workout(
+          id: '${selected}_advanced',
+          name: '$selected Nâng cao',
+          durationMinutes: 22,
+          caloriesBurned: 210,
+          intensity: WorkoutIntensity.intense,
+          category: selected,
+          met: 8.2,
+          exerciseCount: 6,
+        ),
+      ];
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (workout.catalog.isNotEmpty) ...[
-          const Text(
-            'Gợi ý nhanh hôm nay',
-            style: TextStyle(
-              fontSize: 15.5,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 98,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: workout.catalog.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (context, index) {
-                final item = workout.catalog[index];
-                final kcal = item.estimateCaloriesForWeight(userWeightKg);
-                final done = workout.isCompletedToday(item.id);
-
-                return GestureDetector(
-                  onTap: () => openWorkoutDetailScreen(context, workout, item),
-                  child: Container(
-                    width: 184,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.96),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppTheme.primary.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                item.category,
-                                style: const TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.primary,
-                                ),
-                              ),
-                            ),
-                            const Spacer(),
-                            if (done)
-                              const Icon(
-                                Icons.check_circle_rounded,
-                                size: 16,
-                                color: AppTheme.primary,
-                              ),
-                          ],
-                        ),
-                        const Spacer(),
-                        Text(
-                          item.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${item.durationMinutes}p · ~$kcal kcal · ${item.intensity.label}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                      ],
+        Align(
+          alignment: Alignment.centerRight,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            alignment: WrapAlignment.end,
+            children: [
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => showCalisthenicsBuilderSheet(context, workout),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    '+ Tạo nhanh',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+              ),
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => showCalisthenicsPrBoardSheet(context, workout),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    '🏆 Kỷ lục',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-        ],
-
+        ),
+        const SizedBox(height: 6),
+        CalisthenicsModesStrip(workout: workout, lightHeader: true),
+        const SizedBox(height: 16),
         const Text(
-          'Cơ thể tập trung',
+          'Nhóm cơ & Kỹ năng',
           style: TextStyle(
             fontSize: 15.5,
             fontWeight: FontWeight.bold,
@@ -1055,7 +1036,7 @@ class _LandscapeDiscoverPane extends StatelessWidget {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: List.generate(groups.length, (idx) {
+          children: List.generate(_filters.length, (idx) {
             final isSelected = idx == safeIdx;
             return GestureDetector(
               onTap: () => onSelectMuscle(idx),
@@ -1075,7 +1056,7 @@ class _LandscapeDiscoverPane extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  groups[idx],
+                  _filters[idx],
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
@@ -1087,78 +1068,16 @@ class _LandscapeDiscoverPane extends StatelessWidget {
           }),
         ),
         const SizedBox(height: 14),
-
-        // Thẻ tiêu đề nhóm cơ đang chọn
-        ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: SizedBox(
-            height: 96,
-            width: double.infinity,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
-                  resolveMuscleLevelImage(selectedMuscle, WorkoutIntensity.light),
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
-                    color: Colors.white.withValues(alpha: 0.15),
-                  ),
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.75),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        selectedMuscle,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        '${ExerciseCatalogSource.instance.byMuscle(selectedMuscle).length} động tác chuẩn · Chọn cấp độ bên dưới để bắt đầu',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+        if (isSkills)
+          UnifiedSkillCardsList(workout: workout)
+        else
+          for (final item in levelWorkouts)
+            _LandscapeWorkoutLevelCard(
+              workout: item,
+              estimatedKcal: item.estimateCaloriesForWeight(userWeightKg),
+              completedToday: workout.isCompletedToday(item.id),
+              onTap: () => openWorkoutDetailScreen(context, workout, item),
             ),
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        for (final item in levelWorkouts)
-          _LandscapeWorkoutLevelCard(
-            workout: item,
-            estimatedKcal: item.estimateCaloriesForWeight(userWeightKg),
-            completedToday: workout.isCompletedToday(item.id),
-            onTap: () => openWorkoutDetailScreen(context, workout, item),
-          ),
       ],
     );
   }

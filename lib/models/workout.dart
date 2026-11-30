@@ -399,7 +399,7 @@ class ExerciseItem {
       difficulty: WorkoutIntensity.fromStoreName(json['difficulty'] as String?),
       equipment: json['equipment'] as String? ?? 'Không dụng cụ',
       imageAsset: json['imageAsset'] as String? ??
-          'assets/images/exercise/workout_hero_bg.png',
+          'assets/images/exercise/workout_unified.png',
       steps: List<String>.from(json['steps'] as List? ?? const []),
       breathingTip: json['breathingTip'] as String? ?? '',
       commonMistake: json['commonMistake'] as String? ?? '',
@@ -501,7 +501,7 @@ class ConfiguredExercise {
       name: name,
       reps: (map['reps'] as String?) ?? 'x12',
       imageAsset: (map['image'] as String?) ??
-          'assets/images/exercise/workout_hero_bg.png',
+          'assets/images/exercise/workout_unified.png',
       muscleGroup: (map['muscleGroup'] as String?) ?? 'Tùy chỉnh',
       met: (map['met'] as num?)?.toDouble() ?? 5.5,
     );
@@ -526,7 +526,7 @@ class ConfiguredExercise {
       name: name,
       reps: (map['reps'] as String?) ?? 'x12',
       imageAsset: (map['image'] as String?) ??
-          'assets/images/exercise/workout_hero_bg.png',
+          'assets/images/exercise/workout_unified.png',
       muscleGroup: (map['muscle_group'] as String?) ??
           (map['muscleGroup'] as String?) ??
           'Tùy chỉnh',

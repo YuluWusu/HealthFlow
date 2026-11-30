@@ -43,8 +43,7 @@ Future<void> showExerciseDetailByMap(
         muscleGroup: rawExercise['muscleGroup']?.toString() ?? 'Toàn thân',
         defaultReps: rawExercise['reps']?.toString() ?? 'x12',
         met: (rawExercise['met'] as num?)?.toDouble() ?? 5.0,
-        imageAsset: rawExercise['image']?.toString() ??
-            'assets/images/exercise/workout_hero_bg.png',
+        imageAsset: rawExercise['image']?.toString() ?? kUnifiedWorkoutImage,
         steps: const [
           'Khởi động kỹ các khớp cổ tay, vai và hông trước khi vào hiệp chính.',
           'Giữ lưng thẳng tự nhiên, siết chặt cơ lõi trong suốt quá trình thực hiện động tác.',

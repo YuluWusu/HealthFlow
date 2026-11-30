@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/auth_scope.dart';
+import '../data/exercise_catalog_source.dart';
 import '../data/workout_repository.dart';
 import '../models/workout.dart';
 import '../services/audio_service.dart';
@@ -67,8 +68,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
             'name': widget.workout.name,
             'reps':
                 '${widget.workout.durationMinutes.toString().padLeft(2, '0')}:00',
-            'image': widget.workout.imageAsset ??
-                'assets/images/exercise/workout_hero_bg.png',
+            'image': widget.workout.imageAsset ?? kUnifiedWorkoutImage,
             'muscleGroup': widget.workout.category,
             'met': widget.workout.effectiveMet,
           },
@@ -1571,7 +1571,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                   fit: StackFit.expand,
                   children: [
                     Image.asset(
-                      'assets/images/exercise/workout_hero_bg.png',
+                      kUnifiedWorkoutImage,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => Container(
                         color: AppTheme.primary,
@@ -1720,7 +1720,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
           Stack(
             children: [
               Image.asset(
-                'assets/images/exercise/workout_hero_bg.png',
+                kUnifiedWorkoutImage,
                 height: 290,
                 width: double.infinity,
                 fit: BoxFit.cover,

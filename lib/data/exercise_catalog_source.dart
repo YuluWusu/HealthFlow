@@ -15,89 +15,16 @@ class ExerciseApiException implements Exception {
   String toString() => message;
 }
 
-/// Ánh xạ tên ảnh động tác sang file có thực trong `assets/images/exercise/`.
-String resolveMovementImage(String slug) {
-  const available = <String>{
-    'abs_crunch',
-    'arm_circles',
-    'arm_curls',
-    'heel_touches',
-    'knee_pushups',
-    'leg_raises',
-    'mountain_climbers',
-    'plank',
-    'reverse_flys',
-    'russian_twist',
-    'shoulder_taps',
-    'straight_punches',
-    'triceps_dips',
-    'triceps_extensions',
-    'wall_pushups',
-    'wrist_curls',
-    'wrist_extensions',
-  };
-  const aliases = <String, String>{
-    'wall_pushups_chest': 'wall_pushups',
-    'pike_pushups': 'triceps_dips',
-    'lateral_raises': 'reverse_flys',
-    'y_raises': 'reverse_flys',
-    'plank_shoulder_taps': 'shoulder_taps',
-    'pushups': 'knee_pushups',
-    'wide_pushups': 'knee_pushups',
-    'incline_pushups': 'wall_pushups',
-    'up_down_plank': 'plank',
-    'standing_chest_squeeze': 'arm_curls',
-    'arm_scissors': 'arm_circles',
-    'squat': 'leg_raises',
-    'lunges': 'mountain_climbers',
-    'jumping_jacks': 'arm_circles',
-    'calf_raises': 'heel_touches',
-    'wall_sit': 'plank',
-    'jump_squats': 'mountain_climbers',
-    'glute_bridge': 'heel_touches',
-    'donkey_kicks': 'leg_raises',
-    'clamshell': 'russian_twist',
-    'single_leg_glute_bridge': 'leg_raises',
-    'fire_hydrants': 'mountain_climbers',
-    'sumo_squat': 'heel_touches',
-    'superman': 'plank',
-    'bird_dog': 'plank',
-    'childs_pose': 'plank',
-    'opposite_arm_leg_raise': 'shoulder_taps',
-    'cobra_stretch': 'plank',
-    'front_raises': 'straight_punches',
-    'good_morning': 'reverse_flys',
-    'burpees': 'mountain_climbers',
-    'high_knees': 'mountain_climbers',
-    'skaters': 'russian_twist',
-    'shadow_boxing': 'straight_punches',
-  };
-  final resolved = aliases[slug] ?? (available.contains(slug) ? slug : null);
-  if (resolved == null) {
-    return 'assets/images/exercise/workout_hero_bg.png';
-  }
-  return 'assets/images/exercise/exercise_$resolved.png';
-}
+/// Hình minh họa tượng trưng đồng bộ duy nhất cho toàn bộ bài tập trong module.
+const String kUnifiedWorkoutImage =
+    'assets/images/exercise/workout_unified.png';
 
-/// Ánh xạ ảnh banner nhóm cơ theo cấp độ trong `assets/images/exercise/`.
-String resolveMuscleLevelImage(String muscle, WorkoutIntensity intensity) {
-  final slug = switch (muscle) {
-    'Bụng' => 'abs',
-    'Cánh tay' => 'arm',
-    'Cẳng tay' => 'forearm',
-    'Ngực' => 'chest',
-    'Chân' => 'leg',
-    'Mông' => 'glutes',
-    'Vai & Lưng' => 'shoulders_back',
-    _ => 'abs',
-  };
-  final level = switch (intensity) {
-    WorkoutIntensity.light => 'beginner',
-    WorkoutIntensity.moderate => 'intermediate',
-    WorkoutIntensity.intense => 'advanced',
-  };
-  return 'assets/images/exercise/muscle_${slug}_$level.png';
-}
+/// Ánh xạ tên ảnh động tác sang hình tượng trưng đồng bộ duy nhất.
+String resolveMovementImage(String slug) => kUnifiedWorkoutImage;
+
+/// Ánh xạ ảnh nhóm cơ sang hình tượng trưng đồng bộ duy nhất.
+String resolveMuscleLevelImage(String muscle, WorkoutIntensity intensity) =>
+    kUnifiedWorkoutImage;
 
 /// Kho từ điển 52 động tác chuẩn tại nhà, phân theo 8 nhóm cơ / vận động,
 /// kèm hướng dẫn từng bước, cách hít thở và lỗi thường gặp.
@@ -120,11 +47,56 @@ class ExerciseCatalogSource {
   List<ExerciseItem> get all => _builtInExercises;
 
   List<ExerciseItem> byMuscle(String muscleGroup) {
+    final mapped = switch (muscleGroup) {
+      'Sức bền' || 'Đốt mỡ' || 'Tim mạch' || 'Tăng cơ' => 'Toàn thân',
+      'Thư giãn' => 'Vai & Lưng',
+      _ => muscleGroup,
+    };
     final items =
-        _builtInExercises.where((e) => e.muscleGroup == muscleGroup).toList();
+        _builtInExercises.where((e) => e.muscleGroup == mapped).toList();
     return items.isNotEmpty
         ? items
         : _builtInExercises.where((e) => e.muscleGroup == 'Bụng').toList();
+  }
+
+  /// Chọn danh sách động tác gộp cả bài nền tảng & Calisthenics đúng theo cấp độ.
+  List<ExerciseItem> forWorkout(
+    String category,
+    WorkoutIntensity intensity, {
+    int? count,
+  }) {
+    if (category == 'Sức bền' || category == 'Tăng cơ') {
+      const pushPullCore = [
+        'strict_pullup',
+        'parallel_bar_dip',
+        'pushups',
+        'diamond_pushup',
+        'abs_crunch',
+        'squat',
+      ];
+      final byId = {for (final e in _builtInExercises) e.id: e};
+      final picked = [
+        for (final id in pushPullCore)
+          if (byId.containsKey(id)) byId[id]!,
+      ];
+      if (picked.isNotEmpty) return picked.take(count ?? 5).toList();
+    }
+
+    final pool = byMuscle(category);
+    final exact = pool.where((e) => e.difficulty == intensity).toList();
+    // Ưu tiên động tác đúng cấp độ (bao gồm cả hít đất, kéo xà, squat, gập bụng mới),
+    // đảo thứ tự nhẹ để các bài Calisthenics đặc trưng xuất hiện tự nhiên.
+    final prioritized = [
+      ...exact.reversed,
+      ...pool.where((e) => e.difficulty != intensity),
+    ];
+    final targetCount = count ??
+        (intensity == WorkoutIntensity.light
+            ? 4
+            : intensity == WorkoutIntensity.moderate
+                ? 5
+                : 6);
+    return prioritized.take(targetCount).toList();
   }
 
   ExerciseItem? findByNameOrId(String query) {
@@ -1113,6 +1085,435 @@ class ExerciseCatalogSource {
       ],
       breathingTip: 'Thở nhịp nhàng, luôn giữ rốn hóp sát về cột sống.',
       commonMistake: 'Để hông sụp xuống mỗi nhịp bật tách chân.',
+    ),
+
+    // ── BỘ SƯU TẬP CHUYÊN SÂU CALISTHENICS & STREET WORKOUT ──────────────────
+    ExerciseItem(
+      id: 'diamond_pushup',
+      name: 'Hít đất Kim cương (Diamond Push-Up)',
+      englishName: 'Diamond Push-Up',
+      muscleGroup: 'Cánh tay',
+      secondaryMuscles: ['Ngực trong', 'Tay sau (Triceps)', 'Vai trước'],
+      defaultReps: 'x15',
+      met: 8.0,
+      difficulty: WorkoutIntensity.moderate,
+      imageAsset: resolveMovementImage('triceps_dips'),
+      steps: [
+        'Đặt hai bàn tay sát nhau dưới ngực sao cho ngón cái và ngón trỏ chạm nhau tạo hình viên kim cương.',
+        'Khép hai khuỷu tay dọc sát mạng sườn, hạ ngực chạm nhẹ mu bàn tay.',
+        'Đẩy mạnh sàn khóa thẳng tay và đẩy vòm bả vai ở đỉnh.',
+      ],
+      breathingTip: 'Hít vào khi hạ người, thở mạnh dứt khoát khi đẩy lên.',
+      commonMistake: 'Bành rộng hai khuỷu tay sang ngang làm cấn cổ tay và khuỷu.',
+    ),
+    ExerciseItem(
+      id: 'archer_pushup',
+      name: 'Hít đất Cung thủ (Archer Push-Up)',
+      englishName: 'Archer Push-Up',
+      muscleGroup: 'Ngực',
+      secondaryMuscles: ['Vai trước', 'Tay sau', 'Cơ lõi chống xoay'],
+      defaultReps: 'x12',
+      met: 8.4,
+      difficulty: WorkoutIntensity.intense,
+      imageAsset: resolveMovementImage('knee_pushups'),
+      steps: [
+        'Đặt hai tay rộng gấp 1.6 lần vai, các ngón tay xoay nhẹ hướng ra ngoài.',
+        'Dồn trọng tâm hạ ngực về sát bàn tay phải trong khi cánh tay trái duỗi thẳng hoàn toàn làm tay đỡ.',
+        'Đẩy thẳng lên đỉnh rồi đổi bên sang tay trái.',
+      ],
+      breathingTip: 'Hít vào sâu khi trượt người sang bên trụ, thở ra khi đẩy về giữa.',
+      commonMistake: 'Gập cả hai khuỷu tay biến động tác thành hít đất rộng tay thông thường.',
+    ),
+    ExerciseItem(
+      id: 'pseudo_planche_pushup',
+      name: 'Hít đất Nghiêng vai (Pseudo Planche Push-Up)',
+      englishName: 'Pseudo Planche Push-Up',
+      muscleGroup: 'Vai & Lưng',
+      secondaryMuscles: ['Ngực trên', 'Gân nhị đầu', 'Cơ răng trước'],
+      defaultReps: 'x10',
+      met: 8.8,
+      difficulty: WorkoutIntensity.intense,
+      imageAsset: resolveMovementImage('skill_planche'),
+      steps: [
+        'Xoay bàn tay hướng sang hai bên hoặc chếch về phía hông, chồm mạnh hai vai vượt xa qua cổ tay.',
+        'Giữ nguyên độ chồm vai phía trước suốt lúc hạ ngực sát sàn và lúc đẩy lên.',
+        'Ở đỉnh động tác, mở vòm tối đa hai xương bả vai (Protraction).',
+      ],
+      breathingTip: 'Hít vào khi hạ, thở ra khi đẩy và giữ nguyên góc chồm vai.',
+      commonMistake: 'Đẩy lùi mông về phía sau lúc lên làm mất áp lực lên vai trước.',
+    ),
+    ExerciseItem(
+      id: 'explosive_clap_pushup',
+      name: 'Hít đất Bật vỗ tay (Explosive Clap Push-Up)',
+      englishName: 'Plyometric Clap Push-Up',
+      muscleGroup: 'Ngực',
+      secondaryMuscles: ['Tay sau', 'Sợi cơ nhanh (Fast-Twitch)'],
+      defaultReps: 'x10',
+      met: 8.8,
+      difficulty: WorkoutIntensity.intense,
+      imageAsset: resolveMovementImage('knee_pushups'),
+      steps: [
+        'Hạ ngực sâu tích lực đàn hồi, phát lực bùng nổ đẩy thân trên bay khỏi mặt sàn.',
+        'Vỗ nhanh hai bàn tay dưới ngực rồi tiếp đất êm bằng lòng bàn tay kèm chùng nhẹ khuỷu giảm chấn.',
+      ],
+      breathingTip: 'Thở bật hơi mạnh ngay khoảnh khắc phóng người rời sàn.',
+      commonMistake: 'Tiếp đất với khớp khuỷu khóa cứng dễ gây chấn thương cổ tay.',
+    ),
+    ExerciseItem(
+      id: 'decline_pushup',
+      name: 'Hít đất Kê cao chân (Decline Push-Up)',
+      englishName: 'Decline Push-Up',
+      muscleGroup: 'Ngực',
+      secondaryMuscles: ['Ngực trên', 'Vai trước', 'Cơ lõi'],
+      defaultReps: 'x15',
+      met: 7.6,
+      difficulty: WorkoutIntensity.moderate,
+      imageAsset: resolveMovementImage('wall_pushups'),
+      steps: [
+        'Đặt hai mũi chân lên ghế/bục cao khoảng 35–45 cm, hai tay chống dưới sàn rộng bằng vai.',
+        'Siết chặt bụng giữ thân người thẳng tắp, hạ ngực trên xuống sát sàn rồi đẩy lên.',
+      ],
+      breathingTip: 'Hít vào khi hạ xuống, thở ra khi đẩy thẳng tay.',
+      commonMistake: 'Võng thắt lưng khiến áp lực dồn vào cột sống dưới.',
+    ),
+    ExerciseItem(
+      id: 'parallel_bar_dip',
+      name: 'Chống xà kép chuẩn (Parallel Bar Dips)',
+      englishName: 'Parallel Bar Dips',
+      muscleGroup: 'Ngực',
+      secondaryMuscles: ['Tay sau', 'Vai trước'],
+      defaultReps: 'x12',
+      met: 8.2,
+      difficulty: WorkoutIntensity.moderate,
+      equipment: 'Xà kép / Ghế đôi',
+      imageAsset: resolveMovementImage('triceps_dips'),
+      steps: [
+        'Chống thẳng hai tay trên thanh xà kép, ấn vai xa tai (Scapula Depression).',
+        'Hơi đổ nhẹ thân trên về trước 15°, hạ người cho đến khi khuỷu tay đạt góc vuông 90°.',
+        'Đẩy dứt khoát lên vị trí khóa thẳng tay ban đầu.',
+      ],
+      breathingTip: 'Hít sâu mở lồng ngực khi hạ xuống, thở mạnh khi đẩy lên đỉnh.',
+      commonMistake: 'Xuống quá nông hoặc đung đưa hai chân lấy đà.',
+    ),
+    ExerciseItem(
+      id: 'straight_bar_dip',
+      name: 'Chống trên xà đơn (Straight Bar Dips)',
+      englishName: 'Straight Bar Dips',
+      muscleGroup: 'Ngực',
+      secondaryMuscles: ['Tay sau', 'Vai trước', 'Core bổ trợ Muscle-Up'],
+      defaultReps: 'x10',
+      met: 8.3,
+      difficulty: WorkoutIntensity.intense,
+      equipment: 'Xà đơn',
+      imageAsset: resolveMovementImage('skill_muscle_up'),
+      steps: [
+        'Chống thẳng tay phía trên một thanh xà đơn ngang hông, hai chân đưa nhẹ về phía trước thanh xà.',
+        'Gập khuỷu tay chồm vai về trước hạ xương ức chạm nhẹ thanh xà rồi đẩy thẳng lên.',
+      ],
+      breathingTip: 'Hít vào khi hạ ngực chạm xà, thở ra khi khóa thẳng khuỷu tay.',
+      commonMistake: 'Để khuỷu tay choãi ngang thay vì ép hướng về sau.',
+    ),
+    ExerciseItem(
+      id: 'australian_pullup',
+      name: 'Kéo xà thấp ngang người (Australian Pull-Up)',
+      englishName: 'Bodyweight Row / Australian Pull-Up',
+      muscleGroup: 'Vai & Lưng',
+      secondaryMuscles: ['Lưng giữa', 'Vai sau', 'Tay trước'],
+      defaultReps: 'x15',
+      met: 6.0,
+      difficulty: WorkoutIntensity.light,
+      equipment: 'Xà thấp / Cạnh bàn chắc',
+      imageAsset: resolveMovementImage('reverse_flys'),
+      steps: [
+        'Nằm ngửa dưới thanh xà thấp, hai tay nắm rộng hơn vai, gót chân chạm đất, thân người thẳng băng.',
+        'Khép hai xương bả vai và kéo lồng ngực chạm sát thanh xà, giữ 1 giây rồi hạ chậm.',
+      ],
+      breathingTip: 'Thở ra khi kéo ngực chạm xà, hít vào khi duỗi thẳng tay.',
+      commonMistake: 'Tụt hông xuống đất làm giảm biên độ kéo của lưng giữa.',
+    ),
+    ExerciseItem(
+      id: 'strict_pullup',
+      name: 'Kéo xà đơn chuẩn (Strict Pull-Up)',
+      englishName: 'Strict Overhand Pull-Up',
+      muscleGroup: 'Vai & Lưng',
+      secondaryMuscles: ['Cơ xô (Lats)', 'Tay trước', 'Lực nắm cẳng tay'],
+      defaultReps: 'x10',
+      met: 8.2,
+      difficulty: WorkoutIntensity.moderate,
+      equipment: 'Xà đơn',
+      imageAsset: resolveMovementImage('skill_muscle_up'),
+      steps: [
+        'Treo người thẳng hết tay (Dead Hang) với lòng bàn tay hướng về trước rộng hơn vai một chút.',
+        'Ghì bả vai xuống trước rồi kéo mạnh khuỷu tay về phía hông đưa cằm vượt hẳn lên trên thanh xà.',
+        'Hạ người có kiểm soát 2 giây về lại Dead Hang hoàn toàn.',
+      ],
+      breathingTip: 'Thở ra khi kéo cằm qua xà, hít sâu khi hạ xuống.',
+      commonMistake: 'Đạp giật hai chân (Kipping) hoặc không duỗi hết tay ở dưới.',
+    ),
+    ExerciseItem(
+      id: 'chin_up',
+      name: 'Kéo xà ngửa tay (Chin-Up)',
+      englishName: 'Supinated Chin-Up',
+      muscleGroup: 'Cánh tay',
+      secondaryMuscles: ['Tay trước (Biceps)', 'Cơ xô dưới'],
+      defaultReps: 'x10',
+      met: 8.0,
+      difficulty: WorkoutIntensity.moderate,
+      equipment: 'Xà đơn',
+      imageAsset: resolveMovementImage('arm_curls'),
+      steps: [
+        'Nắm thanh xà lòng bàn tay quay vào mặt, khoảng cách rộng bằng vai.',
+        'Siết cơ bụng không đung đưa, kéo ngực trên chạm thanh xà rồi hạ hết biên độ.',
+      ],
+      breathingTip: 'Thở ra lúc kéo lên, hít vào lúc hạ người chậm.',
+      commonMistake: 'Rướn cổ ngửa cằm qua xà trong khi vai vẫn rụt cao.',
+    ),
+    ExerciseItem(
+      id: 'archer_pullup',
+      name: 'Kéo xà Cung thủ (Archer Pull-Up)',
+      englishName: 'Archer Pull-Up',
+      muscleGroup: 'Vai & Lưng',
+      secondaryMuscles: ['Cơ xô đơn bên', 'Tay trước', 'Cẳng tay'],
+      defaultReps: 'x8',
+      met: 8.8,
+      difficulty: WorkoutIntensity.intense,
+      equipment: 'Xà đơn',
+      imageAsset: resolveMovementImage('skill_front_lever'),
+      steps: [
+        'Nắm xà rộng tay, kéo toàn bộ cơ thể lệch sang sát bàn tay phải trong khi tay trái duỗi thẳng trên xà.',
+        'Hạ xuống hết cỡ rồi kéo đổi sang bên tay trái.',
+      ],
+      breathingTip: 'Thở mạnh khi kéo dồn sang tay chính, hít vào khi hạ về giữa.',
+      commonMistake: 'Gập khuỷu của bên tay phụ trợ thay vì giữ thẳng.',
+    ),
+    ExerciseItem(
+      id: 'explosive_chest_pullup',
+      name: 'Kéo xà bùng nổ chạm ngực / bụng (High Pull-Up)',
+      englishName: 'Explosive High Pull-Up',
+      muscleGroup: 'Vai & Lưng',
+      secondaryMuscles: ['Cơ xô', 'Tay sau dài', 'Sức mạnh bùng nổ Muscle-Up'],
+      defaultReps: 'x6',
+      met: 9.0,
+      difficulty: WorkoutIntensity.intense,
+      equipment: 'Xà đơn',
+      imageAsset: resolveMovementImage('skill_muscle_up'),
+      steps: [
+        'Bắt đầu từ vị trí Hollow nhẹ phía trước mặt phẳng thanh xà.',
+        'Phát lực ấn thanh xà xuống hông theo quỹ đạo vòng cung đưa xà xuống ngang xương ức hoặc rốn.',
+      ],
+      breathingTip: 'Nén hơi lấy áp lực ổ bụng và bật thở dứt khoát lúc kéo vụt lên.',
+      commonMistake: 'Kéo sát vào mặt làm đầu bị vướng thanh xà không lên cao được.',
+    ),
+    ExerciseItem(
+      id: 'bar_muscle_up',
+      name: 'Lên xà đơn hoàn chỉnh (Bar Muscle-Up)',
+      englishName: 'Clean Bar Muscle-Up',
+      muscleGroup: 'Toàn thân',
+      secondaryMuscles: ['Cơ xô', 'Ngực', 'Tay sau', 'Core'],
+      defaultReps: 'x5',
+      met: 9.5,
+      difficulty: WorkoutIntensity.intense,
+      equipment: 'Xà đơn cao',
+      imageAsset: resolveMovementImage('skill_muscle_up'),
+      steps: [
+        'Phát lực kéo xà bùng nổ theo đường vòng chữ C đưa thanh xà xuống ngang bụng trên.',
+        'Xoay nhanh cổ tay chồm vai qua trên thanh xà và thực hiện Straight Bar Dip đẩy khóa thẳng hai tay.',
+      ],
+      breathingTip: 'Thở bùng nổ ở pha kéo – chuyển tiếp và hít lại khi đã khóa tay trên đỉnh xà.',
+      commonMistake: 'Lên lệch từng khuỷu tay một (Chicken-wing) dễ chấn thương khớp vai.',
+    ),
+    ExerciseItem(
+      id: 'frog_stand',
+      name: 'Thế Ếch thăng bằng tay (Frog Stand)',
+      englishName: 'Frog Stand Balance',
+      muscleGroup: 'Vai & Lưng',
+      secondaryMuscles: ['Cổ tay', 'Vai trước', 'Cơ lõi'],
+      defaultReps: '00:30',
+      met: 5.8,
+      difficulty: WorkoutIntensity.light,
+      imageAsset: resolveMovementImage('skill_planche'),
+      steps: [
+        'Ngồi xổm chống hai bàn tay rộng bằng vai, tựa mặt trong hai đầu gối lên phía sau bắp tay.',
+        'Chồm vai về trước và nhấc nhẹ hai bàn chân rời khỏi sàn, dùng các đầu ngón tay giữ thăng bằng.',
+      ],
+      breathingTip: 'Hít thở đều bằng lồng ngực, mắt nhìn điểm trên sàn cách tay 30 cm.',
+      commonMistake: 'Cúi gập cằm nhìn xuống rốn làm lộn nhào về trước.',
+    ),
+    ExerciseItem(
+      id: 'tuck_planche',
+      name: 'Giữ Tuck Planche (Planche co gối)',
+      englishName: 'Tuck Planche Hold',
+      muscleGroup: 'Vai & Lưng',
+      secondaryMuscles: ['Vai trước', 'Gân tay trước', 'Cơ răng trước'],
+      defaultReps: '00:15',
+      met: 8.2,
+      difficulty: WorkoutIntensity.intense,
+      equipment: 'Sàn / Parallettes',
+      imageAsset: resolveMovementImage('skill_planche'),
+      steps: [
+        'Khóa thẳng tuyệt đối hai khuỷu tay, đẩy mở vòm hai bả vai (Scapula Protraction).',
+        'Chồm vai vượt trước cổ tay, rút gọn hai gối sát ngực và nâng hông cao ngang bằng vai.',
+      ],
+      breathingTip: 'Thở nông và giữ lực đẩy sàn liên tục không ngắt quãng.',
+      commonMistake: 'Hơi chùng khuỷu tay hoặc để mông tụt thấp hơn vai.',
+    ),
+    ExerciseItem(
+      id: 'full_planche',
+      name: 'Giữ Full Planche (Thăng bằng ngang hoàn chỉnh)',
+      englishName: 'Full Planche Hold',
+      muscleGroup: 'Vai & Lưng',
+      secondaryMuscles: ['Vai trước', 'Ngực trên', 'Mông', 'Lưng dưới'],
+      defaultReps: '00:08',
+      met: 9.6,
+      difficulty: WorkoutIntensity.intense,
+      equipment: 'Sàn / Parallettes',
+      imageAsset: resolveMovementImage('skill_planche'),
+      steps: [
+        'Từ thế chồm vai tay thẳng, nâng toàn bộ cơ thể duỗi thẳng song song mặt đất.',
+        'Khóa khuỷu tay 100%, cuộn xương cụt (PPT) và khép sát hai mũi chân.',
+      ],
+      breathingTip: 'Giữ áp lực nội bụng căng cứng và hít thở ngắn kiểm soát.',
+      commonMistake: 'Võng lưng hoặc gập hông chữ V làm lệch đường thẳng chuẩn.',
+    ),
+    ExerciseItem(
+      id: 'tuck_front_lever',
+      name: 'Giữ Tuck Front Lever (Đòn bẩy trước co gối)',
+      englishName: 'Tuck Front Lever Hold',
+      muscleGroup: 'Vai & Lưng',
+      secondaryMuscles: ['Cơ xô', 'Vai sau', 'Cơ bụng'],
+      defaultReps: '00:18',
+      met: 7.8,
+      difficulty: WorkoutIntensity.intense,
+      equipment: 'Xà đơn',
+      imageAsset: resolveMovementImage('skill_front_lever'),
+      steps: [
+        'Treo trên xà với hai cánh tay khóa thẳng tuyệt đối, ấn mạnh thanh xà về phía đùi.',
+        'Co hai đầu gối về phía ngực và nâng lưng nằm ngang song song mặt sàn.',
+      ],
+      breathingTip: 'Thở đều, luôn tưởng tượng kéo thanh xà xuống hông bằng cơ xô.',
+      commonMistake: 'Co khuỷu tay hoặc ngửa cổ quá mức làm sập lưng.',
+    ),
+    ExerciseItem(
+      id: 'full_front_lever',
+      name: 'Giữ Full Front Lever (Đòn bẩy trước thẳng người)',
+      englishName: 'Full Front Lever Hold',
+      muscleGroup: 'Vai & Lưng',
+      secondaryMuscles: ['Cơ xô', 'Core chống duỗi', 'Mông', 'Tay sau dài'],
+      defaultReps: '00:10',
+      met: 9.4,
+      difficulty: WorkoutIntensity.intense,
+      equipment: 'Xà đơn',
+      imageAsset: resolveMovementImage('skill_front_lever'),
+      steps: [
+        'Khóa thẳng khuỷu tay, siết cứng cơ xô, bụng và mông để giữ toàn bộ cơ thể nằm ngang dưới thanh xà.',
+        'Vai, hông, đầu gối và cổ chân nằm trên một đường thẳng song song mặt đất.',
+      ],
+      breathingTip: 'Hít thở ngắn bằng mũi trong khi giữ thân cứng như thanh sắt.',
+      commonMistake: 'Gãy hông xuống thấp hoặc giật đà lắc lư để ăn gian thời gian giữ.',
+    ),
+    ExerciseItem(
+      id: 'freestanding_handstand',
+      name: 'Trồng chuối thăng bằng (Handstand Hold)',
+      englishName: 'Freestanding / Wall Handstand',
+      muscleGroup: 'Vai & Lưng',
+      secondaryMuscles: ['Vai tổng thể', 'Cổ tay', 'Cơ lõi'],
+      defaultReps: '00:30',
+      met: 7.5,
+      difficulty: WorkoutIntensity.intense,
+      imageAsset: resolveMovementImage('skill_handstand'),
+      steps: [
+        'Chống hai tay rộng bằng vai, xòe rộng các ngón tay bấu chặt sàn.',
+        'Đá nhẹ chân lên trục thẳng đứng, đẩy cao bả vai che kín tai và cuộn xương cụt tránh võng lưng.',
+      ],
+      breathingTip: 'Hít thở êm trong khi đầu ngón tay liên tục vi chỉnh trọng tâm.',
+      commonMistake: 'Ưỡn ngực võng lưng hình quả chuối do chưa đẩy hết tầm vai.',
+    ),
+    ExerciseItem(
+      id: 'handstand_pushup',
+      name: 'Chống đẩy Trồng chuối (Handstand Push-Up)',
+      englishName: 'Handstand Push-Up (HSPU)',
+      muscleGroup: 'Vai & Lưng',
+      secondaryMuscles: ['Cơ vai', 'Tay sau', 'Ngực trên', 'Core'],
+      defaultReps: 'x6',
+      met: 9.2,
+      difficulty: WorkoutIntensity.intense,
+      imageAsset: resolveMovementImage('skill_handstand'),
+      steps: [
+        'Từ thế trồng chuối dựa tường hoặc tự do, hạ đầu chéo nhẹ về phía trước hai bàn tay tạo đỉnh tam giác.',
+        'Đẩy mạnh sàn đưa toàn bộ cơ thể thẳng đứng trở lại và mở hết khớp vai ở đỉnh.',
+      ],
+      breathingTip: 'Hít vào khi hạ người có kiểm soát, thở mạnh khi đẩy ngược lên đỉnh.',
+      commonMistake: 'Hạ đầu rơi tự do đập xuống sàn không kiểm soát lực âm.',
+    ),
+    ExerciseItem(
+      id: 'hollow_body_hold',
+      name: 'Giữ bụng thuyền chuẩn Calisthenics (Hollow Body)',
+      englishName: 'Hollow Body Hold',
+      muscleGroup: 'Bụng',
+      secondaryMuscles: ['Bụng sâu (TVA)', 'Cơ gập hông'],
+      defaultReps: '00:40',
+      met: 5.5,
+      difficulty: WorkoutIntensity.light,
+      imageAsset: resolveMovementImage('plank'),
+      steps: [
+        'Nằm ngửa, ép chặt 100% thắt lưng xuống sàn không để lọt khe hở nào.',
+        'Nhấc hai bả vai rời sàn, duỗi hai chân và hai tay qua đầu tạo đường cong hình chiếc thuyền vững chắc.',
+      ],
+      breathingTip: 'Hít thở nông ở ngực trên trong khi rốn luôn ghì sát xuống sàn.',
+      commonMistake: 'Hạ chân quá thấp khiến thắt lưng bị bật cong rời khỏi mặt sàn.',
+    ),
+    ExerciseItem(
+      id: 'lsit_hold',
+      name: 'Giữ chữ L khóa thẳng gối (L-Sit Hold)',
+      englishName: 'L-Sit Isometric Hold',
+      muscleGroup: 'Bụng',
+      secondaryMuscles: ['Tay sau', 'Cơ gập hông', 'Đùi trước'],
+      defaultReps: '00:20',
+      met: 7.4,
+      difficulty: WorkoutIntensity.intense,
+      equipment: 'Sàn / Parallettes',
+      imageAsset: resolveMovementImage('skill_lsit'),
+      steps: [
+        'Chống thẳng hai tay cạnh đùi, ấn mạnh bả vai xuống xa tai nhấc toàn bộ mông khỏi sàn.',
+        'Duỗi thẳng cứng cả hai đầu gối và nâng hai chân tạo góc vuông 90° song song mặt đất.',
+      ],
+      breathingTip: 'Thở đều, siết căng đùi trước để hai gối không bị chùng.',
+      commonMistake: 'Rụt vai vào cổ khiến gót chân chạm sàn ngay lập tức.',
+    ),
+    ExerciseItem(
+      id: 'dragon_flag',
+      name: 'Cờ Rồng Lý Tiểu Long (Dragon Flag)',
+      englishName: 'Dragon Flag',
+      muscleGroup: 'Bụng',
+      secondaryMuscles: ['Toàn bộ dải bụng', 'Cơ xô', 'Lưng dưới', 'Mông'],
+      defaultReps: 'x6',
+      met: 8.8,
+      difficulty: WorkoutIntensity.intense,
+      equipment: 'Chân cột / Ghế cố định',
+      imageAsset: resolveMovementImage('leg_raises'),
+      steps: [
+        'Nằm ngửa hai tay nắm chặt cột/mép ghế phía sau đầu, chỉ để phần bả vai trên tựa sàn.',
+        'Nâng thẳng toàn bộ cơ thể từ vai tới mũi chân lên cao rồi hạ chậm thành một đường thẳng xuống gần sàn.',
+      ],
+      breathingTip: 'Hít vào khi hạ chậm giữ cứng thân, thở mạnh khi kéo thân người ngược lên.',
+      commonMistake: 'Gập hông chổng mông hoặc đè lực lên đốt sống cổ.',
+    ),
+    ExerciseItem(
+      id: 'pistol_squat',
+      name: 'Squat một chân (Pistol Squat)',
+      englishName: 'Single-Leg Pistol Squat',
+      muscleGroup: 'Chân',
+      secondaryMuscles: ['Đùi trước', 'Mông', 'Khớp cổ chân', 'Cơ lõi'],
+      defaultReps: 'x8 mỗi bên',
+      met: 7.8,
+      difficulty: WorkoutIntensity.intense,
+      imageAsset: resolveMovementImage('leg_raises'),
+      steps: [
+        'Đứng trụ trên một chân, chân còn lại duỗi thẳng ra phía trước song song mặt đất, hai tay vươn trước giữ thăng bằng.',
+        'Hạ chậm 3 giây xuống hết biên độ (đùi sau chạm bắp chân) mà gót chân trụ không nhấc khỏi sàn, sau đó đạp đứng thẳng lên.',
+      ],
+      breathingTip: 'Hít vào suốt pha hạ xuống sâu, thở mạnh khi đạp gót đứng dậy.',
+      commonMistake: 'Sập đầu gối chân trụ vào trong lúc đẩy lên.',
     ),
   ];
 }
