@@ -32,7 +32,7 @@ class ProjectMember {
 
 const List<ProjectMember> kProjectMembers = [
   ProjectMember(
-    name: 'Phi Long (YuluWusu)',
+    name: 'Hoàng Xuân Phi Long (YuluWusu)',
     role: 'Nhóm trưởng Đồ án · Chủ nhiệm CLB HUIT Calisthenics',
     contribution:
         'Kiến trúc hệ thống SQLite/Firestore offline-first, định hướng chuyên môn Calisthenics (Skill Tĩnh & Động 14 ngày/level), công thức Calo ACSM và vận hành CLB HUIT Calisthenics.',
@@ -45,13 +45,13 @@ const List<ProjectMember> kProjectMembers = [
         'Phân hệ Tập luyện nền tảng, thống kê nhật ký tập luyện, biểu đồ tiến độ và xuất báo cáo PDF/CSV.',
   ),
   ProjectMember(
-    name: 'Nguyễn Khoa',
+    name: 'Nguyễn Đăng Khoa',
     role: 'Thành viên phát triển',
     contribution:
         'Phân hệ Sức khỏe, đo nhịp tim qua Camera PPG, đếm bước chân thời gian thực và theo dõi chỉ số cơ thể.',
   ),
   ProjectMember(
-    name: 'Võ Trung Thực',
+    name: 'Võ Trí Thức',
     role: 'Thành viên phát triển',
     contribution:
         'Phân hệ Dinh dưỡng, kho dữ liệu món ăn Việt Nam, quét mã vạch sản phẩm và theo dõi Macro hằng ngày.',

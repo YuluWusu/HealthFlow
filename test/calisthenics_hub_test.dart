@@ -538,10 +538,10 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
 
         expect(find.text('CLB HUIT CALISTHENICS'), findsOneWidget);
-        expect(find.text('Phi Long (YuluWusu)'), findsOneWidget);
+        expect(find.text('Hoàng Xuân Phi Long (YuluWusu)'), findsOneWidget);
         expect(find.text('Huỳnh Công Tạo'), findsOneWidget);
-        expect(find.text('Nguyễn Khoa'), findsOneWidget);
-        expect(find.text('Võ Trung Thực'), findsOneWidget);
+        expect(find.text('Nguyễn Đăng Khoa'), findsOneWidget);
+        expect(find.text('Võ Trí Thức'), findsOneWidget);
 
         await tester.tap(find.byKey(const ValueKey('about_team_tab_1')));
         await tester.pump(const Duration(milliseconds: 200));

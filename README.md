@@ -11,10 +11,10 @@
 
 | Thành viên | Vai trò & Đóng góp chính |
 | :--- | :--- |
-| **Phi Long (`YuluWusu`)** | **Nhóm trưởng Đồ án · Chủ nhiệm CLB HUIT Calisthenics** — Kiến trúc Offline-first SQLite/Firestore, Xác thực & Đồng bộ, Dashboard và Hệ sinh thái Calisthenics (Skill Tĩnh/Động 14 ngày, Street-Lifting, Công thức Calo ACSM). |
+| **Hoàng Xuân Phi Long (`YuluWusu`)** | **Nhóm trưởng Đồ án · Chủ nhiệm CLB HUIT Calisthenics** — Kiến trúc Offline-first SQLite/Firestore, Xác thực & Đồng bộ, Dashboard và Hệ sinh thái Calisthenics (Skill Tĩnh/Động 14 ngày, Street-Lifting, Công thức Calo ACSM). |
 | **Huỳnh Công Tạo** | **Thành viên phát triển** — Phân hệ Tập luyện nền tảng, Nhật ký, Chuỗi Streak và Xuất báo cáo PDF/CSV. |
-| **Nguyễn Khoa** | **Thành viên phát triển** — Phân hệ Sức khỏe, Đo nhịp tim qua Camera PPG, Đếm bước chân thời gian thực và AI Coach. |
-| **Võ Trung Thực** | **Thành viên phát triển** — Phân hệ Dinh dưỡng, Kho dữ liệu món ăn Việt Nam, Quét mã vạch và Theo dõi Macro. |
+| **Nguyễn Đăng Khoa** | **Thành viên phát triển** — Phân hệ Sức khỏe, Đo nhịp tim qua Camera PPG, Đếm bước chân thời gian thực và AI Coach. |
+| **Võ Trí Thức** | **Thành viên phát triển** — Phân hệ Dinh dưỡng, Kho dữ liệu món ăn Việt Nam, Quét mã vạch và Theo dõi Macro. |
 
 🌐 **Trang web giới thiệu & Tri ân CLB**: [`docs/index.html`](docs/index.html) (hoạt động trực tiếp khi bật GitHub Pages).
 
