@@ -1897,20 +1897,22 @@ class _EnergyBubbleTankCardState extends State<EnergyBubbleTankCard>
                     behavior: HitTestBehavior.opaque,
                     onTapDown: (details) =>
                         _handleCanvasTap(details.localPosition, canvasSize),
-                    child: AnimatedBuilder(
-                      animation: _waveController,
-                      builder: (context, _) {
-                        return CustomPaint(
-                          size: canvasSize,
-                          painter: _EnergyTankPainter(
-                            clock: _clock,
-                            waterFill: waterFill,
-                            bubbles: _bubbles,
-                            bursts: _bursts,
-                            isDark: isDark,
-                          ),
-                        );
-                      },
+                    child: RepaintBoundary(
+                      child: AnimatedBuilder(
+                        animation: _waveController,
+                        builder: (context, _) {
+                          return CustomPaint(
+                            size: canvasSize,
+                            painter: _EnergyTankPainter(
+                              clock: _clock,
+                              waterFill: waterFill,
+                              bubbles: _bubbles,
+                              bursts: _bursts,
+                              isDark: isDark,
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 );
@@ -1998,35 +2000,29 @@ class _EnergyTankPainter extends CustomPainter {
           : const Color(0xFF2BB673).withValues(alpha: 0.32),
     );
 
-    // Vẽ các bong bóng ánh sáng bay lên
+    // Vẽ các bong bóng ánh sáng bay lên (không cấp phát Shader mỗi khung hình)
+    final rimPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.65)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    final highlightPaint = Paint()..color = Colors.white.withValues(alpha: 0.85);
+    final fillPaint = Paint();
+
     for (final b in bubbles) {
       final bx =
           (b.xFrac + math.sin(clock * 2.2 + b.wobbleSeed) * 0.03) * size.width;
       final by = b.yFrac * size.height;
       final center = Offset(bx, by);
 
-      final fillPaint = Paint()
-        ..shader = RadialGradient(
-          center: const Alignment(-0.35, -0.35),
-          colors: [
-            Colors.white.withValues(alpha: 0.85),
-            b.color.withValues(alpha: 0.55),
-            b.color.withValues(alpha: 0.25),
-          ],
-        ).createShader(Rect.fromCircle(center: center, radius: b.radius));
+      fillPaint.color = b.color.withValues(alpha: 0.42);
       canvas.drawCircle(center, b.radius, fillPaint);
-
-      final rimPaint = Paint()
-        ..color = Colors.white.withValues(alpha: 0.65)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2;
       canvas.drawCircle(center, b.radius, rimPaint);
 
       // Điểm phản quang nhỏ trên bong bóng
       canvas.drawCircle(
         center + Offset(-b.radius * 0.32, -b.radius * 0.32),
         b.radius * 0.22,
-        Paint()..color = Colors.white.withValues(alpha: 0.85),
+        highlightPaint,
       );
     }
 

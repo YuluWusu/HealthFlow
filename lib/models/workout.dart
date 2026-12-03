@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../utils/workout_calculator.dart';
+
 /// Cường độ buổi tập, dùng cho nhãn trên thẻ bài tập và công thức tính MET.
 enum WorkoutIntensity {
   light('light', 'Nhẹ', 3.8, 1),
@@ -74,6 +76,9 @@ class Workout {
   /// Đánh dấu chương trình do người dùng tự tạo.
   final bool isCustom;
 
+  /// Khối lượng tạ đeo thêm cho Street-Lifting (kg).
+  final double addedWeightKg;
+
   const Workout({
     required this.id,
     required this.name,
@@ -86,6 +91,7 @@ class Workout {
     this.description = '',
     this.imageAsset,
     this.isCustom = false,
+    this.addedWeightKg = 0.0,
   });
 
   double get effectiveMet => met ?? intensity.met;
@@ -93,9 +99,24 @@ class Workout {
   /// Nhãn phụ trên thẻ, ví dụ `20 phút · Đốt mỡ`.
   String get subtitle => '$durationMinutes phút · $category';
 
-  /// Ước tính kcal đốt theo cân nặng thật của người dùng (công thức ACSM).
-  int estimateCaloriesForWeight(double? weightKg, {int? minutes}) {
+  /// Ước tính kcal đốt theo cân nặng thật + tạ đeo thêm (công thức khoa học ACSM + EPOC).
+  int estimateCaloriesForWeight(
+    double? weightKg, {
+    int? minutes,
+    double? extraWeightKg,
+  }) {
     final mins = (minutes ?? durationMinutes).clamp(1, 600);
+    final totalAdded = (extraWeightKg ?? addedWeightKg).clamp(0.0, 200.0);
+    if (totalAdded > 0) {
+      final body = (weightKg != null && weightKg > 0) ? weightKg : 65.0;
+      return WorkoutCalculator.estimateCalisthenicsCalories(
+        baseMet: effectiveMet,
+        bodyWeightKg: body,
+        durationSeconds: mins * 60,
+        addedWeightKg: totalAdded,
+        isSkillOrExplosive: effectiveMet >= 7.2,
+      );
+    }
     if (weightKg == null || weightKg <= 0) {
       if (minutes == null || durationMinutes <= 0) return caloriesBurned;
       return ((caloriesBurned / durationMinutes) * mins).round().clamp(1, 5000);
@@ -116,6 +137,7 @@ class Workout {
     String? description,
     String? imageAsset,
     bool? isCustom,
+    double? addedWeightKg,
   }) {
     return Workout(
       id: id ?? this.id,
@@ -129,6 +151,7 @@ class Workout {
       description: description ?? this.description,
       imageAsset: imageAsset ?? this.imageAsset,
       isCustom: isCustom ?? this.isCustom,
+      addedWeightKg: addedWeightKg ?? this.addedWeightKg,
     );
   }
 
@@ -435,6 +458,7 @@ class ConfiguredExercise {
   final String imageAsset;
   final String muscleGroup;
   final double met;
+  final double addedWeightKg;
 
   const ConfiguredExercise({
     required this.exerciseId,
@@ -443,9 +467,18 @@ class ConfiguredExercise {
     required this.imageAsset,
     this.muscleGroup = 'Tùy chỉnh',
     this.met = 5.5,
+    this.addedWeightKg = 0.0,
   });
 
   bool get isTimeBased => reps.contains(':');
+
+  String get displayNameWithWeight {
+    if (addedWeightKg <= 0) return name;
+    final kgLabel = addedWeightKg % 1 == 0
+        ? '${addedWeightKg.round()}'
+        : addedWeightKg.toStringAsFixed(1);
+    return '$name (+${kgLabel}kg)';
+  }
 
   /// Thời lượng ước tính của 1 hiệp động tác (giây).
   int get estimatedSeconds {
@@ -471,6 +504,7 @@ class ConfiguredExercise {
     String? imageAsset,
     String? muscleGroup,
     double? met,
+    double? addedWeightKg,
   }) {
     return ConfiguredExercise(
       exerciseId: exerciseId ?? this.exerciseId,
@@ -479,6 +513,7 @@ class ConfiguredExercise {
       imageAsset: imageAsset ?? this.imageAsset,
       muscleGroup: muscleGroup ?? this.muscleGroup,
       met: met ?? this.met,
+      addedWeightKg: addedWeightKg ?? this.addedWeightKg,
     );
   }
 
@@ -490,6 +525,7 @@ class ConfiguredExercise {
       'image': imageAsset,
       'muscleGroup': muscleGroup,
       'met': met,
+      'addedWeightKg': addedWeightKg,
     };
   }
 
@@ -504,6 +540,9 @@ class ConfiguredExercise {
           'assets/images/exercise/workout_unified.png',
       muscleGroup: (map['muscleGroup'] as String?) ?? 'Tùy chỉnh',
       met: (map['met'] as num?)?.toDouble() ?? 5.5,
+      addedWeightKg: (map['addedWeightKg'] as num?)?.toDouble() ??
+          (map['added_weight_kg'] as num?)?.toDouble() ??
+          0.0,
     );
   }
 
@@ -515,6 +554,7 @@ class ConfiguredExercise {
       'image': imageAsset,
       'muscle_group': muscleGroup,
       'met': met,
+      'added_weight_kg': addedWeightKg,
     };
   }
 
@@ -531,6 +571,9 @@ class ConfiguredExercise {
           (map['muscleGroup'] as String?) ??
           'Tùy chỉnh',
       met: (map['met'] as num?)?.toDouble() ?? 5.5,
+      addedWeightKg: (map['added_weight_kg'] as num?)?.toDouble() ??
+          (map['addedWeightKg'] as num?)?.toDouble() ??
+          0.0,
     );
   }
 }
@@ -576,9 +619,33 @@ class CustomWorkoutPlan {
   }
 
   int estimateCalories({double? weightKg}) {
-    final w = (weightKg != null && weightKg > 0) ? weightKg : 60.0;
-    final kcal = averageMet * 3.5 * w / 200.0 * estimatedMinutes;
-    return kcal.round().clamp(10, 5000);
+    if (exercises.isEmpty) return 10;
+    final body = (weightKg != null && weightKg > 0) ? weightKg : 65.0;
+    final activeSec =
+        exercises.fold<int>(0, (sum, e) => sum + e.estimatedSeconds);
+    final restTotal =
+        exercises.length > 1 ? (exercises.length - 1) * restSeconds : 0;
+    final totalSec = (activeSec + restTotal + 45).clamp(30, 18000);
+    final avgAddedWeight = exercises.fold<double>(
+          0.0,
+          (sum, e) => sum + e.addedWeightKg * e.estimatedSeconds,
+        ) /
+        (activeSec > 0 ? activeSec : 1);
+
+    return WorkoutCalculator.estimateCalisthenicsCalories(
+      baseMet: averageMet,
+      bodyWeightKg: body,
+      durationSeconds: totalSec,
+      addedWeightKg: avgAddedWeight,
+      activeWorkSeconds: activeSec,
+      isSkillOrExplosive: averageMet >= 7.2 || avgAddedWeight > 0,
+    ).clamp(10, 5000);
+  }
+
+  double get averageAddedWeightKg {
+    if (exercises.isEmpty) return 0.0;
+    return exercises.fold<double>(0.0, (s, e) => s + e.addedWeightKg) /
+        exercises.length;
   }
 
   Workout toWorkout({double? weightKg}) {
@@ -594,6 +661,7 @@ class CustomWorkoutPlan {
       description: description,
       imageAsset: exercises.isNotEmpty ? exercises.first.imageAsset : null,
       isCustom: true,
+      addedWeightKg: averageAddedWeightKg,
     );
   }
 

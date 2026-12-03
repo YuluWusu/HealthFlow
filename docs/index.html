@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthFlow × HUIT Calisthenics — Đội ngũ Phát triển & CLB Quản lý</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f7fb;
+      --surface: #ffffff;
+      --surface-soft: #eef5fc;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0ea5e9;
+      --emerald: #10b981;
+      --indigo: #4f46e5;
+      --amber: #f59e0b;
+      --border: rgba(15, 23, 42, 0.08);
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #08111d;
+      --surface: #111c2d;
+      --surface-soft: #17253a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(248, 250, 252, 0.09);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background .25s ease, color .25s ease;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Navbar */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--surface) 84%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.05rem; }
+    .brand img {
+      width: 40px; height: 40px; border-radius: 12px; object-fit: cover;
+      border: 2px solid var(--emerald); background: #0f172a;
+    }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .nav-btn {
+      padding: 8px 14px; border-radius: 12px; font-size: .88rem; font-weight: 600;
+      color: var(--muted); cursor: pointer; border: none; background: transparent;
+      transition: all .2s;
+    }
+    .nav-btn:hover, .nav-btn.active { background: var(--surface-soft); color: var(--primary); }
+    .theme-toggle {
+      padding: 8px 13px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer; font-weight: 700;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 46px 0 34px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(14, 165, 233, .16), transparent 45%),
+        radial-gradient(circle at 86% 24%, rgba(16, 185, 129, .16), transparent 42%);
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.2fr .9fr; gap: 28px; align-items: center;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(14,165,233,.14), rgba(16,185,129,.16));
+      color: var(--primary); font-weight: 700; font-size: .82rem; margin-bottom: 14px;
+    }
+    h1 { font-size: clamp(1.9rem, 3.8vw, 2.85rem); line-height: 1.18; font-weight: 800; margin-bottom: 14px; }
+    .gradient-text {
+      background: linear-gradient(120deg, #0284c7, #10b981, #4f46e5);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero p { color: var(--muted); font-size: 1rem; margin-bottom: 22px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn-primary {
+      padding: 12px 22px; border-radius: 14px; font-weight: 700; font-size: .94rem;
+      background: linear-gradient(135deg, #0284c7, #10b981); color: #fff;
+      box-shadow: 0 10px 24px rgba(14, 165, 233, .28); border: none; cursor: pointer;
+    }
+    .btn-ghost {
+      padding: 12px 20px; border-radius: 14px; font-weight: 700; font-size: .94rem;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text); cursor: pointer;
+    }
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px;
+    }
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; box-shadow: var(--shadow); text-align: center;
+    }
+    .stat-num { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: .78rem; color: var(--muted); font-weight: 600; }
+
+    /* Hero Right Card: Club + Logo + Leader */
+    .club-spotlight {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 26px; padding: 22px; box-shadow: var(--shadow);
+    }
+    .slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .photo-card {
+      position: relative; border-radius: 18px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--surface-soft);
+    }
+    .photo-card img { width: 100%; height: 170px; object-fit: cover; display: block; }
+    .photo-card.wide img { height: 220px; }
+    .photo-caption {
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: .8rem; font-weight: 700;
+    }
+    .upload-mini {
+      padding: 4px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700;
+      border: 1px solid var(--border); background: var(--surface); color: var(--primary); cursor: pointer;
+    }
+    .upload-mini:hover { background: var(--primary); color: #fff; }
+
+    /* Sections & Tabs */
+    section { padding: 34px 0; }
+    .sec-head { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .sec-head h2 { font-size: 1.55rem; font-weight: 800; }
+    .sec-head p { color: var(--muted); font-size: .92rem; max-width: 620px; }
+
+    .tab-bar { display: inline-flex; padding: 5px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 9px 16px; border-radius: 12px; border: none; background: transparent;
+      color: var(--muted); font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .tab-btn.active { background: linear-gradient(135deg, #0284c7, #10b981); color: #fff; }
+
+    /* Member Grid */
+    .member-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .member-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 18px; box-shadow: var(--shadow); cursor: pointer;
+      transition: transform .2s ease, border-color .2s ease;
+    }
+    .member-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+    .member-card.leader { border-color: rgba(14,165,233,.45); background: linear-gradient(180deg, rgba(14,165,233,.07), var(--surface) 45%); }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: .72rem; font-weight: 700; margin-bottom: 10px;
+      background: rgba(14,165,233,.14); color: var(--primary);
+    }
+    .member-card.leader .badge { background: linear-gradient(90deg, #0284c7, #10b981); color: #fff; }
+    .member-card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 4px; }
+    .member-role { font-size: .84rem; color: var(--emerald); font-weight: 700; margin-bottom: 8px; }
+    .member-desc { font-size: .86rem; color: var(--muted); }
+
+    /* Skill Showcase Panel */
+    .showcase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    .skill-tile {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px;
+    }
+    .skill-tile strong { display: block; font-size: 1rem; margin-bottom: 4px; }
+    .skill-tile span { font-size: .83rem; color: var(--muted); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, .62); display: none;
+      align-items: center; justify-content: center; padding: 20px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      max-width: 480px; width: 100%; background: var(--surface); border-radius: 24px;
+      padding: 24px; border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    footer {
+      margin-top: 32px; padding: 26px 0 40px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: .86rem; text-align: center;
+    }
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <div class="brand">
+        <img id="nav-logo" src="images/huit_calisthenics_logo.png" alt="Logo HUIT Calisthenics" />
+        <span>HealthFlow <small style="color:var(--primary);font-weight:700;">v2.0</small></span>
+      </div>
+      <div class="nav-links">
+        <a class="nav-btn active" href="#team">Đội ngũ</a>
+        <a class="nav-btn" href="#club">HUIT Calisthenics</a>
+        <a class="nav-btn" href="#ecosystem">Hệ sinh thái</a>
+        <button class="theme-toggle" id="themeToggle" type="button">🌙 Tối</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="pill">🎓 Đồ án 9.5/10 HUIT · CLB HUIT Calisthenics</span>
+          <h1>Nền tảng Sức khỏe & <span class="gradient-text">Calisthenics Toàn diện</span></h1>
+          <p>
+            <strong>HealthFlow</strong> là sản phẩm đồ án tâm huyết của nhóm 4 sinh viên
+            <strong>Trường Đại học Công Thương TP.HCM (HUIT)</strong>, hiện được quản lý và phát triển
+            chuyên môn bởi <strong>CLB HUIT Calisthenics</strong> dưới sự dẫn dắt của Nhóm trưởng &amp; Chủ nhiệm CLB.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#team">Tri ân 4 Sáng lập viên</a>
+            <a class="btn-ghost" href="https://github.com/YuluWusu/HealthFlow" target="_blank" rel="noopener">Mã nguồn GitHub ↗</a>
+          </div>
+          <div class="stats-row">
+            <div class="stat-box"><div class="stat-num" data-count="11">0</div><div class="stat-lbl">Cây Kỹ năng (Tĩnh &amp; Động)</div></div>
+            <div class="stat-box"><div class="stat-num" data-count="100">0+</div><div class="stat-lbl">Động tác chuẩn ACSM</div></div>
+            <div class="stat-box"><div class="stat-num" data-count="4">0</div><div class="stat-lbl">Thành viên Sáng lập HUIT</div></div>
+          </div>
+        </div>
+
+        <div class="club-spotlight" id="club">
+          <div class="slot-grid">
+            <div class="photo-card">
+              <img id="img-logo" src="images/huit_calisthenics_logo.png" alt="Logo HUIT Calisthenics" />
+              <div class="photo-caption">
+                <span>Logo CLB</span>
+                <label class="upload-mini">Đổi ảnh<input type="file" accept="image/*" hidden data-slot="logo" /></label>
+              </div>
+            </div>
+            <div class="photo-card">
+              <img id="img-leader" src="images/leader.png" alt="Nhóm trưởng Phi Long" />
+              <div class="photo-caption">
+                <span>Nhóm trưởng</span>
+                <label class="upload-mini">Đổi ảnh<input type="file" accept="image/*" hidden data-slot="leader" /></label>
+              </div>
+            </div>
+          </div>
+          <div class="photo-card wide">
+            <img id="img-team" src="images/team_calisthenics.png" alt="Ảnh tập thể CLB HUIT Calisthenics" />
+            <div class="photo-caption">
+              <span>Tập thể Team &amp; CLB HUIT Calisthenics</span>
+              <label class="upload-mini">Đổi ảnh<input type="file" accept="image/*" hidden data-slot="team" /></label>
+            </div>
+          </div>
+          <p style="font-size:.78rem;color:var(--muted);margin-top:10px;">
+            💡 Mẹo cho Admin: Có thể bấm <strong>Đổi ảnh</strong> để xem trước ngay tại trình duyệt, hoặc chép đè trực tiếp 3 file vào thư mục <code>docs/images/</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="team">
+      <div class="sec-head">
+        <div>
+          <h2>Tri ân Đội ngũ 4 Sinh viên HUIT</h2>
+          <p>Chạm vào từng thẻ thành viên để xem đóng góp chi tiết cho dự án HealthFlow &amp; CLB HUIT Calisthenics.</p>
+        </div>
+      </div>
+      <div class="member-grid" id="memberGrid"></div>
+    </section>
+
+    <section id="ecosystem">
+      <div class="sec-head">
+        <div>
+          <h2>Hệ sinh thái Tập luyện HealthFlow v2.0</h2>
+          <p>Kết hợp khoa học thể thao ACSM cùng lộ trình Calisthenics thực chiến của CLB HUIT Calisthenics.</p>
+        </div>
+      </div>
+
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-tab="static">Skill Tĩnh (7 cây · 14 ngày/bậc)</button>
+        <button class="tab-btn" data-tab="dynamic">Skill Động (Freestyle Xà đơn)</button>
+        <button class="tab-btn" data-tab="basic">Basic · Street-Lifting (+kg)</button>
+      </div>
+      <div class="showcase-grid" id="showcaseGrid"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="memberModal">
+    <div class="modal-box">
+      <span class="badge" id="mBadge">Thành viên</span>
+      <h3 id="mName" style="font-size:1.35rem;font-weight:800;margin-bottom:4px;"></h3>
+      <p id="mRole" style="color:var(--emerald);font-weight:700;margin-bottom:12px;"></p>
+      <p id="mBio" style="color:var(--muted);font-size:.94rem;margin-bottom:18px;"></p>
+      <button class="btn-primary" id="closeModal" type="button" style="width:100%;">Đóng</button>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <strong>HealthFlow v2.0</strong> · Bản quyền quản lý bởi <strong>CLB HUIT Calisthenics</strong> (Trường ĐH Công Thương TP.HCM).<br />
+      Trang tĩnh tương tác phục vụ tri ân nhóm tác giả đồ án &amp; cộng đồng Street Workout HUIT.
+    </div>
+  </footer>
+
+  <script>
+    const MEMBERS = [
+      {
+        leader: true,
+        badge: 'Nhóm trưởng · Chủ nhiệm CLB',
+        name: 'Phi Long (YuluWusu)',
+        role: 'Kiến trúc Hệ thống · Định hướng Calisthenics & Quản lý CLB HUIT Calisthenics',
+        desc: 'Đề xuất ý tưởng, thiết kế kiến trúc SQLite/Firestore offline-first, xây dựng lộ trình 14 ngày nâng cấp Skill (Tĩnh & Động), công thức Calo ACSM & chịu trách nhiệm quản lý CLB HUIT Calisthenics.',
+      },
+      {
+        leader: false,
+        badge: 'Thành viên Sáng lập',
+        name: 'Huỳnh Công Tạo',
+        role: 'Phân hệ Tập luyện · Nhật ký & Báo cáo PDF/CSV',
+        desc: 'Phát triển nền tảng ghi nhận buổi tập, chuỗi Streak, biểu đồ tiến độ và tính năng xuất báo cáo PDF/CSV cho người tập.',
+      },
+      {
+        leader: false,
+        badge: 'Thành viên Sáng lập',
+        name: 'Nguyễn Khoa',
+        role: 'Phân hệ Sức khỏe · Đo nhịp tim Camera PPG & Đếm bước',
+        desc: 'Xây dựng thuật toán đo nhịp tim qua camera PPG, đồng bộ số bước chân thời gian thực và theo dõi chỉ số BMI/nước uống.',
+      },
+      {
+        leader: false,
+        badge: 'Thành viên Sáng lập',
+        name: 'Võ Trung Thực',
+        role: 'Phân hệ Dinh dưỡng · Quét mã vạch & Món Việt',
+        desc: 'Xây dựng thư viện món ăn Việt Nam, tra cứu mã vạch Open Food Facts và quản lý nhật ký macro Kcal/Đạm/Đường/Béo.',
+      },
+    ];
+
+    const SKILLS = {
+      static: [
+        { title: 'Planche Full Tree', desc: 'Tuck → Tuck Advance → 1-Leg → Straddle → Half-Lay → Full → Airplane / Maltese / 1-Arm.' },
+        { title: 'Front Lever & Back Lever', desc: 'Tuck → Advance → Full → Pull-Up / Front Lever Touch / SAT & Skin the Cat.' },
+        { title: 'Handstand & HSPU', desc: 'Wall Alignment → Freestanding 45s → HSPU → 90-Degree Push-Up → One-Arm HS.' },
+        { title: 'Human Flag, Iron Cross & Victorian', desc: 'Các kỹ năng sức mạnh đỉnh cao trên cột dọc và vòng treo Gymnastics.' },
+      ],
+      dynamic: [
+        { title: 'Swing 180 & Swing 360', desc: 'Tap Swing lấy đà → Bar Re-grip → Swing 180 → Swing 360 → Tornado 360.' },
+        { title: 'Ollie & Bar Hops', desc: 'Explosive Bar Dip → Hip Pop → Bar Re-grip → Calisthenics Ollie → Switchblade.' },
+        { title: 'Baby Giant & Giant Circle', desc: 'Support Cast → Back Hip Circle → Baby Giant → Clear Hip → Đại vòng 360°.' },
+        { title: 'Geinger & Release Moves', desc: 'High Tap Swing → Flyaway an toàn trên nệm → Half-Turn → Geinger bắt lại xà.' },
+      ],
+      basic: [
+        { title: 'Kéo · Đẩy · Core · Legs', desc: 'Hệ thống bài tập Basic từ nền tảng tới nâng cao theo từng nhóm cơ riêng biệt.' },
+        { title: 'Street-Lifting (+5kg đến +30kg)', desc: 'Chọn tạ đeo thêm cho Pull-Up, Dips, Squat tự động cộng dồn vào công thức Calo ACSM.' },
+        { title: '5 Chế độ Bấm giờ Arena', desc: 'EMOM, Tabata 20/10, AMRAP, Giữ tĩnh & Tháp Reps kèm âm thanh dẫn nhịp.' },
+        { title: 'Bổ trợ Skill chuyên sâu', desc: 'Giáo án cô lập lực vai thẳng tay, xô và lõi bổ trợ trực tiếp cho từng Skill.' },
+      ],
+    };
+
+    // Theme toggle
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn.addEventListener('click', () => {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+      themeBtn.textContent = dark ? '🌙 Tối' : '☀️ Sáng';
+    });
+
+    // Animated counters
+    document.querySelectorAll('.stat-num[data-count]').forEach((el) => {
+      const target = Number(el.dataset.count);
+      let cur = 0;
+      const step = Math.max(1, Math.ceil(target / 24));
+      const timer = setInterval(() => {
+        cur = Math.min(target, cur + step);
+        el.textContent = target === 100 ? `${cur}+` : `${cur}`;
+        if (cur >= target) clearInterval(timer);
+      }, 30);
+    });
+
+    // Render members + interactive modal
+    const memberGrid = document.getElementById('memberGrid');
+    const modal = document.getElementById('memberModal');
+    MEMBERS.forEach((m) => {
+      const card = document.createElement('div');
+      card.className = `member-card ${m.leader ? 'leader' : ''}`;
+      card.innerHTML = `<span class="badge">${m.badge}</span><h3>${m.name}</h3><div class="member-role">${m.role}</div><p class="member-desc">${m.desc}</p>`;
+      card.addEventListener('click', () => {
+        document.getElementById('mBadge').textContent = m.badge;
+        document.getElementById('mName').textContent = m.name;
+        document.getElementById('mRole').textContent = m.role;
+        document.getElementById('mBio').textContent = m.desc;
+        modal.classList.add('open');
+      });
+      memberGrid.appendChild(card);
+    });
+    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+    // Ecosystem tabs
+    const showcaseGrid = document.getElementById('showcaseGrid');
+    function renderShowcase(tabKey) {
+      showcaseGrid.innerHTML = SKILLS[tabKey]
+        .map((item) => `<div class="skill-tile"><strong>${item.title}</strong><span>${item.desc}</span></div>`)
+        .join('');
+    }
+    renderShowcase('static');
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderShowcase(btn.dataset.tab);
+      });
+    });
+
+    // Custom photo preview slots (saved in localStorage for instant preview)
+    const slotMap = { logo: ['img-logo', 'nav-logo'], leader: ['img-leader'], team: ['img-team'] };
+    Object.keys(slotMap).forEach((slot) => {
+      try {
+        const saved = localStorage.getItem(`huit_cali_slot_${slot}`);
+        if (saved) slotMap[slot].forEach((id) => { document.getElementById(id).src = saved; });
+      } catch (_) {}
+    });
+    document.querySelectorAll('input[data-slot]').forEach((input) => {
+      input.addEventListener('change', (ev) => {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const slot = input.dataset.slot;
+          slotMap[slot].forEach((id) => { document.getElementById(id).src = dataUrl; });
+          try { localStorage.setItem(`huit_cali_slot_${slot}`, dataUrl); } catch (_) {}
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+  </script>
+</body>
+</html>

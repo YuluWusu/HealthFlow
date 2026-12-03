@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
+import '../data/calisthenics_catalog.dart';
 import '../data/exercise_catalog_source.dart';
 import '../data/workout_repository.dart';
 import '../models/workout.dart';
@@ -163,23 +164,55 @@ class _WorkoutBackdrop extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        const ColoredBox(color: AppTheme.background),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              stops: [0.0, 0.35, 0.72, 1.0],
+              colors: [
+                Color(0xFFD7EEF8),
+                Color(0xFFE4F6ED),
+                Color(0xFFEBEFF9),
+                Color(0xFFF6F8FC),
+              ],
+            ),
+          ),
+        ),
         Align(
           alignment: Alignment.topCenter,
-          child: Container(
-            height: 215,
-            width: double.infinity,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF1E9162),
-                  Color(0xFF2BB673),
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(
+              bottom: Radius.circular(30),
+            ),
+            child: SizedBox(
+              height: 258,
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    'assets/images/exercise/bg_cali_park_hero.png',
+                    fit: BoxFit.cover,
+                    cacheWidth: 960,
+                    alignment: Alignment.topCenter,
+                    errorBuilder: (_, _, _) =>
+                        const ColoredBox(color: Color(0xFF0E7490)),
+                  ),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color(0xA60F172A),
+                          Color(0x990D9488),
+                          Color(0xCC0284C7),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
-              ),
-              borderRadius: BorderRadius.vertical(
-                bottom: Radius.circular(28),
               ),
             ),
           ),
@@ -191,7 +224,7 @@ class _WorkoutBackdrop extends StatelessWidget {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-//  TAB 1 – TỔNG QUAN (GỘP BÀI TẬP NHÓM CƠ, SỨC BỀN & KỸ NĂNG)
+//  TAB 1 – TỔNG QUAN (TÁCH BIỆT NHÓM CƠ BASIC & TẠ · KỸ NĂNG TĨNH/ĐỘNG & BỔ TRỢ)
 // ═══════════════════════════════════════════════════════════════════════════════
 
 class _OverviewTab extends StatelessWidget {
@@ -208,9 +241,11 @@ class _OverviewTab extends StatelessWidget {
         _WeeklyGoalSection(workout: workout),
         const SizedBox(height: 20),
         CalisthenicsModesStrip(workout: workout),
-        const SizedBox(height: 20),
-        _BodyFocusAndWorkouts(workout: workout),
-        const SizedBox(height: 20),
+        const SizedBox(height: 22),
+        _MuscleGroupSection(workout: workout),
+        const SizedBox(height: 24),
+        _SkillAndDrillSection(workout: workout),
+        const SizedBox(height: 22),
         UnifiedCustomWorkoutCard(workout: workout),
       ],
     );
@@ -828,46 +863,58 @@ class _WeeklyGoalSection extends StatelessWidget {
   }
 }
 
-// ── Danh sách gộp Nhóm cơ, Kỹ năng & Sức bền trong một luồng duy nhất ────────
+// ── KHU VỰC 1: NHÓM CƠ (BASIC & TẠ STREET-LIFTING) ───────────────────────────
 
-class _BodyFocusAndWorkouts extends StatefulWidget {
+class _MuscleGroupSection extends StatefulWidget {
   final WorkoutRepository workout;
-  const _BodyFocusAndWorkouts({required this.workout});
+  const _MuscleGroupSection({required this.workout});
 
   @override
-  State<_BodyFocusAndWorkouts> createState() => _BodyFocusAndWorkoutsState();
+  State<_MuscleGroupSection> createState() => _MuscleGroupSectionState();
 }
 
-class _BodyFocusAndWorkoutsState extends State<_BodyFocusAndWorkouts> {
+class _MuscleGroupSectionState extends State<_MuscleGroupSection> {
   static const List<String> _filters = [
     'Bụng',
+    'Kéo xà (Pull)',
+    'Hít đất & Dip (Push)',
+    'Gập bụng (Core)',
+    'Tập chân (Legs)',
+    'Sức bền',
     'Ngực',
     'Vai & Lưng',
-    'Kỹ năng',
-    'Sức bền',
     'Cánh tay',
-    'Chân',
     'Toàn thân',
     'Mông',
     'Cẳng tay',
   ];
 
   int _selectedIndex = 0;
+  double _streetLiftingKg = 0.0;
 
   @override
   Widget build(BuildContext context) {
     final user = AuthScope.of(context, listen: false).currentUser;
     final selected = _filters[_selectedIndex];
-    final isSkills = selected == 'Kỹ năng';
     final isEndurance = selected == 'Sức bền';
 
+    final matchingBasic = CalisthenicsCatalog.basicWorkouts
+        .where((p) => p.category == selected)
+        .toList();
+
     final List<Workout> workouts;
-    if (isSkills) {
-      workouts = const [];
-    } else if (isEndurance) {
-      workouts = widget.workout.catalog;
+    if (isEndurance) {
+      workouts = [
+        for (final w in widget.workout.catalog)
+          w.copyWith(addedWeightKg: _streetLiftingKg),
+      ];
     } else {
       workouts = [
+        for (final p in matchingBasic)
+          p.toWorkout(
+            weightKg: user?.weightKg,
+            addedWeightKg: _streetLiftingKg,
+          ),
         Workout(
           id: '${selected}_beginner',
           name: '$selected Người bắt đầu',
@@ -875,8 +922,9 @@ class _BodyFocusAndWorkoutsState extends State<_BodyFocusAndWorkouts> {
           caloriesBurned: 85,
           intensity: WorkoutIntensity.light,
           category: selected,
-          met: 4.0,
+          met: 4.5,
           exerciseCount: 4,
+          addedWeightKg: _streetLiftingKg,
         ),
         Workout(
           id: '${selected}_intermediate',
@@ -885,8 +933,9 @@ class _BodyFocusAndWorkoutsState extends State<_BodyFocusAndWorkouts> {
           caloriesBurned: 155,
           intensity: WorkoutIntensity.moderate,
           category: selected,
-          met: 6.0,
+          met: 6.4,
           exerciseCount: 5,
+          addedWeightKg: _streetLiftingKg,
         ),
         Workout(
           id: '${selected}_advanced',
@@ -895,24 +944,52 @@ class _BodyFocusAndWorkoutsState extends State<_BodyFocusAndWorkouts> {
           caloriesBurned: 210,
           intensity: WorkoutIntensity.intense,
           category: selected,
-          met: 8.2,
+          met: 8.4,
           exerciseCount: 6,
+          addedWeightKg: _streetLiftingKg,
         ),
       ];
     }
 
     return Column(
+      key: const ValueKey('workout_muscle_section'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Nhóm cơ & Kỹ năng',
-          style: TextStyle(
-            fontSize: 16.5,
-            fontWeight: FontWeight.bold,
-            color: AppTheme.textPrimary,
-          ),
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Nhóm cơ',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textPrimary,
+                ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0284C7).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Text(
+                'Basic & Tạ',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF0284C7),
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 10),
+        StreetLiftingWeightCard(
+          addedWeightKg: _streetLiftingKg,
+          onChanged: (w) => setState(() => _streetLiftingKg = w),
+        ),
+        const SizedBox(height: 12),
         SizedBox(
           height: 38,
           child: ListView.separated(
@@ -931,11 +1008,12 @@ class _BodyFocusAndWorkoutsState extends State<_BodyFocusAndWorkouts> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: isSelected ? AppTheme.primary : Colors.white,
+                    color:
+                        isSelected ? const Color(0xFF0284C7) : Colors.white,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
                       color: isSelected
-                          ? AppTheme.primary
+                          ? const Color(0xFF0284C7)
                           : Colors.black.withValues(alpha: 0.07),
                     ),
                   ),
@@ -953,17 +1031,126 @@ class _BodyFocusAndWorkoutsState extends State<_BodyFocusAndWorkouts> {
             },
           ),
         ),
-        const SizedBox(height: 14),
-        if (isSkills)
-          UnifiedSkillCardsList(workout: widget.workout)
-        else
-          for (final item in workouts)
-            _WorkoutTile(
-              workout: item,
-              estimatedKcal: item.estimateCaloriesForWeight(user?.weightKg),
-              completedToday: widget.workout.isCompletedToday(item.id),
-              onStart: () => _openWorkoutDetail(context, widget.workout, item),
+        const SizedBox(height: 12),
+        for (final item in workouts)
+          _WorkoutTile(
+            workout: item,
+            estimatedKcal: item.estimateCaloriesForWeight(
+              user?.weightKg,
+              extraWeightKg: _streetLiftingKg,
             ),
+            completedToday: widget.workout.isCompletedToday(item.id),
+            onStart: () => _openWorkoutDetail(context, widget.workout, item),
+          ),
+      ],
+    );
+  }
+}
+
+// ── KHU VỰC 2: KỸ NĂNG (SKILL TĨNH · SKILL ĐỘNG · BỔ TRỢ SKILL) ──────────────
+
+class _SkillAndDrillSection extends StatefulWidget {
+  final WorkoutRepository workout;
+  const _SkillAndDrillSection({required this.workout});
+
+  @override
+  State<_SkillAndDrillSection> createState() => _SkillAndDrillSectionState();
+}
+
+class _SkillAndDrillSectionState extends State<_SkillAndDrillSection> {
+  int _tabIndex = 0; // 0: Skill Tĩnh | 1: Skill Động | 2: Bổ trợ Skill
+
+  @override
+  Widget build(BuildContext context) {
+    const tabs = [
+      (key: 'static', label: 'Skill Tĩnh', color: Color(0xFF4F46E5)),
+      (key: 'dynamic', label: 'Skill Động', color: Color(0xFF0284C7)),
+      (key: 'supp', label: 'Bổ trợ Skill', color: Color(0xFF7C3AED)),
+    ];
+
+    return Column(
+      key: const ValueKey('workout_skill_section'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Kỹ năng',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textPrimary,
+                ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFF4F46E5).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Text(
+                'Tĩnh · Động · Bổ trợ',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF4F46E5),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            for (var i = 0; i < tabs.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: GestureDetector(
+                  key: ValueKey('skill_subtab_${tabs[i].key}'),
+                  onTap: () => setState(() => _tabIndex = i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 10,
+                    ),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color:
+                          _tabIndex == i ? tabs[i].color : Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: _tabIndex == i
+                            ? tabs[i].color
+                            : Colors.black.withValues(alpha: 0.08),
+                      ),
+                    ),
+                    child: Text(
+                      tabs[i].label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.bold,
+                        color:
+                            _tabIndex == i ? Colors.white : AppTheme.textPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (_tabIndex == 0)
+          UnifiedSkillCardsList(workout: widget.workout, isDynamic: false)
+        else if (_tabIndex == 1)
+          UnifiedSkillCardsList(workout: widget.workout, isDynamic: true)
+        else
+          UnifiedSupplementaryWorkoutsList(workout: widget.workout),
       ],
     );
   }
@@ -977,14 +1164,16 @@ class _BodyFocusAndWorkoutsState extends State<_BodyFocusAndWorkouts> {
 Future<void> openWorkoutDetailScreen(
   BuildContext context,
   WorkoutRepository repository,
-  Workout workout,
-) {
+  Workout workout, {
+  List<ConfiguredExercise>? presetExercises,
+}) {
   return Navigator.push<void>(
     context,
     MaterialPageRoute(
       builder: (_) => _WorkoutDetailScreen(
         repository: repository,
         workout: workout,
+        presetExercises: presetExercises,
       ),
     ),
   );
@@ -993,18 +1182,26 @@ Future<void> openWorkoutDetailScreen(
 void _openWorkoutDetail(
   BuildContext context,
   WorkoutRepository repository,
-  Workout workout,
-) {
-  openWorkoutDetailScreen(context, repository, workout);
+  Workout workout, {
+  List<ConfiguredExercise>? presetExercises,
+}) {
+  openWorkoutDetailScreen(
+    context,
+    repository,
+    workout,
+    presetExercises: presetExercises,
+  );
 }
 
 class _WorkoutDetailScreen extends StatefulWidget {
   final WorkoutRepository repository;
   final Workout workout;
+  final List<ConfiguredExercise>? presetExercises;
 
   const _WorkoutDetailScreen({
     required this.repository,
     required this.workout,
+    this.presetExercises,
   });
 
   @override
@@ -1013,14 +1210,48 @@ class _WorkoutDetailScreen extends StatefulWidget {
 
 class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
   late int _restSeconds;
+  late double _addedWeightKg;
 
   @override
   void initState() {
     super.initState();
     _restSeconds = widget.repository.goalSettings.defaultRestSeconds;
+    _addedWeightKg = widget.workout.addedWeightKg;
   }
 
   List<ExerciseItem> get _exercises {
+    final preset = widget.presetExercises;
+    if (preset != null && preset.isNotEmpty) {
+      return [
+        for (final ce in preset)
+          ExerciseCatalogSource.instance.findByNameOrId(ce.exerciseId) ??
+              ExerciseItem(
+                id: ce.exerciseId,
+                name: ce.name,
+                muscleGroup: ce.muscleGroup,
+                defaultReps: ce.reps,
+                met: ce.met,
+                imageAsset: ce.imageAsset,
+              ),
+      ];
+    }
+    final matchingBasic = CalisthenicsCatalog.basicWorkouts
+        .where((b) => b.id == widget.workout.id)
+        .firstOrNull;
+    if (matchingBasic != null) {
+      return [
+        for (final ce in matchingBasic.exercises)
+          ExerciseCatalogSource.instance.findByNameOrId(ce.exerciseId) ??
+              ExerciseItem(
+                id: ce.exerciseId,
+                name: ce.name,
+                muscleGroup: ce.muscleGroup,
+                defaultReps: ce.reps,
+                met: ce.met,
+                imageAsset: ce.imageAsset,
+              ),
+      ];
+    }
     return ExerciseCatalogSource.instance.forWorkout(
       widget.workout.category,
       widget.workout.intensity,
@@ -1141,16 +1372,21 @@ class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
 
   void _startSession(List<ExerciseItem> exercises) {
     final exerciseMaps = [
-      for (final ex in exercises) ex.toExerciseMap(),
+      for (final ex in exercises)
+        {
+          ...ex.toExerciseMap(),
+          'addedWeightKg': _addedWeightKg,
+        },
     ];
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => ActiveWorkoutScreen(
           repository: widget.repository,
-          workout: widget.workout,
+          workout: widget.workout.copyWith(addedWeightKg: _addedWeightKg),
           exercises: exerciseMaps,
           initialRestSeconds: _restSeconds,
+          addedWeightKg: _addedWeightKg,
         ),
       ),
     );
@@ -1283,7 +1519,46 @@ class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
   Widget build(BuildContext context) {
     final user = AuthScope.of(context, listen: false).currentUser;
     final exercises = _exercises;
-    final kcal = widget.workout.estimateCaloriesForWeight(user?.weightKg);
+    final kcal = widget.workout.estimateCaloriesForWeight(
+      user?.weightKg,
+      extraWeightKg: _addedWeightKg,
+    );
+    final scienceNote = WorkoutCalculator.calorieScienceSummary(
+      bodyWeightKg: user?.weightKg ?? 65.0,
+      addedWeightKg: _addedWeightKg,
+      met: widget.workout.effectiveMet,
+    );
+    final weightSelectorRow = Wrap(
+      spacing: 6,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        const Text(
+          'Tạ Street-Lifting:',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.textPrimary,
+          ),
+        ),
+        for (final w in const <double>[0, 5, 10, 15, 20])
+          ChoiceChip(
+            label: Text(w == 0 ? '0kg' : '+${w.round()}kg'),
+            selected: _addedWeightKg == w,
+            onSelected: (_) => setState(() => _addedWeightKg = w),
+            selectedColor: const Color(0xFF0284C7),
+            backgroundColor: AppTheme.background,
+            showCheckmark: false,
+            side: BorderSide.none,
+            visualDensity: VisualDensity.compact,
+            labelStyle: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: _addedWeightKg == w ? Colors.white : AppTheme.textPrimary,
+            ),
+          ),
+      ],
+    );
     final isLandscape = AdaptiveLayout.isLandscape(context);
     final heroAsset = widget.workout.imageAsset ??
         resolveMuscleLevelImage(
@@ -1333,7 +1608,7 @@ class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(18),
                   child: SizedBox(
-                    height: 132,
+                    height: 108,
                     width: double.infinity,
                     child: Image.asset(
                       heroAsset,
@@ -1351,16 +1626,18 @@ class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
                   ),
                 ),
                 if (widget.workout.description.isNotEmpty) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   Text(
                     widget.workout.description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 12.5,
                       color: AppTheme.textSecondary,
                     ),
                   ),
                 ],
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 Wrap(
                   spacing: 12,
                   runSpacing: 6,
@@ -1383,10 +1660,10 @@ class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
-                  height: 48,
+                  height: 46,
                   child: ElevatedButton.icon(
                     onPressed: () => _startSession(exercises),
                     icon: const Icon(Icons.play_arrow_rounded),
@@ -1407,6 +1684,17 @@ class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 10),
+                Text(
+                  scienceNote,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: Color(0xFF0284C7),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                weightSelectorRow,
               ],
             ),
             right: Column(
@@ -1564,7 +1852,18 @@ class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 8),
+                  Text(
+                    scienceNote,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF0284C7),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  weightSelectorRow,
+                  const SizedBox(height: 18),
                   SizedBox(
                     width: double.infinity,
                     height: 52,
@@ -1700,6 +1999,7 @@ class _WorkoutTile extends StatelessWidget {
                     ),
                 width: 66,
                 height: 66,
+                cacheWidth: 160,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Container(
                   width: 66,

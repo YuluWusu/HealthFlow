@@ -82,6 +82,21 @@ class _MainScreenState extends State<MainScreen> {
   void _loadData() {
     if (!mounted) return;
 
+    precacheImage(
+      const ResizeImage(
+        AssetImage('assets/images/exercise/bg_cali_park_hero.png'),
+        width: 960,
+      ),
+      context,
+    ).catchError((Object _) {});
+    precacheImage(
+      const ResizeImage(
+        AssetImage('assets/images/exercise/workout_unified.png'),
+        width: 160,
+      ),
+      context,
+    ).catchError((Object _) {});
+
     final auth = AuthScope.of(context, listen: false);
     final user = auth.currentUser;
     if (user == null || _loadedUserId == user.id) return;
@@ -168,7 +183,13 @@ class _MainScreenState extends State<MainScreen> {
       controller: _pageController,
       onPageChanged: _onPageChanged,
       physics: const ClampingScrollPhysics(),
-      children: activeScreens,
+      children: [
+        for (var i = 0; i < activeScreens.length; i++)
+          TickerMode(
+            enabled: i == _selectedIndex,
+            child: RepaintBoundary(child: activeScreens[i]),
+          ),
+      ],
     );
 
     final sideNav = LeaderThemeScope(

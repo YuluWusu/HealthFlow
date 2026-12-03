@@ -760,6 +760,7 @@ class CustomWorkoutDetailScreen extends StatelessWidget {
                 ex.imageAsset,
                 width: 58,
                 height: 58,
+                cacheWidth: 160,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Container(
                   width: 58,
@@ -1089,6 +1090,7 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
                       ex.imageAsset,
                       width: 54,
                       height: 54,
+                      cacheWidth: 160,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => Container(
                         width: 54,
@@ -1943,6 +1945,7 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
                   ex.imageAsset,
                   width: 54,
                   height: 54,
+                  cacheWidth: 160,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => Container(
                     width: 54,

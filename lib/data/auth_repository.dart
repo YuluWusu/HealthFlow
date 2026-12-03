@@ -80,9 +80,9 @@ class AuthRepository extends ChangeNotifier {
   static const int minDailyCalorieGoal = 800;
   static const int maxDailyCalorieGoal = 6000;
 
-  /// Web Client ID (client_type: 3) từ `google-services.json` của dự án `healthflow-39393`.
+  /// Web Client ID truyền từ `.env.local.json` (`--dart-define-from-file=.env.local.json`).
   static const String kGoogleWebClientId =
-      '355624015361-s1c1l80njpnbkgmgkh73v8oartmplq40.apps.googleusercontent.com';
+      String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
 
   User? get currentUser => _currentUser;
 
@@ -589,7 +589,8 @@ class AuthRepository extends ChangeNotifier {
       try {
         if (!_googleInitialized) {
           await GoogleSignIn.instance.initialize(
-            serverClientId: kGoogleWebClientId,
+            serverClientId:
+                kGoogleWebClientId.isEmpty ? null : kGoogleWebClientId,
           );
           _googleInitialized = true;
         }

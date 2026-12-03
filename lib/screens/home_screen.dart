@@ -1,7 +1,6 @@
 // ignore_for_file: unnecessary_underscores
 
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter, HapticFeedback;
@@ -47,6 +46,8 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   late final AnimationController _entranceController;
   late final AnimationController _pulseController;
+  late final List<Animation<double>> _entranceOpacities;
+  late final List<Animation<Offset>> _entranceSlides;
 
   /// Cache ảnh đại diện để tránh giật khi vẽ lại.
   ImageProvider? _cachedAvatarImage;
@@ -58,7 +59,29 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     _entranceController = AnimationController(
       duration: const Duration(milliseconds: 1200),
       vsync: this,
-    )..forward();
+    );
+    _entranceOpacities = List.generate(12, (index) {
+      final delay = (index * 0.08).clamp(0.0, 0.6);
+      final end = (delay + 0.4).clamp(0.0, 1.0);
+      return CurvedAnimation(
+        parent: _entranceController,
+        curve: Interval(delay, end, curve: Curves.easeOutCubic),
+      );
+    });
+    _entranceSlides = [
+      for (final anim in _entranceOpacities)
+        Tween<Offset>(
+          begin: const Offset(0, 0.08),
+          end: Offset.zero,
+        ).animate(anim),
+    ];
+    _entranceController
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed && mounted) {
+          setState(() {});
+        }
+      })
+      ..forward();
 
     _pulseController = AnimationController(
       duration: const Duration(milliseconds: 2000),
@@ -119,11 +142,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ]),
           builder: (context, _) {
             final isLandscape = AdaptiveLayout.isLandscape(context);
-            return AnimatedBuilder(
-              animation: _entranceController,
-              builder: (context, _) {
-                if (isLandscape) {
-                  return AdaptiveTwoPane(
+            if (isLandscape) {
+              return AdaptiveTwoPane(
                     leftFlex: 5,
                     rightFlex: 6,
                     padding: const EdgeInsets.fromLTRB(18, 10, 18, 20),
@@ -297,30 +317,20 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     _buildAnimatedChild(10, const _DailyTip()),
                   ],
                 );
-              },
-            );
           },
         ),
       ),
     );
   }
 
-  /// Hiệu ứng xuất hiện lệch giờ cho từng phần tử.
+  /// Hiệu ứng xuất hiện lệch giờ cho từng phần tử (tự tắt khi chạy xong).
   Widget _buildAnimatedChild(int index, Widget child) {
-    final delay = (index * 0.08).clamp(0.0, 0.6);
-    final end = (delay + 0.4).clamp(0.0, 1.0);
-    final animation = CurvedAnimation(
-      parent: _entranceController,
-      curve: Interval(delay, end, curve: Curves.easeOutCubic),
-    );
-
+    if (_entranceController.isCompleted) return child;
+    final safeIdx = index.clamp(0, _entranceOpacities.length - 1);
     return FadeTransition(
-      opacity: animation,
+      opacity: _entranceOpacities[safeIdx],
       child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, 0.08),
-          end: Offset.zero,
-        ).animate(animation),
+        position: _entranceSlides[safeIdx],
         child: child,
       ),
     );
@@ -403,17 +413,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             child: Stack(
               children: [
                 Positioned.fill(
-                  child: ImageFiltered(
-                    imageFilter: ImageFilter.blur(sigmaX: 1.0, sigmaY: 1.0),
-                    child: Image(
-                      image: const ResizeImage(
-                        AssetImage('assets/images/auth/auth_bg.jpg'),
-                        height: 400,
-                      ),
-                      fit: BoxFit.cover,
-                      color: Colors.black.withValues(alpha: 0.38),
-                      colorBlendMode: BlendMode.darken,
+                  child: Image(
+                    image: const ResizeImage(
+                      AssetImage('assets/images/auth/auth_bg.jpg'),
+                      height: 400,
                     ),
+                    fit: BoxFit.cover,
+                    color: Colors.black.withValues(alpha: 0.42),
+                    colorBlendMode: BlendMode.darken,
                   ),
                 ),
                 Padding(
@@ -821,48 +828,50 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
           child: Row(
             children: [
-              AnimatedBuilder(
-                animation: _pulseController,
-                builder: (context, child) {
-                  final scale = 1.0 + (_pulseController.value * 0.05);
-                  return Transform.scale(
-                    scale: scale,
-                    child: child,
-                  );
-                },
-                child: SizedBox(
-                  width: 72,
-                  height: 72,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      SizedBox.expand(
-                        child: CircularProgressIndicator(
-                          value: waterProgress,
-                          strokeWidth: 7,
-                          strokeCap: StrokeCap.round,
-                          backgroundColor: AppTheme.blue.withValues(alpha: 0.15),
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                              AppTheme.blue),
-                        ),
-                      ),
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.water_drop_rounded,
-                              color: AppTheme.blue, size: 18),
-                          const SizedBox(height: 2),
-                          Text(
-                            '$waterPercent%',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.blue,
-                            ),
+              RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: _pulseController,
+                  builder: (context, child) {
+                    final scale = 1.0 + (_pulseController.value * 0.05);
+                    return Transform.scale(
+                      scale: scale,
+                      child: child,
+                    );
+                  },
+                  child: SizedBox(
+                    width: 72,
+                    height: 72,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        SizedBox.expand(
+                          child: CircularProgressIndicator(
+                            value: waterProgress,
+                            strokeWidth: 7,
+                            strokeCap: StrokeCap.round,
+                            backgroundColor: AppTheme.blue.withValues(alpha: 0.15),
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                                AppTheme.blue),
                           ),
-                        ],
-                      ),
-                    ],
+                        ),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.water_drop_rounded,
+                                color: AppTheme.blue, size: 18),
+                            const SizedBox(height: 2),
+                            Text(
+                              '$waterPercent%',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.blue,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -1668,14 +1677,16 @@ class _CalorieCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
             child: Stack(
               children: [
-                // Background image
+                // Background image (tối ưu GPU, không dùng ImageFilter.blur trong ScrollView)
                 Positioned.fill(
-                  child: ImageFiltered(
-                    imageFilter: ImageFilter.blur(sigmaX: 3.0, sigmaY: 3.0),
-                    child: Image.asset(
-                      'assets/images/welcome/welcome_food.jpg',
-                      fit: BoxFit.cover,
+                  child: Image(
+                    image: const ResizeImage(
+                      AssetImage('assets/images/welcome/welcome_food.jpg'),
+                      width: 800,
                     ),
+                    fit: BoxFit.cover,
+                    color: Colors.black.withValues(alpha: 0.25),
+                    colorBlendMode: BlendMode.darken,
                   ),
                 ),
                 // Gradient overlay cho phép hình nền hiện rõ hơn

@@ -18,13 +18,11 @@ import 'data/sqflite_account_store.dart';
 import 'data/sqflite_health_store.dart';
 import 'data/sqflite_nutrition_store.dart';
 import 'data/sqflite_workout_store.dart';
-import 'data/step_tracker.dart';
 import 'data/synced_health_store.dart';
 import 'data/synced_workout_store.dart';
 import 'data/workout_remote.dart';
 import 'data/workout_repository.dart';
 import 'data/workout_store.dart';
-import 'firebase_options.dart';
 import 'screens/main_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/welcome_screen.dart';
@@ -40,14 +38,9 @@ import 'theme/app_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Khởi tạo Firebase an toàn (dùng firebase_options.dart vừa sinh ra).
-  try {
-    await FirebaseBootstrap.init(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-  } catch (_) {
-    await FirebaseBootstrap.init();
-  }
+  // Khởi tạo Firebase an toàn (tự đọc google-services.json trên máy nếu có;
+  // nếu chưa cấu hình thì tự chạy chế độ SQLite offline không báo lỗi).
+  await FirebaseBootstrap.init();
 
   // Mở cơ sở dữ liệu SQLite dùng chung cho toàn nhóm và seed tài khoản mẫu.
   Database? database;
@@ -61,10 +54,10 @@ Future<void> main() async {
   await AudioService().init();
   await ThemeService.instance.init();
   final prefs = await SharedPreferences.getInstance();
-  // Đặt lại lịch nhắc ăn/uống theo múi giờ hiện tại; lỗi ở đây không được làm
-  // app không mở được.
+  // Khôi phục cài đặt & đặt lại lịch nhắc ăn/uống, tập luyện theo múi giờ hiện tại.
   MealReminderService().rescheduleAll().catchError((Object _) {});
-  WorkoutReminderService().reschedule().catchError((Object _) {});
+  await WorkoutReminderService.instance.load();
+  WorkoutReminderService.instance.reschedule().catchError((Object _) {});
   // Dinh dưỡng: SQLite chung của nhóm + đồng bộ Firestore; lỗi thì dùng shared_preferences.
   NutritionRepository? nutrition;
   if (database != null) {
@@ -137,8 +130,6 @@ class _HealthFlowAppState extends State<HealthFlowApp>
     final prefs = widget.prefs;
     _data = AppData(
       health: HealthRepository(store: healthStore),
-      steps: StepTracker(prefs: prefs),
-      workout: WorkoutRepository(store: workoutStore),
       nutrition: widget.nutrition ??
           (prefs == null
               ? null
@@ -146,6 +137,7 @@ class _HealthFlowAppState extends State<HealthFlowApp>
                   store: PrefsNutritionStore(prefs),
                   prefs: prefs,
                 )),
+      workout: WorkoutRepository(store: workoutStore),
     );
     _auth.addListener(_onAuthChanged);
     WidgetsBinding.instance.addObserver(this);
@@ -160,8 +152,8 @@ class _HealthFlowAppState extends State<HealthFlowApp>
     final user = _auth.currentUser;
     if (user == null) return;
     unawaited(_data.health.retrySync(user.id, heightCm: user.heightCm));
-    unawaited(_data.workout.retrySync(user.id));
     unawaited(_data.nutrition.syncPending(user.id));
+    unawaited(_data.workout.retrySync(user.id));
   }
 
   void _onAuthChanged() {

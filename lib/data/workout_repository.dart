@@ -23,6 +23,14 @@ class WorkoutRepository extends ChangeNotifier {
   static const String keyGoalSettings = 'goal_settings_v1';
   static const String keyCalisthenicsRecords = 'calisthenics_records_v1';
 
+  /// Mã định danh tăng đơn điệu tránh trùng khi ghi nhiều bản ghi trong cùng microsecond.
+  static int _idSequence = 0;
+
+  static String _nextId(String prefix) {
+    _idSequence++;
+    return '$prefix-${DateTime.now().microsecondsSinceEpoch}-$_idSequence';
+  }
+
   /// Mục tiêu số phút tập mặc định mỗi ngày (giữ hằng số cho Dashboard).
   static const int dailyMinuteGoal = 60;
 
@@ -201,7 +209,7 @@ class WorkoutRepository extends ChangeNotifier {
     DateTime? completedAt,
   }) async {
     final log = WorkoutLog.fromWorkout(
-      id: 'log-${DateTime.now().microsecondsSinceEpoch}',
+      id: _nextId('log'),
       userId: userId,
       workout: workout,
       completedAt: completedAt ?? DateTime.now(),
@@ -242,7 +250,7 @@ class WorkoutRepository extends ChangeNotifier {
           );
 
     final log = WorkoutLog(
-      id: 'log-${DateTime.now().microsecondsSinceEpoch}',
+      id: _nextId('log'),
       userId: userId,
       workoutId: 'manual-${WorkoutCalculator.normalizeVietnamese(workoutName).replaceAll(' ', '-')}',
       workoutName: workoutName.trim(),
@@ -305,7 +313,7 @@ class WorkoutRepository extends ChangeNotifier {
         ? null
         : _customPlans.where((p) => p.id == id).firstOrNull;
     final plan = CustomWorkoutPlan(
-      id: id ?? 'plan-${DateTime.now().microsecondsSinceEpoch}',
+      id: id ?? _nextId('plan'),
       userId: userId,
       name: trimmedName,
       description: description.trim(),
@@ -403,6 +411,25 @@ class WorkoutRepository extends ChangeNotifier {
       _calisthenicsRecords.encode(),
     );
     notifyListeners();
+  }
+
+  /// Đánh dấu hoàn thành 1 ngày (`dayNumber` 1..14) trong lộ trình của [step].
+  /// Tự động mở khóa (Up Level) khi hoàn thành đủ [step.requiredDays] ngày và trả về `true` nếu vừa lên cấp.
+  Future<bool> completeSkillTrainingDay(
+    String userId, {
+    required SkillProgressionStep step,
+    required int dayNumber,
+  }) async {
+    final wasUnlocked = _calisthenicsRecords.isUnlocked(step.id);
+    _calisthenicsRecords =
+        _calisthenicsRecords.markStepDayCompleted(step, dayNumber);
+    await _store.setSetting(
+      userId,
+      keyCalisthenicsRecords,
+      _calisthenicsRecords.encode(),
+    );
+    notifyListeners();
+    return !wasUnlocked && _calisthenicsRecords.isUnlocked(step.id);
   }
 
   /// Cập nhật kỷ lục cá nhân (Max Reps hoặc Max Hold giây).

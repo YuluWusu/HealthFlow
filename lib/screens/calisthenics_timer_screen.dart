@@ -66,6 +66,14 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
   late List<int> _pyramidSteps;
   static const int _pyramidRestSec = 20;
 
+  // Tuỳ chỉnh Kéo / Đẩy & Tạ Street-Lifting
+  int _movementGroupIdx = 0;
+  bool _comboPullPush = false;
+  String _pullMovement = 'Kéo xà đơn';
+  String _pushMovement = 'Xà kép (Dips)';
+  double _addedWeightKg = 0.0;
+  int _savedKcal = 0;
+
   Timer? _tickTimer;
   int _phaseRemaining = 0;
   int _phaseTotal = 1;
@@ -77,18 +85,40 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
   bool _emomFinishedCurrentMinEarly = false;
   bool _achievedNewPr = false;
 
-  static const List<String> _presetMovements = [
-    'Hít đất',
-    'Kéo xà đơn',
-    'Xà kép (Dips)',
-    'Gập bụng',
-    'Squat',
-    'Muscle-Up',
-    'Planche',
-    'Front Lever',
-    'Trồng chuối',
-    'Giữ L-Sit',
+  static const List<({String label, List<String> items})> _movementGroups = [
+    (
+      label: 'Đẩy (Push)',
+      items: ['Hít đất', 'Xà kép (Dips)', 'Kim cương', 'Pike Push-Up', 'Pseudo Push-Up'],
+    ),
+    (
+      label: 'Kéo (Pull)',
+      items: ['Kéo xà đơn', 'Kéo xà ngửa tay', 'Kéo xà rộng tay', 'Tuck FL Kéo', 'Muscle-Up'],
+    ),
+    (
+      label: 'Bụng & Chân',
+      items: ['Gập bụng', 'Treo xà nâng chân', 'Squat', 'Pistol Squat', 'Plank'],
+    ),
+    (
+      label: 'Kỹ năng',
+      items: ['Planche', 'Front Lever', 'Back Lever', 'Trồng chuối', 'Giữ L-Sit', 'Human Flag'],
+    ),
   ];
+
+  String get _activeMovementForRound {
+    if (_comboPullPush) {
+      return _currentRound.isOdd ? _pullMovement : _pushMovement;
+    }
+    return _movement;
+  }
+
+  String get _sessionDisplayTitle {
+    final base = _comboPullPush ? '$_pullMovement + $_pushMovement' : _movement;
+    if (_addedWeightKg <= 0) return base;
+    final kgText = _addedWeightKg % 1 == 0
+        ? '${_addedWeightKg.round()}'
+        : _addedWeightKg.toStringAsFixed(1);
+    return '$base (+${kgText}kg)';
+  }
 
   @override
   void initState() {
@@ -134,6 +164,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
     _amrapCompletedRounds = 0;
     _bestHoldInSession = 0;
     _currentHoldElapsed = 0;
+    _savedKcal = 0;
     _achievedNewPr = false;
     _paused = false;
 
@@ -420,20 +451,27 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
         CalisthenicsMode.pyramid => 'Tháp $_accumulatedReps lần',
       };
 
+      final bodyWeight = (user.weightKg > 0 ? user.weightKg : 65.0);
+      final kcal = WorkoutCalculator.estimateCalisthenicsCalories(
+        baseMet: widget.met,
+        bodyWeightKg: bodyWeight,
+        durationSeconds: durSec,
+        addedWeightKg: _addedWeightKg,
+        isSkillOrExplosive: true,
+      );
+      _savedKcal = kcal;
+
       final workoutObj = Workout(
         id: 'cali-${_mode.id}-${DateTime.now().millisecondsSinceEpoch}',
-        name: '${_mode.shortTitle} · $_movement',
+        name: '${_mode.shortTitle} · $_sessionDisplayTitle',
         durationMinutes: mins,
-        caloriesBurned: WorkoutCalculator.estimateCalories(
-          met: widget.met,
-          weightKg: user.weightKg > 0 ? user.weightKg : 65.0,
-          durationSeconds: durSec,
-        ),
+        caloriesBurned: kcal,
         intensity: WorkoutIntensity.intense,
-        category: 'Toàn thân',
+        category: _comboPullPush ? 'Toàn thân' : 'Kỹ năng',
         met: widget.met,
         exerciseCount: _currentRound,
         imageAsset: kUnifiedWorkoutImage,
+        addedWeightKg: _addedWeightKg,
       );
 
       await widget.repository.completeWorkout(
@@ -441,14 +479,17 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
         workout: workoutObj,
         actualSeconds: durSec,
         userWeightKg: user.weightKg,
+        overrideCalories: kcal,
         exercisesCompleted: _currentRound,
         feedback: WorkoutFeedback.justRight,
         note: summaryNote,
       );
     }
 
-    if (!mounted || !newPr) return;
-    setState(() => _achievedNewPr = true);
+    if (!mounted) return;
+    setState(() {
+      if (newPr) _achievedNewPr = true;
+    });
   }
 
   @override
@@ -495,7 +536,75 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
     );
   }
 
+  Future<void> _promptCustomMovementName() async {
+    final res = await showDialog<String>(
+      context: context,
+      builder: (_) => _CustomMovementDialog(initialValue: _movement),
+    );
+    if (res != null && res.isNotEmpty && mounted) {
+      setState(() {
+        _comboPullPush = false;
+        _movement = res;
+      });
+    }
+  }
+
   Widget _buildSetupView(bool isLandscape) {
+    final banner = ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: SizedBox(
+        height: 84,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/images/exercise/bg_timer_arena.png',
+              fit: BoxFit.cover,
+              cacheWidth: 960,
+              errorBuilder: (_, _, _) => Container(color: AppTheme.primary),
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [Color(0xD90F172A), Color(0x730EA5E9)],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Chế độ ${_mode.shortTitle}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _mode.guide,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
     final modeSelector = SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -524,6 +633,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
       ),
     );
 
+    final weightOptions = <double>[0, 5, 10, 15, 20, 30];
     final movementCard = Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -534,50 +644,210 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            _mode.guide,
-            style: const TextStyle(
-              color: AppTheme.textSecondary,
-              fontSize: 13,
-              height: 1.4,
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Chọn bài Kéo / Đẩy / Skill',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: AppTheme.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: _promptCustomMovementName,
+                icon: const Icon(Icons.edit_rounded, size: 15),
+                label: const Text('Tự nhập'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppTheme.primary,
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (var i = 0; i < _movementGroups.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: ChoiceChip(
+                      label: Text(_movementGroups[i].label),
+                      selected: !_comboPullPush && _movementGroupIdx == i,
+                      onSelected: (_) => setState(() {
+                        _comboPullPush = false;
+                        _movementGroupIdx = i;
+                        _movement = _movementGroups[i].items.first;
+                      }),
+                      selectedColor: AppTheme.primary,
+                      backgroundColor: AppTheme.background,
+                      showCheckmark: false,
+                      side: BorderSide.none,
+                      labelStyle: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: (!_comboPullPush && _movementGroupIdx == i)
+                            ? Colors.white
+                            : AppTheme.textPrimary,
+                      ),
+                    ),
+                  ),
+                ChoiceChip(
+                  label: const Text('Combo Kéo + Đẩy'),
+                  selected: _comboPullPush,
+                  onSelected: (_) => setState(() => _comboPullPush = true),
+                  selectedColor: const Color(0xFF0284C7),
+                  backgroundColor: AppTheme.background,
+                  showCheckmark: false,
+                  side: BorderSide.none,
+                  labelStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: _comboPullPush ? Colors.white : AppTheme.textPrimary,
+                  ),
+                ),
+              ],
             ),
           ),
+          const SizedBox(height: 10),
+          if (_comboPullPush) ...[
+            const Text(
+              'Hiệp lẻ làm bài Kéo · Hiệp chẵn làm bài Đẩy:',
+              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final pull in _movementGroups[1].items)
+                  ChoiceChip(
+                    label: Text(pull),
+                    selected: _pullMovement == pull,
+                    onSelected: (_) => setState(() => _pullMovement = pull),
+                    selectedColor: const Color(0xFFDBEAFE),
+                    backgroundColor: AppTheme.background,
+                    showCheckmark: false,
+                    side: BorderSide.none,
+                    labelStyle: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: _pullMovement == pull
+                          ? const Color(0xFF1D4ED8)
+                          : AppTheme.textPrimary,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final push in _movementGroups[0].items)
+                  ChoiceChip(
+                    label: Text(push),
+                    selected: _pushMovement == push,
+                    onSelected: (_) => setState(() => _pushMovement = push),
+                    selectedColor: AppTheme.lightGreen,
+                    backgroundColor: AppTheme.background,
+                    showCheckmark: false,
+                    side: BorderSide.none,
+                    labelStyle: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: _pushMovement == push
+                          ? AppTheme.primary
+                          : AppTheme.textPrimary,
+                    ),
+                  ),
+              ],
+            ),
+          ] else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (!_movementGroups[_movementGroupIdx].items.contains(_movement))
+                  ChoiceChip(
+                    label: Text(_movement),
+                    selected: true,
+                    onSelected: (_) {},
+                    selectedColor: AppTheme.lightGreen,
+                    backgroundColor: AppTheme.background,
+                    showCheckmark: false,
+                    side: const BorderSide(color: AppTheme.primary),
+                    labelStyle: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primary,
+                    ),
+                  ),
+                for (final preset in _movementGroups[_movementGroupIdx].items)
+                  ChoiceChip(
+                    label: Text(preset),
+                    selected: _movement == preset,
+                    onSelected: (_) => setState(() => _movement = preset),
+                    selectedColor: AppTheme.lightGreen,
+                    backgroundColor: AppTheme.background,
+                    showCheckmark: false,
+                    side: BorderSide(
+                      color: _movement == preset
+                          ? AppTheme.primary
+                          : Colors.transparent,
+                    ),
+                    labelStyle: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: _movement == preset
+                          ? AppTheme.primary
+                          : AppTheme.textPrimary,
+                    ),
+                  ),
+              ],
+            ),
           const SizedBox(height: 14),
           const Text(
-            'Chọn động tác',
+            'Thêm tạ Street-Lifting (tính vào Calo ACSM)',
             style: TextStyle(
               color: AppTheme.textPrimary,
-              fontSize: 14,
+              fontSize: 13,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final preset in _presetMovements)
-                ChoiceChip(
-                  label: Text(preset),
-                  selected: _movement == preset,
-                  onSelected: (_) => setState(() => _movement = preset),
-                  selectedColor: AppTheme.lightGreen,
-                  backgroundColor: AppTheme.background,
-                  showCheckmark: false,
-                  side: BorderSide(
-                    color: _movement == preset
-                        ? AppTheme.primary
-                        : Colors.transparent,
+          const SizedBox(height: 6),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final w in weightOptions)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: ChoiceChip(
+                      label: Text(w == 0 ? 'Bodyweight' : '+${w.round()}kg'),
+                      selected: _addedWeightKg == w,
+                      onSelected: (_) => setState(() => _addedWeightKg = w),
+                      selectedColor: const Color(0xFF0369A1),
+                      backgroundColor: AppTheme.background,
+                      showCheckmark: false,
+                      side: BorderSide.none,
+                      labelStyle: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: _addedWeightKg == w
+                            ? Colors.white
+                            : AppTheme.textPrimary,
+                      ),
+                    ),
                   ),
-                  labelStyle: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: _movement == preset
-                        ? AppTheme.primary
-                        : AppTheme.textPrimary,
-                  ),
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -621,6 +891,8 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
         left: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            banner,
+            const SizedBox(height: 10),
             modeSelector,
             const SizedBox(height: 12),
             movementCard,
@@ -641,6 +913,8 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
       key: const ValueKey('cali_timer_setup_scroll'),
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       children: [
+        banner,
+        const SizedBox(height: 12),
         modeSelector,
         const SizedBox(height: 14),
         movementCard,
@@ -936,7 +1210,9 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          _movement,
+          _addedWeightKg > 0
+              ? '$_activeMovementForRound (+${_addedWeightKg.round()}kg)'
+              : _activeMovementForRound,
           textAlign: TextAlign.center,
           style: const TextStyle(
             color: AppTheme.textPrimary,
@@ -1119,7 +1395,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                '${_mode.shortTitle} · $_movement',
+                '${_mode.shortTitle} · $_sessionDisplayTitle',
                 style: const TextStyle(
                   color: AppTheme.textSecondary,
                   fontSize: 14,
@@ -1132,6 +1408,8 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                 alignment: WrapAlignment.center,
                 children: [
                   _doneStatChip('Thời gian', _fmtClock(_totalActiveSeconds)),
+                  if (_savedKcal > 0)
+                    _doneStatChip('Kcal (ACSM)', '$_savedKcal'),
                   if (_accumulatedReps > 0)
                     _doneStatChip('Tổng số lần', '$_accumulatedReps'),
                   if (_mode == CalisthenicsMode.amrap)
@@ -1240,5 +1518,57 @@ class _CleanDialPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _CleanDialPainter oldDelegate) {
     return oldDelegate.progress != progress || oldDelegate.color != color;
+  }
+}
+
+/// Hộp thoại tự nhập tên bài tập quản lý vòng đời [TextEditingController] riêng
+/// để tránh lỗi truy cập controller đã dispose trong hiệu ứng đóng dialog.
+class _CustomMovementDialog extends StatefulWidget {
+  const _CustomMovementDialog({required this.initialValue});
+
+  final String initialValue;
+
+  @override
+  State<_CustomMovementDialog> createState() => _CustomMovementDialogState();
+}
+
+class _CustomMovementDialogState extends State<_CustomMovementDialog> {
+  late final TextEditingController _ctrl =
+      TextEditingController(text: widget.initialValue);
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    Navigator.of(context).pop(_ctrl.text.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Tự nhập bài tập'),
+      content: TextField(
+        controller: _ctrl,
+        autofocus: true,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _submit(),
+        decoration: const InputDecoration(
+          hintText: 'Ví dụ: Kéo xà +10kg, Dip chậm...',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Hủy'),
+        ),
+        ElevatedButton(
+          onPressed: _submit,
+          child: const Text('Chọn'),
+        ),
+      ],
+    );
   }
 }

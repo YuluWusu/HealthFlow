@@ -5,10 +5,12 @@ import '../data/auth_scope.dart';
 import '../data/calisthenics_catalog.dart';
 import '../data/exercise_catalog_source.dart';
 import '../data/workout_repository.dart';
+import '../models/calisthenics_models.dart';
 import '../models/workout.dart';
 import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
 import 'active_workout_screen.dart';
+import 'calisthenics_timer_screen.dart';
 
 /// Bảng tạo nhanh bài tập (hít đất, kéo xà, gập bụng, squat, giữ tĩnh) tông sáng tối giản.
 Future<void> showCalisthenicsBuilderSheet(
@@ -64,56 +66,77 @@ class _CalisthenicsBuilderSheetState extends State<_CalisthenicsBuilderSheet> {
 
   static const List<({String label, List<String> ids})> _filters = [
     (
-      label: 'Hít đất & Ngực',
+      label: 'Đẩy (Push)',
       ids: [
         'pushups',
         'diamond_pushup',
+        'wide_pushups',
         'archer_pushup',
         'pseudo_planche_pushup',
         'explosive_clap_pushup',
         'decline_pushup',
-        'wide_pushups',
-        'knee_pushups',
-      ],
-    ),
-    (
-      label: 'Kéo xà & Vai lưng',
-      ids: [
-        'strict_pullup',
-        'chin_up',
-        'australian_pullup',
-        'archer_pullup',
-        'explosive_chest_pullup',
-        'bar_muscle_up',
         'parallel_bar_dip',
         'straight_bar_dip',
+        'korean_dip',
         'pike_pushups',
       ],
     ),
     (
-      label: 'Bụng & Chân',
+      label: 'Kéo (Pull)',
+      ids: [
+        'strict_pullup',
+        'chin_up',
+        'wide_pullup',
+        'commando_pullup',
+        'australian_pullup',
+        'archer_pullup',
+        'explosive_chest_pullup',
+        'bar_muscle_up',
+      ],
+    ),
+    (
+      label: 'Bụng (Core)',
       ids: [
         'abs_crunch',
         'leg_raises',
+        'hanging_leg_raise',
+        'windshield_wiper',
         'plank',
         'hollow_body_hold',
         'lsit_hold',
         'dragon_flag',
-        'squat',
-        'lunges',
-        'pistol_squat',
       ],
     ),
     (
-      label: 'Kỹ năng giữ tĩnh',
+      label: 'Chân (Legs)',
+      ids: [
+        'squat',
+        'lunges',
+        'bulgarian_split_squat',
+        'jump_squats',
+        'assisted_pistol_squat',
+        'pistol_squat',
+        'shrimp_squat',
+      ],
+    ),
+    (
+      label: 'Bổ trợ Skill',
       ids: [
         'frog_stand',
+        'planche_lean_hold',
         'tuck_planche',
+        'tuck_planche_pushup',
         'full_planche',
         'tuck_front_lever',
+        'front_lever_raise',
+        'tuck_front_lever_row',
         'full_front_lever',
+        'skin_the_cat',
+        'tuck_back_lever',
+        'wall_handstand_hold',
         'freestanding_handstand',
         'handstand_pushup',
+        'human_flag_hold',
       ],
     ),
   ];
@@ -161,6 +184,33 @@ class _CalisthenicsBuilderSheetState extends State<_CalisthenicsBuilderSheet> {
         ),
       );
     });
+  }
+
+  void _cycleWeight(int idx) {
+    const weights = <double>[0, 5, 10, 15, 20, 30];
+    final cur = _selected[idx].addedWeightKg;
+    final pos = weights.indexOf(cur);
+    final next = weights[(pos + 1) % weights.length];
+    HapticFeedback.selectionClick();
+    setState(() => _selected[idx] = _selected[idx].copyWith(addedWeightKg: next));
+  }
+
+  void _launchInEmom() {
+    if (_selected.isEmpty) return;
+    final names = _selected.map((e) => e.displayNameWithWeight).join(' · ');
+    final avgMet =
+        _selected.fold<double>(0, (s, e) => s + e.met) / _selected.length;
+    Navigator.of(context).pop();
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CalisthenicsTimerScreen(
+          repository: widget.repository,
+          initialMode: CalisthenicsMode.emom,
+          initialMovementName: names,
+          met: avgMet,
+        ),
+      ),
+    );
   }
 
   void _adjustTarget(int idx, int delta) {
@@ -353,48 +403,88 @@ class _CalisthenicsBuilderSheetState extends State<_CalisthenicsBuilderSheet> {
                   color: AppTheme.background,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        '${i + 1}. ${_selected[i].name}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppTheme.textPrimary,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13.5,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${i + 1}. ${_selected[i].name}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppTheme.textPrimary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13.5,
+                            ),
+                          ),
                         ),
-                      ),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => _adjustTarget(i, -1),
+                          icon: const Icon(Icons.remove_circle_outline, size: 20),
+                        ),
+                        Text(
+                          _selected[i].reps,
+                          style: const TextStyle(
+                            color: AppTheme.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => _adjustTarget(i, 1),
+                          icon: const Icon(
+                            Icons.add_circle_outline,
+                            color: AppTheme.primary,
+                            size: 20,
+                          ),
+                        ),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => setState(() => _selected.removeAt(i)),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: Colors.black45,
+                            size: 18,
+                          ),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      onPressed: () => _adjustTarget(i, -1),
-                      icon: const Icon(Icons.remove_circle_outline, size: 20),
-                    ),
-                    Text(
-                      _selected[i].reps,
-                      style: const TextStyle(
-                        color: AppTheme.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      onPressed: () => _adjustTarget(i, 1),
-                      icon: const Icon(
-                        Icons.add_circle_outline,
-                        color: AppTheme.primary,
-                        size: 20,
-                      ),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      onPressed: () => setState(() => _selected.removeAt(i)),
-                      icon: const Icon(
-                        Icons.close_rounded,
-                        color: Colors.black45,
-                        size: 18,
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: GestureDetector(
+                        onTap: () => _cycleWeight(i),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _selected[i].addedWeightKg > 0
+                                ? const Color(0xFFE0F2FE)
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: _selected[i].addedWeightKg > 0
+                                  ? const Color(0xFF0284C7)
+                                  : Colors.black12,
+                            ),
+                          ),
+                          child: Text(
+                            _selected[i].addedWeightKg > 0
+                                ? 'Street-Lifting +${_selected[i].addedWeightKg.round()}kg (bấm để đổi)'
+                                : '+ Thêm tạ (0kg)',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: _selected[i].addedWeightKg > 0
+                                  ? const Color(0xFF0369A1)
+                                  : AppTheme.textSecondary,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -452,7 +542,21 @@ class _CalisthenicsBuilderSheetState extends State<_CalisthenicsBuilderSheet> {
                   ),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
+            if (_selected.isNotEmpty)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: _launchInEmom,
+                  icon: const Icon(Icons.av_timer_rounded, size: 17),
+                  label: const Text('Chạy kiểu đồng hồ EMOM'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF0284C7),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+              ),
+            const SizedBox(height: 4),
             Row(
               children: [
                 Expanded(

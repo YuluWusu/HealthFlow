@@ -90,13 +90,21 @@ class WorkoutReminderService extends ChangeNotifier {
     _config = next;
     await AppSettingsStore.instance.setString(settingKey, next.encode());
     notifyListeners();
-    await _apply(next);
+    try {
+      await _apply(next);
+    } catch (e) {
+      debugPrint('Không thể đặt lịch thông báo tập luyện: $e');
+    }
   }
 
   Future<void> reschedule() async {
     final loaded = await load();
     if (!loaded.enabled) return;
-    await _apply(loaded);
+    try {
+      await _apply(loaded);
+    } catch (e) {
+      debugPrint('Không thể khôi phục lịch thông báo tập luyện: $e');
+    }
   }
 
   Future<void> sendTestNotification() async {

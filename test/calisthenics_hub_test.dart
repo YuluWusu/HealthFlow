@@ -1,18 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:healthcare/data/account_store.dart';
 import 'package:healthcare/data/app_scope.dart';
 import 'package:healthcare/data/auth_repository.dart';
 import 'package:healthcare/data/auth_scope.dart';
 import 'package:healthcare/data/calisthenics_catalog.dart';
+import 'package:healthcare/data/db/app_database.dart';
+import 'package:healthcare/data/sqflite_workout_store.dart';
+import 'package:healthcare/data/synced_workout_store.dart';
+import 'package:healthcare/data/workout_remote.dart';
 import 'package:healthcare/data/workout_repository.dart';
 import 'package:healthcare/models/calisthenics_models.dart';
+import 'package:healthcare/models/workout.dart';
+import 'package:healthcare/screens/about_team_screen.dart';
 import 'package:healthcare/screens/calisthenics_skill_screen.dart';
 import 'package:healthcare/screens/calisthenics_timer_screen.dart';
 import 'package:healthcare/screens/workout_screen.dart';
+import 'package:healthcare/services/workout_reminder_service.dart';
 import 'package:healthcare/theme/app_theme.dart';
+import 'package:healthcare/utils/workout_calculator.dart';
 
 void main() {
   setUp(() {
@@ -21,27 +30,132 @@ void main() {
   });
 
   group('Calisthenics Models, Catalog & Repository', () {
-    test('kho bài tập mở rộng chứa đầy đủ các skill & biến thể Calisthenics', () {
+    test('kho bài tập mở rộng chứa đầy đủ các skill, bổ trợ & biến thể nâng cấp', () {
       final repo = WorkoutRepository();
-      expect(repo.exerciseCatalog.length, greaterThanOrEqualTo(75));
+      expect(repo.exerciseCatalog.length, greaterThanOrEqualTo(90));
 
       final ids = {for (final e in repo.exerciseCatalog) e.id};
       expect(ids, containsAll(<String>[
         'diamond_pushup',
         'archer_pushup',
         'pseudo_planche_pushup',
+        'planche_lean_hold',
+        'tuck_planche_pushup',
         'strict_pullup',
+        'wide_pullup',
+        'commando_pullup',
         'bar_muscle_up',
         'tuck_planche',
         'full_planche',
+        'planche_airplane_hold',
+        'maltese_hold',
+        'one_arm_planche_hold',
         'tuck_front_lever',
+        'front_lever_raise',
+        'tuck_front_lever_row',
         'full_front_lever',
+        'front_lever_pullup',
+        'front_lever_touch',
+        'sat_hold',
+        'skin_the_cat',
+        'tuck_back_lever',
+        'full_back_lever',
+        'human_flag_hold',
+        'iron_cross_hold',
+        'victorian_hold',
         'freestanding_handstand',
         'handstand_pushup',
         'lsit_hold',
         'dragon_flag',
         'pistol_squat',
       ]));
+
+      final plancheTree =
+          CalisthenicsCatalog.skillTrees.firstWhere((t) => t.id == 'planche');
+      final plancheNames = {for (final s in plancheTree.steps) s.name};
+      expect(plancheNames, containsAll(<String>[
+        'Tuck Planche',
+        'Tuck Advance Planche',
+        '1-Leg Planche',
+        'Straddle Planche',
+        'Half-Lay Planche',
+        'Full Form Planche',
+        'Planche Airplane',
+        'Maltese',
+        '1-Arm Planche',
+      ]));
+    });
+
+    test('lộ trình 14 ngày / level khóa tuần tự và tự động Up Level khi đủ 14 ngày', () async {
+      final repo = WorkoutRepository();
+      await repo.loadForUser('u_14day');
+
+      final plancheTree =
+          CalisthenicsCatalog.skillTrees.firstWhere((t) => t.id == 'planche');
+      final step1 = plancheTree.coreSteps[0];
+      final step2 = plancheTree.coreSteps[1];
+
+      // Ban đầu bậc 1 mở sẵn, bậc 2 bị khóa tuần tự
+      expect(repo.calisthenicsRecords.isStepPlayable(plancheTree, step1), isTrue);
+      expect(repo.calisthenicsRecords.isStepPlayable(plancheTree, step2), isFalse);
+
+      // Lịch 14 ngày phải sinh bài tập chi tiết cho mỗi ngày 1..14
+      final day1Plan = step2.buildDayPlan(1);
+      final day14Plan = step2.buildDayPlan(14);
+      expect(day1Plan.dayNumber, 1);
+      expect(day14Plan.dayNumber, 14);
+      expect(day14Plan.exercises, isNotEmpty);
+
+      // Tập từ ngày 1 đến ngày 13 chưa tự động lên cấp
+      for (var d = 1; d <= 13; d++) {
+        final leveledUp = await repo.completeSkillTrainingDay(
+          'u_14day',
+          step: step1,
+          dayNumber: d,
+        );
+        expect(leveledUp, isFalse);
+      }
+      expect(repo.calisthenicsRecords.completedDayCount(step1.id), 13);
+      expect(repo.calisthenicsRecords.isUnlocked(step1.id), isFalse);
+
+      // Hoàn thành ngày 14 -> Tự động mở khóa bậc 1 và cho phép tập bậc 2
+      final didLevelUp = await repo.completeSkillTrainingDay(
+        'u_14day',
+        step: step1,
+        dayNumber: 14,
+      );
+      expect(didLevelUp, isTrue);
+      expect(repo.calisthenicsRecords.isUnlocked(step1.id), isTrue);
+      expect(repo.calisthenicsRecords.isStepPlayable(plancheTree, step2), isTrue);
+
+      // Encode -> Decode bảo toàn tiến độ ngày tập
+      final decoded =
+          CalisthenicsRecords.decode(repo.calisthenicsRecords.encode());
+      expect(decoded.completedDayCount(step1.id), 14);
+      expect(decoded.isUnlocked(step1.id), isTrue);
+    });
+
+    test('công thức tính Calo khoa học tăng theo tạ Street-Lifting và cân nặng', () {
+      final bodyweightKcal = WorkoutCalculator.estimateCalisthenicsCalories(
+        baseMet: 7.5,
+        bodyWeightKg: 65,
+        durationSeconds: 1800,
+        addedWeightKg: 0,
+      );
+      final weighted10Kcal = WorkoutCalculator.estimateCalisthenicsCalories(
+        baseMet: 7.5,
+        bodyWeightKg: 65,
+        durationSeconds: 1800,
+        addedWeightKg: 10,
+      );
+      final weighted20Kcal = WorkoutCalculator.estimateCalisthenicsCalories(
+        baseMet: 7.5,
+        bodyWeightKg: 65,
+        durationSeconds: 1800,
+        addedWeightKg: 20,
+      );
+      expect(weighted10Kcal, greaterThan(bodyweightKcal));
+      expect(weighted20Kcal, greaterThan(weighted10Kcal));
     });
 
     test('lưu và đọc kỷ lục PR + mở khóa bậc Skill Tree + tính cấp bậc Rank', () async {
@@ -67,7 +181,6 @@ void main() {
       );
       expect(isNewPlanchePr, isTrue);
 
-      // Mức thấp hơn với onlyIfGreater = true sẽ không ghi đè kỷ lục cũ
       final lowerAttempt = await repo.updatePersonalRecord(
         'u_cali',
         key: 'planche',
@@ -81,28 +194,119 @@ void main() {
         12,
       );
 
-      for (final step in CalisthenicsCatalog.skillTrees.first.steps) {
+      final firstTree = CalisthenicsCatalog.skillTrees.first;
+      for (final step in firstTree.steps) {
         await repo.toggleSkillStepUnlocked('u_cali', step.id);
       }
       expect(
-        repo.calisthenicsRecords
-            .unlockedCountForTree(CalisthenicsCatalog.skillTrees.first),
-        5,
+        repo.calisthenicsRecords.unlockedCountForTree(firstTree),
+        firstTree.steps.length,
       );
       expect(repo.streetRank.level, greaterThanOrEqualTo(2));
 
-      // Encode -> Decode bảo toàn 100%
       final decoded =
           CalisthenicsRecords.decode(repo.calisthenicsRecords.encode());
       expect(decoded.valueOf('pullup', isHold: false), 18);
       expect(decoded.valueOf('planche', isHold: true), 12);
-      expect(decoded.unlockedSteps.length, 5);
+      expect(decoded.unlockedSteps.length, firstTree.steps.length);
+    });
+
+    test('Skill Động bao gồm Swing 180/360, Ollie, Baby Giant, Geinger với lịch 14 ngày', () {
+      final dynamicTrees = CalisthenicsCatalog.dynamicSkillTrees;
+      expect(dynamicTrees.length, greaterThanOrEqualTo(4));
+      final names = {for (final t in dynamicTrees) t.name};
+      expect(names, containsAll(<String>[
+        'Swing 180 & Swing 360',
+        'Ollie & Bar Hops',
+        'Baby Giant & Giant Circle',
+        'Geinger & Release Moves',
+      ]));
+      for (final tree in dynamicTrees) {
+        expect(tree.isDynamic, isTrue);
+        expect(tree.coreSteps.length, greaterThanOrEqualTo(4));
+        expect(tree.masterUpgrades, isNotEmpty);
+        final dayPlan = tree.coreSteps.first.buildDayPlan(1);
+        expect(dayPlan.exercises, isNotEmpty);
+      }
+    });
+
+    test('Bài tập tự tạo tồn tại bền vững qua SQLite khi đóng & mở lại repository', () async {
+      sqfliteFfiInit();
+      databaseFactory = databaseFactoryFfi;
+      final db = await databaseFactoryFfi.openDatabase(
+        inMemoryDatabasePath,
+        options: OpenDatabaseOptions(
+          version: 1,
+          onCreate: (db, _) => AppDatabase.createAllTables(db),
+        ),
+      );
+      addTearDown(() async => db.close());
+
+      final store = SyncedWorkoutStore(
+        local: SqfliteWorkoutStore(db),
+        remote: FirestoreWorkoutRemote(),
+      );
+      final repo1 = WorkoutRepository(store: store);
+      await repo1.loadForUser('u_persist');
+      await repo1.saveCustomPlan(
+        userId: 'u_persist',
+        name: 'Giáo án Planche & Xà tạ',
+        description: 'Kéo xà +15kg và Lean Planche',
+        category: 'Tự tạo',
+        intensity: WorkoutIntensity.intense,
+        restSeconds: 60,
+        exercises: const [
+          ConfiguredExercise(
+            exerciseId: 'strict_pullup',
+            name: 'Kéo xà đơn',
+            reps: 'x8',
+            imageAsset: 'assets/images/exercise/workout_unified.png',
+            muscleGroup: 'Vai & Lưng',
+            met: 8.0,
+            addedWeightKg: 15,
+          ),
+        ],
+      );
+      repo1.dispose();
+
+      // Khởi tạo lại repository mới đọc từ cùng SQLite db (mô phỏng mở lại app)
+      final repo2 = WorkoutRepository(
+        store: SyncedWorkoutStore(
+          local: SqfliteWorkoutStore(db),
+          remote: FirestoreWorkoutRemote(),
+        ),
+      );
+      addTearDown(repo2.dispose);
+      await repo2.loadForUser('u_persist');
+      expect(repo2.customPlans.any((p) => p.name == 'Giáo án Planche & Xà tạ'), isTrue);
+      final loaded = repo2.customPlans.firstWhere(
+        (p) => p.name == 'Giáo án Planche & Xà tạ',
+      );
+      expect(loaded.exercises.first.addedWeightKg, 15);
+    });
+
+    test('Nhắc nhở tập luyện giữ nguyên trạng thái bật khi load lại', () async {
+      await WorkoutReminderService.instance.save(
+        const WorkoutReminderConfig(
+          enabled: true,
+          hour: 6,
+          minute: 45,
+          customNote: 'Tập Calisthenics sáng nào!',
+        ),
+      );
+      await WorkoutReminderService.instance.save(
+        const WorkoutReminderConfig(enabled: true, hour: 6, minute: 45, customNote: 'Tập Calisthenics sáng nào!'),
+      );
+      final reloaded = await WorkoutReminderService.instance.load();
+      expect(reloaded.enabled, isTrue);
+      expect(reloaded.timeLabel, '06:45');
+      expect(reloaded.customNote, 'Tập Calisthenics sáng nào!');
     });
   });
 
-  group('Giao diện Bài tập sáng & gộp thống nhất', () {
+  group('Giao diện Bài tập sinh động đa mảng & 14 ngày', () {
     testWidgets(
-      'WorkoutScreen hiển thị tiêu đề Bài tập, Bấm giờ tập, gộp Nhóm cơ - Kỹ năng - Sức bền và Tạo nhanh mượt',
+      'WorkoutScreen tách Nhóm cơ & Kỹ năng (Tĩnh/Động/Bổ trợ), Timer & Tạo nhanh mượt',
       (tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1.0;
@@ -141,7 +345,6 @@ void main() {
 
         expect(find.text('Bài tập'), findsOneWidget);
         expect(find.text('Bấm giờ tập'), findsOneWidget);
-        expect(find.text('Nhóm cơ & Kỹ năng'), findsOneWidget);
 
         final overviewScrollable = find
             .descendant(
@@ -163,6 +366,28 @@ void main() {
         await tester.pump(const Duration(milliseconds: 350));
 
         expect(find.byType(CalisthenicsTimerScreen), findsOneWidget);
+
+        // Kiểm tra nút "Tự nhập" không bị lỗi màn hình đỏ (ErrorWidget) khi đóng dialog
+        final customBtn = find.text('Tự nhập');
+        await tester.scrollUntilVisible(
+          customBtn,
+          120,
+          scrollable: find
+              .descendant(
+                of: find.byKey(const ValueKey('cali_timer_setup_scroll')),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.tap(customBtn);
+        await tester.pumpAndSettle();
+        expect(find.text('Tự nhập bài tập'), findsOneWidget);
+        await tester.enterText(find.byType(TextField).last, 'Dip +15kg');
+        await tester.tap(find.text('Chọn'));
+        await tester.pumpAndSettle();
+        expect(find.text('Dip +15kg'), findsWidgets);
+        expect(tester.takeException(), isNull);
+
         final startTimerBtn =
             find.byKey(const ValueKey('cali_timer_start_btn'));
         await tester.scrollUntilVisible(
@@ -176,7 +401,6 @@ void main() {
               .first,
         );
         await tester.tap(startTimerBtn);
-        // Qua 6 giây chuẩn bị vào hiệp EMOM đầu tiên
         for (var i = 0; i < 6; i++) {
           await tester.pump(const Duration(seconds: 1));
         }
@@ -191,33 +415,26 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 350));
 
-        // 2. Chọn bộ lọc "Sức bền" -> gộp bài sức bền ngay trong cùng danh sách
-        final filterListFinder =
-            find.byKey(const ValueKey('workout_filter_scroll'));
+        // 2. Khu vực Nhóm cơ: chọn tạ Street-Lifting +10kg
+        final weight10Chip = find.byKey(const ValueKey('street_lifting_weight_10'));
         await tester.scrollUntilVisible(
-          filterListFinder,
-          120,
+          weight10Chip,
+          140,
           scrollable: overviewScrollable,
         );
         await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text('Nhóm cơ'), findsOneWidget);
+        await tester.tap(weight10Chip);
+        await tester.pump(const Duration(milliseconds: 150));
 
-        final filterScrollable = find
-            .descendant(
-              of: filterListFinder,
-              matching: find.byType(Scrollable),
-            )
-            .first;
-
-        // Mở trước bộ lọc "Kỹ năng" (bên trái "Sức bền") rồi sang "Sức bền"
-        final skillChip = find.byKey(const ValueKey('workout_filter_Kỹ năng'));
+        // 3. Khu vực Kỹ năng tách riêng: kiểm tra Skill Tĩnh (Planche) & đánh dấu đạt
+        final skillSection = find.byKey(const ValueKey('workout_skill_section'));
         await tester.scrollUntilVisible(
-          skillChip,
-          100,
-          scrollable: filterScrollable,
+          skillSection,
+          200,
+          scrollable: overviewScrollable,
         );
-        await tester.pump(const Duration(milliseconds: 100));
-        await tester.tap(skillChip);
-        await tester.pump(const Duration(milliseconds: 200));
+        expect(find.text('Kỹ năng'), findsWidgets);
 
         final plancheCard =
             find.byKey(const ValueKey('cali_skill_card_planche'));
@@ -232,7 +449,9 @@ void main() {
         await tester.pump(const Duration(milliseconds: 350));
 
         expect(find.byType(CalisthenicsSkillScreen), findsOneWidget);
-        expect(find.text('Frog Stand (Thế Ếch)'), findsOneWidget);
+        expect(find.text('Frog Stand & Planche Lean'), findsOneWidget);
+        expect(find.text('Lịch tập 14 ngày lên cấp'), findsOneWidget);
+
         final unlockBtn = find.text('Đánh dấu đạt').first;
         await tester.ensureVisible(unlockBtn);
         await tester.pump(const Duration(milliseconds: 100));
@@ -247,20 +466,26 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 350));
 
-        // 3. Chuyển sang bộ lọc "Sức bền" ngay kế bên
-        final enduranceChip =
-            find.byKey(const ValueKey('workout_filter_Sức bền'));
+        // 4. Chuyển sang "Skill Động" -> hiển thị Swing 180 & Swing 360, Ollie, Geinger
+        final dynamicTab = find.byKey(const ValueKey('skill_subtab_dynamic'));
         await tester.scrollUntilVisible(
-          enduranceChip,
-          100,
-          scrollable: filterScrollable,
+          dynamicTab,
+          -140,
+          scrollable: overviewScrollable,
         );
         await tester.pump(const Duration(milliseconds: 100));
-        await tester.tap(enduranceChip);
+        await tester.tap(dynamicTab);
         await tester.pump(const Duration(milliseconds: 200));
-        expect(find.text('Hít đất & Kéo xà sức bền'), findsOneWidget);
+        expect(find.text('Swing 180 & Swing 360'), findsOneWidget);
 
-        // 4. Mở Tạo bài tập nhanh & lưu lộ trình mới
+        // 5. Chuyển sang "Bổ trợ Skill" -> kiểm tra danh sách bổ trợ
+        final suppTab = find.byKey(const ValueKey('skill_subtab_supp'));
+        await tester.tap(suppTab);
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(find.text('Bổ trợ Planche (Vai & Lực đẩy thẳng tay)'), findsOneWidget);
+        expect(find.text('Bổ trợ Front Lever (Xô & Tay thẳng)'), findsOneWidget);
+
+        // 6. Mở Tạo bài tập nhanh & lưu lộ trình mới
         final builderBanner =
             find.byKey(const ValueKey('open_cali_builder_banner'));
         await tester.scrollUntilVisible(
@@ -290,6 +515,44 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         expect(app.workout.customPlans, isNotEmpty);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'AboutTeamScreen hiển thị 4 thành viên HUIT, CLB HUIT Calisthenics & mở link web',
+      (tester) async {
+        Uri? openedUri;
+        AboutTeamScreen.debugUrlLauncher = (uri) async {
+          openedUri = uri;
+          return true;
+        };
+        addTearDown(() => AboutTeamScreen.debugUrlLauncher = null);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const AboutTeamScreen(),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+
+        expect(find.text('CLB HUIT CALISTHENICS'), findsOneWidget);
+        expect(find.text('Phi Long (YuluWusu)'), findsOneWidget);
+        expect(find.text('Huỳnh Công Tạo'), findsOneWidget);
+        expect(find.text('Nguyễn Khoa'), findsOneWidget);
+        expect(find.text('Võ Trung Thực'), findsOneWidget);
+
+        await tester.tap(find.byKey(const ValueKey('about_team_tab_1')));
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(find.text('1. Logo CLB HUIT Calisthenics'), findsOneWidget);
+        expect(find.text('2. Ảnh Nhóm trưởng & Chủ nhiệm CLB'), findsOneWidget);
+
+        await tester.tap(find.byKey(const ValueKey('about_team_tab_2')));
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.tap(find.byKey(const ValueKey('open_huit_web_btn')));
+        await tester.pump();
+        expect(openedUri.toString(), kHuitCalisthenicsWebUrl);
         expect(tester.takeException(), isNull);
       },
     );

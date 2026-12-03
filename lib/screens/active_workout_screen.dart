@@ -27,6 +27,8 @@ class ActiveWorkoutScreen extends StatefulWidget {
   final Workout workout;
   final List<Map<String, dynamic>> exercises;
   final int? initialRestSeconds;
+  final double addedWeightKg;
+  final Future<void> Function(WorkoutLog log)? onSessionCompleted;
 
   const ActiveWorkoutScreen({
     super.key,
@@ -34,6 +36,8 @@ class ActiveWorkoutScreen extends StatefulWidget {
     required this.workout,
     required this.exercises,
     this.initialRestSeconds,
+    this.addedWeightKg = 0.0,
+    this.onSessionCompleted,
   });
 
   @override
@@ -208,14 +212,29 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     }
   }
 
+  double _effectiveAddedWeightKg() {
+    if (widget.addedWeightKg > 0) return widget.addedWeightKg;
+    if (widget.workout.addedWeightKg > 0) return widget.workout.addedWeightKg;
+    final weights = [
+      for (final e in _safeExercises)
+        (e['addedWeightKg'] as num?)?.toDouble() ?? 0.0,
+    ];
+    if (weights.isEmpty) return 0.0;
+    return weights.reduce((a, b) => a + b) / weights.length;
+  }
+
   int _calculateEarnedCalories(double? weightKg) {
     final effectiveSec =
         _totalSeconds > 15 ? _totalSeconds : (widget.workout.durationMinutes * 60);
-    if (weightKg != null && weightKg > 0) {
-      return WorkoutCalculator.estimateCalories(
-        met: widget.workout.effectiveMet,
-        weightKg: weightKg,
+    final body = (weightKg != null && weightKg > 0) ? weightKg : 65.0;
+    final added = _effectiveAddedWeightKg();
+    if (added > 0 || weightKg != null && weightKg > 0) {
+      return WorkoutCalculator.estimateCalisthenicsCalories(
+        baseMet: widget.workout.effectiveMet,
+        bodyWeightKg: body,
         durationSeconds: effectiveSec,
+        addedWeightKg: added,
+        isSkillOrExplosive: widget.workout.effectiveMet >= 7.2 || added > 0,
       );
     }
     if (_totalSeconds > 15 && widget.workout.durationMinutes > 0) {
@@ -251,6 +270,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
         workout: widget.workout,
         actualSeconds: _totalSeconds > 10 ? _totalSeconds : null,
         userWeightKg: user.weightKg,
+        overrideCalories: _calculateEarnedCalories(user.weightKg),
         exercisesCompleted: doneCount,
         feedback: _selectedFeedback,
         note: _noteController.text.trim(),
@@ -258,6 +278,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
       if (mounted) {
         setState(() => _savedLog = log);
       }
+      await widget.onSessionCompleted?.call(log);
     }
   }
 
@@ -909,33 +930,58 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     }
 
     Widget titleWithGuide({double fontSize = 22}) {
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      final exAdded = (ex['addedWeightKg'] as num?)?.toDouble() ?? 0.0;
+      final shownAdded = exAdded > 0 ? exAdded : _effectiveAddedWeightKg();
+      return Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Flexible(
-            child: Text(
-              ex['name'] as String,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: fontSize,
-                fontWeight: FontWeight.bold,
-                height: 1.3,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  ex['name'] as String,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.bold,
+                    height: 1.3,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              InkWell(
+                onTap: _openCurrentExerciseGuide,
+                borderRadius: BorderRadius.circular(14),
+                child: const Padding(
+                  padding: EdgeInsets.all(4),
+                  child: Icon(
+                    Icons.info_outline_rounded,
+                    size: 20,
+                    color: AppTheme.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (shownAdded > 0) ...[
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE0F2FE),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                'Street-Lifting +${shownAdded % 1 == 0 ? shownAdded.round() : shownAdded.toStringAsFixed(1)}kg',
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF0369A1),
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 6),
-          InkWell(
-            onTap: _openCurrentExerciseGuide,
-            borderRadius: BorderRadius.circular(14),
-            child: const Padding(
-              padding: EdgeInsets.all(4),
-              child: Icon(
-                Icons.info_outline_rounded,
-                size: 20,
-                color: AppTheme.primary,
-              ),
-            ),
-          ),
+          ],
         ],
       );
     }

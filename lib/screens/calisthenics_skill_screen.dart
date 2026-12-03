@@ -3,15 +3,18 @@ import 'package:flutter/services.dart';
 
 import '../data/auth_scope.dart';
 import '../data/calisthenics_catalog.dart';
+import '../data/exercise_catalog_source.dart';
 import '../data/workout_repository.dart';
 import '../models/calisthenics_models.dart';
+import '../models/workout.dart';
 import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/adaptive_layout.dart';
+import 'active_workout_screen.dart';
 import 'calisthenics_timer_screen.dart';
 
-/// Màn hình lộ trình Kỹ năng 5 bước — giao diện sáng, gọn chữ, dễ nhìn.
-class CalisthenicsSkillScreen extends StatelessWidget {
+/// Màn hình lộ trình Kỹ năng theo bậc & chu kỳ 14 ngày/level + Biến thể nâng cấp.
+class CalisthenicsSkillScreen extends StatefulWidget {
   const CalisthenicsSkillScreen({
     super.key,
     required this.repository,
@@ -22,8 +25,99 @@ class CalisthenicsSkillScreen extends StatelessWidget {
   final CalisthenicsSkillTree tree;
 
   @override
+  State<CalisthenicsSkillScreen> createState() =>
+      _CalisthenicsSkillScreenState();
+}
+
+class _CalisthenicsSkillScreenState extends State<CalisthenicsSkillScreen> {
+  late String _expandedStepId;
+  int? _selectedDayOverride;
+
+  @override
+  void initState() {
+    super.initState();
+    final current = widget.repository.calisthenicsRecords
+        .currentFocusStep(widget.tree);
+    _expandedStepId = current.id;
+  }
+
+  Future<void> _startDaySession(
+    BuildContext context,
+    SkillProgressionStep step,
+    int dayNumber,
+  ) async {
+    final user = AuthScope.of(context, listen: false).currentUser;
+    final dayPlan = step.buildDayPlan(dayNumber);
+    final workoutObj = Workout(
+      id: '${step.id}_day_$dayNumber',
+      name: '${widget.tree.name} · Ngày $dayNumber/14',
+      durationMinutes: dayPlan.estimatedMinutes,
+      caloriesBurned: (dayPlan.estimatedMinutes * dayPlan.averageMet * 1.1)
+          .round()
+          .clamp(35, 900),
+      intensity: WorkoutIntensity.intense,
+      category: 'Kỹ năng',
+      met: dayPlan.averageMet,
+      exerciseCount: dayPlan.exercises.length,
+      description: '${step.name} · ${dayPlan.focusLabel}',
+      imageAsset: kUnifiedWorkoutImage,
+    );
+
+    AudioService().playTap();
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ActiveWorkoutScreen(
+          repository: widget.repository,
+          workout: workoutObj,
+          exercises: dayPlan.toExerciseMaps(),
+          initialRestSeconds: 55,
+          onSessionCompleted: (log) async {
+            if (user == null) return;
+            final didLevelUp = await widget.repository.completeSkillTrainingDay(
+              user.id,
+              step: step,
+              dayNumber: dayNumber,
+            );
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  behavior: SnackBarBehavior.floating,
+                  backgroundColor: didLevelUp ? Color(widget.tree.accentColorValue) : null,
+                  content: Text(
+                    didLevelUp
+                        ? '🎉 Chúc mừng! Hoàn thành 14/14 ngày — Bạn đã mở khóa "${step.name}"!'
+                        : 'Đã hoàn thành Ngày $dayNumber/14 của ${step.name}.',
+                  ),
+                ),
+              );
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openTimerForStep(SkillProgressionStep step) {
+    AudioService().playTap();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CalisthenicsTimerScreen(
+          repository: widget.repository,
+          initialMode:
+              step.isHold ? CalisthenicsMode.staticHold : CalisthenicsMode.emom,
+          initialMovementName: step.name,
+          initialTargetValue: step.targetValue,
+          prKey: widget.tree.prKey,
+          met: step.met,
+        ),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final accent = Color(tree.accentColorValue);
+    final accent = Color(widget.tree.accentColorValue);
     final isLandscape = AdaptiveLayout.isLandscape(context);
     final user = AuthScope.of(context).currentUser;
 
@@ -36,7 +130,7 @@ class CalisthenicsSkillScreen extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Text(
-          tree.name,
+          widget.tree.name,
           style: const TextStyle(
             color: AppTheme.textPrimary,
             fontSize: 18,
@@ -46,119 +140,193 @@ class CalisthenicsSkillScreen extends StatelessWidget {
       ),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: repository,
+          listenable: widget.repository,
           builder: (context, _) {
-            final records = repository.calisthenicsRecords;
-            final unlockedCount = records.unlockedCountForTree(tree);
+            final records = widget.repository.calisthenicsRecords;
+            final coreSteps = widget.tree.coreSteps;
+            final masterSteps = widget.tree.masterUpgrades;
+            final unlockedCount = records.unlockedCountForTree(widget.tree);
 
             final headerCard = Container(
-              padding: const EdgeInsets.all(16),
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(22),
-                boxShadow: AppTheme.softShadow(opacity: 0.04),
+                boxShadow: AppTheme.softShadow(opacity: 0.06),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: Image.asset(
-                          tree.imageAsset,
-                          width: 72,
-                          height: 72,
+                  SizedBox(
+                    height: 122,
+                    width: double.infinity,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.asset(
+                          widget.tree.bannerAsset,
                           fit: BoxFit.cover,
+                          cacheWidth: 960,
+                          errorBuilder: (_, _, _) => Container(color: accent),
                         ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              tree.vietnameseTitle,
-                              style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.textPrimary,
-                              ),
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                              colors: [
+                                accent.withValues(alpha: 0.92),
+                                accent.withValues(alpha: 0.55),
+                              ],
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              tree.summary,
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                color: AppTheme.textSecondary,
-                                height: 1.35,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: LinearProgressIndicator(
-                            value: unlockedCount / tree.steps.length,
-                            minHeight: 7,
-                            backgroundColor: accent.withValues(alpha: 0.12),
-                            valueColor: AlwaysStoppedAnimation(accent),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Text(
-                        '$unlockedCount/${tree.steps.length} bước',
-                        style: TextStyle(
-                          color: accent,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.bold,
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(14),
+                                child: Image.asset(
+                                  widget.tree.imageAsset,
+                                  width: 62,
+                                  height: 62,
+                                  cacheWidth: 160,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      widget.tree.vietnameseTitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      widget.tree.summary,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.white,
+                                        height: 1.35,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: LinearProgressIndicator(
+                              value: unlockedCount / widget.tree.steps.length,
+                              minHeight: 7,
+                              backgroundColor: accent.withValues(alpha: 0.14),
+                              valueColor: AlwaysStoppedAnimation(accent),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          '$unlockedCount/${widget.tree.steps.length} cấp độ',
+                          style: TextStyle(
+                            color: accent,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             );
 
-            final stepWidgets = [
-              for (final step in tree.steps)
-                _ProgressionStepCard(
-                  step: step,
-                  accent: accent,
-                  unlocked: records.isUnlocked(step.id),
-                  onToggleUnlock: user == null
-                      ? null
-                      : () {
-                          HapticFeedback.selectionClick();
-                          AudioService().playTap();
-                          repository.toggleSkillStepUnlocked(user.id, step.id);
-                        },
-                  onTrainStep: () {
-                    AudioService().playTap();
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => CalisthenicsTimerScreen(
-                          repository: repository,
-                          initialMode: step.isHold
-                              ? CalisthenicsMode.staticHold
-                              : CalisthenicsMode.emom,
-                          initialMovementName: step.name,
-                          initialTargetValue: step.targetValue,
-                          prKey: tree.prKey,
-                          met: step.met,
-                        ),
-                      ),
-                    );
-                  },
+            Widget buildStepCard(SkillProgressionStep step) {
+              final unlocked = records.isUnlocked(step.id);
+              final playable = records.isStepPlayable(widget.tree, step);
+              final completedDays = records.completedDaysForStep(step.id);
+              final isExpanded = _expandedStepId == step.id;
+              final activeDay = isExpanded
+                  ? (_selectedDayOverride ?? records.nextPendingDay(step))
+                  : records.nextPendingDay(step);
+
+              return _ProgressionStepCard(
+                step: step,
+                accent: accent,
+                unlocked: unlocked,
+                playable: playable,
+                isExpanded: isExpanded,
+                completedDays: completedDays,
+                selectedDay: activeDay,
+                onTapExpand: () {
+                  setState(() {
+                    if (_expandedStepId == step.id) {
+                      _expandedStepId = '';
+                    } else {
+                      _expandedStepId = step.id;
+                      _selectedDayOverride = null;
+                    }
+                  });
+                },
+                onSelectDay: (d) => setState(() => _selectedDayOverride = d),
+                onStartDay: () => _startDaySession(context, step, activeDay),
+                onOpenTimer: () => _openTimerForStep(step),
+                onToggleUnlock: user == null
+                    ? null
+                    : () {
+                        HapticFeedback.selectionClick();
+                        AudioService().playTap();
+                        widget.repository
+                            .toggleSkillStepUnlocked(user.id, step.id);
+                      },
+              );
+            }
+
+            final stepWidgets = <Widget>[
+              const Text(
+                'Lộ trình từng cấp độ (14 ngày / level)',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textPrimary,
                 ),
+              ),
+              const SizedBox(height: 10),
+              for (final step in coreSteps) buildStepCard(step),
+              if (masterSteps.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                const Text(
+                  'Biến thể nâng cấp (Sau khi đạt Full Form)',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                for (final step in masterSteps) buildStepCard(step),
+              ],
             ];
 
             if (isLandscape) {
@@ -175,6 +343,7 @@ class CalisthenicsSkillScreen extends StatelessWidget {
             }
 
             return ListView(
+              key: const ValueKey('cali_skill_steps_scroll'),
               padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
               children: [
                 headerCard,
@@ -194,26 +363,46 @@ class _ProgressionStepCard extends StatelessWidget {
     required this.step,
     required this.accent,
     required this.unlocked,
+    required this.playable,
+    required this.isExpanded,
+    required this.completedDays,
+    required this.selectedDay,
+    required this.onTapExpand,
+    required this.onSelectDay,
+    required this.onStartDay,
+    required this.onOpenTimer,
     required this.onToggleUnlock,
-    required this.onTrainStep,
   });
 
   final SkillProgressionStep step;
   final Color accent;
   final bool unlocked;
+  final bool playable;
+  final bool isExpanded;
+  final Set<int> completedDays;
+  final int selectedDay;
+  final VoidCallback onTapExpand;
+  final ValueChanged<int> onSelectDay;
+  final VoidCallback onStartDay;
+  final VoidCallback onOpenTimer;
   final VoidCallback? onToggleUnlock;
-  final VoidCallback onTrainStep;
 
   @override
   Widget build(BuildContext context) {
+    final dayCount = completedDays.length;
+    final dayPlan = step.buildDayPlan(selectedDay);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: unlocked ? accent : Colors.transparent,
+          color: unlocked
+              ? accent
+              : isExpanded
+                  ? accent.withValues(alpha: 0.5)
+                  : Colors.transparent,
           width: 1.4,
         ),
         boxShadow: AppTheme.softShadow(opacity: 0.03),
@@ -221,112 +410,336 @@ class _ProgressionStepCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 28,
-                height: 28,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: unlocked ? accent : accent.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: unlocked
-                    ? const Icon(Icons.check_rounded,
-                        color: Colors.white, size: 17)
-                    : Text(
-                        '${step.level}',
-                        style: TextStyle(
-                          color: accent,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
+          InkWell(
+            key: ValueKey('skill_step_header_${step.id}'),
+            borderRadius: BorderRadius.circular(18),
+            onTap: onTapExpand,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 30,
+                        height: 30,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: unlocked
+                              ? accent
+                              : playable
+                                  ? accent.withValues(alpha: 0.14)
+                                  : Colors.black12,
+                          shape: BoxShape.circle,
+                        ),
+                        child: unlocked
+                            ? const Icon(
+                                Icons.check_rounded,
+                                color: Colors.white,
+                                size: 17,
+                              )
+                            : !playable
+                                ? const Icon(
+                                    Icons.lock_outline_rounded,
+                                    color: Colors.black45,
+                                    size: 16,
+                                  )
+                                : Text(
+                                    '${step.level}',
+                                    style: TextStyle(
+                                      color: accent,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              step.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: playable || unlocked
+                                    ? AppTheme.textPrimary
+                                    : AppTheme.textSecondary,
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              '${step.targetStandard} · $dayCount/${step.requiredDays} ngày',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: unlocked ? accent : AppTheme.textSecondary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  step.name,
-                  style: const TextStyle(
-                    color: AppTheme.textPrimary,
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
+                      if (step.isMasterUpgrade)
+                        Container(
+                          margin: const EdgeInsets.only(right: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.orange.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Text(
+                            'Nâng cấp',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.orange,
+                            ),
+                          ),
+                        ),
+                      Icon(
+                        isExpanded
+                            ? Icons.keyboard_arrow_up_rounded
+                            : Icons.keyboard_arrow_down_rounded,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ],
                   ),
-                ),
+                  if (!playable && !unlocked) ...[
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Cần vượt qua cấp độ trước (đủ 14 ngày hoặc đánh dấu đạt) để mở chính thức.',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              Text(
-                step.targetStandard,
-                style: TextStyle(
-                  color: accent,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
+            ),
           ),
-          if (step.formCues.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              step.formCues.first,
-              style: const TextStyle(
-                color: AppTheme.textSecondary,
-                fontSize: 12.5,
-                height: 1.35,
+          if (isExpanded) ...[
+            const Divider(height: 1, color: Colors.black12),
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (step.formCues.isNotEmpty) ...[
+                    Text(
+                      step.formCues.first,
+                      style: const TextStyle(
+                        color: AppTheme.textSecondary,
+                        fontSize: 12.5,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  const Text(
+                    'Lịch tập 14 ngày lên cấp',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (var d = 1; d <= step.requiredDays; d++)
+                        Builder(
+                          builder: (context) {
+                            final isDone = completedDays.contains(d);
+                            final isCurrent = d == selectedDay;
+                            return GestureDetector(
+                              key: ValueKey('skill_${step.id}_day_$d'),
+                              onTap: () => onSelectDay(d),
+                              child: Container(
+                                width: 40,
+                                height: 30,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: isCurrent
+                                      ? accent
+                                      : isDone
+                                          ? accent.withValues(alpha: 0.16)
+                                          : AppTheme.background,
+                                  borderRadius: BorderRadius.circular(9),
+                                  border: Border.all(
+                                    color: isCurrent
+                                        ? accent
+                                        : isDone
+                                            ? accent.withValues(alpha: 0.45)
+                                            : Colors.black12,
+                                  ),
+                                ),
+                                child: Text(
+                                  isDone ? '✓$d' : 'N$d',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: isCurrent
+                                        ? Colors.white
+                                        : isDone
+                                            ? accent
+                                            : AppTheme.textPrimary,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppTheme.background,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Ngày $selectedDay/${step.requiredDays} · ${dayPlan.focusLabel}',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                            color: accent,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        for (final drill in dayPlan.exercises)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.circle,
+                                  size: 6,
+                                  color: accent,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    drill.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      color: AppTheme.textPrimary,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  drill.reps,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: accent,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      ElevatedButton.icon(
+                        key: ValueKey('skill_train_day_${step.id}'),
+                        onPressed: playable ? onStartDay : onOpenTimer,
+                        icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                        label: Text(
+                          playable
+                              ? 'Tập Ngày $selectedDay/${step.requiredDays}'
+                              : 'Tập thử đồng hồ',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: accent,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          visualDensity: VisualDensity.compact,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                      if (playable)
+                        OutlinedButton.icon(
+                          onPressed: onOpenTimer,
+                          icon: const Icon(Icons.timer_outlined, size: 16),
+                          label: const Text(
+                            'Bấm giờ giữ',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppTheme.textPrimary,
+                            side: const BorderSide(color: Colors.black12),
+                            visualDensity: VisualDensity.compact,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                      if (onToggleUnlock != null)
+                        OutlinedButton.icon(
+                          onPressed: onToggleUnlock,
+                          icon: Icon(
+                            unlocked
+                                ? Icons.check_circle_rounded
+                                : Icons.radio_button_unchecked_rounded,
+                            size: 16,
+                          ),
+                          label: Text(
+                            unlocked ? 'Đã đạt' : 'Đánh dấu đạt',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor:
+                                unlocked ? accent : AppTheme.textSecondary,
+                            side: BorderSide(
+                              color: unlocked ? accent : Colors.black12,
+                            ),
+                            visualDensity: VisualDensity.compact,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ],
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              ElevatedButton.icon(
-                onPressed: onTrainStep,
-                icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                label: const Text(
-                  'Tập ngay',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: accent,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  visualDensity: VisualDensity.compact,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-              if (onToggleUnlock != null)
-                OutlinedButton.icon(
-                  onPressed: onToggleUnlock,
-                  icon: Icon(
-                    unlocked
-                        ? Icons.check_circle_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    size: 16,
-                  ),
-                  label: Text(
-                    unlocked ? 'Đã đạt' : 'Đánh dấu đạt',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12,
-                    ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor:
-                        unlocked ? accent : AppTheme.textSecondary,
-                    side: BorderSide(
-                      color: unlocked ? accent : Colors.black12,
-                    ),
-                    visualDensity: VisualDensity.compact,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-            ],
-          ),
         ],
       ),
     );

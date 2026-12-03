@@ -10,9 +10,10 @@ import '../services/firebase_bootstrap.dart';
 import '../theme/app_theme.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/app_card.dart';
+import 'about_team_screen.dart';
 
 /// Phiên bản hiển thị hiện tại của ứng dụng (đồng bộ với `pubspec.yaml`).
-const String kHealthFlowVersion = '1.4.0';
+const String kHealthFlowVersion = '2.0.0 · HUIT Calisthenics';
 
 /// Email nhận góp ý / hỗ trợ của nhóm phát triển.
 const String kSupportEmail = 'yuluwusu@gmail.com';
@@ -475,6 +476,37 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                           'Đặt nhẹ đầu ngón tay che kín camera sau và đèn flash trong 30 giây, giữ tay yên và tránh ánh sáng gắt chiếu trực tiếp.',
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              AppCard(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: Color(0xFFE0F2FE),
+                      child: Icon(Icons.groups_rounded, color: Color(0xFF0284C7)),
+                    ),
+                    title: Text(
+                      'Đội ngũ phát triển & HUIT Calisthenics',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: textPrimary,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Thông tin 4 tác giả đồ án & CLB quản lý dự án',
+                      style: TextStyle(fontSize: 12, color: textSecondary),
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AboutTeamScreen(),
+                      ),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 16),

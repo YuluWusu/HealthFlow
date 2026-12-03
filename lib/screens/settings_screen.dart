@@ -22,6 +22,7 @@ import '../widgets/adaptive_layout.dart';
 import '../widgets/app_card.dart';
 import '../widgets/error_banner.dart';
 import '../widgets/user_avatar.dart';
+import 'about_team_screen.dart';
 import 'health_goal_screen.dart';
 import 'help_support_screen.dart';
 import 'meal_reminder_sheet.dart';
@@ -129,6 +130,18 @@ class SettingsScreen extends StatelessWidget {
                 iconColor: AppTheme.purple,
                 showChevron: false,
                 onTap: () => _changePassword(context, user),
+              ),
+              const Divider(height: 1, indent: 64),
+              SettingsTile(
+                icon: Icons.groups_rounded,
+                title: 'Đội ngũ phát triển & HUIT Calisthenics',
+                subtitle: 'Tri ân 4 sinh viên sáng lập & CLB quản lý dự án',
+                iconColor: AppTheme.primary,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const AboutTeamScreen(),
+                  ),
+                ),
               ),
               const Divider(height: 1, indent: 64),
               SettingsTile(

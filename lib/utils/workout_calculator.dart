@@ -188,6 +188,61 @@ class WorkoutCalculator {
     return kcal.round().clamp(1, 10000);
   }
 
+  /// Công thức tính Calo khoa học cho Calisthenics & Street-Lifting:
+  /// - Tách pha phát lực (`workSec`, tính trên tổng khối lượng hệ `bodyWeightKg + addedWeightKg`)
+  ///   và pha nghỉ hồi phục (`restSec`, `MET_rest = 2.2` trên `bodyWeightKg`).
+  /// - Hiệu chỉnh hệ số tải ngoài (`loadFactor = 1 + 0.35 * (added / body)`) vào `workMet`.
+  /// - Cộng hiệu ứng tiêu hao oxy sau tập kỵ khí (**EPOC** +6% đến +10%).
+  static int estimateCalisthenicsCalories({
+    required double baseMet,
+    required double bodyWeightKg,
+    required int durationSeconds,
+    double addedWeightKg = 0.0,
+    int? activeWorkSeconds,
+    double defaultWorkRatio = 0.55,
+    bool isSkillOrExplosive = false,
+  }) {
+    if (durationSeconds <= 0) return 0;
+    final effectiveBody = bodyWeightKg > 0 ? bodyWeightKg : 65.0;
+    final safeAdded = addedWeightKg.clamp(0.0, 200.0);
+    final systemMass = effectiveBody + safeAdded;
+    final effectiveBaseMet = baseMet > 0 ? baseMet : 5.0;
+    final loadFactor = 1.0 + 0.35 * (safeAdded / effectiveBody);
+    final workMet = (effectiveBaseMet * loadFactor).clamp(2.5, 13.5);
+
+    final workSec =
+        (activeWorkSeconds ?? (durationSeconds * defaultWorkRatio).round())
+            .clamp(1, durationSeconds);
+    final restSec = (durationSeconds - workSec).clamp(0, durationSeconds);
+
+    final workKcal = workMet * 3.5 * systemMass / 200.0 * (workSec / 60.0);
+    final restKcal = 2.2 * 3.5 * effectiveBody / 200.0 * (restSec / 60.0);
+
+    final double epoc;
+    if (isSkillOrExplosive || workMet >= 7.5 || safeAdded >= 5.0) {
+      epoc = 1.10;
+    } else if (workMet >= 6.0) {
+      epoc = 1.06;
+    } else {
+      epoc = 1.0;
+    }
+
+    return ((workKcal + restKcal) * epoc).round().clamp(1, 10000);
+  }
+
+  /// Tóm tắt ngắn gọn giải thích cơ chế tính calo khoa học để hiển thị cho người dùng.
+  static String calorieScienceSummary({
+    required double bodyWeightKg,
+    double addedWeightKg = 0.0,
+    required double met,
+  }) {
+    final w = (bodyWeightKg > 0 ? bodyWeightKg : 65.0).round();
+    final added = addedWeightKg > 0
+        ? ' + Tạ ${addedWeightKg % 1 == 0 ? addedWeightKg.round() : addedWeightKg.toStringAsFixed(1)}kg'
+        : '';
+    return 'Chuẩn ACSM + EPOC · Cơ thể ${w}kg$added · MET ${met.toStringAsFixed(1)}';
+  }
+
   /// Ngày bắt đầu tuần chứa [day], hỗ trợ Thứ Hai (`DateTime.monday`) hoặc
   /// Chủ Nhật (`DateTime.sunday`).
   static DateTime startOfWeek(DateTime day, int firstDayOfWeek) {

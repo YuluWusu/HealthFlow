@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/app_scope.dart';
 import '../../data/auth_scope.dart';
+import '../../data/calisthenics_catalog.dart';
 import '../../data/exercise_catalog_source.dart';
 import '../../data/workout_repository.dart';
 import '../../models/workout.dart';
@@ -36,7 +37,10 @@ class WorkoutLandscapeView extends StatefulWidget {
 
 class _WorkoutLandscapeViewState extends State<WorkoutLandscapeView> {
   int _rightPaneMode = 0; // 0: Bài tập & Nhóm cơ | 1: Báo cáo & Phân tích
+  int _rightSectionMode = 0; // 0: Nhóm cơ (Basic & Tạ) | 1: Kỹ năng
+  int _skillSubTab = 0; // 0: Skill Tĩnh | 1: Skill Động | 2: Bổ trợ Skill
   int _selectedMuscleIndex = 0;
+  double _streetLiftingKg = 0.0;
 
   @override
   Widget build(BuildContext context) {
@@ -46,12 +50,24 @@ class _WorkoutLandscapeViewState extends State<WorkoutLandscapeView> {
     return Stack(
       fit: StackFit.expand,
       children: [
+        Image.asset(
+          'assets/images/exercise/bg_cali_park_hero.png',
+          fit: BoxFit.cover,
+          cacheWidth: 960,
+          errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFF0E7490)),
+        ),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF1E8B60), Color(0xFF2AA171)],
+              stops: [0.0, 0.38, 0.75, 1.0],
+              colors: [
+                Color(0xC40F172A),
+                Color(0xB30D9488),
+                Color(0xBA0369A1),
+                Color(0xC2312E81),
+              ],
             ),
           ),
         ),
@@ -101,6 +117,15 @@ class _WorkoutLandscapeViewState extends State<WorkoutLandscapeView> {
                         _LandscapeDiscoverPane(
                           workout: app.workout,
                           userWeightKg: userWeightKg,
+                          sectionMode: _rightSectionMode,
+                          onSelectSection: (p) =>
+                              setState(() => _rightSectionMode = p),
+                          skillSubTab: _skillSubTab,
+                          onSelectSkillSubTab: (t) =>
+                              setState(() => _skillSubTab = t),
+                          streetLiftingKg: _streetLiftingKg,
+                          onChangeWeight: (w) =>
+                              setState(() => _streetLiftingKg = w),
                           selectedMuscleIndex: _selectedMuscleIndex,
                           onSelectMuscle: (idx) =>
                               setState(() => _selectedMuscleIndex = idx),
@@ -895,23 +920,37 @@ class _LandscapeDiscoverPane extends StatelessWidget {
   const _LandscapeDiscoverPane({
     required this.workout,
     required this.userWeightKg,
+    required this.sectionMode,
+    required this.onSelectSection,
+    required this.skillSubTab,
+    required this.onSelectSkillSubTab,
+    required this.streetLiftingKg,
+    required this.onChangeWeight,
     required this.selectedMuscleIndex,
     required this.onSelectMuscle,
   });
 
   final WorkoutRepository workout;
   final double? userWeightKg;
+  final int sectionMode;
+  final ValueChanged<int> onSelectSection;
+  final int skillSubTab;
+  final ValueChanged<int> onSelectSkillSubTab;
+  final double streetLiftingKg;
+  final ValueChanged<double> onChangeWeight;
   final int selectedMuscleIndex;
   final ValueChanged<int> onSelectMuscle;
 
   static const List<String> _filters = [
     'Bụng',
+    'Kéo xà (Pull)',
+    'Hít đất & Dip (Push)',
+    'Gập bụng (Core)',
+    'Tập chân (Legs)',
+    'Sức bền',
     'Ngực',
     'Vai & Lưng',
-    'Kỹ năng',
-    'Sức bền',
     'Cánh tay',
-    'Chân',
     'Toàn thân',
     'Mông',
     'Cẳng tay',
@@ -921,16 +960,28 @@ class _LandscapeDiscoverPane extends StatelessWidget {
   Widget build(BuildContext context) {
     final safeIdx = selectedMuscleIndex.clamp(0, _filters.length - 1);
     final selected = _filters[safeIdx];
-    final isSkills = selected == 'Kỹ năng';
+    final showSkillsSection = sectionMode == 1;
     final isEndurance = selected == 'Sức bền';
 
+    final matchingBasic = CalisthenicsCatalog.basicWorkouts
+        .where((p) => p.category == selected)
+        .toList();
+
     final List<Workout> levelWorkouts;
-    if (isSkills) {
+    if (showSkillsSection) {
       levelWorkouts = const [];
     } else if (isEndurance) {
-      levelWorkouts = workout.catalog;
+      levelWorkouts = [
+        for (final w in workout.catalog)
+          w.copyWith(addedWeightKg: streetLiftingKg),
+      ];
     } else {
       levelWorkouts = [
+        for (final p in matchingBasic)
+          p.toWorkout(
+            weightKg: userWeightKg,
+            addedWeightKg: streetLiftingKg,
+          ),
         Workout(
           id: '${selected}_beginner',
           name: '$selected Người bắt đầu',
@@ -938,8 +989,9 @@ class _LandscapeDiscoverPane extends StatelessWidget {
           caloriesBurned: 85,
           intensity: WorkoutIntensity.light,
           category: selected,
-          met: 4.0,
+          met: 4.5,
           exerciseCount: 4,
+          addedWeightKg: streetLiftingKg,
         ),
         Workout(
           id: '${selected}_intermediate',
@@ -948,8 +1000,9 @@ class _LandscapeDiscoverPane extends StatelessWidget {
           caloriesBurned: 155,
           intensity: WorkoutIntensity.moderate,
           category: selected,
-          met: 6.0,
+          met: 6.4,
           exerciseCount: 5,
+          addedWeightKg: streetLiftingKg,
         ),
         Workout(
           id: '${selected}_advanced',
@@ -958,11 +1011,15 @@ class _LandscapeDiscoverPane extends StatelessWidget {
           caloriesBurned: 210,
           intensity: WorkoutIntensity.intense,
           category: selected,
-          met: 8.2,
+          met: 8.4,
           exerciseCount: 6,
+          addedWeightKg: streetLiftingKg,
         ),
       ];
     }
+
+    const sectionLabels = ['Nhóm cơ (Basic & Tạ)', 'Kỹ năng'];
+    const skillTabs = ['Skill Tĩnh', 'Skill Động', 'Bổ trợ Skill'];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1023,61 +1080,135 @@ class _LandscapeDiscoverPane extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         CalisthenicsModesStrip(workout: workout, lightHeader: true),
-        const SizedBox(height: 16),
-        const Text(
-          'Nhóm cơ & Kỹ năng',
-          style: TextStyle(
-            fontSize: 15.5,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 14),
         Wrap(
           spacing: 8,
-          runSpacing: 8,
-          children: List.generate(_filters.length, (idx) {
-            final isSelected = idx == safeIdx;
-            return GestureDetector(
-              onTap: () => onSelectMuscle(idx),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? Colors.white
-                      : Colors.white.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: isSelected ? AppTheme.primary : Colors.transparent,
+          runSpacing: 6,
+          children: [
+            for (var i = 0; i < sectionLabels.length; i++)
+              GestureDetector(
+                onTap: () => onSelectSection(i),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 7,
                   ),
-                ),
-                child: Text(
-                  _filters[idx],
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                    color: isSelected ? AppTheme.primary : Colors.white,
+                  decoration: BoxDecoration(
+                    color: sectionMode == i
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    sectionLabels[i],
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.bold,
+                      color: sectionMode == i
+                          ? const Color(0xFF0284C7)
+                          : Colors.white,
+                    ),
                   ),
                 ),
               ),
-            );
-          }),
+          ],
         ),
-        const SizedBox(height: 14),
-        if (isSkills)
-          UnifiedSkillCardsList(workout: workout)
-        else
+        const SizedBox(height: 12),
+        if (!showSkillsSection) ...[
+          StreetLiftingWeightCard(
+            addedWeightKg: streetLiftingKg,
+            onChanged: onChangeWeight,
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: List.generate(_filters.length, (idx) {
+              final isSelected = idx == safeIdx;
+              return GestureDetector(
+                onTap: () => onSelectMuscle(idx),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: isSelected ? AppTheme.primary : Colors.transparent,
+                    ),
+                  ),
+                  child: Text(
+                    _filters[idx],
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight:
+                          isSelected ? FontWeight.bold : FontWeight.w600,
+                      color: isSelected ? AppTheme.primary : Colors.white,
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 12),
           for (final item in levelWorkouts)
             _LandscapeWorkoutLevelCard(
               workout: item,
-              estimatedKcal: item.estimateCaloriesForWeight(userWeightKg),
+              estimatedKcal: item.estimateCaloriesForWeight(
+                userWeightKg,
+                extraWeightKg: streetLiftingKg,
+              ),
               completedToday: workout.isCompletedToday(item.id),
               onTap: () => openWorkoutDetailScreen(context, workout, item),
             ),
+        ] else ...[
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (var i = 0; i < skillTabs.length; i++)
+                GestureDetector(
+                  onTap: () => onSelectSkillSubTab(i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: skillSubTab == i
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(
+                      skillTabs[i],
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: skillSubTab == i
+                            ? const Color(0xFF4F46E5)
+                            : Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (skillSubTab == 0)
+            UnifiedSkillCardsList(workout: workout, isDynamic: false)
+          else if (skillSubTab == 1)
+            UnifiedSkillCardsList(workout: workout, isDynamic: true)
+          else
+            UnifiedSupplementaryWorkoutsList(workout: workout),
+        ],
       ],
     );
   }
@@ -1117,6 +1248,7 @@ class _LandscapeWorkoutLevelCard extends StatelessWidget {
                 resolveMuscleLevelImage(workout.category, workout.intensity),
                 width: 64,
                 height: 64,
+                cacheWidth: 160,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Container(
                   width: 64,
