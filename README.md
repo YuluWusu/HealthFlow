@@ -83,22 +83,6 @@ flutter test
 flutter run
 ```
 
-### 3. (Tùy chọn) Cấu hình AI & Firebase riêng trên máy cá nhân
-Nếu muốn bật thêm AI Coach (Gemini) hoặc kết nối dự án Firebase của riêng bạn:
-1. Sao chép file mẫu `.env.example.json` thành `.env.local.json` (file này đã được `.gitignore` chặn đẩy lên Git) và điền khóa của bạn:
-   ```json
-   {
-     "GEMINI_API_KEY": "YOUR_GEMINI_API_KEY",
-     "GEMINI_MODEL": "gemini-3-flash-preview",
-     "GOOGLE_WEB_CLIENT_ID": "YOUR_GOOGLE_WEB_CLIENT_ID"
-   }
-   ```
-2. Đặt file cấu hình Firebase của riêng bạn vào `android/app/google-services.json` (Gradle tự nhận diện nếu file tồn tại).
-3. Chạy app kèm biến môi trường cục bộ:
-   ```bash
-   flutter run --dart-define-from-file=.env.local.json
-   ```
-
 ---
 
 ## ⚠️ Lưu ý & Bản quyền
