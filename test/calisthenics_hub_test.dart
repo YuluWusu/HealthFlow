@@ -545,8 +545,8 @@ void main() {
 
         await tester.tap(find.byKey(const ValueKey('about_team_tab_1')));
         await tester.pump(const Duration(milliseconds: 200));
-        expect(find.text('1. Logo CLB HUIT Calisthenics'), findsOneWidget);
-        expect(find.text('2. Ảnh Nhóm trưởng & Chủ nhiệm CLB'), findsOneWidget);
+        expect(find.text('Logo CLB HUIT Calisthenics'), findsOneWidget);
+        expect(find.text('Nhóm trưởng & Chủ nhiệm CLB'), findsOneWidget);
 
         await tester.tap(find.byKey(const ValueKey('about_team_tab_2')));
         await tester.pump(const Duration(milliseconds: 200));

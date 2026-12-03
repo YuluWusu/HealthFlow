@@ -497,7 +497,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      'Thông tin 4 tác giả đồ án & CLB quản lý dự án',
+                      'Thông tin đội ngũ phát triển & CLB quản lý',
                       style: TextStyle(fontSize: 12, color: textSecondary),
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),

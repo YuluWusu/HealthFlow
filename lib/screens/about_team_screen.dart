@@ -1,18 +1,13 @@
-import 'dart:io';
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../data/app_settings_store.dart';
 import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/app_card.dart';
 
-/// Đường dẫn trang web tĩnh tri ân đội ngũ sáng lập & CLB HUIT Calisthenics.
+/// Đường dẫn trang web chính thức giới thiệu đội ngũ & CLB HUIT Calisthenics.
 const String kHuitCalisthenicsWebUrl = 'https://yuluwusu.github.io/HealthFlow/';
 const String kGithubRepoUrl = 'https://github.com/YuluWusu/HealthFlow';
 
@@ -33,7 +28,7 @@ class ProjectMember {
 const List<ProjectMember> kProjectMembers = [
   ProjectMember(
     name: 'Hoàng Xuân Phi Long (YuluWusu)',
-    role: 'Nhóm trưởng Đồ án · Chủ nhiệm CLB HUIT Calisthenics',
+    role: 'Nhóm trưởng · Chủ nhiệm CLB HUIT Calisthenics',
     contribution:
         'Kiến trúc hệ thống SQLite/Firestore offline-first, định hướng chuyên môn Calisthenics (Skill Tĩnh & Động 14 ngày/level), công thức Calo ACSM và vận hành CLB HUIT Calisthenics.',
     isLeader: true,
@@ -58,11 +53,10 @@ const List<ProjectMember> kProjectMembers = [
   ),
 ];
 
-/// Màn hình giới thiệu & tri ân 4 sinh viên sáng lập cùng CLB HUIT Calisthenics.
+/// Màn hình giới thiệu & tri ân 4 thành viên sáng lập cùng CLB HUIT Calisthenics.
 ///
-/// Bao gồm 3 khung ảnh tùy chỉnh (Logo CLB, Ảnh Nhóm trưởng, Ảnh tập thể Team)
-/// đọc từ `assets/images/team/` và cho phép thay ảnh trực tiếp trong máy hoặc mở
-/// trang web tĩnh tương tác `docs/index.html`.
+/// Toàn bộ hình ảnh (Logo CLB, Ảnh Nhóm trưởng, Ảnh tập thể Team) được nạp cố
+/// định từ `assets/images/team/` để đảm bảo tính nhất quán khi phát hành.
 class AboutTeamScreen extends StatefulWidget {
   const AboutTeamScreen({super.key});
 
@@ -74,84 +68,7 @@ class AboutTeamScreen extends StatefulWidget {
 }
 
 class _AboutTeamScreenState extends State<AboutTeamScreen> {
-  static const String _keyLogoPath = 'huit_cali_logo_path';
-  static const String _keyLeaderPath = 'huit_cali_leader_path';
-  static const String _keyTeamPath = 'huit_cali_team_path';
-
-  int _activeTab = 0; // 0: Đội ngũ 4 SV | 1: CLB HUIT Calisthenics | 2: Trang Web
-  String? _customLogoPath;
-  String? _customLeaderPath;
-  String? _customTeamPath;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadCustomImages();
-  }
-
-  Future<void> _loadCustomImages() async {
-    final store = AppSettingsStore.instance;
-    final logo = await store.getString(_keyLogoPath);
-    final leader = await store.getString(_keyLeaderPath);
-    final team = await store.getString(_keyTeamPath);
-    if (!mounted) return;
-    setState(() {
-      _customLogoPath = _existingPathOrNull(logo);
-      _customLeaderPath = _existingPathOrNull(leader);
-      _customTeamPath = _existingPathOrNull(team);
-    });
-  }
-
-  String? _existingPathOrNull(String? path) {
-    if (path == null || path.isEmpty || kIsWeb) return null;
-    return File(path).existsSync() ? path : null;
-  }
-
-  Future<void> _pickSlotImage(String settingKey, String label) async {
-    AudioService().playTap();
-    try {
-      final picker = ImagePicker();
-      final picked = await picker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1200,
-        imageQuality: 85,
-      );
-      if (picked == null || !mounted) return;
-      await AppSettingsStore.instance.setString(settingKey, picked.path);
-      if (!mounted) return;
-      setState(() {
-        if (settingKey == _keyLogoPath) _customLogoPath = picked.path;
-        if (settingKey == _keyLeaderPath) _customLeaderPath = picked.path;
-        if (settingKey == _keyTeamPath) _customTeamPath = picked.path;
-      });
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text('Đã cập nhật $label thành công!')),
-        );
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Thiết bị không mở được thư viện ảnh. Bạn có thể chép ảnh vào thư mục assets/images/team/.',
-            ),
-          ),
-        );
-    }
-  }
-
-  Future<void> _resetSlotImage(String settingKey) async {
-    await AppSettingsStore.instance.setString(settingKey, '');
-    if (!mounted) return;
-    setState(() {
-      if (settingKey == _keyLogoPath) _customLogoPath = null;
-      if (settingKey == _keyLeaderPath) _customLeaderPath = null;
-      if (settingKey == _keyTeamPath) _customTeamPath = null;
-    });
-  }
+  int _activeTab = 0; // 0: Đội ngũ | 1: CLB HUIT Calisthenics | 2: Trang Web
 
   Future<void> _openWebUrl(String url) async {
     AudioService().playTap();
@@ -195,12 +112,9 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
         children: [
           Row(
             children: [
-              _EditablePhotoCircle(
+              const _StaticAvatarImage(
                 size: 62,
                 assetPath: 'assets/images/team/huit_calisthenics_logo.png',
-                customFilePath: _customLogoPath,
-                onTapEdit: () =>
-                    _pickSlotImage(_keyLogoPath, 'Logo HUIT Calisthenics'),
               ),
               const SizedBox(width: 14),
               const Expanded(
@@ -220,7 +134,7 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
                     ),
                     SizedBox(height: 3),
                     Text(
-                      'Đồ án 4 Sinh viên HUIT',
+                      'HealthFlow × HUIT Calisthenics',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -236,7 +150,7 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
           ),
           const SizedBox(height: 12),
           const Text(
-            'Sản phẩm đồ án đạt 9.5/10 của 4 sinh viên Trường Đại học Công Thương TP.HCM (HUIT), hiện được quản lý và phát triển bởi CLB HUIT Calisthenics.',
+            'Ứng dụng chăm sóc sức khỏe, dinh dưỡng & tập luyện Calisthenics được sáng lập bởi đội ngũ 4 thành viên HUIT và vận hành bởi CLB HUIT Calisthenics.',
             style: TextStyle(
               color: Colors.white,
               fontSize: 13,
@@ -251,7 +165,7 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
       children: [
         for (final entry in [
           (idx: 0, label: 'Đội ngũ (4)'),
-          (idx: 1, label: 'Thư viện Ảnh'),
+          (idx: 1, label: 'CLB & Hình ảnh'),
           (idx: 2, label: 'Trang Web'),
         ]) ...[
           if (entry.idx > 0) const SizedBox(width: 8),
@@ -316,12 +230,9 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (member.isLeader)
-                      _EditablePhotoCircle(
+                      const _StaticAvatarImage(
                         size: 50,
                         assetPath: 'assets/images/team/leader.png',
-                        customFilePath: _customLeaderPath,
-                        onTapEdit: () =>
-                            _pickSlotImage(_keyLeaderPath, 'Ảnh Nhóm trưởng'),
                       )
                     else
                       Container(
@@ -380,46 +291,28 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
               ),
           ],
         ),
-      1 => Column(
+      1 => const Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _PhotoSlotCard(
-              title: '1. Logo CLB HUIT Calisthenics',
-              subtitle: 'assets/images/team/huit_calisthenics_logo.png',
+            _StaticPhotoCard(
+              title: 'Logo CLB HUIT Calisthenics',
+              subtitle: 'Đơn vị quản lý & phát triển chuyên môn Calisthenics',
               assetPath: 'assets/images/team/huit_calisthenics_logo.png',
-              customFilePath: _customLogoPath,
               aspectRatio: 16 / 9,
-              onPick: () =>
-                  _pickSlotImage(_keyLogoPath, 'Logo HUIT Calisthenics'),
-              onReset: _customLogoPath == null
-                  ? null
-                  : () => _resetSlotImage(_keyLogoPath),
             ),
-            const SizedBox(height: 12),
-            _PhotoSlotCard(
-              title: '2. Ảnh Nhóm trưởng & Chủ nhiệm CLB',
-              subtitle: 'assets/images/team/leader.png',
+            SizedBox(height: 12),
+            _StaticPhotoCard(
+              title: 'Nhóm trưởng & Chủ nhiệm CLB',
+              subtitle: 'Hoàng Xuân Phi Long · Định hướng & Điều hành',
               assetPath: 'assets/images/team/leader.png',
-              customFilePath: _customLeaderPath,
               aspectRatio: 16 / 9,
-              onPick: () =>
-                  _pickSlotImage(_keyLeaderPath, 'Ảnh Nhóm trưởng'),
-              onReset: _customLeaderPath == null
-                  ? null
-                  : () => _resetSlotImage(_keyLeaderPath),
             ),
-            const SizedBox(height: 12),
-            _PhotoSlotCard(
-              title: '3. Ảnh tập thể Team & CLB HUIT Calisthenics',
-              subtitle: 'assets/images/team/team_calisthenics.png',
+            SizedBox(height: 12),
+            _StaticPhotoCard(
+              title: 'Tập thể Team & CLB HUIT Calisthenics',
+              subtitle: 'Cộng đồng Street Workout HUIT',
               assetPath: 'assets/images/team/team_calisthenics.png',
-              customFilePath: _customTeamPath,
               aspectRatio: 16 / 9,
-              onPick: () =>
-                  _pickSlotImage(_keyTeamPath, 'Ảnh tập thể HUIT Calisthenics'),
-              onReset: _customTeamPath == null
-                  ? null
-                  : () => _resetSlotImage(_keyTeamPath),
             ),
           ],
         ),
@@ -448,7 +341,7 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Trang Web Tĩnh Tri ân & CLB',
+                          'Trang Web Chính Thức',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -471,7 +364,7 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Trang web tương tác đầy đủ thông tin 4 sinh viên sáng lập, CLB HUIT Calisthenics, khung gắn Logo/Ảnh nhóm trưởng/Ảnh team được đặt sẵn tại mã nguồn `docs/index.html` (hỗ trợ GitHub Pages).',
+                'Khám phá thêm thông tin về đội ngũ phát triển HealthFlow, hệ sinh thái lộ trình Calisthenics và các hoạt động của CLB HUIT Calisthenics trên trang web chính thức.',
                 style: TextStyle(
                   fontSize: 13,
                   color: textSecondary,
@@ -570,90 +463,47 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
   }
 }
 
-class _EditablePhotoCircle extends StatelessWidget {
-  const _EditablePhotoCircle({
+class _StaticAvatarImage extends StatelessWidget {
+  const _StaticAvatarImage({
     required this.size,
     required this.assetPath,
-    required this.customFilePath,
-    required this.onTapEdit,
   });
 
   final double size;
   final String assetPath;
-  final String? customFilePath;
-  final VoidCallback onTapEdit;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTapEdit,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          ClipOval(
-            child: customFilePath != null
-                ? Image.file(
-                    File(customFilePath!),
-                    width: size,
-                    height: size,
-                    fit: BoxFit.cover,
-                  )
-                : Image.asset(
-                    assetPath,
-                    width: size,
-                    height: size,
-                    cacheWidth: 200,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
-                      width: size,
-                      height: size,
-                      color: const Color(0xFF0284C7),
-                      child: const Icon(Icons.groups_rounded, color: Colors.white),
-                    ),
-                  ),
-          ),
-          Positioned(
-            right: -2,
-            bottom: -2,
-            child: Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF0284C7), width: 1.4),
-              ),
-              child: const Icon(
-                Icons.camera_alt_rounded,
-                size: 12,
-                color: Color(0xFF0284C7),
-              ),
-            ),
-          ),
-        ],
+    return ClipOval(
+      child: Image.asset(
+        assetPath,
+        width: size,
+        height: size,
+        cacheWidth: 200,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => Container(
+          width: size,
+          height: size,
+          color: const Color(0xFF0284C7),
+          child: const Icon(Icons.groups_rounded, color: Colors.white),
+        ),
       ),
     );
   }
 }
 
-class _PhotoSlotCard extends StatelessWidget {
-  const _PhotoSlotCard({
+class _StaticPhotoCard extends StatelessWidget {
+  const _StaticPhotoCard({
     required this.title,
     required this.subtitle,
     required this.assetPath,
-    required this.customFilePath,
     required this.aspectRatio,
-    required this.onPick,
-    this.onReset,
   });
 
   final String title;
   final String subtitle;
   final String assetPath;
-  final String? customFilePath;
   final double aspectRatio;
-  final VoidCallback onPick;
-  final VoidCallback? onReset;
 
   @override
   Widget build(BuildContext context) {
@@ -662,69 +512,43 @@ class _PhotoSlotCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimaryOf(context),
-                      ),
-                    ),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppTheme.textSecondaryOf(context),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (onReset != null)
-                IconButton(
-                  tooltip: 'Khôi phục ảnh mặc định',
-                  onPressed: onReset,
-                  icon: const Icon(Icons.restart_alt_rounded, size: 19),
-                ),
-              TextButton.icon(
-                onPressed: onPick,
-                icon: const Icon(Icons.photo_library_outlined, size: 16),
-                label: const Text('Đổi ảnh'),
-              ),
-            ],
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.textPrimaryOf(context),
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              color: AppTheme.textSecondaryOf(context),
+            ),
+          ),
+          const SizedBox(height: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(14),
             child: AspectRatio(
               aspectRatio: aspectRatio,
-              child: customFilePath != null
-                  ? Image.file(
-                      File(customFilePath!),
-                      fit: BoxFit.cover,
-                    )
-                  : Image.asset(
-                      assetPath,
-                      fit: BoxFit.cover,
-                      cacheWidth: 640,
-                      errorBuilder: (_, _, _) => Container(
-                        color: const Color(0xFF0F172A),
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.add_photo_alternate_outlined,
-                          color: Colors.white54,
-                          size: 36,
-                        ),
-                      ),
-                    ),
+              child: Image.asset(
+                assetPath,
+                fit: BoxFit.cover,
+                cacheWidth: 720,
+                errorBuilder: (_, _, _) => Container(
+                  color: const Color(0xFF0F172A),
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.groups_rounded,
+                    color: Colors.white54,
+                    size: 36,
+                  ),
+                ),
+              ),
             ),
           ),
         ],
