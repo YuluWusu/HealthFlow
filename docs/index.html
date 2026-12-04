@@ -197,7 +197,7 @@
     <div class="container nav-wrap">
       <div class="brand">
         <img id="nav-logo" src="images/huit_calisthenics_logo.png" alt="Logo HUIT Calisthenics" />
-        <span>HealthFlow <small style="color:var(--primary);font-weight:700;">v2.0</small></span>
+        <span>HealthFlow <small style="color:var(--primary);font-weight:700;">v2.2</small></span>
       </div>
       <div class="nav-links">
         <a class="nav-btn active" href="#team">Đội ngũ</a>
@@ -220,8 +220,8 @@
             hiện do <strong>CLB HUIT Calisthenics</strong> quản lý và phát triển chuyên môn.
           </p>
           <div class="hero-actions">
-            <a class="btn-primary" href="#team">Đội ngũ Sáng lập</a>
-            <a class="btn-ghost" href="https://github.com/YuluWusu/HealthFlow" target="_blank" rel="noopener">Mã nguồn GitHub ↗</a>
+            <a class="btn-primary" href="#team">Thông tin nhà sáng lập</a>
+            <a class="btn-ghost" href="https://www.facebook.com/ClubHuitCalisthenics" target="_blank" rel="noopener">Fanpage CLB HUIT Calisthenics ↗</a>
           </div>
           <div class="stats-row">
             <div class="stat-box"><div class="stat-num" data-count="11">0</div><div class="stat-lbl">Cây Kỹ năng (Tĩnh &amp; Động)</div></div>
@@ -258,8 +258,8 @@
     <section id="team">
       <div class="sec-head">
         <div>
-          <h2>Đội ngũ Phát triển HealthFlow</h2>
-          <p>Chạm vào từng thành viên để xem vai trò và đóng góp trong hệ sinh thái HealthFlow &amp; CLB HUIT Calisthenics.</p>
+          <h2>Thông tin nhà sáng lập</h2>
+          <p>Đội ngũ sáng lập HealthFlow &amp; CLB HUIT Calisthenics.</p>
         </div>
       </div>
       <div class="member-grid" id="memberGrid"></div>
@@ -268,7 +268,7 @@
     <section id="ecosystem">
       <div class="sec-head">
         <div>
-          <h2>Hệ sinh thái Tập luyện HealthFlow v2.0</h2>
+          <h2>Hệ sinh thái Tập luyện HealthFlow v2.2</h2>
           <p>Kết hợp khoa học thể thao ACSM cùng lộ trình Calisthenics thực chiến của CLB HUIT Calisthenics.</p>
         </div>
       </div>
@@ -282,19 +282,10 @@
     </section>
   </main>
 
-  <div class="modal-backdrop" id="memberModal">
-    <div class="modal-box">
-      <span class="badge" id="mBadge">Thành viên</span>
-      <h3 id="mName" style="font-size:1.35rem;font-weight:800;margin-bottom:4px;"></h3>
-      <p id="mRole" style="color:var(--emerald);font-weight:700;margin-bottom:12px;"></p>
-      <p id="mBio" style="color:var(--muted);font-size:.94rem;margin-bottom:18px;"></p>
-      <button class="btn-primary" id="closeModal" type="button" style="width:100%;">Đóng</button>
-    </div>
-  </div>
-
   <footer>
     <div class="container">
-      <strong>HealthFlow v2.0</strong> · Quản lý &amp; phát triển bởi <strong>CLB HUIT Calisthenics</strong> (Trường ĐH Công Thương TP.HCM).<br />
+      <strong>HealthFlow v2.2</strong> · Quản lý &amp; phát triển bởi
+      <a href="https://www.facebook.com/ClubHuitCalisthenics" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;">CLB HUIT Calisthenics</a>.<br />
       Nền tảng hỗ trợ theo dõi Sức khỏe, Dinh dưỡng &amp; Cộng đồng Street Workout HUIT.
     </div>
   </footer>
@@ -304,30 +295,27 @@
       {
         leader: true,
         badge: 'Nhóm trưởng · Chủ nhiệm CLB',
-        name: 'Hoàng Xuân Phi Long (YuluWusu)',
-        role: 'Kiến trúc Hệ thống · Định hướng Calisthenics & Quản lý CLB HUIT Calisthenics',
-        desc: 'Đề xuất ý tưởng, thiết kế kiến trúc SQLite/Firestore offline-first, xây dựng lộ trình 14 ngày nâng cấp Skill (Tĩnh & Động), công thức Calo ACSM & chịu trách nhiệm quản lý CLB HUIT Calisthenics.',
+        name: 'Hoàng Xuân Phi Long',
+        role: 'Nhóm trưởng · Chủ nhiệm CLB HUIT Calisthenics',
+        profileUrl: 'https://www.facebook.com/philong.hoangxuan.54/',
       },
       {
         leader: false,
-        badge: 'Thành viên Sáng lập',
+        badge: 'Thành viên sáng lập',
         name: 'Huỳnh Công Tạo',
-        role: 'Phân hệ Tập luyện · Nhật ký & Báo cáo PDF/CSV',
-        desc: 'Phát triển nền tảng ghi nhận buổi tập, chuỗi Streak, biểu đồ tiến độ và tính năng xuất báo cáo PDF/CSV cho người tập.',
+        role: 'Thành viên sáng lập',
       },
       {
         leader: false,
-        badge: 'Thành viên Sáng lập',
+        badge: 'Thành viên sáng lập',
         name: 'Nguyễn Đăng Khoa',
-        role: 'Phân hệ Sức khỏe · Đo nhịp tim Camera PPG & Đếm bước',
-        desc: 'Xây dựng thuật toán đo nhịp tim qua camera PPG, đồng bộ số bước chân thời gian thực và theo dõi chỉ số BMI/nước uống.',
+        role: 'Thành viên sáng lập',
       },
       {
         leader: false,
-        badge: 'Thành viên Sáng lập',
+        badge: 'Thành viên sáng lập',
         name: 'Võ Trí Thức',
-        role: 'Phân hệ Dinh dưỡng · Quét mã vạch & Món Việt',
-        desc: 'Xây dựng thư viện món ăn Việt Nam, tra cứu mã vạch Open Food Facts và quản lý nhật ký macro Kcal/Đạm/Đường/Béo.',
+        role: 'Thành viên sáng lập',
       },
     ];
 
@@ -372,24 +360,18 @@
       }, 30);
     });
 
-    // Render members + interactive modal
+    // Render members (name & role only + optional profile link)
     const memberGrid = document.getElementById('memberGrid');
-    const modal = document.getElementById('memberModal');
     MEMBERS.forEach((m) => {
       const card = document.createElement('div');
       card.className = `member-card ${m.leader ? 'leader' : ''}`;
-      card.innerHTML = `<span class="badge">${m.badge}</span><h3>${m.name}</h3><div class="member-role">${m.role}</div><p class="member-desc">${m.desc}</p>`;
-      card.addEventListener('click', () => {
-        document.getElementById('mBadge').textContent = m.badge;
-        document.getElementById('mName').textContent = m.name;
-        document.getElementById('mRole').textContent = m.role;
-        document.getElementById('mBio').textContent = m.desc;
-        modal.classList.add('open');
-      });
+      card.style.cursor = 'default';
+      const linkHtml = m.profileUrl
+        ? `<a href="${m.profileUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:.82rem;font-weight:700;color:var(--primary);">Liên hệ cá nhân ↗</a>`
+        : '';
+      card.innerHTML = `<span class="badge">${m.badge}</span><h3>${m.name}</h3><div class="member-role">${m.role}</div>${linkHtml}`;
       memberGrid.appendChild(card);
     });
-    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
-    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
 
     // Ecosystem tabs
     const showcaseGrid = document.getElementById('showcaseGrid');

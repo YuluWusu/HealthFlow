@@ -28,6 +28,7 @@ import 'screens/onboarding_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'services/audio_service.dart';
 import 'services/firebase_bootstrap.dart';
+import 'services/interactive_tour_service.dart';
 import 'services/meal_reminder_service.dart';
 import 'services/open_food_facts_service.dart';
 import 'services/step_counter_service.dart';
@@ -161,6 +162,7 @@ class _HealthFlowAppState extends State<HealthFlowApp>
     if (_wasLoggedIn && !loggedIn) {
       _data.clearAll();
       StepCounterService.instance.clear();
+      InteractiveTourService.instance.stopForLogout();
     }
     _wasLoggedIn = loggedIn;
   }

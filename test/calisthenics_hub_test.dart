@@ -15,6 +15,7 @@ import 'package:healthcare/data/workout_remote.dart';
 import 'package:healthcare/data/workout_repository.dart';
 import 'package:healthcare/models/calisthenics_models.dart';
 import 'package:healthcare/models/workout.dart';
+import 'package:healthcare/screens/about_app_screen.dart';
 import 'package:healthcare/screens/about_team_screen.dart';
 import 'package:healthcare/screens/calisthenics_skill_screen.dart';
 import 'package:healthcare/screens/calisthenics_timer_screen.dart';
@@ -520,11 +521,11 @@ void main() {
     );
 
     testWidgets(
-      'AboutTeamScreen hiển thị 4 thành viên HUIT, CLB HUIT Calisthenics & mở link web',
+      'AboutTeamScreen & AboutAppScreen hiển thị đúng tên/vai trò, link Fanpage/Leader và chuyển qua lại giữa 2 màn hình',
       (tester) async {
-        Uri? openedUri;
+        final openedUris = <String>[];
         AboutTeamScreen.debugUrlLauncher = (uri) async {
-          openedUri = uri;
+          openedUris.add(uri.toString());
           return true;
         };
         addTearDown(() => AboutTeamScreen.debugUrlLauncher = null);
@@ -537,8 +538,9 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 200));
 
+        expect(find.text('Thông tin nhà sáng lập'), findsOneWidget);
         expect(find.text('CLB HUIT CALISTHENICS'), findsOneWidget);
-        expect(find.text('Hoàng Xuân Phi Long (YuluWusu)'), findsOneWidget);
+        expect(find.text('Hoàng Xuân Phi Long'), findsOneWidget);
         expect(find.text('Huỳnh Công Tạo'), findsOneWidget);
         expect(find.text('Nguyễn Đăng Khoa'), findsOneWidget);
         expect(find.text('Võ Trí Thức'), findsOneWidget);
@@ -551,8 +553,35 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('about_team_tab_2')));
         await tester.pump(const Duration(milliseconds: 200));
         await tester.tap(find.byKey(const ValueKey('open_huit_web_btn')));
+        await tester.tap(find.byKey(const ValueKey('open_club_fanpage_btn')));
+        await tester.tap(find.byKey(const ValueKey('open_leader_profile_btn')));
         await tester.pump();
-        expect(openedUri.toString(), kHuitCalisthenicsWebUrl);
+        expect(openedUris, [
+          kHuitCalisthenicsWebUrl,
+          kClubFanpageUrl,
+          kLeaderProfileUrl,
+        ]);
+
+        // Mở sang AboutAppScreen qua liên kết chéo và kiểm tra 2 tab
+        final toAppBtn = find.byKey(const ValueKey('about_team_to_app_btn'));
+        await tester.ensureVisible(toAppBtn);
+        await tester.tap(toAppBtn);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AboutAppScreen), findsOneWidget);
+        expect(find.text('HealthFlow dùng để làm gì?'), findsOneWidget);
+
+        await tester.tap(find.byKey(const ValueKey('about_app_tab_1')));
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(find.text('Thiết lập hồ sơ & mục tiêu cá nhân'), findsOneWidget);
+
+        // Chuyển ngược về AboutTeamScreen qua liên kết chéo
+        final toTeamBtn = find.byKey(const ValueKey('about_app_to_team_btn'));
+        await tester.ensureVisible(toTeamBtn);
+        await tester.tap(toTeamBtn);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AboutTeamScreen), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

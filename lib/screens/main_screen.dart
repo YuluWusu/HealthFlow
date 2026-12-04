@@ -3,10 +3,13 @@ import 'package:flutter/services.dart';
 
 import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
+import '../services/audio_service.dart';
+import '../services/interactive_tour_service.dart';
 import '../services/step_counter_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/app_bottom_nav.dart';
+import '../widgets/interactive_tour_overlay.dart';
 import 'health_screen.dart';
 import 'home_screen.dart';
 import 'landscape/health_landscape_view.dart';
@@ -40,6 +43,12 @@ class _MainScreenState extends State<MainScreen> {
   /// Đánh dấu userId đã nạp dữ liệu để đổi tài khoản là nạp lại ngay.
   String? _loadedUserId;
 
+  /// Các GlobalKey cho 5 nút điều hướng (tách riêng dọc/ngang tránh trùng key khi xoay máy).
+  final List<GlobalKey> _portraitTabKeys =
+      List.generate(5, (_) => GlobalKey());
+  final List<GlobalKey> _landscapeTabKeys =
+      List.generate(5, (_) => GlobalKey());
+
   late final List<Widget> _portraitScreens = [
     LeaderThemeScope(child: HomeScreen(onNavigate: _navigateTo)),
     const HealthScreen(),
@@ -60,7 +69,24 @@ class _MainScreenState extends State<MainScreen> {
   void initState() {
     super.initState();
     _pageController = PageController(initialPage: _selectedIndex);
+    InteractiveTourService.instance.addListener(_onTourChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadData());
+  }
+
+  void _onTourChanged() {
+    if (!mounted) return;
+    final tour = InteractiveTourService.instance;
+    if (tour.isActive) {
+      if (_isNavCollapsed) {
+        _isNavCollapsed = false;
+      }
+      final desiredTab = tour.currentStep.tabIndex;
+      if (_selectedIndex != desiredTab) {
+        _navigateTo(desiredTab, fromTour: true);
+        return;
+      }
+    }
+    setState(() {});
   }
 
   @override
@@ -74,6 +100,7 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   void dispose() {
+    InteractiveTourService.instance.removeListener(_onTourChanged);
     _pageController.dispose();
     super.dispose();
   }
@@ -130,20 +157,37 @@ class _MainScreenState extends State<MainScreen> {
         calorieGoal: user.dailyCalorieGoal,
       );
     });
+
+    // Tự động kích hoạt Hướng dẫn tương tác bắt buộc cho tài khoản mới tạo.
+    InteractiveTourService.instance.checkAndStartIfMandatory(
+      userId: user.id,
+      isDemoAccount: isDemo,
+    );
   }
 
-  void _navigateTo(int index) {
+  void _navigateTo(int index, {bool fromTour = false}) {
     if (index < 0 || index >= _portraitScreens.length) return;
+    if (!fromTour && InteractiveTourService.instance.isActive) {
+      final advanced =
+          InteractiveTourService.instance.handleTargetTabTapped(index);
+      if (advanced) {
+        AudioService().playSuccess();
+      }
+    }
     if (index == _selectedIndex) return;
 
     if ((index - _selectedIndex).abs() > 1) {
-      _pageController.jumpToPage(index);
+      if (_pageController.hasClients) {
+        _pageController.jumpToPage(index);
+      }
     } else {
-      _pageController.animateToPage(
-        index,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-      );
+      if (_pageController.hasClients) {
+        _pageController.animateToPage(
+          index,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        );
+      }
     }
     setState(() => _selectedIndex = index);
   }
@@ -178,11 +222,14 @@ class _MainScreenState extends State<MainScreen> {
       }
     }
 
+    final tour = InteractiveTourService.instance;
     final pageView = PageView(
       key: _pageViewKey,
       controller: _pageController,
       onPageChanged: _onPageChanged,
-      physics: const ClampingScrollPhysics(),
+      physics: tour.isActive
+          ? const NeverScrollableScrollPhysics()
+          : const ClampingScrollPhysics(),
       children: [
         for (var i = 0; i < activeScreens.length; i++)
           TickerMode(
@@ -199,13 +246,23 @@ class _MainScreenState extends State<MainScreen> {
         isRightSide: _isNavOnRight,
         onToggleSide: () => setState(() => _isNavOnRight = !_isNavOnRight),
         onCollapse: () => setState(() => _isNavCollapsed = true),
+        tabKeys: _landscapeTabKeys,
       ),
     );
+
+    final targetTabIdx = tour.isActive ? tour.currentStep.targetTabToTap : null;
+    final GlobalKey? activeTargetKey = targetTabIdx == null
+        ? null
+        : (isLandscape
+            ? _landscapeTabKeys[targetTabIdx]
+            : _portraitTabKeys[targetTabIdx]);
 
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
+        // Đang chạy hướng dẫn tương tác bắt buộc thì không cho bấm Back thoát ngang.
+        if (InteractiveTourService.instance.isActive) return;
         final shouldExit = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
@@ -229,43 +286,82 @@ class _MainScreenState extends State<MainScreen> {
       },
       // Dùng chung một cấu trúc cây Scaffold -> Row -> Expanded -> Stack cho cả
       // dọc và ngang để PageView không bao giờ bị hủy & dựng lại về trang 0 khi xoay máy.
-      child: Scaffold(
-        body: Row(
-          children: [
-            if (isLandscape && !_isNavOnRight && !_isNavCollapsed) sideNav,
-            Expanded(
-              child: Stack(
-                children: [
-                  pageView,
-                  if (isLandscape && _isNavCollapsed)
-                    Align(
-                      alignment: _isNavOnRight
-                          ? Alignment.topRight
-                          : Alignment.topLeft,
-                      child: LeaderThemeScope(
-                        child: CompactNavButton(
-                          selectedIndex: _selectedIndex,
-                          onItemTapped: _navigateTo,
-                          isRightSide: _isNavOnRight,
-                          onExpandRail: () =>
-                              setState(() => _isNavCollapsed = false),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Scaffold(
+            body: Row(
+              children: [
+                if (isLandscape && !_isNavOnRight && !_isNavCollapsed) sideNav,
+                Expanded(
+                  child: Stack(
+                    children: [
+                      pageView,
+                      if (isLandscape && _isNavCollapsed)
+                        Align(
+                          alignment: _isNavOnRight
+                              ? Alignment.topRight
+                              : Alignment.topLeft,
+                          child: LeaderThemeScope(
+                            child: CompactNavButton(
+                              selectedIndex: _selectedIndex,
+                              onItemTapped: _navigateTo,
+                              isRightSide: _isNavOnRight,
+                              onExpandRail: () =>
+                                  setState(() => _isNavCollapsed = false),
+                            ),
+                          ),
                         ),
+                    ],
+                  ),
+                ),
+                if (isLandscape && _isNavOnRight && !_isNavCollapsed) sideNav,
+              ],
+            ),
+            bottomNavigationBar: isLandscape
+                ? null
+                : LeaderThemeScope(
+                    child: AppBottomNav(
+                      selectedIndex: _selectedIndex,
+                      onItemTapped: _navigateTo,
+                      tabKeys: _portraitTabKeys,
+                    ),
+                  ),
+          ),
+          if (tour.isActive)
+            InteractiveTourOverlay(
+              step: tour.currentStep,
+              stepIndex: tour.stepIndex,
+              totalSteps: tour.totalSteps,
+              targetKey: activeTargetKey,
+              onSkipStep: () async {
+                AudioService().playTap();
+                final nextTab =
+                    await InteractiveTourService.instance.skipCurrentStep();
+                if (nextTab != null && mounted) {
+                  _navigateTo(nextTab, fromTour: true);
+                }
+              },
+              onDismissAll: () async {
+                AudioService().playTap();
+                await InteractiveTourService.instance.completeTour();
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Đã tắt hướng dẫn. Bạn có thể xem lại bất cứ lúc nào trong Cài đặt.',
                       ),
                     ),
-                ],
-              ),
+                  );
+              },
+              onComplete: () async {
+                AudioService().playSuccess();
+                await InteractiveTourService.instance.completeTour();
+              },
             ),
-            if (isLandscape && _isNavOnRight && !_isNavCollapsed) sideNav,
-          ],
-        ),
-        bottomNavigationBar: isLandscape
-            ? null
-            : LeaderThemeScope(
-                child: AppBottomNav(
-                  selectedIndex: _selectedIndex,
-                  onItemTapped: _navigateTo,
-                ),
-              ),
+        ],
       ),
     );
   }

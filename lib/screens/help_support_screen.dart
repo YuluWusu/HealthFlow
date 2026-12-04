@@ -13,7 +13,7 @@ import '../widgets/app_card.dart';
 import 'about_team_screen.dart';
 
 /// Phiên bản hiển thị hiện tại của ứng dụng (đồng bộ với `pubspec.yaml`).
-const String kHealthFlowVersion = '2.0.0 · HUIT Calisthenics';
+const String kHealthFlowVersion = '2.2.0 · HUIT Calisthenics';
 
 /// Email nhận góp ý / hỗ trợ của nhóm phát triển.
 const String kSupportEmail = 'yuluwusu@gmail.com';
@@ -489,7 +489,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                       child: Icon(Icons.groups_rounded, color: Color(0xFF0284C7)),
                     ),
                     title: Text(
-                      'Đội ngũ phát triển & HUIT Calisthenics',
+                      'Thông tin nhà sáng lập',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
@@ -497,7 +497,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      'Thông tin đội ngũ phát triển & CLB quản lý',
+                      'Đội ngũ sáng lập & CLB HUIT Calisthenics',
                       style: TextStyle(fontSize: 12, color: textSecondary),
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),

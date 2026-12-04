@@ -10,6 +10,7 @@ import '../data/health_store.dart';
 import '../models/health_metric.dart';
 import '../models/user.dart';
 import '../services/firebase_bootstrap.dart';
+import '../services/interactive_tour_service.dart';
 import '../services/sync_service.dart';
 
 /// Lỗi nghiệp vụ của phần tài khoản, kèm thông báo hiển thị thẳng cho
@@ -233,6 +234,7 @@ class AuthRepository extends ChangeNotifier {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool('${_keyOnboardingComplete}_${user.id}', true);
       } catch (_) {}
+      await InteractiveTourService.instance.markPending(user.id);
     }
     _safeNotify();
   }

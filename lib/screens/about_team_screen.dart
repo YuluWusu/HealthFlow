@@ -6,61 +6,62 @@ import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/app_card.dart';
+import 'about_app_screen.dart';
 
-/// Đường dẫn trang web chính thức giới thiệu đội ngũ & CLB HUIT Calisthenics.
+/// Các đường dẫn chính thức của CLB HUIT Calisthenics & Nhà sáng lập.
 const String kHuitCalisthenicsWebUrl = 'https://yuluwusu.github.io/HealthFlow/';
-const String kGithubRepoUrl = 'https://github.com/YuluWusu/HealthFlow';
+const String kClubFanpageUrl = 'https://www.facebook.com/ClubHuitCalisthenics';
+const String kLeaderProfileUrl =
+    'https://www.facebook.com/philong.hoangxuan.54/';
 
 class ProjectMember {
   const ProjectMember({
     required this.name,
     required this.role,
-    required this.contribution,
     this.isLeader = false,
+    this.profileUrl,
   });
 
   final String name;
   final String role;
-  final String contribution;
   final bool isLeader;
+  final String? profileUrl;
 }
 
 const List<ProjectMember> kProjectMembers = [
   ProjectMember(
-    name: 'Hoàng Xuân Phi Long (YuluWusu)',
+    name: 'Hoàng Xuân Phi Long',
     role: 'Nhóm trưởng · Chủ nhiệm CLB HUIT Calisthenics',
-    contribution:
-        'Kiến trúc hệ thống SQLite/Firestore offline-first, định hướng chuyên môn Calisthenics (Skill Tĩnh & Động 14 ngày/level), công thức Calo ACSM và vận hành CLB HUIT Calisthenics.',
     isLeader: true,
+    profileUrl: kLeaderProfileUrl,
   ),
   ProjectMember(
     name: 'Huỳnh Công Tạo',
-    role: 'Thành viên phát triển',
-    contribution:
-        'Phân hệ Tập luyện nền tảng, thống kê nhật ký tập luyện, biểu đồ tiến độ và xuất báo cáo PDF/CSV.',
+    role: 'Thành viên sáng lập',
   ),
   ProjectMember(
     name: 'Nguyễn Đăng Khoa',
-    role: 'Thành viên phát triển',
-    contribution:
-        'Phân hệ Sức khỏe, đo nhịp tim qua Camera PPG, đếm bước chân thời gian thực và theo dõi chỉ số cơ thể.',
+    role: 'Thành viên sáng lập',
   ),
   ProjectMember(
     name: 'Võ Trí Thức',
-    role: 'Thành viên phát triển',
-    contribution:
-        'Phân hệ Dinh dưỡng, kho dữ liệu món ăn Việt Nam, quét mã vạch sản phẩm và theo dõi Macro hằng ngày.',
+    role: 'Thành viên sáng lập',
   ),
 ];
 
-/// Màn hình giới thiệu & tri ân 4 thành viên sáng lập cùng CLB HUIT Calisthenics.
+/// Màn hình Thông tin nhà sáng lập & CLB HUIT Calisthenics.
 ///
 /// Toàn bộ hình ảnh (Logo CLB, Ảnh Nhóm trưởng, Ảnh tập thể Team) được nạp cố
-/// định từ `assets/images/team/` để đảm bảo tính nhất quán khi phát hành.
+/// định từ `assets/images/team/`.
 class AboutTeamScreen extends StatefulWidget {
-  const AboutTeamScreen({super.key});
+  const AboutTeamScreen({
+    super.key,
+    this.openedFromApp = false,
+  });
 
-  /// Hook phục vụ widget test khi kiểm tra mở đường dẫn web.
+  final bool openedFromApp;
+
+  /// Hook phục vụ widget test khi kiểm tra mở đường dẫn bên ngoài.
   static Future<bool> Function(Uri uri)? debugUrlLauncher;
 
   @override
@@ -68,7 +69,20 @@ class AboutTeamScreen extends StatefulWidget {
 }
 
 class _AboutTeamScreenState extends State<AboutTeamScreen> {
-  int _activeTab = 0; // 0: Đội ngũ | 1: CLB HUIT Calisthenics | 2: Trang Web
+  int _activeTab = 0; // 0: Nhà sáng lập | 1: CLB & Hình ảnh | 2: Liên kết
+
+  void _openAboutAppScreen() {
+    AudioService().playTap();
+    if (widget.openedFromApp) {
+      Navigator.of(context).pop();
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const AboutAppScreen(openedFromTeam: true),
+      ),
+    );
+  }
 
   Future<void> _openWebUrl(String url) async {
     AudioService().playTap();
@@ -84,7 +98,7 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           const SnackBar(
-            content: Text('Đã sao chép địa chỉ trang web vào bộ nhớ tạm.'),
+            content: Text('Đã sao chép đường dẫn vào bộ nhớ tạm.'),
           ),
         );
     }
@@ -107,17 +121,17 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
         ),
         boxShadow: AppTheme.softShadow(opacity: 0.14),
       ),
-      child: Column(
+      child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const _StaticAvatarImage(
+              _StaticAvatarImage(
                 size: 62,
                 assetPath: 'assets/images/team/huit_calisthenics_logo.png',
               ),
-              const SizedBox(width: 14),
-              const Expanded(
+              SizedBox(width: 14),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -148,9 +162,9 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          const Text(
-            'Ứng dụng chăm sóc sức khỏe, dinh dưỡng & tập luyện Calisthenics được sáng lập bởi đội ngũ 4 thành viên HUIT và vận hành bởi CLB HUIT Calisthenics.',
+          SizedBox(height: 12),
+          Text(
+            'Được sáng lập bởi đội ngũ 4 thành viên HUIT và trực tiếp vận hành, phát triển chuyên môn bởi CLB HUIT Calisthenics.',
             style: TextStyle(
               color: Colors.white,
               fontSize: 13,
@@ -161,12 +175,40 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
       ),
     );
 
+    final crossLinkCard = AppCard(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          key: const ValueKey('about_team_to_app_btn'),
+          leading: const CircleAvatar(
+            backgroundColor: Color(0xFFECFDF5),
+            child: Icon(Icons.info_outline_rounded, color: Color(0xFF059669)),
+          ),
+          title: Text(
+            'Thông tin ứng dụng',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 14.5,
+              color: textPrimary,
+            ),
+          ),
+          subtitle: Text(
+            'Giới thiệu tính năng & hướng dẫn sử dụng',
+            style: TextStyle(fontSize: 12, color: textSecondary),
+          ),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: _openAboutAppScreen,
+        ),
+      ),
+    );
+
     final tabSelector = Row(
       children: [
         for (final entry in [
-          (idx: 0, label: 'Đội ngũ (4)'),
+          (idx: 0, label: 'Nhà sáng lập'),
           (idx: 1, label: 'CLB & Hình ảnh'),
-          (idx: 2, label: 'Trang Web'),
+          (idx: 2, label: 'Liên kết'),
         ]) ...[
           if (entry.idx > 0) const SizedBox(width: 8),
           Expanded(
@@ -227,7 +269,6 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
                   boxShadow: AppTheme.softShadow(opacity: 0.04),
                 ),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (member.isLeader)
                       const _StaticAvatarImage(
@@ -265,27 +306,33 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
                               color: textPrimary,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 3),
                           Text(
                             member.role,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF0284C7),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            member.contribution,
                             style: TextStyle(
                               fontSize: 12.5,
-                              color: textSecondary,
-                              height: 1.4,
+                              fontWeight: member.isLeader
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: member.isLeader
+                                  ? const Color(0xFF0284C7)
+                                  : textSecondary,
                             ),
                           ),
                         ],
                       ),
                     ),
+                    if (member.profileUrl != null)
+                      IconButton(
+                        key: const ValueKey('leader_card_link_btn'),
+                        tooltip: 'Trang cá nhân Hoàng Xuân Phi Long',
+                        onPressed: () => _openWebUrl(member.profileUrl!),
+                        icon: const Icon(
+                          Icons.open_in_new_rounded,
+                          color: Color(0xFF0284C7),
+                          size: 20,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -341,35 +388,26 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Trang Web Chính Thức',
+                          'Kết nối với HUIT Calisthenics',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
                             color: textPrimary,
                           ),
                         ),
-                        const Text(
-                          kHuitCalisthenicsWebUrl,
-                          maxLines: 1,
+                        Text(
+                          'Trang giới thiệu, Fanpage CLB & trang cá nhân nhóm trưởng',
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF0284C7),
+                            color: textSecondary,
                           ),
                         ),
                       ],
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Khám phá thêm thông tin về đội ngũ phát triển HealthFlow, hệ sinh thái lộ trình Calisthenics và các hoạt động của CLB HUIT Calisthenics trên trang web chính thức.',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: textSecondary,
-                  height: 1.45,
-                ),
               ),
               const SizedBox(height: 14),
               SizedBox(
@@ -379,7 +417,7 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
                   onPressed: () => _openWebUrl(kHuitCalisthenicsWebUrl),
                   icon: const Icon(Icons.open_in_new_rounded, size: 18),
                   label: const Text(
-                    'Mở Trang Web HUIT Calisthenics',
+                    'Trang Web HUIT Calisthenics',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
@@ -396,9 +434,26 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed: () => _openWebUrl(kGithubRepoUrl),
-                  icon: const Icon(Icons.code_rounded, size: 18),
-                  label: const Text('Xem Kho Mã nguồn GitHub'),
+                  key: const ValueKey('open_club_fanpage_btn'),
+                  onPressed: () => _openWebUrl(kClubFanpageUrl),
+                  icon: const Icon(Icons.facebook_rounded, size: 19),
+                  label: const Text('Fanpage CLB HUIT Calisthenics'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(44),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  key: const ValueKey('open_leader_profile_btn'),
+                  onPressed: () => _openWebUrl(kLeaderProfileUrl),
+                  icon: const Icon(Icons.person_outline_rounded, size: 19),
+                  label: const Text('Hoàng Xuân Phi Long (Liên hệ)'),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(44),
                     shape: RoundedRectangleBorder(
@@ -419,7 +474,7 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
             ? null
             : AppBar(
                 title: const Text(
-                  'Đội ngũ & HUIT Calisthenics',
+                  'Thông tin nhà sáng lập',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
@@ -433,9 +488,11 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const InlineLandscapeHeader(
-                        title: 'Đội ngũ & HUIT Calisthenics',
+                        title: 'Thông tin nhà sáng lập',
                       ),
                       heroBanner,
+                      const SizedBox(height: 14),
+                      crossLinkCard,
                     ],
                   ),
                   right: Column(
@@ -456,6 +513,8 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
                   tabSelector,
                   const SizedBox(height: 14),
                   tabBody,
+                  const SizedBox(height: 16),
+                  crossLinkCard,
                 ],
               ),
       ),

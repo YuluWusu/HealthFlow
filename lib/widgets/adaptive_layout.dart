@@ -251,6 +251,7 @@ class AdaptiveSideNav extends StatelessWidget {
     required this.onToggleSide,
     required this.onCollapse,
     required this.isRightSide,
+    this.tabKeys,
   });
 
   static const double _innerWidth = 96;
@@ -260,6 +261,7 @@ class AdaptiveSideNav extends StatelessWidget {
   final VoidCallback onToggleSide;
   final VoidCallback onCollapse;
   final bool isRightSide;
+  final List<GlobalKey>? tabKeys;
 
   @override
   Widget build(BuildContext context) {
@@ -342,6 +344,9 @@ class AdaptiveSideNav extends StatelessWidget {
                   final isSelected = selectedIndex == index;
                   final item = kMainNavDestinations[index];
                   return Padding(
+                    key: (tabKeys != null && index < tabKeys!.length)
+                        ? tabKeys![index]
+                        : null,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 7,
                       vertical: 2.5,

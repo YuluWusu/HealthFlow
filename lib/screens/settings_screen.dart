@@ -13,6 +13,7 @@ import '../data/auth_scope.dart';
 import '../models/user.dart';
 import '../services/audio_service.dart';
 import '../services/firebase_bootstrap.dart';
+import '../services/interactive_tour_service.dart';
 import '../services/notification_service.dart';
 import '../services/permission_prompt_service.dart';
 import '../services/sync_service.dart';
@@ -22,6 +23,7 @@ import '../widgets/adaptive_layout.dart';
 import '../widgets/app_card.dart';
 import '../widgets/error_banner.dart';
 import '../widgets/user_avatar.dart';
+import 'about_app_screen.dart';
 import 'about_team_screen.dart';
 import 'health_goal_screen.dart';
 import 'help_support_screen.dart';
@@ -133,15 +135,38 @@ class SettingsScreen extends StatelessWidget {
               ),
               const Divider(height: 1, indent: 64),
               SettingsTile(
+                icon: Icons.info_outline_rounded,
+                title: 'Thông tin ứng dụng',
+                subtitle: 'Giới thiệu tính năng & hướng dẫn sử dụng',
+                iconColor: const Color(0xFF0D9488),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const AboutAppScreen(),
+                  ),
+                ),
+              ),
+              const Divider(height: 1, indent: 64),
+              SettingsTile(
                 icon: Icons.groups_rounded,
-                title: 'Đội ngũ phát triển & HUIT Calisthenics',
-                subtitle: 'Tri ân 4 sinh viên sáng lập & CLB quản lý dự án',
+                title: 'Thông tin nhà sáng lập',
+                subtitle: 'Đội ngũ sáng lập & Thông tin liên hệ',
                 iconColor: AppTheme.primary,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const AboutTeamScreen(),
                   ),
                 ),
+              ),
+              const Divider(height: 1, indent: 64),
+              SettingsTile(
+                icon: Icons.explore_outlined,
+                title: 'Hướng dẫn tương tác',
+                subtitle: 'Xem lại hướng dẫn sử dụng từng bước từ đầu',
+                iconColor: AppTheme.orange,
+                onTap: () {
+                  AudioService().playTap();
+                  InteractiveTourService.instance.replayTour(userId: user.id);
+                },
               ),
               const Divider(height: 1, indent: 64),
               SettingsTile(

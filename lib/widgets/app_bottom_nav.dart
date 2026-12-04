@@ -7,11 +7,13 @@ import '../theme/app_theme.dart';
 class AppBottomNav extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onItemTapped;
+  final List<GlobalKey>? tabKeys;
 
   const AppBottomNav({
     super.key,
     required this.selectedIndex,
     required this.onItemTapped,
+    this.tabKeys,
   });
 
   @override
@@ -79,6 +81,9 @@ class AppBottomNav extends StatelessWidget {
               final item = items[index];
 
               return Expanded(
+                key: (tabKeys != null && index < tabKeys!.length)
+                    ? tabKeys![index]
+                    : null,
                 child: InkWell(
                   onTap: () {
                     AudioService().playTap();
