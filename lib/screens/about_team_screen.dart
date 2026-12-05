@@ -31,21 +31,21 @@ class ProjectMember {
 const List<ProjectMember> kProjectMembers = [
   ProjectMember(
     name: 'Hoàng Xuân Phi Long',
-    role: 'Nhóm trưởng · Chủ nhiệm CLB HUIT Calisthenics',
+    role: 'Trưởng dự án',
     isLeader: true,
     profileUrl: kLeaderProfileUrl,
   ),
   ProjectMember(
     name: 'Huỳnh Công Tạo',
-    role: 'Thành viên sáng lập',
+    role: 'Thành viên',
   ),
   ProjectMember(
     name: 'Nguyễn Đăng Khoa',
-    role: 'Thành viên sáng lập',
+    role: 'Thành viên',
   ),
   ProjectMember(
     name: 'Võ Trí Thức',
-    role: 'Thành viên sáng lập',
+    role: 'Thành viên',
   ),
 ];
 
@@ -148,7 +148,7 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
                     ),
                     SizedBox(height: 3),
                     Text(
-                      'HealthFlow × HUIT Calisthenics',
+                      'HealthFlow',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -341,18 +341,13 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
       1 => const Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _StaticPhotoCard(
-              title: 'Logo CLB HUIT Calisthenics',
-              subtitle: 'Đơn vị quản lý & phát triển chuyên môn Calisthenics',
-              assetPath: 'assets/images/team/huit_calisthenics_logo.png',
-              aspectRatio: 16 / 9,
-            ),
             SizedBox(height: 12),
             _StaticPhotoCard(
               title: 'Nhóm trưởng & Chủ nhiệm CLB',
               subtitle: 'Hoàng Xuân Phi Long · Định hướng & Điều hành',
               assetPath: 'assets/images/team/leader.png',
-              aspectRatio: 16 / 9,
+              aspectRatio: 3 / 4,
+              alignment: Alignment.topCenter,
             ),
             SizedBox(height: 12),
             _StaticPhotoCard(
@@ -409,27 +404,7 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  key: const ValueKey('open_huit_web_btn'),
-                  onPressed: () => _openWebUrl(kHuitCalisthenicsWebUrl),
-                  icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                  label: const Text(
-                    'Trang Web HUIT Calisthenics',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0284C7),
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size.fromHeight(46),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                ),
-              ),
+              
               const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
@@ -540,6 +515,7 @@ class _StaticAvatarImage extends StatelessWidget {
         height: size,
         cacheWidth: 200,
         fit: BoxFit.cover,
+        alignment: Alignment.topCenter,
         errorBuilder: (_, _, _) => Container(
           width: size,
           height: size,
@@ -557,12 +533,14 @@ class _StaticPhotoCard extends StatelessWidget {
     required this.subtitle,
     required this.assetPath,
     required this.aspectRatio,
+    this.alignment = Alignment.center,
   });
 
   final String title;
   final String subtitle;
   final String assetPath;
   final double aspectRatio;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
@@ -597,6 +575,7 @@ class _StaticPhotoCard extends StatelessWidget {
               child: Image.asset(
                 assetPath,
                 fit: BoxFit.cover,
+                alignment: alignment,
                 cacheWidth: 720,
                 errorBuilder: (_, _, _) => Container(
                   color: const Color(0xFF0F172A),

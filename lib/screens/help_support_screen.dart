@@ -13,7 +13,7 @@ import '../widgets/app_card.dart';
 import 'about_team_screen.dart';
 
 /// Phiên bản hiển thị hiện tại của ứng dụng (đồng bộ với `pubspec.yaml`).
-const String kHealthFlowVersion = '2.2.0 · HUIT Calisthenics';
+const String kHealthFlowVersion = '2.2.0';
 
 /// Email nhận góp ý / hỗ trợ của nhóm phát triển.
 const String kSupportEmail = 'yuluwusu@gmail.com';

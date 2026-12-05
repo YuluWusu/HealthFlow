@@ -547,17 +547,18 @@ void main() {
 
         await tester.tap(find.byKey(const ValueKey('about_team_tab_1')));
         await tester.pump(const Duration(milliseconds: 200));
-        expect(find.text('Logo CLB HUIT Calisthenics'), findsOneWidget);
         expect(find.text('Nhóm trưởng & Chủ nhiệm CLB'), findsOneWidget);
+        expect(
+          find.text('Tập thể Team & CLB HUIT Calisthenics'),
+          findsOneWidget,
+        );
 
         await tester.tap(find.byKey(const ValueKey('about_team_tab_2')));
         await tester.pump(const Duration(milliseconds: 200));
-        await tester.tap(find.byKey(const ValueKey('open_huit_web_btn')));
         await tester.tap(find.byKey(const ValueKey('open_club_fanpage_btn')));
         await tester.tap(find.byKey(const ValueKey('open_leader_profile_btn')));
         await tester.pump();
         expect(openedUris, [
-          kHuitCalisthenicsWebUrl,
           kClubFanpageUrl,
           kLeaderProfileUrl,
         ]);
