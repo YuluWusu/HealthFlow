@@ -53,6 +53,7 @@ class RemoteCoachService {
     required String question,
     required String dataSummary,
     List<({bool fromUser, String text})> history = const [],
+    bool completeResponse = false,
   }) async {
     if (!isConfigured) return null;
 
@@ -81,7 +82,10 @@ class RemoteCoachService {
           ],
         },
       ],
-      'generationConfig': {'temperature': 0.4, 'maxOutputTokens': 700},
+      'generationConfig': {
+        'temperature': 0.4,
+        'maxOutputTokens': completeResponse ? 4096 : 700,
+      },
     });
 
     for (final candidate in _candidateModels) {
@@ -113,7 +117,15 @@ class RemoteCoachService {
         final data = jsonDecode(utf8.decode(response.bodyBytes));
         final candidates = data is Map ? data['candidates'] : null;
         if (candidates is! List || candidates.isEmpty) continue;
-        final parts = (candidates.first as Map)['content']?['parts'];
+        final candidateData = candidates.first as Map;
+        final finishReason = candidateData['finishReason'];
+
+        if (completeResponse && finishReason != 'STOP') {
+          debugPrint('Gemini finishReason: $finishReason');
+          continue;
+        }
+
+        final parts = candidateData['content']?['parts'];
         if (parts is! List) continue;
         final text = parts
             .map((p) => p is Map ? (p['text'] ?? '').toString() : '')
