@@ -22,6 +22,7 @@ import '../theme/app_theme.dart';
 import '../theme/food_images.dart';
 import '../utils/nutrition_insights.dart';
 import 'add_food_screen.dart';
+import 'bep_xanh_screen.dart';
 import 'entry_note_sheet.dart';
 import 'meal_reminder_sheet.dart';
 import 'nutrition_cards.dart';
@@ -511,10 +512,14 @@ class _TodayTab extends StatelessWidget {
         const SizedBox(height: 10),
         _StaggerIn(
           index: 9,
-          child: NutrientBalanceCard(nutrition: nutrition),
+          child: const BepXanhPromoCard(),
         ),
         _StaggerIn(
           index: 10,
+          child: NutrientBalanceCard(nutrition: nutrition),
+        ),
+        _StaggerIn(
+          index: 11,
           child: MealSuggestionCard(nutrition: nutrition),
         ),
         _StaggerIn(
@@ -1606,6 +1611,7 @@ class _MenuTabState extends State<_MenuTab> {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(20, 8, 20, hasCart ? 110 : 28),
       children: [
+        const BepXanhPromoCard(),
         _SegmentedPills(
           labels: const ['Theo món ăn', 'Theo định lượng (g)'],
           selected: _byGrams ? 1 : 0,

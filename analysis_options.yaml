@@ -22,6 +22,7 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    - menu_suggestions/**
 
 linter:
   # The lint rules applied to this project can be customized in the

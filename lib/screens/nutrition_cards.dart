@@ -11,6 +11,7 @@ import '../theme/app_theme.dart';
 import '../utils/meal_suggester.dart';
 import 'add_food_screen.dart';
 import 'barcode_scanner_screen.dart';
+import 'bep_xanh_screen.dart';
 import 'create_food_sheet.dart';
 import 'food_groups_screen.dart';
 import 'nutrition_goal_sheet.dart';
@@ -917,6 +918,11 @@ class NutritionDrawer extends StatelessWidget {
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             ),
             head('GHI MÓN'),
+            item(
+              Icons.eco_rounded,
+              'Bếp Xanh — Gợi ý thực đơn & Tủ lạnh',
+              () => go(const BepXanhScreen()),
+            ),
             item(Icons.restaurant_menu_rounded, 'Thêm món ăn vào bữa', () => go(const AddFoodScreen())),
             item(Icons.soup_kitchen_rounded, 'Thêm món tự nấu',
                 () => go(RecipeBuilderScreen(nutrition: nutrition))),
