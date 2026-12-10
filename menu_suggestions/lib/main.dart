@@ -152,8 +152,12 @@ class Kitchen extends StatefulWidget {
 }
 
 class _KitchenState extends State<Kitchen> {
-  int tab = 2, day = DateTime.now().weekday - 1;
-  void setTab(int value) => setState(() => tab = value);
+  int tab = 0, day = DateTime.now().weekday - 1;
+  bool showNutrition = false;
+  void setTab(int value) => setState(() {
+        tab = value;
+        showNutrition = false;
+      });
   void setDay(int value) => setState(() => day = value);
   final portions = <String, Map<String, int>>{};
   String query = '';
@@ -268,13 +272,29 @@ class _KitchenState extends State<Kitchen> {
 
   bool inPantry(String name) =>
       pantry.keys.any((k) => k.toLowerCase() == name.toLowerCase());
-  void refreshChecked() {
-    final needed = plan.values
-        .expand((i) => recipes[i].ingredients)
-        .where((n) => !inPantry(n))
-        .toSet();
-    checked.retainAll(needed);
+  Map<String, ({int uses, int grams})> shoppingNeeds() {
+    final needs = <String, ({int uses, int grams})>{};
+    void add(String name, {int uses = 0, int grams = 0}) {
+      if (inPantry(name)) return;
+      final old = needs[name];
+      needs[name] =
+          (uses: (old?.uses ?? 0) + uses, grams: (old?.grams ?? 0) + grams);
+    }
+
+    for (final id in plan.values) {
+      for (final name in recipes[id].ingredients) {
+        add(name, uses: 1);
+      }
+    }
+    for (final meal in portions.values) {
+      for (final item in meal.entries) {
+        add(item.key, grams: item.value);
+      }
+    }
+    return needs;
   }
+
+  void refreshChecked() => checked.retainAll(shoppingNeeds().keys);
 
   Future<void> update(VoidCallback change) async {
     if (!mounted) return;
@@ -308,10 +328,12 @@ class _KitchenState extends State<Kitchen> {
 
   String money(int n) =>
       '${n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => '.')} đ';
+  bool isAvoided(String ingredient) =>
+      avoid.any((a) => ingredient.toLowerCase().contains(a.toLowerCase()));
+
   bool allowed(Recipe r) =>
       (r.device == 'Không cần thiết bị' || devices.contains(r.device)) &&
-      !r.ingredients.any(
-          (i) => avoid.any((a) => i.toLowerCase().contains(a.toLowerCase())));
+      !r.ingredients.any(isAvoided);
   String key(int d, int m) => '$d-$m';
   Future<String?> ask(String title, {String initial = ''}) async {
     String value = initial;
@@ -360,7 +382,7 @@ class _KitchenState extends State<Kitchen> {
     if (result != null) update(() => plan[key(day, m)] = result);
   }
 
-  void generate() {
+  Future<void> generate() async {
     final ids = [
       for (int i = 0; i < recipes.length; i++)
         if (allowed(recipes[i])) i
@@ -368,6 +390,25 @@ class _KitchenState extends State<Kitchen> {
     if (ids.isEmpty) {
       notice('Không có món phù hợp. Kiểm tra tùy chọn.');
       return;
+    }
+    if (plan.keys.any((slot) => !slot.endsWith('-3'))) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Tạo lại thực đơn tuần?'),
+          content: const Text(
+              'Các món đã chọn cho bữa sáng, trưa và tối sẽ được thay bằng thực đơn mới.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Hủy')),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Tạo lại')),
+          ],
+        ),
+      );
+      if (!mounted || confirmed != true) return;
     }
     update(() {
       for (int d = 0; d < 7; d++) {
@@ -585,16 +626,7 @@ class _KitchenState extends State<Kitchen> {
       ]);
 
   Widget grocery() {
-    final counts = <String, int>{};
-
-    for (final i in plan.values) {
-      for (final n in recipes[i].ingredients) {
-        if (!inPantry(n)) {
-          counts[n] = (counts[n] ?? 0) + 1;
-        }
-      }
-    }
-
+    final counts = shoppingNeeds();
     final total = plan.values.fold<int>(
       0,
       (sum, i) => sum + recipes[i].price,
@@ -692,7 +724,10 @@ class _KitchenState extends State<Kitchen> {
                 ),
               ),
               subtitle: Text(
-                'Dùng trong ${e.value} phần món',
+                [
+                  if (e.value.uses > 0) 'Dùng trong ${e.value.uses} phần món',
+                  if (e.value.grams > 0) '${e.value.grams} g theo định lượng',
+                ].join(' · '),
               ),
               onChanged: (v) {
                 update(() {
@@ -873,37 +908,53 @@ class _KitchenState extends State<Kitchen> {
           useMaterial3: true,
           colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff65a30d)),
           scaffoldBackgroundColor: const Color(0xfffafbf7)),
-      child: Scaffold(
-          appBar: tab == 2
-              ? null
-              : AppBar(
-                  title: const Text('Bếp Xanh 🌿',
-                      style: TextStyle(fontWeight: FontWeight.bold))),
-          body: !ready
-              ? const Center(child: CircularProgressIndicator())
-              : tab == 2
-                  ? _NutritionMenu(this)
-                  : SafeArea(
-                      child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(16),
-                          child:
-                              [home, fridge, book, grocery, profile][tab]())),
-          bottomNavigationBar: NavigationBar(
-              backgroundColor: Colors.white,
-              indicatorColor: const Color(0xffe1f3e9),
-              height: 66,
-              selectedIndex: tab,
-              onDestinationSelected: (i) => setState(() => tab = i),
-              destinations: const [
-                NavigationDestination(
-                    icon: Icon(Icons.calendar_month), label: 'Thực đơn'),
-                NavigationDestination(
-                    icon: Icon(Icons.kitchen), label: 'Tủ lạnh'),
-                NavigationDestination(
-                    icon: Icon(Icons.restaurant), label: 'Dinh dưỡng'),
-                NavigationDestination(
-                    icon: Icon(Icons.shopping_cart), label: 'Đi chợ'),
-                NavigationDestination(
-                    icon: Icon(Icons.person), label: 'Cá nhân')
-              ])));
+      child: PopScope(
+          canPop: !showNutrition,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && showNutrition) setTab(2);
+          },
+          child: Scaffold(
+              appBar: AppBar(
+                leading: showNutrition
+                    ? BackButton(onPressed: () => setTab(2))
+                    : null,
+                title: const Text('Bếp Xanh 🌿',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                actions: [
+                  if (tab == 2 && !showNutrition)
+                    IconButton(
+                        tooltip: 'Dinh dưỡng',
+                        icon: const Icon(Icons.restaurant),
+                        onPressed: () => setState(() => showNutrition = true)),
+                ],
+              ),
+              body: !ready
+                  ? const Center(child: CircularProgressIndicator())
+                  : showNutrition
+                      ? _NutritionMenu(this)
+                      : SafeArea(
+                          child: SingleChildScrollView(
+                              padding: const EdgeInsets.all(16),
+                              child: [
+                                home,
+                                fridge,
+                                book,
+                                grocery,
+                                profile
+                              ][tab]())),
+              bottomNavigationBar: NavigationBar(
+                  selectedIndex: tab,
+                  onDestinationSelected: setTab,
+                  destinations: const [
+                    NavigationDestination(
+                        icon: Icon(Icons.calendar_month), label: 'Thực đơn'),
+                    NavigationDestination(
+                        icon: Icon(Icons.kitchen), label: 'Tủ lạnh'),
+                    NavigationDestination(
+                        icon: Icon(Icons.menu_book), label: 'Công thức'),
+                    NavigationDestination(
+                        icon: Icon(Icons.shopping_cart), label: 'Đi chợ'),
+                    NavigationDestination(
+                        icon: Icon(Icons.person), label: 'Cá nhân')
+                  ]))));
 }

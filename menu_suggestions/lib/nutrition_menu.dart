@@ -168,6 +168,10 @@ class _NutritionMenuState extends State<_NutritionMenu> {
   }
 
   Future<void> addFood(String name) async {
+    if (kitchen.isAvoided(name)) {
+      kitchen.notice('$name nằm trong danh sách nguyên liệu cần tránh.');
+      return;
+    }
     final slot = kitchen.key(kitchen.day, meal);
     final old = kitchen.portions[slot]?[name];
     final form = GlobalKey<FormState>();
