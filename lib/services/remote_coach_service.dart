@@ -39,14 +39,27 @@ class RemoteCoachService {
     }.toList(growable: false);
   }
 
+
   static const String _system =
-      'Bạn là trợ lý sức khỏe của ứng dụng HealthFlow, trả lời bằng tiếng Việt, '
-      'thân thiện, ngắn gọn (tối đa khoảng 150 từ). Chỉ dựa trên số liệu người '
-      'dùng cung cấp; nếu thiếu dữ liệu thì nói rõ là thiếu. Không chẩn đoán '
-      'bệnh, không kê đơn hay hướng dẫn dùng thuốc. Khi số liệu bất thường hoặc '
-      'người dùng lo lắng, khuyên gặp bác sĩ. Nếu có dấu hiệu nguy hiểm (đau '
-      'ngực, khó thở, ngất, yếu liệt), khuyên gọi cấp cứu 115 ngay. Luôn nhắc '
-      'đây là thông tin tham khảo khi đưa ra nhận định y khoa.';
+      'Bạn là trợ lý sức khỏe của ứng dụng HealthFlow. '
+      'Trả lời bằng tiếng Việt, thân thiện và dễ hiểu. '
+      'Phải trả lời đầy đủ tất cả các ý trong câu hỏi. '
+      'Ưu tiên ngắn gọn, nhưng không bỏ sót nội dung. '
+      'Với câu hỏi nhiều ý, có thể trả lời khoảng 250-350 từ. '
+      'Chia nội dung thành các mục rõ ràng khi cần. '
+      'Có thể dùng chữ in đậm và danh sách để dễ đọc. '
+      'Nếu câu hỏi yêu cầu định dạng riêng thì tuân theo định dạng đó. '
+      'Với câu hỏi kiến thức chung, giải thích bằng kiến thức phổ thông. '
+      'Khi nhận xét chỉ số cá nhân, chỉ dựa trên dữ liệu được cung cấp. '
+      'Nếu thiếu dữ liệu thì nói rõ là thiếu. '
+      'Không tự tạo số liệu sức khỏe. '
+      'Không chẩn đoán bệnh, kê đơn hay hướng dẫn dùng thuốc. '
+      'Khi số liệu bất thường hoặc người dùng lo lắng, khuyên gặp bác sĩ. '
+      'Nếu có dấu hiệu nguy hiểm như đau ngực, khó thở, ngất, '
+      'yếu liệt, khuyên gọi cấp cứu 115 ngay. '
+      'Luôn nhắc thông tin y khoa chỉ mang tính tham khảo. '
+      'Hoàn thành đầy đủ câu trả lời trước khi kết thúc.';
+
 
   /// Hỏi mô hình. [history] là các lượt gần nhất dạng (người dùng?, nội dung).
   static Future<String?> ask({
@@ -120,18 +133,36 @@ class RemoteCoachService {
         final candidateData = candidates.first as Map;
         final finishReason = candidateData['finishReason'];
 
+        debugPrint(
+          'Gemini model: $candidate | finishReason: $finishReason',
+        );
+
+        debugPrint('Gemini usage: ${data['usageMetadata']}');
+
         if (completeResponse && finishReason != 'STOP') {
-          debugPrint('Gemini finishReason: $finishReason');
           continue;
         }
 
         final parts = candidateData['content']?['parts'];
         if (parts is! List) continue;
+
         final text = parts
             .map((p) => p is Map ? (p['text'] ?? '').toString() : '')
             .join()
+            .replaceAll(RegExp(r'^\s*#{1,6}[ \t]+', multiLine: true), '')
+            .replaceAll(RegExp(r'^[ \t]*[-*][ \t]+', multiLine: true), '• ')
+            .replaceAllMapped(
+          RegExp(r'\*\*([^\n]+?)\*\*'),
+              (match) => match.group(1)!,
+        )
+            .replaceAllMapped(
+          RegExp(r'\*([^*\n]+)\*'),
+              (match) => match.group(1)!,
+        )
             .trim();
+
         if (text.isNotEmpty) return text;
+
       } catch (e) {
         debugPrint('RemoteCoachService ($candidate) lỗi: $e');
       }
