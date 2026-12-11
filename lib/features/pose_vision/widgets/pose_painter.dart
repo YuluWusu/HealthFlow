@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 
 import '../../../../theme/app_theme.dart';
+import '../models/pose_telemetry_response.dart';
 
 /// CustomPainter vẽ khung xương chuẩn từng pixel chồng khớp lên `CameraPreview`
 /// (tương thích `BoxFit.cover`, tự động hoán đổi kích thước khi xoay 90°/270° trên Android
@@ -20,6 +21,8 @@ class PosePainter extends CustomPainter {
     required this.elbowAngle,
     required this.bodyLineAngle,
     required this.preferLeftSide,
+    this.liveMetrics = const <PoseLiveMetric>[],
+    this.plumbLines = const <PosePlumbLine>[],
   });
 
   final List<Pose> poses;
@@ -30,6 +33,8 @@ class PosePainter extends CustomPainter {
   final double elbowAngle;
   final double bodyLineAngle;
   final bool preferLeftSide;
+  final List<PoseLiveMetric> liveMetrics;
+  final List<PosePlumbLine> plumbLines;
 
   static const double highConfidenceThreshold = 0.6;
 
@@ -260,8 +265,76 @@ class PosePainter extends CustomPainter {
             accentColor: const Color(0xFFFBBF24),
           );
         }
+
+        // 4. Vẽ pin đánh số 1..4 lên các khớp mục tiêu (tương thích panel Live).
+        for (final metric in liveMetrics) {
+          final pin = metric.pinNumber;
+          final anchorType = metric.anchorLandmark;
+          if (pin == null || anchorType == null) continue;
+          final lm = pose.landmarks[anchorType];
+          if (lm == null || lm.likelihood < 0.5) continue;
+          final pos = _mapPoint(lm.x, lm.y, size);
+          _drawCalloutPin(canvas, size, anchor: pos, pinNumber: pin);
+        }
       }
     }
+
+    // 5. Vẽ đường gióng dọc tham chiếu nếu có.
+    for (final line in plumbLines) {
+      final x = (line.xNorm.clamp(0.0, 1.0)) * size.width;
+      final plumbPaint = Paint()
+        ..color = Colors.white.withValues(alpha: 0.45)
+        ..strokeWidth = 1.4;
+      const dashLen = 6.0;
+      const gapLen = 5.0;
+      for (var y = 0.0; y < size.height; y += dashLen + gapLen) {
+        canvas.drawLine(
+          Offset(x, y),
+          Offset(x, math.min(y + dashLen, size.height)),
+          plumbPaint,
+        );
+      }
+    }
+  }
+
+  void _drawCalloutPin(
+    Canvas canvas,
+    Size canvasSize, {
+    required Offset anchor,
+    required int pinNumber,
+  }) {
+    const radius = 10.0;
+    final cx = (anchor.dx - 16.0).clamp(radius + 4.0, canvasSize.width - radius - 4.0);
+    final cy = (anchor.dy - 14.0).clamp(radius + 4.0, canvasSize.height - radius - 4.0);
+    final center = Offset(cx, cy);
+
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()..color = const Color(0xFFFACC15),
+    );
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..color = const Color(0xFF0F172A)
+        ..strokeWidth = 1.4
+        ..style = PaintingStyle.stroke,
+    );
+
+    final tp = TextPainter(
+      text: TextSpan(
+        text: '$pinNumber',
+        style: const TextStyle(
+          fontFamily: AppTheme.fontFamily,
+          color: Color(0xFF0F172A),
+          fontSize: 10.5,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, Offset(cx - tp.width / 2, cy - tp.height / 2));
   }
 
   void _drawAngleTag(
@@ -323,6 +396,8 @@ class PosePainter extends CustomPainter {
         oldDelegate.showAngles != showAngles ||
         oldDelegate.elbowAngle != elbowAngle ||
         oldDelegate.bodyLineAngle != bodyLineAngle ||
-        oldDelegate.preferLeftSide != preferLeftSide;
+        oldDelegate.preferLeftSide != preferLeftSide ||
+        oldDelegate.liveMetrics != liveMetrics ||
+        oldDelegate.plumbLines != plumbLines;
   }
 }

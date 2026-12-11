@@ -14,10 +14,14 @@ import '../../../../services/audio_service.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../../utils/workout_calculator.dart';
 import '../models/pose_metrics.dart';
+import '../models/pose_telemetry_response.dart';
 import '../services/form_evaluator.dart';
 import '../services/pose_analyzer.dart';
+import '../services/pose_telemetry_tracker.dart';
 import '../utils/camera_input_converter.dart';
 import '../widgets/pose_painter.dart';
+import '../widgets/pose_set_report_sheet.dart';
+import '../widgets/pose_telemetry_panel.dart';
 
 @immutable
 class _SkeletonOverlayState {
@@ -28,6 +32,8 @@ class _SkeletonOverlayState {
   final double elbowAngle;
   final double bodyLineAngle;
   final bool preferLeftSide;
+  final List<PoseLiveMetric> liveMetrics;
+  final List<PosePlumbLine> plumbLines;
 
   const _SkeletonOverlayState({
     required this.poses,
@@ -37,6 +43,8 @@ class _SkeletonOverlayState {
     required this.elbowAngle,
     required this.bodyLineAngle,
     required this.preferLeftSide,
+    this.liveMetrics = const <PoseLiveMetric>[],
+    this.plumbLines = const <PosePlumbLine>[],
   });
 
   static const empty = _SkeletonOverlayState(
@@ -74,12 +82,15 @@ class _LivePoseScreenState extends State<LivePoseScreen>
     with WidgetsBindingObserver {
   late final PoseDetector _poseDetector;
   late final PoseAnalyzer _poseAnalyzer;
+  late final PoseTelemetryTracker _telemetryTracker;
   late final TfliteFrontLeverEvaluator _frontLeverEvaluator;
   static const PlaceholderFormEvaluator _pushupEvaluator =
       PlaceholderFormEvaluator();
 
   late final ValueNotifier<PoseExerciseType> _exerciseNotifier;
   late final ValueNotifier<PoseMetrics> _metricsNotifier;
+  late final ValueNotifier<PoseTelemetryResponse> _telemetryNotifier;
+  late final ValueNotifier<bool> _telemetryExpandedNotifier;
   late final ValueNotifier<_SkeletonOverlayState> _overlayNotifier;
   late final ValueNotifier<bool> _showAnglesNotifier;
 
@@ -119,9 +130,14 @@ class _LivePoseScreenState extends State<LivePoseScreen>
             ? _frontLeverEvaluator
             : _pushupEvaluator);
     _poseAnalyzer = PoseAnalyzer(formEvaluator: initialEvaluator);
+    _telemetryTracker = PoseTelemetryTracker();
 
     _exerciseNotifier = ValueNotifier<PoseExerciseType>(widget.initialExercise);
     _metricsNotifier = ValueNotifier<PoseMetrics>(PoseMetrics.initial());
+    _telemetryNotifier = ValueNotifier<PoseTelemetryResponse>(
+      PoseTelemetryResponse.initial(widget.initialExercise),
+    );
+    _telemetryExpandedNotifier = ValueNotifier<bool>(false);
     _overlayNotifier = ValueNotifier<_SkeletonOverlayState>(
       _SkeletonOverlayState.empty,
     );
@@ -307,6 +323,14 @@ class _LivePoseScreenState extends State<LivePoseScreen>
       }
 
       _metricsNotifier.value = nextMetrics;
+      final nextTelemetry = _telemetryTracker.update(
+        exercise: activeExercise,
+        metrics: nextMetrics,
+        pose: primaryPose,
+        preferLeftSide: _poseAnalyzer.preferLeftSide,
+        timestamp: now,
+      );
+      _telemetryNotifier.value = nextTelemetry;
       _overlayNotifier.value = _SkeletonOverlayState(
         poses: poses,
         imageSize: inputImage.metadata!.size,
@@ -315,6 +339,8 @@ class _LivePoseScreenState extends State<LivePoseScreen>
         elbowAngle: nextMetrics.elbowAngle,
         bodyLineAngle: nextMetrics.bodyLineAngle,
         preferLeftSide: _poseAnalyzer.preferLeftSide,
+        liveMetrics: nextTelemetry.liveMetrics,
+        plumbLines: nextTelemetry.plumbLines,
       );
     } catch (_) {
       // Bỏ qua frame lỗi đơn lẻ để luồng camera 30 FPS luôn ổn định.
@@ -353,9 +379,13 @@ class _LivePoseScreenState extends State<LivePoseScreen>
 
   void _resetMetricsInternal() {
     _poseAnalyzer.reset();
+    _telemetryTracker.reset();
     _sessionStartedAt = DateTime.now();
     _lastAnnouncedFiveSecBucket = 0;
     _metricsNotifier.value = PoseMetrics.initial().copyWith(fps: _currentFps);
+    _telemetryNotifier.value = PoseTelemetryResponse.initial(
+      _exerciseNotifier.value,
+    );
   }
 
   Future<void> _completeAndSaveSession() async {
@@ -383,9 +413,32 @@ class _LivePoseScreenState extends State<LivePoseScreen>
       return;
     }
 
+    final report = _telemetryTracker.buildSetReport(
+      exercise: exercise,
+      finalMetrics: metrics,
+    );
+
+    final savedFromReport = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => PoseSetReportSheet(
+        initialReport: report,
+        onSaveWorkout: () => _persistWorkoutSession(metrics, exercise),
+      ),
+    );
+
+    if (savedFromReport == true && mounted) {
+      Navigator.of(context).pop(true);
+    }
+  }
+
+  Future<void> _persistWorkoutSession(
+    PoseMetrics metrics,
+    PoseExerciseType exercise,
+  ) async {
     final user = AuthScope.of(context, listen: false).currentUser;
     if (user == null) {
-      Navigator.of(context).pop();
       return;
     }
 
@@ -462,7 +515,6 @@ class _LivePoseScreenState extends State<LivePoseScreen>
           ),
         ),
       );
-      Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -474,6 +526,7 @@ class _LivePoseScreenState extends State<LivePoseScreen>
           content: Text('Không thể lưu buổi tập: $e'),
         ),
       );
+      rethrow;
     }
   }
 
@@ -504,6 +557,8 @@ class _LivePoseScreenState extends State<LivePoseScreen>
     }
     _exerciseNotifier.dispose();
     _metricsNotifier.dispose();
+    _telemetryNotifier.dispose();
+    _telemetryExpandedNotifier.dispose();
     _overlayNotifier.dispose();
     _showAnglesNotifier.dispose();
     super.dispose();
@@ -530,19 +585,38 @@ class _LivePoseScreenState extends State<LivePoseScreen>
                     onClose: () => Navigator.of(context).pop(),
                   ),
                   if (_bootStatus == _CameraBootStatus.ready)
-                    _BottomControlBar(
-                      canSwitchCamera: _cameras.length > 1,
-                      showAnglesNotifier: _showAnglesNotifier,
-                      metricsNotifier: _metricsNotifier,
-                      exerciseNotifier: _exerciseNotifier,
-                      isSaving: _isSavingSession,
-                      onSwitchCamera: _switchCamera,
-                      onReset: _resetSession,
-                      onToggleAngles: () {
-                        unawaited(AudioService().playTap());
-                        _showAnglesNotifier.value = !_showAnglesNotifier.value;
-                      },
-                      onCompleteAndSave: _completeAndSaveSession,
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Flexible(
+                            child: PoseTelemetryPanel(
+                              telemetryListenable: _telemetryNotifier,
+                              expandedListenable: _telemetryExpandedNotifier,
+                              onToggleExpanded: () {
+                                _telemetryExpandedNotifier.value =
+                                    !_telemetryExpandedNotifier.value;
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          _BottomControlBar(
+                            canSwitchCamera: _cameras.length > 1,
+                            showAnglesNotifier: _showAnglesNotifier,
+                            metricsNotifier: _metricsNotifier,
+                            exerciseNotifier: _exerciseNotifier,
+                            isSaving: _isSavingSession,
+                            onSwitchCamera: _switchCamera,
+                            onReset: _resetSession,
+                            onToggleAngles: () {
+                              unawaited(AudioService().playTap());
+                              _showAnglesNotifier.value =
+                                  !_showAnglesNotifier.value;
+                            },
+                            onCompleteAndSave: _completeAndSaveSession,
+                          ),
+                        ],
+                      ),
                     ),
                 ],
               ),
@@ -672,6 +746,8 @@ class _LivePoseScreenState extends State<LivePoseScreen>
                           elbowAngle: overlay.elbowAngle,
                           bodyLineAngle: overlay.bodyLineAngle,
                           preferLeftSide: overlay.preferLeftSide,
+                          liveMetrics: overlay.liveMetrics,
+                          plumbLines: overlay.plumbLines,
                         ),
                       );
                     },
