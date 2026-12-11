@@ -1,0 +1,5444 @@
+[
+  {
+    "id": "sr-01-pho-ga-uc-eat-clean",
+    "name": "Phở ức gà thanh đạm",
+    "description": "Phở gà ít béo với nước dùng trong ngọt từ gừng hành, nhiều rau thơm và đạm nạc dễ tiêu.",
+    "meals": [
+      "breakfast",
+      "lunch"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 15,
+    "difficulty": "easy",
+    "caloriesPerServing": 395,
+    "protein": 31.0,
+    "carbs": 48.0,
+    "fat": 7.5,
+    "fiber": 4.2,
+    "baseCostVnd": 36000,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "family",
+      "fresh",
+      "high_protein",
+      "comfort"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "chicken",
+      "rice_noodle",
+      "scallion",
+      "coriander",
+      "ginger",
+      "onion"
+    ],
+    "ingredients": [
+      {
+        "name": "Ức gà phi lê",
+        "amountPerAdult": 140,
+        "unit": "g",
+        "tag": "chicken",
+        "estimatedVnd": 18000
+      },
+      {
+        "name": "Bánh phở tươi",
+        "amountPerAdult": 130,
+        "unit": "g",
+        "tag": "rice_noodle",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Ngò rí",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "coriander",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Gừng tươi",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "ginger",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Hành tây",
+        "amountPerAdult": 40,
+        "unit": "g",
+        "tag": "onion",
+        "estimatedVnd": 5000
+      }
+    ],
+    "steps": [
+      "Áp chảo khô gừng và hành tây cắt đôi trên bếp 3 phút cho xém cạnh để nước dùng thơm ngọt tự nhiên.",
+      "Đun sôi 450 ml nước, thả ức gà cùng gừng hành vào luộc lửa nhỏ 10 phút rồi vớt gà ra xé sợi.",
+      "Trụng bánh phở qua nước sôi 20 giây cho tơi mềm rồi xếp vào tô cùng thịt ức gà.",
+      "Nêm chút muối và hạt nêm vừa ăn, chan nước dùng nóng và rắc hành lá, ngò rí lên trên."
+    ]
+  },
+  {
+    "id": "sr-02-canh-chua-ca-loc",
+    "name": "Canh chua cá lóc thanh mát",
+    "description": "Món canh chua chuẩn vị cơm nhà miền Tây với cá lóc nạc, cà chua, cần tây và rau thơm.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 12,
+    "cookMinutes": 15,
+    "difficulty": "medium",
+    "caloriesPerServing": 275,
+    "protein": 29.5,
+    "carbs": 16.0,
+    "fat": 9.5,
+    "fiber": 4.5,
+    "baseCostVnd": 36000,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "eat_clean",
+      "glp1",
+      "low_carb"
+    ],
+    "vibes": [
+      "family",
+      "fresh",
+      "high_protein",
+      "comfort"
+    ],
+    "allergens": [
+      "seafood"
+    ],
+    "ingredientTags": [
+      "fish",
+      "tomato",
+      "celery",
+      "coriander",
+      "garlic",
+      "lime"
+    ],
+    "ingredients": [
+      {
+        "name": "Phi lê cá lóc",
+        "amountPerAdult": 150,
+        "unit": "g",
+        "tag": "fish",
+        "estimatedVnd": 24000
+      },
+      {
+        "name": "Cà chua",
+        "amountPerAdult": 80,
+        "unit": "g",
+        "tag": "tomato",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Cần tây",
+        "amountPerAdult": 40,
+        "unit": "g",
+        "tag": "celery",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Ngò rí",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "coriander",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Chanh tươi",
+        "amountPerAdult": 0.5,
+        "unit": "quả",
+        "tag": "lime",
+        "estimatedVnd": 1500
+      }
+    ],
+    "steps": [
+      "Rửa sạch cá lóc với muối, cắt khúc vừa ăn; cà chua bổ múi cau, cần tây cắt khúc.",
+      "Phi thơm tỏi với 1 thìa cà phê dầu ăn, cho nửa phần cà chua vào đảo nhanh tạo màu đẹp.",
+      "Đổ 450 ml nước vào nấu sôi, thả cá lóc vào nấu nhỏ lửa 8 phút cho chín tới, tránh đảo mạnh làm nát cá.",
+      "Thêm phần cà chua còn lại và cần tây vào nấu thêm 2 phút, nêm gia vị nhẹ, vắt chanh sau khi tắt bếp và rắc ngò rí."
+    ]
+  },
+  {
+    "id": "sr-03-thit-kho-trung-it-beo",
+    "name": "Thịt nạc kho trứng ít béo",
+    "description": "Biến tấu lành mạnh của món thịt kho tàu quen thuộc, dùng thịt nạc vai ít mỡ và giảm đường.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 25,
+    "difficulty": "medium",
+    "caloriesPerServing": 350,
+    "protein": 32.0,
+    "carbs": 9.5,
+    "fat": 20.0,
+    "fiber": 1.2,
+    "baseCostVnd": 29500,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "low_carb"
+    ],
+    "vibes": [
+      "family",
+      "comfort",
+      "high_protein",
+      "budget"
+    ],
+    "allergens": [
+      "egg"
+    ],
+    "ingredientTags": [
+      "pork",
+      "egg",
+      "onion",
+      "garlic",
+      "scallion",
+      "chili"
+    ],
+    "ingredients": [
+      {
+        "name": "Thịt heo nạc vai",
+        "amountPerAdult": 130,
+        "unit": "g",
+        "tag": "pork",
+        "estimatedVnd": 19000
+      },
+      {
+        "name": "Trứng gà",
+        "amountPerAdult": 1,
+        "unit": "quả",
+        "tag": "egg",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Hành tây",
+        "amountPerAdult": 30,
+        "unit": "g",
+        "tag": "onion",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Ớt tươi",
+        "amountPerAdult": 5,
+        "unit": "g",
+        "tag": "chili",
+        "estimatedVnd": 1000
+      }
+    ],
+    "steps": [
+      "Luộc chín trứng gà 8 phút rồi bóc vỏ; thịt nạc vai cắt miếng vuông vừa ăn.",
+      "Ướp thịt với tỏi băm, tiêu và nước mắm ngon trong 10 phút cho thấm vị.",
+      "Xếp thịt và hành tây vào nồi áp chảo săn mặt, thêm 200 ml nước lọc rồi kho lửa riu riu 15 phút.",
+      "Thả trứng vào kho thêm 8 phút đến khi nước sốt sánh nhẹ, rắc hành lá và ớt thái lát trước khi dọn."
+    ]
+  },
+  {
+    "id": "sr-04-canh-kho-qua-nhoi-thit",
+    "name": "Canh khổ qua nhồi thịt nấm",
+    "description": "Canh khổ qua thanh nhiệt nhồi thịt nạc băm và nấm hương thơm ngon, ít tinh bột và dịu dạ dày.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 15,
+    "cookMinutes": 20,
+    "difficulty": "hard",
+    "caloriesPerServing": 245,
+    "protein": 23.5,
+    "carbs": 8.5,
+    "fat": 12.5,
+    "fiber": 4.2,
+    "baseCostVnd": 33000,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "keto",
+      "low_carb",
+      "glp1",
+      "eat_clean"
+    ],
+    "vibes": [
+      "family",
+      "comfort",
+      "high_protein"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "bitter_melon",
+      "pork",
+      "mushroom",
+      "scallion",
+      "coriander",
+      "garlic"
+    ],
+    "ingredients": [
+      {
+        "name": "Khổ qua",
+        "amountPerAdult": 180,
+        "unit": "g",
+        "tag": "bitter_melon",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Thịt heo nạc băm",
+        "amountPerAdult": 110,
+        "unit": "g",
+        "tag": "pork",
+        "estimatedVnd": 16000
+      },
+      {
+        "name": "Nấm hương tươi",
+        "amountPerAdult": 30,
+        "unit": "g",
+        "tag": "mushroom",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Ngò rí",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "coriander",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 6,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1000
+      }
+    ],
+    "steps": [
+      "Cắt khúc khổ qua dày 4 cm, móc sạch ruột và rửa qua nước muối loãng để giảm vị đắng.",
+      "Trộn đều thịt nạc băm với nấm hương băm nhỏ, đầu hành lá, tiêu và chút nước mắm rồi nhồi chặt vào từng khúc khổ qua.",
+      "Đun sôi 450 ml nước, nhẹ nhàng thả khổ qua vào hầm lửa vừa khoảng 18-20 phút đến khi khổ qua chín mềm trong.",
+      "Vớt bọt để nước canh trong veo, nêm lại vừa miệng và rắc ngò rí, tiêu xay khi múc ra tô."
+    ]
+  },
+  {
+    "id": "sr-05-ga-kho-gung-sa",
+    "name": "Gà kho gừng sả ấm bụng",
+    "description": "Má đùi gà bỏ da kho cùng gừng thái sợi và sả băm dậy mùi thơm, đậm đà bữa cơm gia đình.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 20,
+    "difficulty": "easy",
+    "caloriesPerServing": 300,
+    "protein": 30.5,
+    "carbs": 8.0,
+    "fat": 16.0,
+    "fiber": 1.5,
+    "baseCostVnd": 26500,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "low_carb"
+    ],
+    "vibes": [
+      "family",
+      "comfort",
+      "high_protein",
+      "budget"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "chicken",
+      "ginger",
+      "lemongrass",
+      "garlic",
+      "scallion",
+      "chili"
+    ],
+    "ingredients": [
+      {
+        "name": "Má đùi gà bỏ da",
+        "amountPerAdult": 150,
+        "unit": "g",
+        "tag": "chicken",
+        "estimatedVnd": 17000
+      },
+      {
+        "name": "Gừng tươi",
+        "amountPerAdult": 20,
+        "unit": "g",
+        "tag": "ginger",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Sả tươi",
+        "amountPerAdult": 20,
+        "unit": "g",
+        "tag": "lemongrass",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Ớt tươi",
+        "amountPerAdult": 5,
+        "unit": "g",
+        "tag": "chili",
+        "estimatedVnd": 1000
+      }
+    ],
+    "steps": [
+      "Chặt gà miếng vừa ăn, ướp với gừng thái sợi, sả băm, tỏi và 1 thìa nước mắm trong 10 phút.",
+      "Làm nóng chảo chống dính, cho gà vào đảo lửa vừa đến khi thịt săn lại và tỏa mùi thơm sả gừng.",
+      "Thêm 100 ml nước sôi, đậy nắp kho lửa nhỏ 15 phút cho thịt gà mềm thấm và nước kho sánh sệt.",
+      "Rắc hành lá cắt khúc, ớt tươi và tiêu đen lên trên rồi dùng nóng."
+    ]
+  },
+  {
+    "id": "sr-06-tom-rim-tieu-toi",
+    "name": "Tôm rim tỏi tiêu đậm đà",
+    "description": "Tôm tươi rim săn với tỏi phi thơm lừng, giàu đạm nạc, ít chất béo và rất dễ tiêu.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 12,
+    "difficulty": "easy",
+    "caloriesPerServing": 210,
+    "protein": 28.5,
+    "carbs": 6.0,
+    "fat": 8.0,
+    "fiber": 0.8,
+    "baseCostVnd": 34500,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "eat_clean",
+      "low_carb",
+      "glp1"
+    ],
+    "vibes": [
+      "family",
+      "high_protein"
+    ],
+    "allergens": [
+      "seafood",
+      "shellfish"
+    ],
+    "ingredientTags": [
+      "shrimp",
+      "garlic",
+      "scallion",
+      "olive_oil"
+    ],
+    "ingredients": [
+      {
+        "name": "Tôm sú hoặc tôm thẻ",
+        "amountPerAdult": 140,
+        "unit": "g",
+        "tag": "shrimp",
+        "estimatedVnd": 28000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 12,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 5,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 2500
+      }
+    ],
+    "steps": [
+      "Cắt râu, rút chỉ lưng tôm rồi rửa sạch và để thật ráo nước.",
+      "Làm nóng dầu ô liu trên chảo, phi thơm tỏi băm rồi cho tôm vào đảo nhanh trên lửa lớn 3 phút.",
+      "Nêm chút nước mắm, tiêu xay và 30 ml nước lọc, hạ lửa vừa rim thêm 6 phút đến khi nước cạn sệt bám đều vỏ tôm.",
+      "Cho hành lá cắt nhỏ vào đảo thêm 30 giây rồi tắt bếp."
+    ]
+  },
+  {
+    "id": "sr-07-bo-xao-bong-cai-ot-chuong",
+    "name": "Bò xào bông cải xanh ớt chuông",
+    "description": "Thịt bò mềm ngọt xào lửa lớn giữ trọn độ giòn của bông cải xanh và vitamin từ ớt chuông.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 8,
+    "difficulty": "easy",
+    "caloriesPerServing": 315,
+    "protein": 29.0,
+    "carbs": 11.5,
+    "fat": 16.5,
+    "fiber": 4.5,
+    "baseCostVnd": 46500,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "keto",
+      "low_carb",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "high_protein",
+      "fresh"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "beef",
+      "broccoli",
+      "bell_pepper",
+      "garlic",
+      "olive_oil"
+    ],
+    "ingredients": [
+      {
+        "name": "Thịt thăn bò",
+        "amountPerAdult": 120,
+        "unit": "g",
+        "tag": "beef",
+        "estimatedVnd": 29000
+      },
+      {
+        "name": "Bông cải xanh",
+        "amountPerAdult": 130,
+        "unit": "g",
+        "tag": "broccoli",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Ớt chuông đỏ",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "bell_pepper",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 10,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 4000
+      }
+    ],
+    "steps": [
+      "Thái bò lát mỏng ngang thớ, ướp với một nửa tỏi băm, tiêu và 1 thìa dầu ô liu trong 5 phút.",
+      "Chần sơ bông cải xanh 1 phút trong nước sôi rồi vớt ra ngâm nước lạnh cho xanh giòn.",
+      "Đun nóng chảo lửa lớn với phần dầu ô liu và tỏi còn lại, xào nhanh thịt bò trong 2 phút cho vừa tái rồi trút ra đĩa.",
+      "Cho bông cải và ớt chuông vào chảo đảo 3 phút, trút thịt bò vào đảo chung thêm 1 phút rồi dọn nóng."
+    ]
+  },
+  {
+    "id": "sr-08-dau-hu-sot-ca-chua",
+    "name": "Đậu phụ sốt cà chua hành lá",
+    "description": "Món chay thanh đạm quốc dân với đậu phụ áp chảo vàng nhẹ quyện sốt cà chua sánh mịn.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 8,
+    "cookMinutes": 10,
+    "difficulty": "easy",
+    "caloriesPerServing": 235,
+    "protein": 15.5,
+    "carbs": 12.0,
+    "fat": 14.0,
+    "fiber": 3.2,
+    "baseCostVnd": 19500,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "vegetarian",
+      "vegan",
+      "eat_clean",
+      "low_carb"
+    ],
+    "vibes": [
+      "family",
+      "quick_easy",
+      "budget",
+      "comfort"
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "ingredientTags": [
+      "tofu",
+      "tomato",
+      "scallion",
+      "garlic",
+      "olive_oil"
+    ],
+    "ingredients": [
+      {
+        "name": "Đậu phụ trắng",
+        "amountPerAdult": 160,
+        "unit": "g",
+        "tag": "tofu",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Cà chua chín",
+        "amountPerAdult": 120,
+        "unit": "g",
+        "tag": "tomato",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 20,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 10,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 4000
+      }
+    ],
+    "steps": [
+      "Cắt đậu phụ thành miếng vuông vừa ăn, thấm khô mặt ngoài rồi áp chảo với nửa lượng dầu ô liu đến khi vàng nhẹ hai mặt.",
+      "Cà chua băm nhuyễn; dùng phần dầu còn lại phi thơm tỏi và đầu hành trắng rồi cho cà chua vào xào mềm.",
+      "Thêm 50 ml nước lọc và nêm muối, hạt nêm nấm cho vừa miệng, đun 4 phút thành sốt sánh.",
+      "Cho đậu phụ vào rim nhẹ 3 phút cho ngấm sốt rồi rắc hành lá và tiêu xay lên trên."
+    ]
+  },
+  {
+    "id": "sr-09-chao-yen-mach-ca-hoi",
+    "name": "Cháo yến mạch cá hồi gừng hành",
+    "description": "Cháo yến mạch sánh mịn nấu cùng cá hồi phi lê và cà rốt, giàu omega-3 và cực kỳ êm bụng.",
+    "meals": [
+      "breakfast",
+      "dinner"
+    ],
+    "prepMinutes": 8,
+    "cookMinutes": 12,
+    "difficulty": "easy",
+    "caloriesPerServing": 380,
+    "protein": 27.5,
+    "carbs": 36.0,
+    "fat": 14.0,
+    "fiber": 6.2,
+    "baseCostVnd": 49500,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "eat_clean",
+      "glp1",
+      "mediterranean"
+    ],
+    "vibes": [
+      "quick_easy",
+      "comfort",
+      "high_protein"
+    ],
+    "allergens": [
+      "seafood"
+    ],
+    "ingredientTags": [
+      "oats",
+      "fish",
+      "carrot",
+      "ginger",
+      "scallion"
+    ],
+    "ingredients": [
+      {
+        "name": "Yến mạch cán dẹt",
+        "amountPerAdult": 55,
+        "unit": "g",
+        "tag": "oats",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Phi lê cá hồi",
+        "amountPerAdult": 110,
+        "unit": "g",
+        "tag": "fish",
+        "estimatedVnd": 38000
+      },
+      {
+        "name": "Cà rốt băm nhỏ",
+        "amountPerAdult": 40,
+        "unit": "g",
+        "tag": "carrot",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Gừng tươi",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "ginger",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      }
+    ],
+    "steps": [
+      "Áp chảo sơ cá hồi với chút gừng 3 phút cho thơm rồi dằm nhỏ nhẹ nhàng.",
+      "Đun sôi 400 ml nước cùng cà rốt băm 4 phút, sau đó cho yến mạch vào khuấy đều lửa nhỏ 5 phút cho cháo nở sánh.",
+      "Cho phần cá hồi vào nồi cháo, khuấy nhẹ thêm 2 phút và nêm gia vị vừa ăn.",
+      "Múc cháo ra tô, thêm hành lá thái nhỏ và gừng sợi để giữ ấm cơ thể."
+    ]
+  },
+  {
+    "id": "sr-10-bun-thit-nuong-ap-chao",
+    "name": "Bún thịt nạc áp chảo rau sống",
+    "description": "Bún tươi ăn kèm thịt heo nạc ướp sả áp chảo ít dầu, nhiều rau sống và lạc rang giòn bùi.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 15,
+    "cookMinutes": 12,
+    "difficulty": "hard",
+    "caloriesPerServing": 470,
+    "protein": 30.0,
+    "carbs": 56.0,
+    "fat": 13.5,
+    "fiber": 5.2,
+    "baseCostVnd": 38000,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "eat_clean"
+    ],
+    "vibes": [
+      "family",
+      "fresh",
+      "high_protein"
+    ],
+    "allergens": [
+      "peanut"
+    ],
+    "ingredientTags": [
+      "pork",
+      "rice_noodle",
+      "lettuce",
+      "cucumber",
+      "carrot",
+      "peanut",
+      "lemongrass",
+      "garlic"
+    ],
+    "ingredients": [
+      {
+        "name": "Thịt nạc dăm",
+        "amountPerAdult": 120,
+        "unit": "g",
+        "tag": "pork",
+        "estimatedVnd": 18000
+      },
+      {
+        "name": "Bún tươi",
+        "amountPerAdult": 140,
+        "unit": "g",
+        "tag": "rice_noodle",
+        "estimatedVnd": 6000
+      },
+      {
+        "name": "Xà lách tươi",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "lettuce",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Dưa leo",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "cucumber",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Cà rốt bào sợi",
+        "amountPerAdult": 40,
+        "unit": "g",
+        "tag": "carrot",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Lạc rang giã dập",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "peanut",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Sả tươi",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "lemongrass",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      }
+    ],
+    "steps": [
+      "Thái thịt lát mỏng, ướp cùng sả băm, tỏi băm và 1 thìa nước mắm trong 10 phút.",
+      "Áp chảo thịt trên chảo nóng không dính khoảng 6-7 phút đến khi vàng xém hai mặt và chín đều.",
+      "Rửa sạch xà lách, thái nhỏ dưa leo và trộn sơ cà rốt với chút giấm nhẹ; trụng nhanh bún qua nước sôi.",
+      "Xếp bún, rau sống và thịt áp chảo vào tô, rắc lạc rang rồi chan nước mắm chua ngọt pha loãng."
+    ]
+  },
+  {
+    "id": "sr-11-trung-cuon-rau-cu",
+    "name": "Trứng cuộn cải bó xôi cà rốt",
+    "description": "Món trứng cuộn mềm xốp đầy màu sắc với rau cải bó xôi và cà rốt, sẵn sàng chỉ trong 12 phút.",
+    "meals": [
+      "breakfast",
+      "snack"
+    ],
+    "prepMinutes": 6,
+    "cookMinutes": 6,
+    "difficulty": "easy",
+    "caloriesPerServing": 225,
+    "protein": 16.5,
+    "carbs": 6.0,
+    "fat": 15.0,
+    "fiber": 2.1,
+    "baseCostVnd": 15000,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "vegetarian",
+      "keto",
+      "low_carb",
+      "eat_clean"
+    ],
+    "vibes": [
+      "quick_easy",
+      "budget"
+    ],
+    "allergens": [
+      "egg"
+    ],
+    "ingredientTags": [
+      "egg",
+      "spinach",
+      "carrot",
+      "scallion"
+    ],
+    "ingredients": [
+      {
+        "name": "Trứng gà",
+        "amountPerAdult": 2,
+        "unit": "quả",
+        "tag": "egg",
+        "estimatedVnd": 8000
+      },
+      {
+        "name": "Cải bó xôi",
+        "amountPerAdult": 40,
+        "unit": "g",
+        "tag": "spinach",
+        "estimatedVnd": 3500
+      },
+      {
+        "name": "Cà rốt băm nhuyễn",
+        "amountPerAdult": 30,
+        "unit": "g",
+        "tag": "carrot",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 1500
+      }
+    ],
+    "steps": [
+      "Chần sơ cải bó xôi 30 giây, vắt nhẹ nước rồi băm nhỏ cùng cà rốt và hành lá.",
+      "Đánh tan 2 quả trứng gà với rau củ và chút muối tiêu.",
+      "Phết lớp dầu thật mỏng lên chảo chống dính lửa nhỏ, đổ từng lớp trứng mỏng tráng và cuộn tròn từ mép chảo.",
+      "Khi cuộn trứng chín vàng đều thì gắp ra thớt, để nguội 1 phút rồi cắt khoanh vừa ăn."
+    ]
+  },
+  {
+    "id": "sr-12-canh-bi-do-thit-bam",
+    "name": "Canh bí đỏ nấu thịt bằm",
+    "description": "Canh bí đỏ bùi ngọt tự nhiên nấu với thịt nạc băm và ngò rí, rất dễ ăn cho cả gia đình.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 15,
+    "difficulty": "easy",
+    "caloriesPerServing": 255,
+    "protein": 19.5,
+    "carbs": 22.0,
+    "fat": 10.0,
+    "fiber": 3.8,
+    "baseCostVnd": 24000,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "eat_clean"
+    ],
+    "vibes": [
+      "family",
+      "comfort",
+      "budget"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "pumpkin",
+      "pork",
+      "scallion",
+      "coriander",
+      "garlic"
+    ],
+    "ingredients": [
+      {
+        "name": "Bí đỏ gọt vỏ",
+        "amountPerAdult": 150,
+        "unit": "g",
+        "tag": "pumpkin",
+        "estimatedVnd": 6000
+      },
+      {
+        "name": "Thịt heo nạc băm",
+        "amountPerAdult": 90,
+        "unit": "g",
+        "tag": "pork",
+        "estimatedVnd": 13000
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Ngò rí",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "coriander",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 6,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1000
+      }
+    ],
+    "steps": [
+      "Cắt bí đỏ thành miếng vừa ăn; ướp thịt băm với chút tỏi, tiêu và nước mắm.",
+      "Xào thơm thịt băm trong nồi 2 phút rồi đổ 450 ml nước lọc vào đun sôi.",
+      "Hớt bọt, thả bí đỏ vào nấu lửa vừa khoảng 10-12 phút đến khi bí chín mềm nhưng không nát.",
+      "Nêm gia vị vừa ăn, rắc hành lá và ngò rí thái nhỏ trước khi tắt bếp."
+    ]
+  },
+  {
+    "id": "sr-13-com-gao-lut-bo-ap-chao",
+    "name": "Cơm gạo lứt bò áp chảo nấm",
+    "description": "Phần cơm cân bằng chuẩn Eat Clean với gạo lứt dẻo, thăn bò áp chảo và nấm đùi gà mọng nước.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 15,
+    "difficulty": "easy",
+    "caloriesPerServing": 455,
+    "protein": 31.5,
+    "carbs": 48.0,
+    "fat": 15.0,
+    "fiber": 6.2,
+    "baseCostVnd": 51000,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "high_protein",
+      "fresh"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "brown_rice",
+      "beef",
+      "mushroom",
+      "broccoli",
+      "garlic",
+      "olive_oil"
+    ],
+    "ingredients": [
+      {
+        "name": "Cơm gạo lứt nấu chín",
+        "amountPerAdult": 150,
+        "unit": "g",
+        "tag": "brown_rice",
+        "estimatedVnd": 6000
+      },
+      {
+        "name": "Thịt thăn bò",
+        "amountPerAdult": 120,
+        "unit": "g",
+        "tag": "beef",
+        "estimatedVnd": 29000
+      },
+      {
+        "name": "Nấm đùi gà",
+        "amountPerAdult": 70,
+        "unit": "g",
+        "tag": "mushroom",
+        "estimatedVnd": 6000
+      },
+      {
+        "name": "Bông cải xanh",
+        "amountPerAdult": 80,
+        "unit": "g",
+        "tag": "broccoli",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 8,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 3500
+      }
+    ],
+    "steps": [
+      "Luộc sơ bông cải xanh 2 phút; nấm đùi gà thái lát dày vừa ăn.",
+      "Áp chảo bò với nửa lượng dầu ô liu và tỏi trên lửa lớn 2-3 phút mỗi mặt rồi để nghỉ 2 phút trước khi cắt miếng.",
+      "Tận dụng chảo nóng áp chảo tiếp nấm đùi gà đến khi xém cạnh vàng thơm.",
+      "Bày cơm gạo lứt ấm, thịt bò, nấm và bông cải ra đĩa, rắc thêm tiêu đen xay."
+    ]
+  },
+  {
+    "id": "sr-14-ca-thu-sot-ca-chua",
+    "name": "Cá thu sốt cà chua hành thơm",
+    "description": "Cá thu giàu omega-3 om mềm trong sốt cà chua tươi và dầu ô liu, nhẹ bụng chuẩn Địa Trung Hải.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 18,
+    "difficulty": "medium",
+    "caloriesPerServing": 295,
+    "protein": 28.0,
+    "carbs": 10.5,
+    "fat": 15.5,
+    "fiber": 2.6,
+    "baseCostVnd": 37500,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "mediterranean",
+      "low_carb",
+      "keto",
+      "glp1",
+      "eat_clean"
+    ],
+    "vibes": [
+      "family",
+      "high_protein",
+      "comfort"
+    ],
+    "allergens": [
+      "seafood"
+    ],
+    "ingredientTags": [
+      "fish",
+      "tomato",
+      "onion",
+      "garlic",
+      "olive_oil",
+      "scallion"
+    ],
+    "ingredients": [
+      {
+        "name": "Cá thu cắt khúc",
+        "amountPerAdult": 130,
+        "unit": "g",
+        "tag": "fish",
+        "estimatedVnd": 24000
+      },
+      {
+        "name": "Cà chua chín",
+        "amountPerAdult": 120,
+        "unit": "g",
+        "tag": "tomato",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Hành tây",
+        "amountPerAdult": 40,
+        "unit": "g",
+        "tag": "onion",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 6,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      }
+    ],
+    "steps": [
+      "Thấm khô khúc cá thu, áp chảo với nửa lượng dầu ô liu 3 phút mỗi mặt cho săn chắc thịt cá.",
+      "Cho phần dầu còn lại vào phi thơm hành tây thái múi và tỏi băm, rồi thêm cà chua băm nhuyễn đảo mềm.",
+      "Đổ 80 ml nước vào nấu thành sốt sánh, nhẹ nhàng đặt cá thu vào om lửa nhỏ 10 phút và trở mặt một lần.",
+      "Rắc hành lá thái khúc và tiêu đen lên mặt cá, dùng nóng."
+    ]
+  },
+  {
+    "id": "sr-15-bun-gao-lut-ga-nam-huong",
+    "name": "Bún gạo lứt gà nấm hương",
+    "description": "Tô bún gạo lứt nóng hổi kết hợp ức gà luộc mềm và nấm hương tươi thanh ngọt, giàu đạm dễ tiêu.",
+    "meals": [
+      "breakfast",
+      "lunch"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 15,
+    "difficulty": "easy",
+    "caloriesPerServing": 375,
+    "protein": 30.0,
+    "carbs": 46.0,
+    "fat": 7.0,
+    "fiber": 5.4,
+    "baseCostVnd": 36000,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "comfort",
+      "fresh",
+      "high_protein"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "chicken",
+      "rice_noodle",
+      "mushroom",
+      "scallion",
+      "coriander",
+      "ginger"
+    ],
+    "ingredients": [
+      {
+        "name": "Ức gà phi lê",
+        "amountPerAdult": 130,
+        "unit": "g",
+        "tag": "chicken",
+        "estimatedVnd": 17000
+      },
+      {
+        "name": "Bún gạo lứt khô",
+        "amountPerAdult": 75,
+        "unit": "g",
+        "tag": "rice_noodle",
+        "estimatedVnd": 6000
+      },
+      {
+        "name": "Nấm hương tươi",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "mushroom",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Ngò rí",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "coriander",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Gừng tươi",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "ginger",
+        "estimatedVnd": 2000
+      }
+    ],
+    "steps": [
+      "Luộc bún gạo lứt trong nước sôi 6-7 phút đến khi mềm vừa rồi xả nhanh qua nước lạnh cho sợi tơi.",
+      "Nấu 450 ml nước với gừng thái lát và nấm hương trong 6 phút, sau đó thả ức gà vào luộc lửa nhỏ 8 phút.",
+      "Vớt ức gà thái lát mỏng hoặc xé sợi vừa ăn, nêm nước dùng thanh nhẹ.",
+      "Xếp bún ra tô, bày thịt gà, nấm hương, chan nước dùng nóng và rắc hành ngò."
+    ]
+  },
+  {
+    "id": "sr-16-nam-xao-bap-cai-dau-hu",
+    "name": "Nấm rơm xào bắp cải đậu phụ",
+    "description": "Món xào thuần chay giàu chất xơ với bắp cải giòn ngọt, nấm rơm mọng nước và đậu phụ săn chắc.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 10,
+    "difficulty": "easy",
+    "caloriesPerServing": 245,
+    "protein": 16.0,
+    "carbs": 17.5,
+    "fat": 12.5,
+    "fiber": 6.5,
+    "baseCostVnd": 25500,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "vegetarian",
+      "vegan",
+      "eat_clean",
+      "low_carb",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "budget",
+      "fresh"
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "ingredientTags": [
+      "mushroom",
+      "cabbage",
+      "tofu",
+      "carrot",
+      "garlic",
+      "olive_oil"
+    ],
+    "ingredients": [
+      {
+        "name": "Nấm rơm tươi",
+        "amountPerAdult": 100,
+        "unit": "g",
+        "tag": "mushroom",
+        "estimatedVnd": 9000
+      },
+      {
+        "name": "Bắp cải trắng",
+        "amountPerAdult": 130,
+        "unit": "g",
+        "tag": "cabbage",
+        "estimatedVnd": 4500
+      },
+      {
+        "name": "Đậu phụ trắng",
+        "amountPerAdult": 110,
+        "unit": "g",
+        "tag": "tofu",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Cà rốt thái sợi",
+        "amountPerAdult": 40,
+        "unit": "g",
+        "tag": "carrot",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 8,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 3500
+      }
+    ],
+    "steps": [
+      "Cắt đậu phụ miếng vừa ăn rồi áp chảo sơ với nửa lượng dầu ô liu cho săn mặt.",
+      "Phi thơm tỏi với phần dầu còn lại, cho cà rốt và nấm rơm vào xào lửa lớn 3 phút.",
+      "Thêm bắp cải thái sợi vào đảo đều 3 phút cho vừa chín giòn, giữ màu tươi sáng.",
+      "Trút đậu phụ vào đảo nhẹ 1 phút, nêm muối và hạt nêm nấm vừa ăn rồi tắt bếp."
+    ]
+  },
+  {
+    "id": "sr-17-trung-op-la-ca-chua-rau-xanh",
+    "name": "Trứng ốp la cà chua cải bó xôi",
+    "description": "Bữa sáng Keto kiểu Địa Trung Hải gọn lẹ chỉ 11 phút với trứng ốp la trên nền cà chua cải bó xôi.",
+    "meals": [
+      "breakfast"
+    ],
+    "prepMinutes": 5,
+    "cookMinutes": 6,
+    "difficulty": "easy",
+    "caloriesPerServing": 275,
+    "protein": 15.5,
+    "carbs": 7.0,
+    "fat": 20.5,
+    "fiber": 2.8,
+    "baseCostVnd": 21000,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "vegetarian",
+      "keto",
+      "low_carb",
+      "mediterranean"
+    ],
+    "vibes": [
+      "quick_easy",
+      "budget"
+    ],
+    "allergens": [
+      "egg"
+    ],
+    "ingredientTags": [
+      "egg",
+      "tomato",
+      "spinach",
+      "olive_oil",
+      "garlic"
+    ],
+    "ingredients": [
+      {
+        "name": "Trứng gà",
+        "amountPerAdult": 2,
+        "unit": "quả",
+        "tag": "egg",
+        "estimatedVnd": 8000
+      },
+      {
+        "name": "Cà chua chín",
+        "amountPerAdult": 80,
+        "unit": "g",
+        "tag": "tomato",
+        "estimatedVnd": 3500
+      },
+      {
+        "name": "Cải bó xôi",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "spinach",
+        "estimatedVnd": 4500
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 10,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 6,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1000
+      }
+    ],
+    "steps": [
+      "Đun nóng dầu ô liu trên chảo vừa, phi thơm tỏi rồi cho cà chua thái lát vào áp chảo mềm 2 phút.",
+      "Trải cải bó xôi xung quanh chảo cho xẹp nhẹ trong 1 phút.",
+      "Đập 2 quả trứng gà vào giữa chảo, đậy nắp nấu lửa nhỏ 3 phút đến khi lòng trắng chín hẳn và lòng đào còn dẻo.",
+      "Rắc tiêu đen và chút muối lên trên, thưởng thức nóng trực tiếp."
+    ]
+  },
+  {
+    "id": "sr-18-chao-dau-den-yen-mach",
+    "name": "Cháo đậu đen yến mạch ấm bụng",
+    "description": "Cháo ngọt thanh thuần thực vật từ đậu đen nấu mềm quyện yến mạch và mè rang thơm bùi.",
+    "meals": [
+      "breakfast",
+      "snack"
+    ],
+    "prepMinutes": 5,
+    "cookMinutes": 15,
+    "difficulty": "easy",
+    "caloriesPerServing": 290,
+    "protein": 12.5,
+    "carbs": 45.0,
+    "fat": 6.5,
+    "fiber": 8.8,
+    "baseCostVnd": 14000,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "vegetarian",
+      "vegan",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "comfort",
+      "budget"
+    ],
+    "allergens": [
+      "sesame"
+    ],
+    "ingredientTags": [
+      "black_bean",
+      "oats",
+      "ginger",
+      "sesame"
+    ],
+    "ingredients": [
+      {
+        "name": "Đậu đen nấu chín",
+        "amountPerAdult": 80,
+        "unit": "g",
+        "tag": "black_bean",
+        "estimatedVnd": 6000
+      },
+      {
+        "name": "Yến mạch cán dẹt",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "oats",
+        "estimatedVnd": 4500
+      },
+      {
+        "name": "Gừng tươi",
+        "amountPerAdult": 6,
+        "unit": "g",
+        "tag": "ginger",
+        "estimatedVnd": 1000
+      },
+      {
+        "name": "Mè rang",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "sesame",
+        "estimatedVnd": 2500
+      }
+    ],
+    "steps": [
+      "Cho đậu đen đã luộc chín sẵn cùng 380 ml nước và vài lát gừng đập dập vào nồi đun sôi 3 phút.",
+      "Đổ yến mạch vào khuấy đều trên lửa nhỏ khoảng 8-10 phút cho cháo sánh quyện.",
+      "Nêm nhạt bằng một chút muối tinh để làm nổi vị ngọt bùi tự nhiên của đậu và yến mạch.",
+      "Múc cháo ra chén, rắc mè rang thơm lên trên và dùng ấm."
+    ]
+  },
+  {
+    "id": "sr-19-bo-luc-lac-rau-xanh",
+    "name": "Bò lúc lắc ớt chuông xà lách",
+    "description": "Thịt thăn bò cắt khối vuông áp chảo cháy cạnh kết hợp ớt chuông, hành tây và xà lách giòn mát.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 12,
+    "cookMinutes": 8,
+    "difficulty": "medium",
+    "caloriesPerServing": 295,
+    "protein": 29.5,
+    "carbs": 11.0,
+    "fat": 14.5,
+    "fiber": 3.4,
+    "baseCostVnd": 48000,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "keto",
+      "low_carb",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "high_protein",
+      "fresh"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "beef",
+      "bell_pepper",
+      "onion",
+      "lettuce",
+      "tomato",
+      "garlic",
+      "olive_oil"
+    ],
+    "ingredients": [
+      {
+        "name": "Thịt thăn bò",
+        "amountPerAdult": 125,
+        "unit": "g",
+        "tag": "beef",
+        "estimatedVnd": 30000
+      },
+      {
+        "name": "Ớt chuông",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "bell_pepper",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Hành tây",
+        "amountPerAdult": 45,
+        "unit": "g",
+        "tag": "onion",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Xà lách tươi",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "lettuce",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Cà chua bi",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "tomato",
+        "estimatedVnd": 3500
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 6,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 2500
+      }
+    ],
+    "steps": [
+      "Cắt thịt bò thành khối vuông 2 cm, ướp với tỏi băm, tiêu đen và nửa lượng dầu ô liu trong 8 phút.",
+      "Làm nóng chảo thật già với phần dầu còn lại, áp chảo thịt bò trên lửa lớn 3 phút cho cháy cạnh thơm lừng.",
+      "Thả ớt chuông và hành tây cắt vuông vào đảo nhanh 2 phút rồi tắt bếp giữ độ giòn.",
+      "Xếp xà lách và cà chua ra đĩa, trút bò lúc lắc nóng hổi lên trên và thưởng thức."
+    ]
+  },
+  {
+    "id": "sr-20-bun-dau-phu-mam-tom-thanh-nhe",
+    "name": "Bún đậu phụ mắm tôm thanh nhẹ",
+    "description": "Phiên bản gọn nhẹ ít dầu mỡ của bún đậu mắm tôm với đậu phụ áp chảo, thịt nạc luộc và rau sống.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 12,
+    "cookMinutes": 10,
+    "difficulty": "hard",
+    "caloriesPerServing": 440,
+    "protein": 26.5,
+    "carbs": 52.0,
+    "fat": 14.0,
+    "fiber": 4.5,
+    "baseCostVnd": 33500,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none"
+    ],
+    "vibes": [
+      "family",
+      "comfort",
+      "high_protein"
+    ],
+    "allergens": [
+      "seafood",
+      "shellfish",
+      "soy"
+    ],
+    "ingredientTags": [
+      "tofu",
+      "pork",
+      "rice_noodle",
+      "cucumber",
+      "lettuce",
+      "shrimp_paste",
+      "lime",
+      "chili"
+    ],
+    "ingredients": [
+      {
+        "name": "Đậu phụ trắng",
+        "amountPerAdult": 100,
+        "unit": "g",
+        "tag": "tofu",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Thịt heo nạc luộc",
+        "amountPerAdult": 80,
+        "unit": "g",
+        "tag": "pork",
+        "estimatedVnd": 12000
+      },
+      {
+        "name": "Bún tươi",
+        "amountPerAdult": 140,
+        "unit": "g",
+        "tag": "rice_noodle",
+        "estimatedVnd": 6000
+      },
+      {
+        "name": "Dưa leo",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "cucumber",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Xà lách tươi",
+        "amountPerAdult": 40,
+        "unit": "g",
+        "tag": "lettuce",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Mắm tôm ngon",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "shrimp_paste",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Chanh tươi",
+        "amountPerAdult": 0.5,
+        "unit": "quả",
+        "tag": "lime",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Ớt tươi",
+        "amountPerAdult": 5,
+        "unit": "g",
+        "tag": "chili",
+        "estimatedVnd": 1000
+      }
+    ],
+    "steps": [
+      "Luộc chín thịt heo nạc trong nước sôi 10 phút có chút muối, vớt ra ngâm nước lạnh cho trắng giòn rồi thái lát.",
+      "Cắt đậu phụ thành miếng vuông, áp chảo ít dầu cho vàng giòn các cạnh.",
+      "Pha mắm tôm với nước cốt chanh, ớt thái lát và đánh bông đều (có thể chưng ấm nhẹ trên bếp 1 phút).",
+      "Bày bún tươi, đậu phụ, thịt luộc, dưa leo và xà lách ra đĩa để chấm cùng mắm tôm."
+    ]
+  },
+  {
+    "id": "sr-21-canh-cai-bo-xoi-dau-non-tom",
+    "name": "Canh cải bó xôi đậu non nấu tôm",
+    "description": "Món canh thanh đạm dễ tiêu nấu trong 18 phút, kết hợp đạm từ tôm tươi và đậu phụ non mềm mịn.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 8,
+    "cookMinutes": 10,
+    "difficulty": "easy",
+    "caloriesPerServing": 200,
+    "protein": 24.0,
+    "carbs": 6.5,
+    "fat": 8.5,
+    "fiber": 2.8,
+    "baseCostVnd": 32500,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "eat_clean",
+      "low_carb",
+      "keto",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "comfort",
+      "fresh",
+      "high_protein"
+    ],
+    "allergens": [
+      "seafood",
+      "shellfish",
+      "soy"
+    ],
+    "ingredientTags": [
+      "spinach",
+      "tofu",
+      "shrimp",
+      "ginger",
+      "scallion"
+    ],
+    "ingredients": [
+      {
+        "name": "Cải bó xôi",
+        "amountPerAdult": 100,
+        "unit": "g",
+        "tag": "spinach",
+        "estimatedVnd": 6000
+      },
+      {
+        "name": "Đậu phụ non",
+        "amountPerAdult": 100,
+        "unit": "g",
+        "tag": "tofu",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Tôm tươi bóc vỏ",
+        "amountPerAdult": 90,
+        "unit": "g",
+        "tag": "shrimp",
+        "estimatedVnd": 19000
+      },
+      {
+        "name": "Gừng tươi",
+        "amountPerAdult": 6,
+        "unit": "g",
+        "tag": "ginger",
+        "estimatedVnd": 1000
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 1500
+      }
+    ],
+    "steps": [
+      "Băm thô tôm tươi với chút đầu hành, tiêu và gừng băm.",
+      "Đun sôi 450 ml nước, múc từng viên tôm thả vào nấu 4 phút cho nước ngọt thanh.",
+      "Thả nhẹ đậu phụ non cắt khối và cải bó xôi rửa sạch vào nồi, nấu thêm 2 phút trên lửa vừa.",
+      "Nêm gia vị vừa miệng, rắc hành lá thái nhỏ và dùng nóng."
+    ]
+  },
+  {
+    "id": "sr-22-tim-heo-xao-can-tay-ot-chuong",
+    "name": "Tim heo xào cần tây hành tây",
+    "description": "Món xào cơm nhà truyền thống giàu sắt với tim heo thái mỏng giòn sần sật, cần tây và hành tây thơm nồng.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 12,
+    "cookMinutes": 8,
+    "difficulty": "medium",
+    "caloriesPerServing": 260,
+    "protein": 26.0,
+    "carbs": 9.5,
+    "fat": 13.0,
+    "fiber": 2.6,
+    "baseCostVnd": 30000,
+    "requiredAppliances": [
+      "stove"
+    ],
+    "diets": [
+      "none",
+      "low_carb",
+      "keto"
+    ],
+    "vibes": [
+      "quick_easy",
+      "family",
+      "high_protein",
+      "budget"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "offal",
+      "celery",
+      "onion",
+      "garlic",
+      "scallion"
+    ],
+    "ingredients": [
+      {
+        "name": "Tim heo làm sạch",
+        "amountPerAdult": 130,
+        "unit": "g",
+        "tag": "offal",
+        "estimatedVnd": 20000
+      },
+      {
+        "name": "Cần tây",
+        "amountPerAdult": 70,
+        "unit": "g",
+        "tag": "celery",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Hành tây",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "onion",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      }
+    ],
+    "steps": [
+      "Rửa sạch tim heo bằng nước muối loãng và gừng, thái lát mỏng rồi ướp với tỏi băm và chút nước mắm.",
+      "Cắt khúc cần tây và thái múi hành tây để sẵn.",
+      "Xào nhanh tim heo trên lửa lớn với 1 thìa dầu ăn trong 3 phút cho vừa chín tới rồi trút ra đĩa.",
+      "Xào hành tây và cần tây 2 phút, trút tim heo vào đảo chung thêm 1 phút, rắc hành lá và tiêu đen."
+    ]
+  },
+  {
+    "id": "sr-23-ca-hoi-nuong-bong-cai-nckd",
+    "name": "Cá hồi nướng bông cải nồi chiên",
+    "description": "Cá hồi da giòn thịt ẩm mọng nướng cùng bông cải xanh tẩm dầu ô liu nhẹ nhàng chỉ trong 20 phút.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 8,
+    "cookMinutes": 12,
+    "difficulty": "easy",
+    "caloriesPerServing": 310,
+    "protein": 27.5,
+    "carbs": 8.5,
+    "fat": 18.0,
+    "fiber": 3.6,
+    "baseCostVnd": 53500,
+    "requiredAppliances": [
+      "air_fryer"
+    ],
+    "diets": [
+      "none",
+      "keto",
+      "low_carb",
+      "mediterranean",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "high_protein",
+      "fresh"
+    ],
+    "allergens": [
+      "seafood"
+    ],
+    "ingredientTags": [
+      "fish",
+      "broccoli",
+      "lime",
+      "garlic",
+      "olive_oil"
+    ],
+    "ingredients": [
+      {
+        "name": "Phi lê cá hồi",
+        "amountPerAdult": 125,
+        "unit": "g",
+        "tag": "fish",
+        "estimatedVnd": 42000
+      },
+      {
+        "name": "Bông cải xanh",
+        "amountPerAdult": 120,
+        "unit": "g",
+        "tag": "broccoli",
+        "estimatedVnd": 6500
+      },
+      {
+        "name": "Chanh tươi",
+        "amountPerAdult": 0.5,
+        "unit": "quả",
+        "tag": "lime",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 4,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 2000
+      }
+    ],
+    "steps": [
+      "Làm nóng trước nồi chiên không dầu ở 190°C trong 3 phút; lót giấy nến vào lòng nồi.",
+      "Phết một lớp mỏng dầu ô liu, tỏi băm, muối và tiêu lên phi lê cá hồi cùng các nhánh bông cải xanh.",
+      "Xếp cá hồi và bông cải vào nồi chiên không dầu, nướng ở 185°C trong 10-12 phút tùy độ dày miếng cá.",
+      "Lấy ra đĩa, vắt thêm nước cốt chanh tươi lên mặt cá hồi để dậy vị thanh mát."
+    ]
+  },
+  {
+    "id": "sr-24-uc-ga-nuong-sa-ot-nckd",
+    "name": "Ức gà nướng sả ớt nồi chiên không dầu",
+    "description": "Ức gà ướp sả tỏi đậm đà, nướng nồi chiên không dầu giữ độ mọng mà không cần chiên ngập dầu.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 15,
+    "difficulty": "easy",
+    "caloriesPerServing": 270,
+    "protein": 34.0,
+    "carbs": 9.0,
+    "fat": 10.5,
+    "fiber": 2.8,
+    "baseCostVnd": 29500,
+    "requiredAppliances": [
+      "air_fryer"
+    ],
+    "diets": [
+      "none",
+      "eat_clean",
+      "low_carb"
+    ],
+    "vibes": [
+      "high_protein",
+      "family",
+      "budget"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "chicken",
+      "lemongrass",
+      "chili",
+      "garlic",
+      "cucumber",
+      "lettuce"
+    ],
+    "ingredients": [
+      {
+        "name": "Ức gà phi lê",
+        "amountPerAdult": 150,
+        "unit": "g",
+        "tag": "chicken",
+        "estimatedVnd": 19000
+      },
+      {
+        "name": "Sả tươi băm",
+        "amountPerAdult": 20,
+        "unit": "g",
+        "tag": "lemongrass",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Ớt tươi băm",
+        "amountPerAdult": 5,
+        "unit": "g",
+        "tag": "chili",
+        "estimatedVnd": 1000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Dưa leo",
+        "amountPerAdult": 70,
+        "unit": "g",
+        "tag": "cucumber",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Xà lách tươi",
+        "amountPerAdult": 40,
+        "unit": "g",
+        "tag": "lettuce",
+        "estimatedVnd": 2500
+      }
+    ],
+    "steps": [
+      "Khứa nhẹ mặt ức gà cho nhanh thấm, ướp với sả băm, tỏi, chút ớt, nước mắm và 1 thìa cà phê dầu ăn trong 10 phút.",
+      "Làm nóng nồi chiên không dầu ở 180°C trong 3 phút.",
+      "Cho ức gà vào nướng 180°C trong 8 phút, sau đó lật mặt nướng tiếp 6-7 phút ở 175°C cho vàng thơm mà không bị khô.",
+      "Để gà nghỉ 3 phút trước khi thái lát, dọn ăn kèm dưa leo và xà lách tươi."
+    ]
+  },
+  {
+    "id": "sr-25-ga-nuong-mat-ong-toi-nckd",
+    "name": "Má đùi gà nướng mật ong tỏi",
+    "description": "Thịt má đùi gà bỏ da mềm mọng phủ lớp mật ong tỏi óng ả ăn kèm rau củ nướng giòn ngọt.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 18,
+    "difficulty": "easy",
+    "caloriesPerServing": 335,
+    "protein": 29.0,
+    "carbs": 18.5,
+    "fat": 16.0,
+    "fiber": 3.2,
+    "baseCostVnd": 30000,
+    "requiredAppliances": [
+      "air_fryer"
+    ],
+    "diets": [
+      "none"
+    ],
+    "vibes": [
+      "family",
+      "comfort",
+      "high_protein"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "chicken",
+      "honey",
+      "garlic",
+      "carrot",
+      "broccoli"
+    ],
+    "ingredients": [
+      {
+        "name": "Má đùi gà bỏ da",
+        "amountPerAdult": 150,
+        "unit": "g",
+        "tag": "chicken",
+        "estimatedVnd": 17000
+      },
+      {
+        "name": "Mật ong nguyên chất",
+        "amountPerAdult": 12,
+        "unit": "ml",
+        "tag": "honey",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Cà rốt thái khúc",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "carrot",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Bông cải xanh",
+        "amountPerAdult": 80,
+        "unit": "g",
+        "tag": "broccoli",
+        "estimatedVnd": 4500
+      }
+    ],
+    "steps": [
+      "Ướp má đùi gà với tỏi băm, tiêu, chút muối và một nửa lượng mật ong trong 10 phút.",
+      "Cho gà vào nồi chiên không dầu nướng ở 180°C trong 10 phút.",
+      "Trở mặt gà, xếp thêm cà rốt và bông cải vào nướng chung, phết nốt phần mật ong lên mặt gà rồi nướng tiếp 8 phút ở 175°C.",
+      "Gắp gà và rau củ ra đĩa, rắc thêm chút tiêu xay và dùng nóng."
+    ]
+  },
+  {
+    "id": "sr-26-tom-nuong-toi-chanh-nckd",
+    "name": "Tôm nướng tỏi chanh nồi chiên",
+    "description": "Tôm nướng chín tới đỏ au, thơm lừng vị tỏi và chanh tươi, cực nhanh cho bữa tối ít tinh bột.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 8,
+    "cookMinutes": 10,
+    "difficulty": "easy",
+    "caloriesPerServing": 210,
+    "protein": 28.0,
+    "carbs": 7.0,
+    "fat": 7.5,
+    "fiber": 1.8,
+    "baseCostVnd": 38000,
+    "requiredAppliances": [
+      "air_fryer"
+    ],
+    "diets": [
+      "none",
+      "keto",
+      "low_carb",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "high_protein",
+      "fresh"
+    ],
+    "allergens": [
+      "seafood",
+      "shellfish"
+    ],
+    "ingredientTags": [
+      "shrimp",
+      "garlic",
+      "lime",
+      "cucumber",
+      "tomato"
+    ],
+    "ingredients": [
+      {
+        "name": "Tôm sú hoặc tôm thẻ",
+        "amountPerAdult": 140,
+        "unit": "g",
+        "tag": "shrimp",
+        "estimatedVnd": 28000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Chanh tươi",
+        "amountPerAdult": 0.5,
+        "unit": "quả",
+        "tag": "lime",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Dưa leo",
+        "amountPerAdult": 70,
+        "unit": "g",
+        "tag": "cucumber",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Cà chua bi",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "tomato",
+        "estimatedVnd": 4000
+      }
+    ],
+    "steps": [
+      "Rửa sạch tôm, chẻ nhẹ sống lưng rút chỉ đen rồi thấm khô nước.",
+      "Trộn tôm với tỏi băm, 1 thìa cà phê dầu ăn, chút muối tiêu và vỏ chanh bào nhỏ.",
+      "Xếp tôm dàn đều một lớp trong nồi chiên không dầu, nướng ở 190°C trong 8-10 phút (lắc giỏ giữa giờ).",
+      "Bày tôm ra đĩa cùng dưa leo và cà chua bi, vắt nước cốt chanh tươi khi thưởng thức."
+    ]
+  },
+  {
+    "id": "sr-27-dau-phu-gion-sot-me-nckd",
+    "name": "Đậu phụ giòn sốt mè nồi chiên",
+    "description": "Đậu phụ bên ngoài giòn rụm, bên trong mềm béo không ngập dầu, rưới xốt mè thơm bùi.",
+    "meals": [
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "prepMinutes": 6,
+    "cookMinutes": 12,
+    "difficulty": "easy",
+    "caloriesPerServing": 250,
+    "protein": 16.5,
+    "carbs": 9.0,
+    "fat": 16.5,
+    "fiber": 3.0,
+    "baseCostVnd": 16500,
+    "requiredAppliances": [
+      "air_fryer"
+    ],
+    "diets": [
+      "vegetarian",
+      "vegan",
+      "keto",
+      "low_carb",
+      "eat_clean"
+    ],
+    "vibes": [
+      "quick_easy",
+      "budget"
+    ],
+    "allergens": [
+      "sesame",
+      "soy"
+    ],
+    "ingredientTags": [
+      "tofu",
+      "sesame",
+      "scallion",
+      "garlic",
+      "cucumber"
+    ],
+    "ingredients": [
+      {
+        "name": "Đậu phụ trắng",
+        "amountPerAdult": 160,
+        "unit": "g",
+        "tag": "tofu",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Mè rang",
+        "amountPerAdult": 12,
+        "unit": "g",
+        "tag": "sesame",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 6,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1000
+      },
+      {
+        "name": "Dưa leo",
+        "amountPerAdult": 80,
+        "unit": "g",
+        "tag": "cucumber",
+        "estimatedVnd": 3500
+      }
+    ],
+    "steps": [
+      "Thấm thật khô miếng đậu phụ, cắt khối vuông và phết một lớp dầu thật mỏng lên các mặt.",
+      "Nướng đậu phụ trong nồi chiên không dầu ở 195°C khoảng 12 phút (lắc nhẹ sau 6 phút) đến khi vàng giòn.",
+      "Pha nhanh nước chấm từ nước tương, tỏi băm, chút nước lọc và mè rang giã nhẹ.",
+      "Bày đậu phụ nóng ra đĩa cùng dưa leo thái lát, rắc hành lá và mè rang lên trên."
+    ]
+  },
+  {
+    "id": "sr-28-khoai-lang-nuong-trung-pho-mai-nckd",
+    "name": "Khoai lang nướng trứng phô mai",
+    "description": "Khoai lang mật nướng mềm đập dập phủ trứng gà và phô mai tan chảy béo thơm, giàu năng lượng.",
+    "meals": [
+      "breakfast",
+      "snack"
+    ],
+    "prepMinutes": 5,
+    "cookMinutes": 15,
+    "difficulty": "easy",
+    "caloriesPerServing": 350,
+    "protein": 15.0,
+    "carbs": 41.0,
+    "fat": 14.0,
+    "fiber": 4.8,
+    "baseCostVnd": 19500,
+    "requiredAppliances": [
+      "air_fryer"
+    ],
+    "diets": [
+      "none",
+      "vegetarian",
+      "eat_clean"
+    ],
+    "vibes": [
+      "quick_easy",
+      "comfort",
+      "budget"
+    ],
+    "allergens": [
+      "dairy",
+      "egg"
+    ],
+    "ingredientTags": [
+      "sweet_potato",
+      "egg",
+      "cheese",
+      "scallion"
+    ],
+    "ingredients": [
+      {
+        "name": "Khoai lang",
+        "amountPerAdult": 160,
+        "unit": "g",
+        "tag": "sweet_potato",
+        "estimatedVnd": 6000
+      },
+      {
+        "name": "Trứng gà",
+        "amountPerAdult": 1,
+        "unit": "quả",
+        "tag": "egg",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Phô mai ít béo",
+        "amountPerAdult": 25,
+        "unit": "g",
+        "tag": "cheese",
+        "estimatedVnd": 8000
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 1500
+      }
+    ],
+    "steps": [
+      "Cắt khoai lang làm đôi theo chiều dọc, phết chút nước lên mặt cắt và nướng trước 10 phút ở 190°C cho mềm.",
+      "Dùng nĩa khoét nhẹ phần giữa khoai tạo lòng trũng, đập trứng gà vào giữa.",
+      "Rắc phô mai bào và hành lá lên trên, nướng thêm 5 phút ở 175°C cho trứng chín và phô mai chảy vàng.",
+      "Rắc thêm chút tiêu đen và thưởng thức ngay khi còn nóng ấm."
+    ]
+  },
+  {
+    "id": "sr-29-thit-heo-nuong-sa-rau-cu-nckd",
+    "name": "Thịt heo nạc nướng sả rau củ",
+    "description": "Thịt nạc vai ướp sả tỏi nướng cùng ớt chuông và hành tây trong nồi chiên không dầu thơm lừng.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 15,
+    "difficulty": "easy",
+    "caloriesPerServing": 315,
+    "protein": 28.5,
+    "carbs": 11.5,
+    "fat": 17.0,
+    "fiber": 3.0,
+    "baseCostVnd": 31500,
+    "requiredAppliances": [
+      "air_fryer"
+    ],
+    "diets": [
+      "none",
+      "low_carb",
+      "glp1"
+    ],
+    "vibes": [
+      "family",
+      "high_protein",
+      "comfort"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "pork",
+      "lemongrass",
+      "garlic",
+      "bell_pepper",
+      "onion"
+    ],
+    "ingredients": [
+      {
+        "name": "Thịt heo nạc vai",
+        "amountPerAdult": 130,
+        "unit": "g",
+        "tag": "pork",
+        "estimatedVnd": 19000
+      },
+      {
+        "name": "Sả tươi",
+        "amountPerAdult": 20,
+        "unit": "g",
+        "tag": "lemongrass",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Ớt chuông",
+        "amountPerAdult": 70,
+        "unit": "g",
+        "tag": "bell_pepper",
+        "estimatedVnd": 5500
+      },
+      {
+        "name": "Hành tây",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "onion",
+        "estimatedVnd": 3000
+      }
+    ],
+    "steps": [
+      "Thái thịt nạc vai miếng dày vừa ăn, ướp sả băm, tỏi băm, nước mắm và tiêu đen trong 10 phút.",
+      "Cắt ớt chuông và hành tây miếng vuông to tương đương miếng thịt.",
+      "Xếp thịt vào nồi chiên nướng 185°C trong 10 phút, sau đó thả rau củ vào đảo chung nướng tiếp 5 phút.",
+      "Gắp thịt và rau củ nướng ra đĩa, dùng nóng kèm cơm hoặc rau sống."
+    ]
+  },
+  {
+    "id": "sr-30-com-ga-hai-nam-noi-com",
+    "name": "Cơm gà gừng tỏi nồi cơm điện",
+    "description": "Cơm chín dẻo thơm mùi gừng tỏi nấu chung cùng thịt gà một nồi cực tiện lợi cho ngày bận rộn.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 25,
+    "difficulty": "easy",
+    "caloriesPerServing": 465,
+    "protein": 31.0,
+    "carbs": 58.0,
+    "fat": 11.5,
+    "fiber": 3.0,
+    "baseCostVnd": 31000,
+    "requiredAppliances": [
+      "rice_cooker"
+    ],
+    "diets": [
+      "none",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "family",
+      "comfort",
+      "high_protein"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "chicken",
+      "rice",
+      "ginger",
+      "garlic",
+      "cucumber",
+      "scallion"
+    ],
+    "ingredients": [
+      {
+        "name": "Ức hoặc đùi gà bỏ da",
+        "amountPerAdult": 140,
+        "unit": "g",
+        "tag": "chicken",
+        "estimatedVnd": 18000
+      },
+      {
+        "name": "Gạo tẻ thơm",
+        "amountPerAdult": 110,
+        "unit": "g",
+        "tag": "rice",
+        "estimatedVnd": 4500
+      },
+      {
+        "name": "Gừng tươi",
+        "amountPerAdult": 12,
+        "unit": "g",
+        "tag": "ginger",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Dưa leo",
+        "amountPerAdult": 70,
+        "unit": "g",
+        "tag": "cucumber",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      }
+    ],
+    "steps": [
+      "Vo sạch gạo, thêm nước theo tỉ lệ nấu cơm thường và nêm một nhúm muối cùng gừng đập dập, tỏi băm.",
+      "Ướp thịt gà với chút muối tiêu rồi đặt trực tiếp lên mặt gạo, bật nút Cook.",
+      "Khi nồi chuyển sang chế độ Warm, ủ thêm 10 phút cho thịt gà chín mềm và gạo ráo tơi.",
+      "Gắp gà ra thái lát, xới cơm trộn hành lá thái nhỏ rồi dọn ăn kèm dưa leo mát giòn."
+    ]
+  },
+  {
+    "id": "sr-31-com-gao-lut-uc-ga-mot-noi",
+    "name": "Cơm gạo lứt ức gà đậu nành Nhật",
+    "description": "Bữa ăn cân bằng chỉ với một nồi cơm điện: gạo lứt, ức gà, đậu nành Nhật và bắp ngọt.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 30,
+    "difficulty": "easy",
+    "caloriesPerServing": 475,
+    "protein": 34.5,
+    "carbs": 59.0,
+    "fat": 10.5,
+    "fiber": 7.2,
+    "baseCostVnd": 35500,
+    "requiredAppliances": [
+      "rice_cooker"
+    ],
+    "diets": [
+      "none",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "high_protein",
+      "family"
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "ingredientTags": [
+      "brown_rice",
+      "chicken",
+      "carrot",
+      "corn",
+      "edamame",
+      "garlic"
+    ],
+    "ingredients": [
+      {
+        "name": "Gạo lứt",
+        "amountPerAdult": 100,
+        "unit": "g",
+        "tag": "brown_rice",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Ức gà phi lê",
+        "amountPerAdult": 130,
+        "unit": "g",
+        "tag": "chicken",
+        "estimatedVnd": 17000
+      },
+      {
+        "name": "Cà rốt hạt lựu",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "carrot",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Bắp ngọt tách hạt",
+        "amountPerAdult": 40,
+        "unit": "g",
+        "tag": "corn",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Đậu nành Nhật tách vỏ",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "edamame",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 6,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1000
+      }
+    ],
+    "steps": [
+      "Vo sạch gạo lứt (ngâm nhanh 15 phút nếu có thời gian), cho vào nồi cùng lượng nước gấp 1.8 lần gạo.",
+      "Xếp ức gà cắt khối, cà rốt, bắp ngọt, tỏi băm và chút muối tiêu lên trên rồi bật nút Cook.",
+      "Khi nồi gần chuyển Warm (còn khoảng 5 phút), rắc đậu nành Nhật vào hấp cùng để giữ màu xanh đẹp.",
+      "Xới đều cơm và rau củ, thưởng thức nóng hoặc chia hộp mang đi làm."
+    ]
+  },
+  {
+    "id": "sr-32-chao-yen-mach-thit-bam-bi-do",
+    "name": "Cháo yến mạch thịt bằm bí đỏ",
+    "description": "Cháo nóng sánh mềm nấu bằng nồi cơm điện, dễ tiêu hóa và bổ sung vitamin A từ bí đỏ.",
+    "meals": [
+      "breakfast",
+      "dinner"
+    ],
+    "prepMinutes": 8,
+    "cookMinutes": 18,
+    "difficulty": "easy",
+    "caloriesPerServing": 330,
+    "protein": 22.5,
+    "carbs": 37.0,
+    "fat": 10.0,
+    "fiber": 6.2,
+    "baseCostVnd": 26000,
+    "requiredAppliances": [
+      "rice_cooker"
+    ],
+    "diets": [
+      "none",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "comfort",
+      "family",
+      "budget",
+      "high_protein"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "oats",
+      "pork",
+      "pumpkin",
+      "scallion",
+      "ginger"
+    ],
+    "ingredients": [
+      {
+        "name": "Yến mạch cán dẹt",
+        "amountPerAdult": 55,
+        "unit": "g",
+        "tag": "oats",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Thịt heo nạc băm",
+        "amountPerAdult": 95,
+        "unit": "g",
+        "tag": "pork",
+        "estimatedVnd": 14000
+      },
+      {
+        "name": "Bí đỏ cắt hạt lựu",
+        "amountPerAdult": 90,
+        "unit": "g",
+        "tag": "pumpkin",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Gừng tươi",
+        "amountPerAdult": 6,
+        "unit": "g",
+        "tag": "ginger",
+        "estimatedVnd": 1000
+      }
+    ],
+    "steps": [
+      "Cho bí đỏ, thịt băm ướp nhẹ, gừng băm và 500 ml nước vào nồi cơm điện, bật chế độ Cook khoảng 10 phút.",
+      "Mở nắp khuấy nhẹ cho thịt tơi, sau đó đổ yến mạch vào nồi, tiếp tục nấu thêm 8 phút (mở hé nắp tránh trào).",
+      "Nêm chút nước mắm hoặc muối vừa ăn khi bí đỏ đã mềm nhừ.",
+      "Múc cháo ra tô, rắc hành lá và tiêu xay trước khi thưởng thức."
+    ]
+  },
+  {
+    "id": "sr-33-com-tron-dau-hu-nam-noi-com",
+    "name": "Cơm gạo lứt đậu hũ nấm đông cô",
+    "description": "Nồi cơm chay thập cẩm thơm mùi nấm đông cô và mè rang, giàu đạm thực vật và chất xơ.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 28,
+    "difficulty": "easy",
+    "caloriesPerServing": 405,
+    "protein": 17.5,
+    "carbs": 56.0,
+    "fat": 12.0,
+    "fiber": 7.6,
+    "baseCostVnd": 25000,
+    "requiredAppliances": [
+      "rice_cooker"
+    ],
+    "diets": [
+      "vegetarian",
+      "vegan",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "comfort",
+      "budget",
+      "family"
+    ],
+    "allergens": [
+      "sesame",
+      "soy"
+    ],
+    "ingredientTags": [
+      "brown_rice",
+      "tofu",
+      "mushroom",
+      "carrot",
+      "scallion",
+      "sesame"
+    ],
+    "ingredients": [
+      {
+        "name": "Gạo lứt",
+        "amountPerAdult": 100,
+        "unit": "g",
+        "tag": "brown_rice",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Đậu phụ trắng",
+        "amountPerAdult": 120,
+        "unit": "g",
+        "tag": "tofu",
+        "estimatedVnd": 5500
+      },
+      {
+        "name": "Nấm hương tươi",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "mushroom",
+        "estimatedVnd": 8000
+      },
+      {
+        "name": "Cà rốt hạt lựu",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "carrot",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Mè rang",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "sesame",
+        "estimatedVnd": 2000
+      }
+    ],
+    "steps": [
+      "Vo sạch gạo lứt, cho vào nồi cơm điện cùng nước nấu và 1 thìa nước tương.",
+      "Xếp đậu phụ cắt khối vuông, nấm hương thái lát và cà rốt lên trên mặt gạo rồi bật nút Cook.",
+      "Khi nồi chuyển sang Warm, ủ thêm 8 phút cho hương nấm thấm đều vào từng hạt cơm.",
+      "Mở nồi xới nhẹ, rắc hành lá và mè rang thơm lừng lên trên trước khi dùng."
+    ]
+  },
+  {
+    "id": "sr-34-ca-basa-hap-com-noi-com",
+    "name": "Cơm trắng cá basa hấp gừng một nồi",
+    "description": "Tiết kiệm tối đa thời gian dọn rửa: nấu cơm ở dưới và đặt xửng hấp cá basa cùng bông cải bên trên.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 8,
+    "cookMinutes": 25,
+    "difficulty": "easy",
+    "caloriesPerServing": 455,
+    "protein": 29.0,
+    "carbs": 56.0,
+    "fat": 12.5,
+    "fiber": 3.8,
+    "baseCostVnd": 30500,
+    "requiredAppliances": [
+      "rice_cooker"
+    ],
+    "diets": [
+      "none",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "family",
+      "high_protein",
+      "comfort"
+    ],
+    "allergens": [
+      "seafood"
+    ],
+    "ingredientTags": [
+      "fish",
+      "rice",
+      "ginger",
+      "scallion",
+      "broccoli"
+    ],
+    "ingredients": [
+      {
+        "name": "Phi lê cá basa",
+        "amountPerAdult": 140,
+        "unit": "g",
+        "tag": "fish",
+        "estimatedVnd": 17000
+      },
+      {
+        "name": "Gạo tẻ thơm",
+        "amountPerAdult": 110,
+        "unit": "g",
+        "tag": "rice",
+        "estimatedVnd": 4500
+      },
+      {
+        "name": "Gừng tươi",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "ginger",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Bông cải xanh",
+        "amountPerAdult": 90,
+        "unit": "g",
+        "tag": "broccoli",
+        "estimatedVnd": 5000
+      }
+    ],
+    "steps": [
+      "Vo gạo đổ nước vào lòng nồi cơm điện như bình thường.",
+      "Ướp phi lê cá basa với gừng thái sợi, đầu hành trắng và chút nước mắm rồi đặt vào xửng hấp lót đĩa chịu nhiệt.",
+      "Đặt xửng hấp lên trên nồi cơm, bật Cook trong 20 phút; trước khi xong 5 phút mở nắp xếp thêm bông cải xanh vào hấp chín.",
+      "Dọn cơm nóng, cá hấp và bông cải ra đĩa dùng ngay."
+    ]
+  },
+  {
+    "id": "sr-35-com-dau-den-noi-com-dien",
+    "name": "Cơm đậu đen mè rang nồi cơm điện",
+    "description": "Cơm dẻo bùi nấu cùng đậu đen giàu chất chống oxy hóa, rất dễ chuẩn bị cho bữa sáng hoặc trưa chay.",
+    "meals": [
+      "breakfast",
+      "lunch"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 30,
+    "difficulty": "easy",
+    "caloriesPerServing": 380,
+    "protein": 13.5,
+    "carbs": 68.0,
+    "fat": 6.0,
+    "fiber": 7.8,
+    "baseCostVnd": 13500,
+    "requiredAppliances": [
+      "rice_cooker"
+    ],
+    "diets": [
+      "vegetarian",
+      "vegan",
+      "eat_clean"
+    ],
+    "vibes": [
+      "comfort",
+      "budget",
+      "family"
+    ],
+    "allergens": [
+      "sesame"
+    ],
+    "ingredientTags": [
+      "rice",
+      "black_bean",
+      "sesame",
+      "scallion"
+    ],
+    "ingredients": [
+      {
+        "name": "Gạo tẻ thơm",
+        "amountPerAdult": 110,
+        "unit": "g",
+        "tag": "rice",
+        "estimatedVnd": 4500
+      },
+      {
+        "name": "Đậu đen nấu mềm",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "black_bean",
+        "estimatedVnd": 4500
+      },
+      {
+        "name": "Mè rang",
+        "amountPerAdult": 12,
+        "unit": "g",
+        "tag": "sesame",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 1500
+      }
+    ],
+    "steps": [
+      "Vo sạch gạo, cho vào nồi cùng đậu đen đã luộc chín mềm và lượng nước vừa đủ.",
+      "Thêm một nhúm muối nhỏ để cơm đậm vị, nhấn nút Cook nấu chín như cơm bình thường.",
+      "Khi nồi bật Warm, giữ ấm thêm 10 phút rồi xới tơi cơm đậu.",
+      "Múc cơm ra chén, rắc muối mè rang và chút hành lá thái nhỏ."
+    ]
+  },
+  {
+    "id": "sr-36-sup-ga-ham-bi-do-noi-com",
+    "name": "Súp gà hầm bí đỏ cà rốt nồi cơm điện",
+    "description": "Nước súp ngọt thanh từ bí đỏ và cà rốt hầm nhừ cùng thịt gà, nhẹ bụng và giàu đạm.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 25,
+    "difficulty": "easy",
+    "caloriesPerServing": 295,
+    "protein": 29.5,
+    "carbs": 22.0,
+    "fat": 9.5,
+    "fiber": 4.8,
+    "baseCostVnd": 30000,
+    "requiredAppliances": [
+      "rice_cooker"
+    ],
+    "diets": [
+      "none",
+      "low_carb",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "comfort",
+      "family",
+      "high_protein"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "chicken",
+      "pumpkin",
+      "carrot",
+      "onion",
+      "coriander"
+    ],
+    "ingredients": [
+      {
+        "name": "Ức gà cắt khối",
+        "amountPerAdult": 130,
+        "unit": "g",
+        "tag": "chicken",
+        "estimatedVnd": 17000
+      },
+      {
+        "name": "Bí đỏ",
+        "amountPerAdult": 120,
+        "unit": "g",
+        "tag": "pumpkin",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Cà rốt",
+        "amountPerAdult": 70,
+        "unit": "g",
+        "tag": "carrot",
+        "estimatedVnd": 3500
+      },
+      {
+        "name": "Hành tây",
+        "amountPerAdult": 40,
+        "unit": "g",
+        "tag": "onion",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Ngò rí",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "coriander",
+        "estimatedVnd": 2000
+      }
+    ],
+    "steps": [
+      "Cắt khối vừa ăn bí đỏ, cà rốt và hành tây; ướp sơ ức gà với muối tiêu.",
+      "Cho tất cả nguyên liệu cùng 450 ml nước vào nồi cơm điện, bật nút Cook hầm trong 22-25 phút.",
+      "Kiểm tra bí đỏ và cà rốt đã mềm ngọt thì nêm lại gia vị vừa miệng.",
+      "Múc súp nóng ra tô, rắc ngò rí và chút tiêu xay lên trên."
+    ]
+  },
+  {
+    "id": "sr-37-trung-hap-nam-vi-song",
+    "name": "Trứng hấp nấm kiểu Nhật vi sóng",
+    "description": "Chén trứng hấp mịn như đậu hũ non chỉ mất 9 phút với lò vi sóng, cực kỳ nhẹ bụng buổi sáng.",
+    "meals": [
+      "breakfast",
+      "snack"
+    ],
+    "prepMinutes": 4,
+    "cookMinutes": 5,
+    "difficulty": "easy",
+    "caloriesPerServing": 185,
+    "protein": 15.0,
+    "carbs": 5.5,
+    "fat": 11.5,
+    "fiber": 1.2,
+    "baseCostVnd": 14500,
+    "requiredAppliances": [
+      "microwave"
+    ],
+    "diets": [
+      "none",
+      "vegetarian",
+      "keto",
+      "low_carb",
+      "eat_clean"
+    ],
+    "vibes": [
+      "quick_easy",
+      "budget",
+      "comfort"
+    ],
+    "allergens": [
+      "egg"
+    ],
+    "ingredientTags": [
+      "egg",
+      "mushroom",
+      "scallion"
+    ],
+    "ingredients": [
+      {
+        "name": "Trứng gà",
+        "amountPerAdult": 2,
+        "unit": "quả",
+        "tag": "egg",
+        "estimatedVnd": 8000
+      },
+      {
+        "name": "Nấm hương hoặc nấm rơm thái lát",
+        "amountPerAdult": 40,
+        "unit": "g",
+        "tag": "mushroom",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 1500
+      }
+    ],
+    "steps": [
+      "Đánh tan trứng gà với 140 ml nước lọc ấm và chút muối cho đều, lọc qua rây nếu muốn bề mặt mịn mượt.",
+      "Cho nấm thái lát mỏng vào chén chịu nhiệt, đổ hỗn hợp trứng vào và đậy nắp hờ hoặc màng bọc có châm lỗ nhỏ.",
+      "Quay lò vi sóng mức công suất trung bình (khoảng 500W) trong 4-5 phút đến khi trứng đông đều không còn nước lỏng.",
+      "Lấy ra cẩn thận, rắc hành lá và chút tiêu lên trên rồi thưởng thức nóng."
+    ]
+  },
+  {
+    "id": "sr-38-yen-mach-sua-chuoi-vi-song",
+    "name": "Cháo yến mạch sữa chuối vi sóng",
+    "description": "Bữa sáng ấm nóng chỉ 7 phút cho người bận rộn với yến mạch, sữa tươi, chuối chín và hạt chia.",
+    "meals": [
+      "breakfast",
+      "snack"
+    ],
+    "prepMinutes": 3,
+    "cookMinutes": 4,
+    "difficulty": "easy",
+    "caloriesPerServing": 330,
+    "protein": 11.5,
+    "carbs": 53.0,
+    "fat": 8.0,
+    "fiber": 7.5,
+    "baseCostVnd": 19000,
+    "requiredAppliances": [
+      "microwave"
+    ],
+    "diets": [
+      "none",
+      "vegetarian",
+      "eat_clean"
+    ],
+    "vibes": [
+      "quick_easy",
+      "budget",
+      "comfort"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "ingredientTags": [
+      "oats",
+      "milk",
+      "banana",
+      "chia_seed"
+    ],
+    "ingredients": [
+      {
+        "name": "Yến mạch cán dẹt",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "oats",
+        "estimatedVnd": 4500
+      },
+      {
+        "name": "Sữa tươi không đường",
+        "amountPerAdult": 180,
+        "unit": "ml",
+        "tag": "milk",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Chuối chín",
+        "amountPerAdult": 1,
+        "unit": "quả",
+        "tag": "banana",
+        "estimatedVnd": 3500
+      },
+      {
+        "name": "Hạt chia",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "chia_seed",
+        "estimatedVnd": 4000
+      }
+    ],
+    "steps": [
+      "Cho yến mạch, hạt chia và sữa tươi vào tô sâu lòng dùng được cho lò vi sóng để tránh trào.",
+      "Quay lò vi sóng công suất cao 2 phút, lấy ra khuấy đều rồi quay thêm 1.5-2 phút nữa cho sánh mịn.",
+      "Thái lát chuối chín xếp lên mặt tô yến mạch nóng cho ngọt tự nhiên.",
+      "Để nguội bớt 1 phút rồi thưởng thức ngay."
+    ]
+  },
+  {
+    "id": "sr-39-khoai-lang-hap-uc-ga-vi-song",
+    "name": "Khoai lang hấp ức gà xé vi sóng",
+    "description": "Bữa trưa văn phòng siêu gọn nhẹ: khoai lang hấp vi sóng chín dẻo cùng ức gà xé và bông cải.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 5,
+    "cookMinutes": 7,
+    "difficulty": "easy",
+    "caloriesPerServing": 380,
+    "protein": 32.0,
+    "carbs": 42.0,
+    "fat": 9.0,
+    "fiber": 6.4,
+    "baseCostVnd": 29000,
+    "requiredAppliances": [
+      "microwave"
+    ],
+    "diets": [
+      "none",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "high_protein",
+      "budget"
+    ],
+    "allergens": [
+      "sesame"
+    ],
+    "ingredientTags": [
+      "sweet_potato",
+      "chicken",
+      "broccoli",
+      "sesame"
+    ],
+    "ingredients": [
+      {
+        "name": "Khoai lang",
+        "amountPerAdult": 150,
+        "unit": "g",
+        "tag": "sweet_potato",
+        "estimatedVnd": 5500
+      },
+      {
+        "name": "Ức gà phi lê cắt mỏng",
+        "amountPerAdult": 130,
+        "unit": "g",
+        "tag": "chicken",
+        "estimatedVnd": 17000
+      },
+      {
+        "name": "Bông cải xanh",
+        "amountPerAdult": 80,
+        "unit": "g",
+        "tag": "broccoli",
+        "estimatedVnd": 4500
+      },
+      {
+        "name": "Mè rang",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "sesame",
+        "estimatedVnd": 2000
+      }
+    ],
+    "steps": [
+      "Cắt khoai lang miếng vừa ăn, đặt vào hộp thủy tinh có 2 thìa nước, đậy nắp hờ quay vi sóng 4 phút cho mềm.",
+      "Xếp lát ức gà mỏng ướp muối tiêu và bông cải xanh vào đĩa chịu nhiệt khác, đậy nắp hờ quay 3 phút.",
+      "Kiểm tra thịt gà đã chín trắng hoàn toàn, xé sợi vừa ăn.",
+      "Trình bày khoai lang, ức gà và bông cải ra đĩa, rắc mè rang thơm bùi lên trên."
+    ]
+  },
+  {
+    "id": "sr-40-ca-hap-gung-hanh-vi-song",
+    "name": "Cá phi lê hấp gừng hành vi sóng",
+    "description": "Hấp cá bằng lò vi sóng giữ trọn độ ẩm ngọt tự nhiên của cá cùng hương thơm gừng hành và dầu ô liu.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 5,
+    "cookMinutes": 6,
+    "difficulty": "easy",
+    "caloriesPerServing": 245,
+    "protein": 28.0,
+    "carbs": 5.5,
+    "fat": 12.0,
+    "fiber": 1.5,
+    "baseCostVnd": 29500,
+    "requiredAppliances": [
+      "microwave"
+    ],
+    "diets": [
+      "none",
+      "eat_clean",
+      "low_carb",
+      "keto",
+      "glp1",
+      "mediterranean"
+    ],
+    "vibes": [
+      "quick_easy",
+      "high_protein",
+      "fresh"
+    ],
+    "allergens": [
+      "seafood"
+    ],
+    "ingredientTags": [
+      "fish",
+      "ginger",
+      "scallion",
+      "tomato",
+      "olive_oil"
+    ],
+    "ingredients": [
+      {
+        "name": "Phi lê cá trắng (basa/diêu hồng)",
+        "amountPerAdult": 145,
+        "unit": "g",
+        "tag": "fish",
+        "estimatedVnd": 19000
+      },
+      {
+        "name": "Gừng tươi thái sợi",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "ginger",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Hành lá cắt khúc",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Cà chua thái lát",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "tomato",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 8,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 3500
+      }
+    ],
+    "steps": [
+      "Xếp lát cà chua xuống đáy đĩa chịu nhiệt, đặt phi lê cá đã ướp chút muối và gừng sợi lên trên.",
+      "Đậy nắp chuyên dụng hoặc màng bọc có châm lỗ nhỏ, quay vi sóng công suất cao 5-6 phút tùy độ dày miếng cá.",
+      "Lấy đĩa cá ra cẩn thận, rắc hành lá thái nhỏ và rưới dầu ô liu lên trên.",
+      "Dùng nóng ngay để cảm nhận thịt cá mềm tan và nước hấp ngọt thanh."
+    ]
+  },
+  {
+    "id": "sr-41-dau-hu-non-hap-nam-vi-song",
+    "name": "Đậu hũ non hấp nấm hành vi sóng",
+    "description": "Đậu hũ non nóng hổi quyện nấm thơm, gừng sợi và mè rang làm trong 10 phút bằng lò vi sóng.",
+    "meals": [
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "prepMinutes": 5,
+    "cookMinutes": 5,
+    "difficulty": "easy",
+    "caloriesPerServing": 195,
+    "protein": 14.5,
+    "carbs": 8.5,
+    "fat": 11.5,
+    "fiber": 2.5,
+    "baseCostVnd": 19500,
+    "requiredAppliances": [
+      "microwave"
+    ],
+    "diets": [
+      "vegetarian",
+      "vegan",
+      "eat_clean",
+      "low_carb",
+      "keto"
+    ],
+    "vibes": [
+      "quick_easy",
+      "budget",
+      "comfort"
+    ],
+    "allergens": [
+      "sesame",
+      "soy"
+    ],
+    "ingredientTags": [
+      "tofu",
+      "mushroom",
+      "scallion",
+      "ginger",
+      "sesame"
+    ],
+    "ingredients": [
+      {
+        "name": "Đậu phụ non",
+        "amountPerAdult": 160,
+        "unit": "g",
+        "tag": "tofu",
+        "estimatedVnd": 7500
+      },
+      {
+        "name": "Nấm hương tươi thái mỏng",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "mushroom",
+        "estimatedVnd": 6500
+      },
+      {
+        "name": "Hành lá",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Gừng tươi",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "ginger",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Mè rang",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "sesame",
+        "estimatedVnd": 2000
+      }
+    ],
+    "steps": [
+      "Đặt đậu phụ non vào tô chịu nhiệt, rải nấm thái mỏng và gừng sợi lên mặt đậu.",
+      "Rưới 1 thìa nước tương pha loãng với 2 thìa nước lọc lên trên.",
+      "Đậy hờ nắp, quay lò vi sóng 4-5 phút cho đậu nóng đều và nấm chín mềm.",
+      "Rắc hành lá và mè rang lên trên rồi dùng ấm."
+    ]
+  },
+  {
+    "id": "sr-42-banh-mi-trung-pho-mai-vi-song",
+    "name": "Bánh mì kẹp trứng phô mai vi sóng",
+    "description": "Món ăn sáng nhanh gọn 7 phút cho sinh viên và dân văn phòng chỉ với một chiếc lò vi sóng.",
+    "meals": [
+      "breakfast"
+    ],
+    "prepMinutes": 4,
+    "cookMinutes": 3,
+    "difficulty": "easy",
+    "caloriesPerServing": 360,
+    "protein": 18.0,
+    "carbs": 34.0,
+    "fat": 17.0,
+    "fiber": 2.5,
+    "baseCostVnd": 19500,
+    "requiredAppliances": [
+      "microwave"
+    ],
+    "diets": [
+      "none",
+      "vegetarian"
+    ],
+    "vibes": [
+      "quick_easy",
+      "comfort",
+      "budget"
+    ],
+    "allergens": [
+      "dairy",
+      "egg",
+      "gluten"
+    ],
+    "ingredientTags": [
+      "bread",
+      "egg",
+      "cheese",
+      "tomato"
+    ],
+    "ingredients": [
+      {
+        "name": "Bánh mì nguyên cám hoặc bánh mì ổ",
+        "amountPerAdult": 80,
+        "unit": "g",
+        "tag": "bread",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Trứng gà",
+        "amountPerAdult": 1,
+        "unit": "quả",
+        "tag": "egg",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Phô mai lát",
+        "amountPerAdult": 25,
+        "unit": "g",
+        "tag": "cheese",
+        "estimatedVnd": 8000
+      },
+      {
+        "name": "Cà chua thái lát",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "tomato",
+        "estimatedVnd": 2500
+      }
+    ],
+    "steps": [
+      "Đập trứng gà vào chén nhỏ, đánh nhẹ với chút muối tiêu và 1 thìa nước lọc, quay vi sóng 1.5 phút cho trứng chín phồng.",
+      "Xẻ dọc bánh mì, kẹp trứng chín, lát phô mai và cà chua thái mỏng vào giữa.",
+      "Đặt bánh mì vào lò vi sóng quay thêm 30-45 giây cho phô mai tan chảy mềm ấm.",
+      "Thưởng thức ngay khi bánh còn ấm và phô mai kéo sợi."
+    ]
+  },
+  {
+    "id": "sr-43-edamame-hap-toi-me-vi-song",
+    "name": "Đậu nành Nhật hấp tỏi mè vi sóng",
+    "description": "Món ăn vặt giàu đạm và chất xơ cực cuốn chỉ 6 phút chuẩn bị, thay thế hoàn hảo đồ chiên rán.",
+    "meals": [
+      "snack"
+    ],
+    "prepMinutes": 2,
+    "cookMinutes": 4,
+    "difficulty": "easy",
+    "caloriesPerServing": 205,
+    "protein": 16.0,
+    "carbs": 13.5,
+    "fat": 9.5,
+    "fiber": 7.2,
+    "baseCostVnd": 20000,
+    "requiredAppliances": [
+      "microwave"
+    ],
+    "diets": [
+      "vegetarian",
+      "vegan",
+      "eat_clean",
+      "low_carb",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "fresh",
+      "budget"
+    ],
+    "allergens": [
+      "sesame",
+      "soy"
+    ],
+    "ingredientTags": [
+      "edamame",
+      "garlic",
+      "sesame"
+    ],
+    "ingredients": [
+      {
+        "name": "Đậu nành Nhật tách vỏ",
+        "amountPerAdult": 130,
+        "unit": "g",
+        "tag": "edamame",
+        "estimatedVnd": 16000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Mè rang",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "sesame",
+        "estimatedVnd": 2500
+      }
+    ],
+    "steps": [
+      "Cho đậu nành Nhật vào tô chịu nhiệt cùng 2 thìa nước lọc và chút muối, đậy nắp hờ quay vi sóng 3.5 phút.",
+      "Chắt bỏ nước dư, cho tỏi băm và nửa thìa cà phê dầu ăn vào trộn đều rồi quay thêm 30 giây cho dậy mùi tỏi.",
+      "Rắc mè rang và chút tiêu lên trên, xóc đều và dùng ngay khi còn ấm."
+    ]
+  },
+  {
+    "id": "sr-44-uc-ga-nuong-thao-moc-dia-trung-hai",
+    "name": "Ức gà nướng ô liu ớt chuông Địa Trung Hải",
+    "description": "Khay nướng sắc màu với ức gà, ớt chuông, cà chua và dầu ô liu chuẩn chế độ Địa Trung Hải.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 20,
+    "difficulty": "easy",
+    "caloriesPerServing": 330,
+    "protein": 34.0,
+    "carbs": 12.0,
+    "fat": 16.5,
+    "fiber": 3.6,
+    "baseCostVnd": 38000,
+    "requiredAppliances": [
+      "oven"
+    ],
+    "diets": [
+      "none",
+      "mediterranean",
+      "eat_clean",
+      "low_carb",
+      "keto",
+      "glp1"
+    ],
+    "vibes": [
+      "high_protein",
+      "family",
+      "fresh"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "chicken",
+      "bell_pepper",
+      "tomato",
+      "onion",
+      "olive_oil",
+      "garlic"
+    ],
+    "ingredients": [
+      {
+        "name": "Ức gà phi lê",
+        "amountPerAdult": 150,
+        "unit": "g",
+        "tag": "chicken",
+        "estimatedVnd": 19000
+      },
+      {
+        "name": "Ớt chuông",
+        "amountPerAdult": 70,
+        "unit": "g",
+        "tag": "bell_pepper",
+        "estimatedVnd": 5500
+      },
+      {
+        "name": "Cà chua bi",
+        "amountPerAdult": 70,
+        "unit": "g",
+        "tag": "tomato",
+        "estimatedVnd": 4500
+      },
+      {
+        "name": "Hành tây",
+        "amountPerAdult": 40,
+        "unit": "g",
+        "tag": "onion",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 12,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      }
+    ],
+    "steps": [
+      "Làm nóng lò nướng trước ở 200°C; lót giấy nến lên khay nướng.",
+      "Cắt khối ức gà và rau củ, trộn đều trong tô cùng dầu ô liu, tỏi băm, muối và tiêu đen.",
+      "Dàn đều gà và rau củ lên khay, nướng ở 200°C khoảng 18-20 phút đến khi gà chín vàng và cà chua hơi xém.",
+      "Bày ra đĩa thưởng thức nóng để giữ trọn vị ngọt của rau củ nướng."
+    ]
+  },
+  {
+    "id": "sr-45-ca-nuong-chanh-toi-lo",
+    "name": "Cá phi lê nướng chanh tỏi ô liu",
+    "description": "Phi lê cá nướng lò cùng bông cải và cà chua, rưới sốt chanh tỏi thanh nhẹ rất hợp bữa tối.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 18,
+    "difficulty": "easy",
+    "caloriesPerServing": 295,
+    "protein": 29.5,
+    "carbs": 9.0,
+    "fat": 15.5,
+    "fiber": 3.2,
+    "baseCostVnd": 48000,
+    "requiredAppliances": [
+      "oven"
+    ],
+    "diets": [
+      "none",
+      "mediterranean",
+      "keto",
+      "low_carb",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "high_protein",
+      "fresh"
+    ],
+    "allergens": [
+      "seafood"
+    ],
+    "ingredientTags": [
+      "fish",
+      "lime",
+      "garlic",
+      "olive_oil",
+      "broccoli",
+      "tomato"
+    ],
+    "ingredients": [
+      {
+        "name": "Phi lê cá hồi hoặc cá thu",
+        "amountPerAdult": 140,
+        "unit": "g",
+        "tag": "fish",
+        "estimatedVnd": 32000
+      },
+      {
+        "name": "Chanh tươi",
+        "amountPerAdult": 0.5,
+        "unit": "quả",
+        "tag": "lime",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 10,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Bông cải xanh",
+        "amountPerAdult": 100,
+        "unit": "g",
+        "tag": "broccoli",
+        "estimatedVnd": 5500
+      },
+      {
+        "name": "Cà chua bi",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "tomato",
+        "estimatedVnd": 3500
+      }
+    ],
+    "steps": [
+      "Bật lò nướng ở 195°C; trộn bông cải xanh và cà chua với một nửa dầu ô liu.",
+      "Đặt phi lê cá vào giữa khay, phết phần dầu ô liu còn lại cùng tỏi băm, muối tiêu và lát chanh mỏng lên mặt cá.",
+      "Nướng trong lò khoảng 16-18 phút đến khi thịt cá tách thớ mềm và bông cải xém nhẹ.",
+      "Vắt thêm nước cốt chanh tươi trước khi dọn ra bàn."
+    ]
+  },
+  {
+    "id": "sr-46-bo-nuong-tieu-rau-cu",
+    "name": "Thăn bò nướng tiêu đen bông cải",
+    "description": "Thịt thăn bò nướng giữ nguyên độ ngọt tự nhiên ăn kèm bông cải xanh và cà rốt nướng lò.",
+    "meals": [
+      "dinner"
+    ],
+    "prepMinutes": 12,
+    "cookMinutes": 18,
+    "difficulty": "medium",
+    "caloriesPerServing": 320,
+    "protein": 32.0,
+    "carbs": 13.5,
+    "fat": 15.5,
+    "fiber": 4.4,
+    "baseCostVnd": 46000,
+    "requiredAppliances": [
+      "oven"
+    ],
+    "diets": [
+      "none",
+      "keto",
+      "low_carb",
+      "glp1"
+    ],
+    "vibes": [
+      "high_protein",
+      "family"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "beef",
+      "broccoli",
+      "carrot",
+      "garlic",
+      "olive_oil"
+    ],
+    "ingredients": [
+      {
+        "name": "Thịt thăn bò nguyên miếng",
+        "amountPerAdult": 135,
+        "unit": "g",
+        "tag": "beef",
+        "estimatedVnd": 33000
+      },
+      {
+        "name": "Bông cải xanh",
+        "amountPerAdult": 110,
+        "unit": "g",
+        "tag": "broccoli",
+        "estimatedVnd": 6000
+      },
+      {
+        "name": "Cà rốt cắt thanh",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "carrot",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 6,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 2500
+      }
+    ],
+    "steps": [
+      "Ướp miếng thăn bò với tỏi băm, tiêu đen giã dập, chút muối và nửa lượng dầu ô liu trong 10 phút.",
+      "Trộn cà rốt và bông cải với phần dầu ô liu còn lại, xếp cà rốt lên khay nướng trước ở 200°C trong 6 phút.",
+      "Đặt thăn bò và bông cải lên khay nướng chung thêm 10-12 phút tùy độ chín mong muốn.",
+      "Lấy bò ra để nghỉ 4 phút trước khi thái lát mỏng ngang thớ, dùng cùng rau củ nướng."
+    ]
+  },
+  {
+    "id": "sr-47-banh-mi-nuong-bo-trung-lo",
+    "name": "Bánh mì nguyên cám nướng bơ trứng",
+    "description": "Bánh mì nướng giòn rụm trong lò phủ bơ sáp nghiền mịn, cà chua tươi và trứng nướng béo ngậy.",
+    "meals": [
+      "breakfast"
+    ],
+    "prepMinutes": 5,
+    "cookMinutes": 10,
+    "difficulty": "easy",
+    "caloriesPerServing": 380,
+    "protein": 15.5,
+    "carbs": 31.0,
+    "fat": 21.5,
+    "fiber": 6.2,
+    "baseCostVnd": 25000,
+    "requiredAppliances": [
+      "oven"
+    ],
+    "diets": [
+      "none",
+      "vegetarian",
+      "mediterranean"
+    ],
+    "vibes": [
+      "quick_easy",
+      "fresh"
+    ],
+    "allergens": [
+      "egg",
+      "gluten"
+    ],
+    "ingredientTags": [
+      "bread",
+      "egg",
+      "avocado",
+      "tomato",
+      "olive_oil"
+    ],
+    "ingredients": [
+      {
+        "name": "Bánh mì nguyên cám lát",
+        "amountPerAdult": 75,
+        "unit": "g",
+        "tag": "bread",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Trứng gà",
+        "amountPerAdult": 1,
+        "unit": "quả",
+        "tag": "egg",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Bơ sáp chín",
+        "amountPerAdult": 70,
+        "unit": "g",
+        "tag": "avocado",
+        "estimatedVnd": 9000
+      },
+      {
+        "name": "Cà chua thái lát",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "tomato",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 5,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 2500
+      }
+    ],
+    "steps": [
+      "Phết nhẹ dầu ô liu lên lát bánh mì, xếp cùng lát cà chua và đập trứng lên khay nướng lót giấy nến.",
+      "Nướng ở 185°C trong 8-10 phút cho bánh mì giòn cạnh và trứng chín tới.",
+      "Trong lúc chờ, nghiền mịn thịt bơ sáp với một nhúm muối và tiêu.",
+      "Phết bơ sáp lên bánh mì nóng, đặt trứng và cà chua nướng lên trên rồi thưởng thức."
+    ]
+  },
+  {
+    "id": "sr-48-dau-hu-nuong-rau-cu-dia-trung-hai",
+    "name": "Đậu hũ nướng rau củ Địa Trung Hải",
+    "description": "Món chay lò nướng đầy đặn với đậu phụ thấm gia vị, ớt chuông, hành tây, bông cải và dầu ô liu.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 10,
+    "cookMinutes": 22,
+    "difficulty": "easy",
+    "caloriesPerServing": 295,
+    "protein": 17.5,
+    "carbs": 18.0,
+    "fat": 17.5,
+    "fiber": 6.8,
+    "baseCostVnd": 31000,
+    "requiredAppliances": [
+      "oven"
+    ],
+    "diets": [
+      "vegetarian",
+      "vegan",
+      "mediterranean",
+      "eat_clean",
+      "low_carb",
+      "glp1"
+    ],
+    "vibes": [
+      "fresh",
+      "family"
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "ingredientTags": [
+      "tofu",
+      "bell_pepper",
+      "onion",
+      "broccoli",
+      "tomato",
+      "olive_oil",
+      "garlic"
+    ],
+    "ingredients": [
+      {
+        "name": "Đậu phụ trắng",
+        "amountPerAdult": 150,
+        "unit": "g",
+        "tag": "tofu",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Ớt chuông",
+        "amountPerAdult": 70,
+        "unit": "g",
+        "tag": "bell_pepper",
+        "estimatedVnd": 5500
+      },
+      {
+        "name": "Hành tây",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "onion",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Bông cải xanh",
+        "amountPerAdult": 90,
+        "unit": "g",
+        "tag": "broccoli",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Cà chua bi",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "tomato",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 12,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Tỏi băm",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1500
+      }
+    ],
+    "steps": [
+      "Thấm khô đậu phụ và cắt khối vuông; cắt rau củ thành miếng đồng đều.",
+      "Trộn tất cả với dầu ô liu, tỏi băm, muối và tiêu trong tô lớn cho áo đều gia vị.",
+      "Dàn thành một lớp mỏng trên khay nướng lót giấy nến, nướng ở 200°C trong 20-22 phút (đảo nhẹ ở phút thứ 12).",
+      "Bày khay rau củ đậu hũ nướng nóng ra đĩa và thưởng thức ngay."
+    ]
+  },
+  {
+    "id": "sr-49-yen-mach-nuong-tao-mat-ong",
+    "name": "Yến mạch nướng táo mật ong",
+    "description": "Bánh yến mạch nướng thơm nức hương táo và mật ong, mềm ẩm bên trong thích hợp cho cả bữa sáng lẫn ăn vặt.",
+    "meals": [
+      "breakfast",
+      "snack"
+    ],
+    "prepMinutes": 8,
+    "cookMinutes": 22,
+    "difficulty": "easy",
+    "caloriesPerServing": 355,
+    "protein": 12.5,
+    "carbs": 54.0,
+    "fat": 10.0,
+    "fiber": 6.2,
+    "baseCostVnd": 26500,
+    "requiredAppliances": [
+      "oven"
+    ],
+    "diets": [
+      "none",
+      "vegetarian",
+      "eat_clean"
+    ],
+    "vibes": [
+      "comfort",
+      "family"
+    ],
+    "allergens": [
+      "dairy",
+      "egg"
+    ],
+    "ingredientTags": [
+      "oats",
+      "apple",
+      "egg",
+      "milk",
+      "honey"
+    ],
+    "ingredients": [
+      {
+        "name": "Yến mạch cán dẹt",
+        "amountPerAdult": 55,
+        "unit": "g",
+        "tag": "oats",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Táo tươi cắt hạt lựu",
+        "amountPerAdult": 1,
+        "unit": "quả",
+        "tag": "apple",
+        "estimatedVnd": 10000
+      },
+      {
+        "name": "Trứng gà",
+        "amountPerAdult": 1,
+        "unit": "quả",
+        "tag": "egg",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Sữa tươi không đường",
+        "amountPerAdult": 100,
+        "unit": "ml",
+        "tag": "milk",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Mật ong",
+        "amountPerAdult": 10,
+        "unit": "ml",
+        "tag": "honey",
+        "estimatedVnd": 3500
+      }
+    ],
+    "steps": [
+      "Làm nóng lò trước ở 180°C; đánh tan trứng cùng sữa tươi và mật ong.",
+      "Trộn đều yến mạch và táo cắt hạt lựu vào hỗn hợp sữa trứng trong khuôn sứ nhỏ.",
+      "Nướng ở 180°C khoảng 20-22 phút đến khi mặt bánh se vàng thơm và kết cấu chắc lại.",
+      "Để nguội bớt 3 phút trước khi dùng ấm."
+    ]
+  },
+  {
+    "id": "sr-50-sinh-to-bo-chuoi-yen-mach",
+    "name": "Sinh tố bơ chuối yến mạch",
+    "description": "Ly sinh tố sánh mịn giàu chất béo tốt, năng lượng bền bỉ chỉ trong 5 phút buổi sáng.",
+    "meals": [
+      "breakfast",
+      "snack"
+    ],
+    "prepMinutes": 5,
+    "cookMinutes": 0,
+    "difficulty": "easy",
+    "caloriesPerServing": 375,
+    "protein": 11.0,
+    "carbs": 46.0,
+    "fat": 16.5,
+    "fiber": 7.8,
+    "baseCostVnd": 26500,
+    "requiredAppliances": [
+      "blender"
+    ],
+    "diets": [
+      "none",
+      "vegetarian",
+      "eat_clean"
+    ],
+    "vibes": [
+      "quick_easy",
+      "fresh",
+      "budget"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "ingredientTags": [
+      "avocado",
+      "banana",
+      "oats",
+      "milk",
+      "chia_seed"
+    ],
+    "ingredients": [
+      {
+        "name": "Bơ sáp chín",
+        "amountPerAdult": 80,
+        "unit": "g",
+        "tag": "avocado",
+        "estimatedVnd": 10000
+      },
+      {
+        "name": "Chuối chín",
+        "amountPerAdult": 1,
+        "unit": "quả",
+        "tag": "banana",
+        "estimatedVnd": 3500
+      },
+      {
+        "name": "Yến mạch cán dẹt",
+        "amountPerAdult": 25,
+        "unit": "g",
+        "tag": "oats",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Sữa tươi không đường",
+        "amountPerAdult": 180,
+        "unit": "ml",
+        "tag": "milk",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Hạt chia",
+        "amountPerAdult": 8,
+        "unit": "g",
+        "tag": "chia_seed",
+        "estimatedVnd": 3500
+      }
+    ],
+    "steps": [
+      "Nạo lấy phần thịt bơ sáp, bóc vỏ chuối chín bẻ khúc nhỏ.",
+      "Cho bơ, chuối, yến mạch, sữa tươi và vài viên đá nhỏ vào máy xay sinh tố.",
+      "Xay tốc độ cao trong 40-50 giây đến khi hỗn hợp sánh mịn hoàn toàn.",
+      "Rót ra ly, rắc hạt chia lên trên và thưởng thức ngay."
+    ]
+  },
+  {
+    "id": "sr-51-sinh-to-dau-sua-chua-chia",
+    "name": "Sinh tố dâu quả mọng sữa chua hạt chia",
+    "description": "Sinh tố chống oxy hóa tươi mát từ dâu tây/việt quất, sữa chua giàu lợi khuẩn và hạt chia.",
+    "meals": [
+      "breakfast",
+      "snack"
+    ],
+    "prepMinutes": 5,
+    "cookMinutes": 0,
+    "difficulty": "easy",
+    "caloriesPerServing": 255,
+    "protein": 10.5,
+    "carbs": 36.0,
+    "fat": 7.5,
+    "fiber": 8.5,
+    "baseCostVnd": 32500,
+    "requiredAppliances": [
+      "blender"
+    ],
+    "diets": [
+      "none",
+      "vegetarian",
+      "eat_clean",
+      "mediterranean",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "fresh"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "ingredientTags": [
+      "berry",
+      "yogurt",
+      "chia_seed",
+      "banana"
+    ],
+    "ingredients": [
+      {
+        "name": "Dâu tây hoặc việt quất",
+        "amountPerAdult": 90,
+        "unit": "g",
+        "tag": "berry",
+        "estimatedVnd": 18000
+      },
+      {
+        "name": "Sữa chua ít đường",
+        "amountPerAdult": 120,
+        "unit": "g",
+        "tag": "yogurt",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Hạt chia",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "chia_seed",
+        "estimatedVnd": 5500
+      },
+      {
+        "name": "Chuối chín",
+        "amountPerAdult": 0.5,
+        "unit": "quả",
+        "tag": "banana",
+        "estimatedVnd": 2000
+      }
+    ],
+    "steps": [
+      "Rửa sạch quả mọng (hoặc dùng quả đông lạnh), cắt đôi chuối chín.",
+      "Cho quả mọng, sữa chua, chuối và 60 ml nước lọc vào cối máy xay.",
+      "Xay mịn trong 35-45 giây đến khi thu được màu hồng tím tươi bắt mắt.",
+      "Rót ra ly, khuấy kèm hạt chia để tăng chất xơ và độ sánh."
+    ]
+  },
+  {
+    "id": "sr-52-sinh-to-xanh-cai-bo-xoi-tao",
+    "name": "Sinh tố xanh cải bó xôi táo bơ",
+    "description": "Thức uống thanh lọc thuần chay giòn mát, cân bằng vị thanh của táo xanh và béo ngậy từ bơ.",
+    "meals": [
+      "breakfast",
+      "snack"
+    ],
+    "prepMinutes": 5,
+    "cookMinutes": 0,
+    "difficulty": "easy",
+    "caloriesPerServing": 240,
+    "protein": 5.5,
+    "carbs": 24.5,
+    "fat": 13.5,
+    "fiber": 8.2,
+    "baseCostVnd": 28500,
+    "requiredAppliances": [
+      "blender"
+    ],
+    "diets": [
+      "vegetarian",
+      "vegan",
+      "eat_clean",
+      "low_carb",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "fresh"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "spinach",
+      "apple",
+      "avocado",
+      "lime",
+      "chia_seed"
+    ],
+    "ingredients": [
+      {
+        "name": "Cải bó xôi non",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "spinach",
+        "estimatedVnd": 4500
+      },
+      {
+        "name": "Táo xanh hoặc táo đỏ",
+        "amountPerAdult": 1,
+        "unit": "quả",
+        "tag": "apple",
+        "estimatedVnd": 10000
+      },
+      {
+        "name": "Bơ sáp chín",
+        "amountPerAdult": 65,
+        "unit": "g",
+        "tag": "avocado",
+        "estimatedVnd": 8500
+      },
+      {
+        "name": "Chanh tươi",
+        "amountPerAdult": 0.5,
+        "unit": "quả",
+        "tag": "lime",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Hạt chia",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "chia_seed",
+        "estimatedVnd": 4000
+      }
+    ],
+    "steps": [
+      "Rửa sạch cải bó xôi; táo gọt lõi cắt miếng (giữ vỏ để giữ trọn chất xơ).",
+      "Cho cải bó xôi, táo, thịt bơ, nước cốt nửa quả chanh và 180 ml nước mát vào máy xay.",
+      "Xay nhuyễn 45 giây đến khi lá cải tan mịn hoàn toàn.",
+      "Rót ra ly và rắc hạt chia lên trên trước khi uống."
+    ]
+  },
+  {
+    "id": "sr-53-sinh-to-chuoi-lac-sua",
+    "name": "Sinh tố chuối bơ đậu phộng yến mạch",
+    "description": "Ly sinh tố nạp năng lượng siêu nhanh, thơm béo hương lạc rang quyện chuối và yến mạch.",
+    "meals": [
+      "breakfast",
+      "snack"
+    ],
+    "prepMinutes": 5,
+    "cookMinutes": 0,
+    "difficulty": "easy",
+    "caloriesPerServing": 380,
+    "protein": 14.5,
+    "carbs": 48.0,
+    "fat": 14.5,
+    "fiber": 5.5,
+    "baseCostVnd": 19000,
+    "requiredAppliances": [
+      "blender"
+    ],
+    "diets": [
+      "none",
+      "vegetarian",
+      "eat_clean"
+    ],
+    "vibes": [
+      "quick_easy",
+      "budget",
+      "comfort"
+    ],
+    "allergens": [
+      "dairy",
+      "peanut"
+    ],
+    "ingredientTags": [
+      "banana",
+      "peanut",
+      "milk",
+      "oats"
+    ],
+    "ingredients": [
+      {
+        "name": "Chuối chín",
+        "amountPerAdult": 1.5,
+        "unit": "quả",
+        "tag": "banana",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Đậu phộng rang hoặc bơ lạc",
+        "amountPerAdult": 25,
+        "unit": "g",
+        "tag": "peanut",
+        "estimatedVnd": 4500
+      },
+      {
+        "name": "Sữa tươi không đường",
+        "amountPerAdult": 180,
+        "unit": "ml",
+        "tag": "milk",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Yến mạch cán dẹt",
+        "amountPerAdult": 25,
+        "unit": "g",
+        "tag": "oats",
+        "estimatedVnd": 2500
+      }
+    ],
+    "steps": [
+      "Cho sữa tươi, yến mạch và đậu phộng rang vào cối xay trước 20 giây cho nhuyễn mịn.",
+      "Thêm chuối chín cắt khúc và vài viên đá lạnh vào cối.",
+      "Xay thêm 30 giây ở mức cao đến khi hỗn hợp bông mịn đều.",
+      "Rót ra ly và thưởng thức ngay cho bữa sáng hoặc sau buổi tập."
+    ]
+  },
+  {
+    "id": "sr-54-sinh-to-protein-dau-hu-bo-xanh",
+    "name": "Sinh tố protein đậu hũ non và bơ",
+    "description": "Sinh tố giàu đạm thực vật từ đậu hũ non Nhật kết hợp cải bó xôi, bơ sáp và hạt chia ít tinh bột.",
+    "meals": [
+      "breakfast",
+      "lunch",
+      "snack"
+    ],
+    "prepMinutes": 5,
+    "cookMinutes": 0,
+    "difficulty": "easy",
+    "caloriesPerServing": 245,
+    "protein": 13.5,
+    "carbs": 10.5,
+    "fat": 16.5,
+    "fiber": 7.2,
+    "baseCostVnd": 24500,
+    "requiredAppliances": [
+      "blender"
+    ],
+    "diets": [
+      "vegetarian",
+      "vegan",
+      "keto",
+      "low_carb",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "fresh"
+    ],
+    "allergens": [
+      "sesame",
+      "soy"
+    ],
+    "ingredientTags": [
+      "tofu",
+      "avocado",
+      "spinach",
+      "chia_seed",
+      "sesame"
+    ],
+    "ingredients": [
+      {
+        "name": "Đậu hũ non Nhật",
+        "amountPerAdult": 140,
+        "unit": "g",
+        "tag": "tofu",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Bơ sáp chín",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "avocado",
+        "estimatedVnd": 8000
+      },
+      {
+        "name": "Cải bó xôi non",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "spinach",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Hạt chia",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "chia_seed",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Mè rang",
+        "amountPerAdult": 5,
+        "unit": "g",
+        "tag": "sesame",
+        "estimatedVnd": 1500
+      }
+    ],
+    "steps": [
+      "Chắt ráo nước phần đậu hũ non để kết cấu sinh tố đặc sánh.",
+      "Cho đậu hũ non, thịt bơ sáp, cải bó xôi và 150 ml nước lọc lạnh vào máy xay sinh tố.",
+      "Xay mịn ở tốc độ cao 45 giây đến khi mượt như kem.",
+      "Đổ ra tô hoặc ly, rắc hạt chia và mè rang lên mặt rồi dùng muỗng thưởng thức."
+    ]
+  },
+  {
+    "id": "sr-55-sup-lanh-ca-chua-dua-leo",
+    "name": "Súp lạnh cà chua dưa leo Địa Trung Hải",
+    "description": "Món súp Gazpacho giải nhiệt không cần nấu, chỉ xay mịn cà chua chín, dưa leo, ớt chuông và dầu ô liu.",
+    "meals": [
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "prepMinutes": 8,
+    "cookMinutes": 0,
+    "difficulty": "easy",
+    "caloriesPerServing": 195,
+    "protein": 3.5,
+    "carbs": 14.0,
+    "fat": 14.0,
+    "fiber": 4.2,
+    "baseCostVnd": 21500,
+    "requiredAppliances": [
+      "blender"
+    ],
+    "diets": [
+      "vegetarian",
+      "vegan",
+      "mediterranean",
+      "eat_clean",
+      "low_carb"
+    ],
+    "vibes": [
+      "quick_easy",
+      "fresh",
+      "budget"
+    ],
+    "allergens": [],
+    "ingredientTags": [
+      "tomato",
+      "cucumber",
+      "bell_pepper",
+      "garlic",
+      "olive_oil"
+    ],
+    "ingredients": [
+      {
+        "name": "Cà chua chín đỏ",
+        "amountPerAdult": 180,
+        "unit": "g",
+        "tag": "tomato",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Dưa leo gọt vỏ",
+        "amountPerAdult": 100,
+        "unit": "g",
+        "tag": "cucumber",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Ớt chuông đỏ",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "bell_pepper",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Tỏi tươi",
+        "amountPerAdult": 4,
+        "unit": "g",
+        "tag": "garlic",
+        "estimatedVnd": 1000
+      },
+      {
+        "name": "Dầu ô liu nguyên chất",
+        "amountPerAdult": 14,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 5500
+      }
+    ],
+    "steps": [
+      "Rửa sạch cà chua, dưa leo, ớt chuông và cắt khúc lớn.",
+      "Cho toàn bộ rau củ cùng tỏi, chút muối, tiêu và 30 ml nước mát vào máy xay.",
+      "Xay nhuyễn 45 giây, sau đó rưới từ từ dầu ô liu vào xay thêm 15 giây cho súp sánh mượt.",
+      "Rót ra tô lạnh, giữ mát tủ lạnh 10 phút nếu thích trước khi dùng."
+    ]
+  },
+  {
+    "id": "sr-56-sinh-to-tao-sua-chua-yen-mach",
+    "name": "Sinh tố táo sữa chua yến mạch",
+    "description": "Vị chua ngọt hài hòa của táo tươi, sữa chua và chút mật ong quyện yến mạch mềm mịn.",
+    "meals": [
+      "breakfast",
+      "snack"
+    ],
+    "prepMinutes": 5,
+    "cookMinutes": 0,
+    "difficulty": "easy",
+    "caloriesPerServing": 290,
+    "protein": 9.5,
+    "carbs": 51.0,
+    "fat": 5.5,
+    "fiber": 5.2,
+    "baseCostVnd": 23000,
+    "requiredAppliances": [
+      "blender"
+    ],
+    "diets": [
+      "none",
+      "vegetarian",
+      "eat_clean"
+    ],
+    "vibes": [
+      "quick_easy",
+      "fresh",
+      "budget"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "ingredientTags": [
+      "apple",
+      "yogurt",
+      "oats",
+      "honey"
+    ],
+    "ingredients": [
+      {
+        "name": "Táo tươi",
+        "amountPerAdult": 1,
+        "unit": "quả",
+        "tag": "apple",
+        "estimatedVnd": 10000
+      },
+      {
+        "name": "Sữa chua ít đường",
+        "amountPerAdult": 120,
+        "unit": "g",
+        "tag": "yogurt",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Yến mạch cán dẹt",
+        "amountPerAdult": 30,
+        "unit": "g",
+        "tag": "oats",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Mật ong",
+        "amountPerAdult": 8,
+        "unit": "ml",
+        "tag": "honey",
+        "estimatedVnd": 3000
+      }
+    ],
+    "steps": [
+      "Rửa sạch táo, bỏ lõi và cắt miếng nhỏ.",
+      "Cho táo, sữa chua, yến mạch, mật ong và 80 ml nước lọc lạnh vào máy xay.",
+      "Xay mịn ở tốc độ cao 45 giây đến khi yến mạch và táo hòa quyện hoàn toàn.",
+      "Rót ra ly và thưởng thức ngay khi mát lạnh."
+    ]
+  },
+  {
+    "id": "sr-57-yen-mach-ngam-qua-dem-dau-chia",
+    "name": "Yến mạch ngâm qua đêm dâu hạt chia",
+    "description": "Chuẩn bị trước 5 phút vào buổi tối là có ngay bữa sáng mát lạnh giàu chất xơ cho sáng hôm sau.",
+    "meals": [
+      "breakfast",
+      "snack"
+    ],
+    "prepMinutes": 5,
+    "cookMinutes": 0,
+    "difficulty": "easy",
+    "caloriesPerServing": 330,
+    "protein": 13.5,
+    "carbs": 48.0,
+    "fat": 9.5,
+    "fiber": 8.6,
+    "baseCostVnd": 31500,
+    "requiredAppliances": [
+      "no_cook"
+    ],
+    "diets": [
+      "none",
+      "vegetarian",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "fresh"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "ingredientTags": [
+      "oats",
+      "yogurt",
+      "milk",
+      "berry",
+      "chia_seed"
+    ],
+    "ingredients": [
+      {
+        "name": "Yến mạch cán dẹt",
+        "amountPerAdult": 45,
+        "unit": "g",
+        "tag": "oats",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Sữa chua ít đường",
+        "amountPerAdult": 100,
+        "unit": "g",
+        "tag": "yogurt",
+        "estimatedVnd": 6000
+      },
+      {
+        "name": "Sữa tươi không đường",
+        "amountPerAdult": 100,
+        "unit": "ml",
+        "tag": "milk",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Dâu tây hoặc việt quất",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "berry",
+        "estimatedVnd": 13000
+      },
+      {
+        "name": "Hạt chia",
+        "amountPerAdult": 12,
+        "unit": "g",
+        "tag": "chia_seed",
+        "estimatedVnd": 4500
+      }
+    ],
+    "steps": [
+      "Trộn đều yến mạch, hạt chia, sữa chua và sữa tươi trong hũ thủy tinh có nắp đậy.",
+      "Đậy kín nắp và để trong ngăn mát tủ lạnh ít nhất 4 tiếng hoặc qua đêm cho yến mạch nở mềm.",
+      "Khi ăn, xếp quả mọng cắt nhỏ lên trên bề mặt và thưởng thức mát lạnh không cần nấu."
+    ]
+  },
+  {
+    "id": "sr-58-pudding-hat-chia-chuoi-lac",
+    "name": "Pudding hạt chia chuối lạc rang",
+    "description": "Món tráng miệng kiêm bữa sáng thuần chay giàu omega-3 thực vật và chất xơ giúp no lâu.",
+    "meals": [
+      "breakfast",
+      "snack"
+    ],
+    "prepMinutes": 5,
+    "cookMinutes": 0,
+    "difficulty": "easy",
+    "caloriesPerServing": 305,
+    "protein": 9.5,
+    "carbs": 40.0,
+    "fat": 12.0,
+    "fiber": 9.4,
+    "baseCostVnd": 17000,
+    "requiredAppliances": [
+      "no_cook"
+    ],
+    "diets": [
+      "vegetarian",
+      "vegan",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "budget",
+      "fresh"
+    ],
+    "allergens": [
+      "peanut"
+    ],
+    "ingredientTags": [
+      "chia_seed",
+      "banana",
+      "peanut",
+      "oats"
+    ],
+    "ingredients": [
+      {
+        "name": "Hạt chia",
+        "amountPerAdult": 20,
+        "unit": "g",
+        "tag": "chia_seed",
+        "estimatedVnd": 7500
+      },
+      {
+        "name": "Chuối chín",
+        "amountPerAdult": 1,
+        "unit": "quả",
+        "tag": "banana",
+        "estimatedVnd": 3500
+      },
+      {
+        "name": "Đậu phộng rang giã dập",
+        "amountPerAdult": 20,
+        "unit": "g",
+        "tag": "peanut",
+        "estimatedVnd": 3500
+      },
+      {
+        "name": "Yến mạch cán dẹt",
+        "amountPerAdult": 25,
+        "unit": "g",
+        "tag": "oats",
+        "estimatedVnd": 2500
+      }
+    ],
+    "steps": [
+      "Nghiền nhuyễn nửa quả chuối trong chén cùng 160 ml nước lọc hoặc sữa hạt không đường.",
+      "Khuấy đều hạt chia và yến mạch vào hỗn hợp chuối, để nghỉ 15 phút (hoặc qua đêm trong tủ lạnh) cho hạt chia nở gel.",
+      "Thái lát nửa quả chuối còn lại lên mặt hũ pudding và rắc đậu phộng rang giã dập trước khi dùng."
+    ]
+  },
+  {
+    "id": "sr-59-salad-ca-ngu-bo-dia-trung-hai",
+    "name": "Salad cá ngừ bơ Địa Trung Hải",
+    "description": "Salad giàu đạm từ cá ngừ đóng hộp ngâm nước kết hợp bơ sáp, dầu ô liu và rau giòn tươi mát.",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "prepMinutes": 8,
+    "cookMinutes": 0,
+    "difficulty": "easy",
+    "caloriesPerServing": 285,
+    "protein": 29.0,
+    "carbs": 10.0,
+    "fat": 14.5,
+    "fiber": 5.2,
+    "baseCostVnd": 45000,
+    "requiredAppliances": [
+      "no_cook"
+    ],
+    "diets": [
+      "none",
+      "mediterranean",
+      "keto",
+      "low_carb",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "fresh",
+      "high_protein"
+    ],
+    "allergens": [
+      "seafood"
+    ],
+    "ingredientTags": [
+      "fish",
+      "avocado",
+      "lettuce",
+      "tomato",
+      "cucumber",
+      "olive_oil",
+      "lime"
+    ],
+    "ingredients": [
+      {
+        "name": "Cá ngừ đóng hộp ngâm nước",
+        "amountPerAdult": 120,
+        "unit": "g",
+        "tag": "fish",
+        "estimatedVnd": 24000
+      },
+      {
+        "name": "Bơ sáp chín",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "avocado",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Xà lách tươi",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "lettuce",
+        "estimatedVnd": 3500
+      },
+      {
+        "name": "Cà chua bi",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "tomato",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Dưa leo",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "cucumber",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 6,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Chanh tươi",
+        "amountPerAdult": 0.5,
+        "unit": "quả",
+        "tag": "lime",
+        "estimatedVnd": 1500
+      }
+    ],
+    "steps": [
+      "Chắt ráo nước phần cá ngừ đóng hộp, tơi nhẹ thịt cá ra tô.",
+      "Rửa sạch và cắt miếng vừa ăn xà lách, dưa leo, cà chua bi và bơ sáp.",
+      "Pha sốt trộn đơn giản gồm dầu ô liu, nước cốt chanh tươi, chút muối và tiêu đen.",
+      "Trộn đều rau củ, rưới sốt rồi xếp cá ngừ và bơ sáp lên trên để giữ kết cấu đẹp mắt."
+    ]
+  },
+  {
+    "id": "sr-60-goi-cuon-dau-hu-bo-rau-thom",
+    "name": "Gỏi cuốn đậu hũ bơ rau sống",
+    "description": "Gỏi cuốn chay thanh mát chỉ cần nhúng bánh tráng qua nước lọc, chấm kèm xốt lạc rang bùi ngậy.",
+    "meals": [
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "prepMinutes": 12,
+    "cookMinutes": 0,
+    "difficulty": "easy",
+    "caloriesPerServing": 330,
+    "protein": 14.5,
+    "carbs": 41.0,
+    "fat": 12.0,
+    "fiber": 6.8,
+    "baseCostVnd": 29000,
+    "requiredAppliances": [
+      "no_cook"
+    ],
+    "diets": [
+      "vegetarian",
+      "vegan",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "fresh",
+      "budget"
+    ],
+    "allergens": [
+      "peanut",
+      "soy"
+    ],
+    "ingredientTags": [
+      "tofu",
+      "avocado",
+      "rice_noodle",
+      "lettuce",
+      "cucumber",
+      "carrot",
+      "coriander",
+      "peanut"
+    ],
+    "ingredients": [
+      {
+        "name": "Đậu phụ chiên sẵn hoặc đậu phụ tươi",
+        "amountPerAdult": 100,
+        "unit": "g",
+        "tag": "tofu",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Bơ sáp chín",
+        "amountPerAdult": 60,
+        "unit": "g",
+        "tag": "avocado",
+        "estimatedVnd": 8000
+      },
+      {
+        "name": "Bún tươi",
+        "amountPerAdult": 80,
+        "unit": "g",
+        "tag": "rice_noodle",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Xà lách tươi",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "lettuce",
+        "estimatedVnd": 3000
+      },
+      {
+        "name": "Dưa leo thái thanh",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "cucumber",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Cà rốt bào sợi",
+        "amountPerAdult": 40,
+        "unit": "g",
+        "tag": "carrot",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Ngò rí",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "coriander",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Lạc rang giã nhỏ",
+        "amountPerAdult": 15,
+        "unit": "g",
+        "tag": "peanut",
+        "estimatedVnd": 3000
+      }
+    ],
+    "steps": [
+      "Cắt đậu phụ và bơ sáp thành từng thanh dài vừa cuốn; rửa sạch để ráo xà lách, ngò rí, dưa leo và cà rốt.",
+      "Nhúng nhanh lá bánh tráng qua nước lọc sạch, trải ra đĩa phẳng.",
+      "Xếp xà lách, bún tươi, rau củ, đậu phụ và bơ vào giữa rồi cuộn chặt tay thành cuốn tròn.",
+      "Pha nước chấm từ nước tương pha chút nước ấm và lạc rang giã nhỏ để chấm trực tiếp."
+    ]
+  },
+  {
+    "id": "sr-61-dau-hu-non-lanh-sot-me-dua-leo",
+    "name": "Đậu hũ non lạnh sốt mè rang dưa leo",
+    "description": "Món khai vị kiểu Nhật mát lạnh làm trong 6 phút, ít tinh bột và cực kỳ nhẹ bụng.",
+    "meals": [
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "prepMinutes": 6,
+    "cookMinutes": 0,
+    "difficulty": "easy",
+    "caloriesPerServing": 185,
+    "protein": 13.5,
+    "carbs": 7.0,
+    "fat": 11.5,
+    "fiber": 2.2,
+    "baseCostVnd": 16000,
+    "requiredAppliances": [
+      "no_cook"
+    ],
+    "diets": [
+      "vegetarian",
+      "vegan",
+      "keto",
+      "low_carb",
+      "eat_clean"
+    ],
+    "vibes": [
+      "quick_easy",
+      "fresh",
+      "budget"
+    ],
+    "allergens": [
+      "sesame",
+      "soy"
+    ],
+    "ingredientTags": [
+      "tofu",
+      "cucumber",
+      "sesame",
+      "scallion",
+      "chili"
+    ],
+    "ingredients": [
+      {
+        "name": "Đậu hũ non Nhật",
+        "amountPerAdult": 160,
+        "unit": "g",
+        "tag": "tofu",
+        "estimatedVnd": 7500
+      },
+      {
+        "name": "Dưa leo bào lát",
+        "amountPerAdult": 80,
+        "unit": "g",
+        "tag": "cucumber",
+        "estimatedVnd": 3500
+      },
+      {
+        "name": "Mè rang",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "sesame",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Hành lá thái nhỏ",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "scallion",
+        "estimatedVnd": 1500
+      },
+      {
+        "name": "Ớt tươi thái lát",
+        "amountPerAdult": 3,
+        "unit": "g",
+        "tag": "chili",
+        "estimatedVnd": 1000
+      }
+    ],
+    "steps": [
+      "Lấy đậu hũ non lạnh ra đĩa sâu lòng, dùng dao cắt nhẹ thành khối vừa gắp.",
+      "Xếp dưa leo bào lát hoặc đập dập nhẹ xung quanh đĩa.",
+      "Rưới 1 thìa nước tương, rắc mè rang, hành lá và vài lát ớt tươi lên mặt đậu rồi dùng lạnh ngay."
+    ]
+  },
+  {
+    "id": "sr-62-sua-chua-trai-cay-hat-chia",
+    "name": "Sữa chua trái cây tươi và hạt chia",
+    "description": "Món ăn sáng hoặc xế chiều chuẩn nhanh 4 phút với sữa chua, táo giòn, quả mọng và mật ong.",
+    "meals": [
+      "breakfast",
+      "snack"
+    ],
+    "prepMinutes": 4,
+    "cookMinutes": 0,
+    "difficulty": "easy",
+    "caloriesPerServing": 245,
+    "protein": 9.0,
+    "carbs": 38.0,
+    "fat": 6.0,
+    "fiber": 6.4,
+    "baseCostVnd": 31500,
+    "requiredAppliances": [
+      "no_cook"
+    ],
+    "diets": [
+      "none",
+      "vegetarian",
+      "eat_clean",
+      "mediterranean"
+    ],
+    "vibes": [
+      "quick_easy",
+      "fresh",
+      "budget"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "ingredientTags": [
+      "yogurt",
+      "apple",
+      "berry",
+      "chia_seed",
+      "honey"
+    ],
+    "ingredients": [
+      {
+        "name": "Sữa chua ít đường",
+        "amountPerAdult": 150,
+        "unit": "g",
+        "tag": "yogurt",
+        "estimatedVnd": 8500
+      },
+      {
+        "name": "Táo tươi cắt hạt lựu",
+        "amountPerAdult": 0.5,
+        "unit": "quả",
+        "tag": "apple",
+        "estimatedVnd": 5000
+      },
+      {
+        "name": "Dâu tây hoặc việt quất",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "berry",
+        "estimatedVnd": 11000
+      },
+      {
+        "name": "Hạt chia",
+        "amountPerAdult": 10,
+        "unit": "g",
+        "tag": "chia_seed",
+        "estimatedVnd": 4000
+      },
+      {
+        "name": "Mật ong",
+        "amountPerAdult": 8,
+        "unit": "ml",
+        "tag": "honey",
+        "estimatedVnd": 3000
+      }
+    ],
+    "steps": [
+      "Múc sữa chua mát lạnh ra tô hoặc chén nhỏ.",
+      "Rửa sạch táo và quả mọng, cắt nhỏ rồi xếp đều lên mặt sữa chua.",
+      "Rắc hạt chia và rưới một lớp mỏng mật ong lên trên rồi thưởng thức ngay."
+    ]
+  },
+  {
+    "id": "sr-63-banh-mi-kep-ca-ngu-dua-leo",
+    "name": "Bánh mì kẹp cá ngừ xà lách dưa leo",
+    "description": "Sandwich cá ngừ giàu đạm, không cần bếp nấu, tiện lợi mang đi học hoặc đi làm buổi sáng.",
+    "meals": [
+      "breakfast",
+      "lunch"
+    ],
+    "prepMinutes": 7,
+    "cookMinutes": 0,
+    "difficulty": "easy",
+    "caloriesPerServing": 380,
+    "protein": 29.5,
+    "carbs": 34.0,
+    "fat": 14.0,
+    "fiber": 4.2,
+    "baseCostVnd": 37000,
+    "requiredAppliances": [
+      "no_cook"
+    ],
+    "diets": [
+      "none",
+      "eat_clean",
+      "glp1"
+    ],
+    "vibes": [
+      "quick_easy",
+      "high_protein",
+      "fresh"
+    ],
+    "allergens": [
+      "gluten",
+      "seafood"
+    ],
+    "ingredientTags": [
+      "bread",
+      "fish",
+      "lettuce",
+      "cucumber",
+      "tomato",
+      "olive_oil"
+    ],
+    "ingredients": [
+      {
+        "name": "Bánh mì nguyên cám lát",
+        "amountPerAdult": 75,
+        "unit": "g",
+        "tag": "bread",
+        "estimatedVnd": 7000
+      },
+      {
+        "name": "Cá ngừ đóng hộp ngâm nước",
+        "amountPerAdult": 100,
+        "unit": "g",
+        "tag": "fish",
+        "estimatedVnd": 20000
+      },
+      {
+        "name": "Xà lách tươi",
+        "amountPerAdult": 35,
+        "unit": "g",
+        "tag": "lettuce",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Dưa leo thái lát",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "cucumber",
+        "estimatedVnd": 2000
+      },
+      {
+        "name": "Cà chua thái lát",
+        "amountPerAdult": 50,
+        "unit": "g",
+        "tag": "tomato",
+        "estimatedVnd": 2500
+      },
+      {
+        "name": "Dầu ô liu",
+        "amountPerAdult": 8,
+        "unit": "ml",
+        "tag": "olive_oil",
+        "estimatedVnd": 3500
+      }
+    ],
+    "steps": [
+      "Chắt thật ráo nước phần cá ngừ đóng hộp rồi trộn với dầu ô liu và chút tiêu đen.",
+      "Đặt xà lách, dưa leo và cà chua lên một lát bánh mì để tránh bánh bị ướt.",
+      "Phết đều hỗn hợp cá ngừ lên trên, kẹp lát bánh mì còn lại vào và cắt đôi để thưởng thức."
+    ]
+  }
+]

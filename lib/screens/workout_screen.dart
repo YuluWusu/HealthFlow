@@ -239,6 +239,8 @@ class _OverviewTab extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
         _WeeklyGoalSection(workout: workout),
+        const SizedBox(height: 18),
+        const AiPoseCoachBannerCard(),
         const SizedBox(height: 20),
         CalisthenicsModesStrip(workout: workout),
         const SizedBox(height: 22),

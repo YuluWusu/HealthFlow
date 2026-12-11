@@ -1,0 +1,116 @@
+{
+  "version": "1.0-draft",
+  "rule_set_version": "1.1-draft",
+  "description": "Các đoạn tóm lược tiếng Việt có nguồn, không phải toàn văn hoặc trích dẫn nguyên văn. Chưa được thẩm định y khoa.",
+  "chunks": [
+    {
+      "id": "BMI-REF",
+      "metric": "bmi",
+      "source_id": "BYT-01",
+      "document": "Quyết định 2892/QĐ-BYT – Hướng dẫn chẩn đoán và điều trị bệnh béo phì",
+      "section": "Mục 4.1, Bảng 4.1",
+      "url": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-2892-QD-BYT-2022-tai-lieu-Huong-dan-chan-doan-va-dieu-tri-benh-beo-phi-533849.aspx",
+      "rule_ids": [],
+      "text": "Bảng BMI dành cho người trưởng thành châu Á: dưới 18,5 là thiếu cân; từ 18,5 đến dưới 23 là khoảng bình thường; từ 23 đến dưới 25 là thừa cân; từ 25 đến dưới 30 là béo phì độ I; từ 30 là độ II. Chỉ diễn giải theo bảng đã chọn, không áp dụng cho thai kỳ."
+    },
+    {
+      "id": "BMI-LIMIT",
+      "metric": "bmi",
+      "source_id": "WHO-03",
+      "document": "Obesity and overweight",
+      "section": "Definition of overweight and obesity",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+      "rule_ids": [],
+      "text": "BMI tính từ cân nặng và chiều cao. Đây là chỉ số gián tiếp về lượng mỡ cơ thể; các phép đo khác như vòng eo có thể bổ sung thông tin. Không đổi sang ngưỡng toàn cầu khi kết quả đang dùng bảng châu Á."
+    },
+    {
+      "id": "BP-GENERAL",
+      "metric": "blood_pressure",
+      "source_id": "WHO-01",
+      "document": "Hypertension",
+      "section": "Overview; Symptoms",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
+      "rule_ids": [],
+      "text": "Huyết áp gồm tâm thu và tâm trương. WHO yêu cầu đo ở hai ngày khác nhau để xác lập tăng huyết áp; một số đo không đủ để kết luận. Huyết áp rất cao kèm đau ngực, khó thở hoặc rối loạn thị giác cần được chăm sóc y tế ngay."
+    },
+    {
+      "id": "BP-LOW",
+      "metric": "blood_pressure",
+      "source_id": "AHA-02",
+      "document": "Low Blood Pressure – When Blood Pressure Is Too Low",
+      "section": "How low is too low for blood pressure?",
+      "url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/low-blood-pressure-when-blood-pressure-is-too-low/",
+      "rule_ids": [
+        "BP-02"
+      ],
+      "text": "Huyết áp thấp thường được mô tả với mốc 90/60 mmHg. Cần xem xét triệu chứng và hoàn cảnh đo; không thể kết luận nguyên nhân từ số đo đơn lẻ."
+    },
+    {
+      "id": "GLU-FASTING",
+      "metric": "blood_glucose",
+      "source_id": "ADA-01",
+      "document": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes—2026",
+      "section": "Tables 2.1–2.2; fasting plasma glucose",
+      "url": "https://doi.org/10.2337/dc26-s002",
+      "rule_ids": [
+        "GLU-03",
+        "GLU-04",
+        "GLU-05"
+      ],
+      "text": "Ngưỡng glucose huyết tương lúc đói dùng sau ít nhất 8 giờ không nạp năng lượng. 100–125 mg/dL là khoảng rối loạn glucose lúc đói; từ 126 mg/dL là ngưỡng cần đánh giá xác nhận. Khi không có tăng đường huyết rõ ràng, chẩn đoán cần xét nghiệm xác nhận. Không áp dụng máy móc cho số đo mao mạch tại nhà."
+    },
+    {
+      "id": "GLU-LOW",
+      "metric": "blood_glucose",
+      "source_id": "ADA-02",
+      "document": "6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes—2026",
+      "section": "Table 6.4; hypoglycemia",
+      "url": "https://doi.org/10.2337/dc26-s006",
+      "rule_ids": [
+        "GLU-01",
+        "GLU-02"
+      ],
+      "text": "Trong hướng dẫn đái tháo đường, dưới 70 mg/dL là mức cần chú ý; dưới 54 mg/dL cần xử trí ngay. Không suy ra nguyên nhân hay chẩn đoán bệnh chỉ từ số đo. Không trì hoãn cảnh báo offline để chờ AI."
+    },
+    {
+      "id": "HR-REST",
+      "metric": "heart_rate",
+      "source_id": "AHA-01",
+      "document": "All About Heart Rate",
+      "section": "How do you check if your heart rate is normal?",
+      "url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse",
+      "rule_ids": [],
+      "text": "Nhịp tim lúc nghỉ của đa số người trưởng thành nằm trong 60–100 nhịp/phút khi bình tĩnh, ngồi hoặc nằm và cảm thấy khỏe. Hoạt động thể chất, thuốc và tình trạng cơ thể có thể ảnh hưởng nhịp tim; một số người tập luyện có nhịp nghỉ thấp hơn. Nhịp bất thường đột ngột kèm đau ngực, khó thở hoặc ngất cần cấp cứu."
+    },
+    {
+      "id": "SLEEP-AGE",
+      "metric": "sleep",
+      "source_id": "CDC-01",
+      "document": "About Sleep",
+      "section": "Getting enough sleep",
+      "url": "https://www.cdc.gov/sleep/about/",
+      "rule_ids": [],
+      "text": "Thời lượng ngủ khuyến nghị thay đổi theo tuổi: 18–60 tuổi ít nhất 7 giờ; 61–64 tuổi 7–9 giờ; từ 65 tuổi 7–8 giờ. Thời lượng không phản ánh đầy đủ chất lượng giấc ngủ."
+    },
+    {
+      "id": "WEIGHT-BMI",
+      "metric": "weight",
+      "source_id": "WHO-03",
+      "document": "Obesity and overweight",
+      "section": "Definition of overweight and obesity",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+      "rule_ids": [],
+      "text": "Cân nặng cần được xem xét cùng chiều cao; BMI được tính bằng cân nặng (kg) chia bình phương chiều cao (m). BMI là chỉ số gián tiếp, không phản ánh toàn bộ thành phần cơ thể. Không kết luận cân nặng cao hoặc thấp nếu thiếu căn cứ."
+    },
+    {
+      "id": "STEPS-ACTIVITY",
+      "metric": "steps",
+      "source_id": "WHO-02",
+      "document": "WHO guidelines on physical activity and sedentary behaviour: at a glance",
+      "section": "Khuyến nghị cho người trưởng thành",
+      "url": "https://www.who.int/publications/i/item/9789240014886",
+      "rule_ids": [],
+      "text": "WHO khuyến nghị người trưởng thành vận động aerobic cường độ vừa 150–300 phút mỗi tuần hoặc lượng vận động mạnh tương đương. Hướng dẫn này tính theo thời lượng và cường độ, không đưa ra ngưỡng phân loại sức khỏe chung dựa riêng vào số bước mỗi ngày."
+    }
+  ]
+}

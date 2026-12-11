@@ -120,7 +120,7 @@ class SkillProgressionStep {
               reps: isHold
                   ? '00:${targetValue.clamp(5, 90).toString().padLeft(2, '0')}'
                   : 'x${targetValue.clamp(3, 30)}',
-              imageAsset: 'assets/images/exercise/workout_unified.png',
+              imageAsset: resolveMovementImage(exerciseId),
               muscleGroup: 'Kỹ năng',
               met: met,
             ),
@@ -173,11 +173,11 @@ class SkillProgressionStep {
 
     if (isDeloadOrControl) {
       drills.add(
-        const ConfiguredExercise(
+        ConfiguredExercise(
           exerciseId: 'hollow_body_hold',
           name: 'Giữ bụng thuyền kiểm soát trục (Hollow Hold)',
           reps: '00:35',
-          imageAsset: 'assets/images/exercise/workout_unified.png',
+          imageAsset: resolveMovementImage('hollow_body_hold'),
           muscleGroup: 'Bụng',
           met: 5.5,
         ),
@@ -300,7 +300,9 @@ class CalisthenicsPresetWorkout {
       met: averageMet,
       exerciseCount: exercises.length,
       description: subtitle,
-      imageAsset: 'assets/images/exercise/workout_unified.png',
+      imageAsset: exercises.isNotEmpty
+          ? exercises.first.imageAsset
+          : kUnifiedWorkoutImage,
       addedWeightKg: addedWeightKg,
     );
   }

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../data/auth_scope.dart';
 import '../data/calisthenics_catalog.dart';
 import '../data/workout_repository.dart';
+import '../features/pose_vision/models/pose_metrics.dart';
+import '../features/pose_vision/screens/live_pose_screen.dart';
 import '../models/calisthenics_models.dart';
 import '../screens/calisthenics_builder_sheet.dart';
 import '../screens/calisthenics_skill_screen.dart';
@@ -253,7 +255,9 @@ class StreetLiftingWeightCard extends StatelessWidget {
                       padding: const EdgeInsets.only(right: 6),
                       child: ChoiceChip(
                         key: ValueKey('street_lifting_weight_${w.round()}'),
-                        label: Text(w == 0 ? 'Bodyweight (0kg)' : '+${w.round()}kg'),
+                        label: Text(
+                          w == 0 ? 'Bodyweight (0kg)' : '+${w.round()}kg',
+                        ),
                         selected: addedWeightKg == w,
                         onSelected: (_) => onChanged(w),
                         selectedColor: const Color(0xFF0284C7),
@@ -499,10 +503,7 @@ class UnifiedSkillCardsList extends StatelessWidget {
 
 /// DẠNG 2: Danh sách bài tập Bổ trợ Kỹ năng chuyên biệt (Planche, Front Lever, Back Lever...).
 class UnifiedSupplementaryWorkoutsList extends StatelessWidget {
-  const UnifiedSupplementaryWorkoutsList({
-    super.key,
-    required this.workout,
-  });
+  const UnifiedSupplementaryWorkoutsList({super.key, required this.workout});
 
   final WorkoutRepository workout;
 
@@ -620,10 +621,7 @@ class UnifiedSupplementaryWorkoutsList extends StatelessWidget {
 
 /// Khối Bài tập tự tạo gộp gọn 2 trong 1 (Tạo nhanh Kéo/Đẩy & Tạ + Danh sách đã lưu).
 class UnifiedCustomWorkoutCard extends StatelessWidget {
-  const UnifiedCustomWorkoutCard({
-    super.key,
-    required this.workout,
-  });
+  const UnifiedCustomWorkoutCard({super.key, required this.workout});
 
   final WorkoutRepository workout;
 
@@ -673,9 +671,7 @@ class UnifiedCustomWorkoutCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      count > 0
-                          ? 'Đã lưu $count bài tập riêng'
-                          : 'Tự ghép hít đất, kéo xà, bổ trợ skill & thêm tạ +kg',
+                      count > 0 ? 'Đã lưu $count bài tập riêng' : 'Tự ghép hít đất, kéo xà, bổ trợ skill & thêm tạ +kg',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -742,6 +738,233 @@ class UnifiedCustomWorkoutCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Thẻ nổi bật mở màn hình AI Coach Camera (Real-time Pose Detection) ngay trong tab Tập luyện.
+class AiPoseCoachBannerCard extends StatelessWidget {
+  const AiPoseCoachBannerCard({super.key, this.compact = false});
+
+  final bool compact;
+
+  void _openLivePose(
+    BuildContext context, {
+    PoseExerciseType initial = PoseExerciseType.pushup,
+  }) {
+    AudioService().playTap();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LivePoseScreen(initialExercise: initial),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('open_ai_pose_coach_card'),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0F172A), Color(0xFF064E3B), Color(0xFF059669)],
+          stops: [0.0, 0.58, 1.0],
+        ),
+        borderRadius: BorderRadius.circular(compact ? 18 : 22),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF059669).withValues(alpha: 0.24),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey('open_ai_pose_coach_btn'),
+          borderRadius: BorderRadius.circular(compact ? 18 : 22),
+          onTap: () => _openLivePose(context),
+          child: Padding(
+            padding: EdgeInsets.all(compact ? 13 : 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: compact ? 40 : 46,
+                      height: compact ? 40 : 46,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10B981).withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: const Color(0xFF34D399)
+                              .withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.center_focus_strong_rounded,
+                        color: const Color(0xFF6EE7B7),
+                        size: compact ? 22 : 25,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF10B981),
+                                  borderRadius: BorderRadius.circular(7),
+                                ),
+                                child: const Text(
+                                  'LIVE 30 FPS',
+                                  style: TextStyle(
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w900,
+                                    color: Colors.white,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const Flexible(
+                                child: Text(
+                                  'ML Kit Pose · On-Device',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFFA7F3D0),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'AI Camera — Đếm Rep & Chấm Form',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: compact ? 14.5 : 16,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.14),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.arrow_forward_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: compact ? 8 : 11),
+                Text(
+                  'Vẽ khung xương thời gian thực, đo góc khuỷu & lưng-hông cho Hít đất và giữ tĩnh Front Lever.',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: compact ? 11.5 : 12.5,
+                    height: 1.35,
+                    color: Colors.white.withValues(alpha: 0.84),
+                  ),
+                ),
+                if (!compact) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      _QuickPoseChip(
+                        icon: Icons.fitness_center_rounded,
+                        label: 'Hít đất (Push-up)',
+                        onTap: () => _openLivePose(
+                          context,
+                          initial: PoseExerciseType.pushup,
+                        ),
+                      ),
+                      _QuickPoseChip(
+                        icon: Icons.straighten_rounded,
+                        label: 'Front Lever Hold',
+                        onTap: () => _openLivePose(
+                          context,
+                          initial: PoseExerciseType.frontLever,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickPoseChip extends StatelessWidget {
+  const _QuickPoseChip({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(11),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(11),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: const Color(0xFF6EE7B7)),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
