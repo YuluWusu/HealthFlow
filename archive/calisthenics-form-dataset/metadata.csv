@@ -1,0 +1,16 @@
+video_id,file_path,skill,view,label_id,label,label_vi,subject_id,fold,original_path,width,height,fps,num_frames,duration_s
+front_lever_front_correct_001,videos/front_lever/front/correct/front_lever_front_correct_001.mp4,front_lever,front,0,correct,Chuẩn form,,0,Frontlever/Chính diện/Chuẩn form/01.mp4,1920,1080,30.0,103,3.433
+front_lever_front_correct_002,videos/front_lever/front/correct/front_lever_front_correct_002.mp4,front_lever,front,0,correct,Chuẩn form,,1,Frontlever/Chính diện/Chuẩn form/02.mp4,1920,1080,30.0,93,3.1
+front_lever_front_correct_003,videos/front_lever/front/correct/front_lever_front_correct_003.mp4,front_lever,front,0,correct,Chuẩn form,,2,Frontlever/Chính diện/Chuẩn form/03.mp4,1920,1080,30.0,92,3.067
+front_lever_front_legs_too_high_001,videos/front_lever/front/legs_too_high/front_lever_front_legs_too_high_001.mp4,front_lever,front,1,legs_too_high,Chân cao,,0,Frontlever/Chính diện/Chân cao/01.mp4,1920,1080,30.0,116,3.867
+front_lever_front_legs_too_high_002,videos/front_lever/front/legs_too_high/front_lever_front_legs_too_high_002.mp4,front_lever,front,1,legs_too_high,Chân cao,,1,Frontlever/Chính diện/Chân cao/02.mp4,1920,1080,30.0,111,3.7
+front_lever_front_legs_too_high_003,videos/front_lever/front/legs_too_high/front_lever_front_legs_too_high_003.mp4,front_lever,front,1,legs_too_high,Chân cao,,2,Frontlever/Chính diện/Chân cao/03.mp4,1920,1080,30.0,103,3.433
+front_lever_front_legs_too_low_001,videos/front_lever/front/legs_too_low/front_lever_front_legs_too_low_001.mp4,front_lever,front,2,legs_too_low,Chân thấp,,0,Frontlever/Chính diện/Chân thấp/01.mp4,1920,1080,30.0,114,3.8
+front_lever_front_legs_too_low_002,videos/front_lever/front/legs_too_low/front_lever_front_legs_too_low_002.mp4,front_lever,front,2,legs_too_low,Chân thấp,,1,Frontlever/Chính diện/Chân thấp/02.mp4,1920,1080,30.0,109,3.633
+front_lever_front_legs_too_low_003,videos/front_lever/front/legs_too_low/front_lever_front_legs_too_low_003.mp4,front_lever,front,2,legs_too_low,Chân thấp,,2,Frontlever/Chính diện/Chân thấp/03.mp4,1920,1080,30.0,98,3.267
+front_lever_front_bent_arms_001,videos/front_lever/front/bent_arms/front_lever_front_bent_arms_001.mp4,front_lever,front,3,bent_arms,Cong tay,,0,Frontlever/Chính diện/Cong tay/01.mp4,1920,1080,30.0,113,3.767
+front_lever_front_bent_arms_002,videos/front_lever/front/bent_arms/front_lever_front_bent_arms_002.mp4,front_lever,front,3,bent_arms,Cong tay,,1,Frontlever/Chính diện/Cong tay/02.mp4,1920,1080,30.0,109,3.633
+front_lever_front_bent_arms_003,videos/front_lever/front/bent_arms/front_lever_front_bent_arms_003.mp4,front_lever,front,3,bent_arms,Cong tay,,2,Frontlever/Chính diện/Cong tay/03.mp4,1920,1080,30.0,105,3.5
+front_lever_front_hip_sag_001,videos/front_lever/front/hip_sag/front_lever_front_hip_sag_001.mp4,front_lever,front,4,hip_sag,Không gồng bụng,,0,Frontlever/Chính diện/Không gồng bụng/01.mp4,1920,1080,30.0,112,3.733
+front_lever_front_hip_sag_002,videos/front_lever/front/hip_sag/front_lever_front_hip_sag_002.mp4,front_lever,front,4,hip_sag,Không gồng bụng,,1,Frontlever/Chính diện/Không gồng bụng/02.mp4,1920,1080,30.0,118,3.933
+front_lever_front_hip_sag_003,videos/front_lever/front/hip_sag/front_lever_front_hip_sag_003.mp4,front_lever,front,4,hip_sag,Không gồng bụng,,2,Frontlever/Chính diện/Không gồng bụng/03.mp4,1920,1080,30.0,106,3.533

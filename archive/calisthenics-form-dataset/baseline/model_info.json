@@ -1,0 +1,34 @@
+{
+  "view": "front",
+  "classes": [
+    "correct",
+    "legs_too_high",
+    "legs_too_low",
+    "bent_arms",
+    "hip_sag"
+  ],
+  "input_features": [
+    "elbow_angle_left",
+    "elbow_angle_right",
+    "shoulder_angle_left",
+    "shoulder_angle_right",
+    "hip_angle_left",
+    "hip_angle_right",
+    "knee_angle_left",
+    "knee_angle_right",
+    "torso_tilt_sin",
+    "leg_tilt_sin",
+    "body_tilt_sin",
+    "hip_sag_ratio"
+  ],
+  "input_shape": [
+    1,
+    12
+  ],
+  "input_dtype": "float32",
+  "output": "softmax probabilities, same order as classes",
+  "cv_frame_accuracy": 0.8127,
+  "cv_video_accuracy": "12/15",
+  "n_videos": 15,
+  "n_frames": 1602
+}

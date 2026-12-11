@@ -1,0 +1,22 @@
+classes: ['correct', 'legs_too_high', 'legs_too_low', 'bent_arms', 'hip_sag']
+
+               precision    recall  f1-score   support
+
+      correct      0.853     0.767     0.808       288
+legs_too_high      0.873     0.688     0.769       330
+ legs_too_low      0.840     0.885     0.862       321
+    bent_arms      0.834     0.969     0.897       327
+      hip_sag      0.693     0.753     0.722       336
+
+     accuracy                          0.813      1602
+    macro avg      0.819     0.812     0.812      1602
+ weighted avg      0.817     0.813     0.811      1602
+
+confusion matrix (rows=true, cols=pred):
+[[221   0  54  13   0]
+ [  0 227   0   0 103]
+ [ 28   0 284   0   9]
+ [ 10   0   0 317   0]
+ [  0  33   0  50 253]]
+
+video-level accuracy (majority vote): 12/15

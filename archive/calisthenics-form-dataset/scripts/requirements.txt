@@ -1,0 +1,5 @@
+mediapipe==0.10.21
+tensorflow==2.18.*
+numpy<2
+opencv-python
+scikit-learn

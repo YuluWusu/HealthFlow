@@ -1,0 +1,5 @@
+correct
+legs_too_high
+legs_too_low
+bent_arms
+hip_sag

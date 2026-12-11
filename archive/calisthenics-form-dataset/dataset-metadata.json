@@ -1,0 +1,17 @@
+{
+  "title": "Calisthenics Front Lever Form Errors",
+  "subtitle": "Labeled videos + MediaPipe pose of front lever form: correct vs 4 common errors",
+  "id": "YOUR_KAGGLE_USERNAME/calisthenics-front-lever-form",
+  "licenses": [
+    {
+      "name": "CC-BY-NC-SA-4.0"
+    }
+  ],
+  "keywords": [
+    "sports",
+    "video",
+    "computer vision",
+    "classification",
+    "health and fitness"
+  ]
+}

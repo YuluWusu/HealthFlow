@@ -1,0 +1,6 @@
+label_id,label,label_vi,description
+0,correct,Chuẩn form,"Correct form: arms locked, body straight and horizontal"
+1,legs_too_high,Chân cao,Legs raised above the horizontal line (hips piked/legs up)
+2,legs_too_low,Chân thấp,Legs/body dropped below the horizontal line
+3,bent_arms,Cong tay,Elbows bent instead of locked straight
+4,hip_sag,Không gồng bụng,"Core not engaged: hips sag/pike, body not a straight line"
