@@ -7,10 +7,11 @@ import '../models/pose_metrics.dart';
 import 'form_evaluator.dart';
 
 /// Bộ phân tích sinh cơ học thời gian thực từ kết quả [Pose] của Google ML Kit:
-/// - Lọc làm mượt EMA (`alpha = 0.4`) cho toàn bộ góc khớp.
+/// - Port 1-1 hàm trích xuất 12 đặc trưng (`features12`) từ `scripts/pose_features.py`.
+/// - Lọc làm mượt EMA (`alpha = 0.4`) cho các góc khớp hiển thị trên HUD & khung xương.
 /// - Tự động chọn bên cơ thể (trái / phải) có độ tin cậy tổng cao hơn, loại khớp `< 0.5`.
 /// - Đếm Rep Push-up với hysteresis chống nhiễu (`< 85°` tối thiểu 2 frame liên tiếp -> `> 155°`).
-/// - Bấm giờ giữ chuẩn Front Lever (`elbow > 155°`, `bodyLine > 155°`, `horizonTilt <= 15°`).
+/// - Bấm giờ giữ chuẩn Front Lever dựa trên kết quả phân loại của [FormEvaluator] (TFLite 5 nhãn).
 class PoseAnalyzer {
   PoseAnalyzer({
     this.emaAlpha = 0.4,
@@ -21,7 +22,13 @@ class PoseAnalyzer {
 
   final double emaAlpha;
   final double minLikelihood;
-  final FormEvaluator _formEvaluator;
+  FormEvaluator _formEvaluator;
+
+  FormEvaluator get formEvaluator => _formEvaluator;
+
+  void setFormEvaluator(FormEvaluator evaluator) {
+    _formEvaluator = evaluator;
+  }
 
   static const double pushupDownThresholdDeg = 85.0;
   static const double pushupUpThresholdDeg = 155.0;
@@ -30,6 +37,7 @@ class PoseAnalyzer {
   static const double frontLeverMinElbowDeg = 155.0;
   static const double frontLeverMinBodyLineDeg = 155.0;
   static const double frontLeverMaxHorizonTiltDeg = 15.0;
+  static const double frontLeverMinConfidence = 0.55;
 
   int _reps = 0;
   Duration _holdDuration = Duration.zero;
@@ -40,7 +48,7 @@ class PoseAnalyzer {
   DateTime? _lastFrameTimestamp;
   bool _preferLeftSide = true;
 
-  // Bộ nhớ trạng thái EMA cho 8 góc khớp của vector đặc trưng + các góc chính.
+  // Bộ nhớ trạng thái EMA cho các góc hiển thị trên HUD & khung xương.
   final Map<String, double> _emaState = <String, double>{};
 
   int get reps => _reps;
@@ -48,7 +56,7 @@ class PoseAnalyzer {
   String get stage => _stage;
   bool get preferLeftSide => _preferLeftSide;
 
-  /// Đặt lại toàn bộ bộ đếm Rep, Hold Timer, trạng thái hysteresis và bộ lọc EMA.
+  /// Đặt lại toàn bộ bộ đếm Rep, Hold Timer, trạng thái hysteresis, EMA và bộ đệm Evaluator.
   void reset() {
     _reps = 0;
     _holdDuration = Duration.zero;
@@ -57,6 +65,7 @@ class PoseAnalyzer {
     _consecutiveDownFrames = 0;
     _lastFrameTimestamp = null;
     _emaState.clear();
+    _formEvaluator.reset();
   }
 
   /// Tính góc phẳng (độ, `0°..180°`) tại đỉnh [b] tạo bởi hai tia `b->a` và `b->c`.
@@ -77,6 +86,21 @@ class PoseAnalyzer {
     return math.acos(cosTheta) * 180.0 / math.pi;
   }
 
+  /// Port 1-1 `calc_angle(a, b, c)` trong `scripts/pose_features.py`:
+  /// trả về góc chuẩn hóa trong `[0.0, 1.0]` (`angle_deg / 180.0`).
+  static double calcNormalizedAngle(Offset a, Offset b, Offset c) {
+    final baX = a.dx - b.dx;
+    final baY = a.dy - b.dy;
+    final bcX = c.dx - b.dx;
+    final bcY = c.dy - b.dy;
+
+    final normBa = math.sqrt(baX * baX + baY * baY);
+    final normBc = math.sqrt(bcX * bcX + bcY * bcY);
+    final cosVal =
+        ((baX * bcX + baY * bcY) / (normBa * normBc + 1e-6)).clamp(-1.0, 1.0);
+    return (math.acos(cosVal) / math.pi).clamp(0.0, 1.0);
+  }
+
   /// Tính góc nghiêng trục Vai – Hông so với phương ngang (`0°..90°`).
   /// `0°` tương ứng cơ thể nằm ngang song song mặt đất, `90°` là đứng thẳng đứng.
   static double computeHorizonTiltDeg(Offset shoulder, Offset hip) {
@@ -84,6 +108,155 @@ class PoseAnalyzer {
     final dy = (hip.dy - shoulder.dy).abs();
     if (dx < 1e-6 && dy < 1e-6) return 0.0;
     return (math.atan2(dy, dx) * 180.0 / math.pi).clamp(0.0, 90.0);
+  }
+
+  /// Port 1-1 `features_from_xy(xy)` trong `scripts/pose_features.py` (12 đặc trưng):
+  /// - `[0..7]`: `[elbowL, elbowR, shoulderL, shoulderR, hipL(sh-hip-ankle), hipR, kneeL, kneeR]` `[0..1]`
+  /// - `[8..11]`: `[torso_tilt_sin, leg_tilt_sin, body_tilt_sin, hip_sag_ratio]` có dấu theo trục Y hướng xuống `[-1..1]`
+  static List<double> extractFeatures12(
+    Pose pose, {
+    double minLikelihood = 0.5,
+  }) {
+    Offset? pointIfConfident(PoseLandmarkType type, bool requireConfident) {
+      final lm = pose.landmarks[type];
+      if (lm == null) return null;
+      if (requireConfident && lm.likelihood < minLikelihood) return null;
+      return Offset(lm.x, lm.y);
+    }
+
+    double? angleFor(
+      PoseLandmarkType a,
+      PoseLandmarkType b,
+      PoseLandmarkType c, {
+      required bool requireConfident,
+    }) {
+      final pa = pointIfConfident(a, requireConfident);
+      final pb = pointIfConfident(b, requireConfident);
+      final pc = pointIfConfident(c, requireConfident);
+      if (pa == null || pb == null || pc == null) return null;
+      return calcNormalizedAngle(pa, pb, pc);
+    }
+
+    (double, double) resolvePair(
+      PoseLandmarkType la,
+      PoseLandmarkType lb,
+      PoseLandmarkType lc,
+      PoseLandmarkType ra,
+      PoseLandmarkType rb,
+      PoseLandmarkType rc,
+    ) {
+      final leftConf = angleFor(la, lb, lc, requireConfident: true);
+      final rightConf = angleFor(ra, rb, rc, requireConfident: true);
+      if (leftConf != null && rightConf != null) {
+        return (leftConf, rightConf);
+      }
+      if (leftConf != null) {
+        return (leftConf, leftConf);
+      }
+      if (rightConf != null) {
+        return (rightConf, rightConf);
+      }
+      final leftRaw = angleFor(la, lb, lc, requireConfident: false) ?? 0.0;
+      final rightRaw = angleFor(ra, rb, rc, requireConfident: false) ?? 0.0;
+      return (leftRaw, rightRaw);
+    }
+
+    final (elbowL, elbowR) = resolvePair(
+      PoseLandmarkType.leftShoulder,
+      PoseLandmarkType.leftElbow,
+      PoseLandmarkType.leftWrist,
+      PoseLandmarkType.rightShoulder,
+      PoseLandmarkType.rightElbow,
+      PoseLandmarkType.rightWrist,
+    );
+    final (shoulderL, shoulderR) = resolvePair(
+      PoseLandmarkType.leftElbow,
+      PoseLandmarkType.leftShoulder,
+      PoseLandmarkType.leftHip,
+      PoseLandmarkType.rightElbow,
+      PoseLandmarkType.rightShoulder,
+      PoseLandmarkType.rightHip,
+    );
+    final (hipL, hipR) = resolvePair(
+      PoseLandmarkType.leftShoulder,
+      PoseLandmarkType.leftHip,
+      PoseLandmarkType.leftAnkle,
+      PoseLandmarkType.rightShoulder,
+      PoseLandmarkType.rightHip,
+      PoseLandmarkType.rightAnkle,
+    );
+    final (kneeL, kneeR) = resolvePair(
+      PoseLandmarkType.leftHip,
+      PoseLandmarkType.leftKnee,
+      PoseLandmarkType.leftAnkle,
+      PoseLandmarkType.rightHip,
+      PoseLandmarkType.rightKnee,
+      PoseLandmarkType.rightAnkle,
+    );
+
+    Offset? midpointFor(PoseLandmarkType leftType, PoseLandmarkType rightType) {
+      final lConf = pointIfConfident(leftType, true);
+      final rConf = pointIfConfident(rightType, true);
+      if (lConf != null && rConf != null) {
+        return Offset((lConf.dx + rConf.dx) / 2.0, (lConf.dy + rConf.dy) / 2.0);
+      }
+      if (lConf != null) return lConf;
+      if (rConf != null) return rConf;
+
+      final lRaw = pointIfConfident(leftType, false);
+      final rRaw = pointIfConfident(rightType, false);
+      if (lRaw != null && rRaw != null) {
+        return Offset((lRaw.dx + rRaw.dx) / 2.0, (lRaw.dy + rRaw.dy) / 2.0);
+      }
+      return lRaw ?? rRaw;
+    }
+
+    final sh = midpointFor(
+      PoseLandmarkType.leftShoulder,
+      PoseLandmarkType.rightShoulder,
+    );
+    final hip = midpointFor(
+      PoseLandmarkType.leftHip,
+      PoseLandmarkType.rightHip,
+    );
+    final ankle = midpointFor(
+      PoseLandmarkType.leftAnkle,
+      PoseLandmarkType.rightAnkle,
+    );
+
+    var torsoTiltSin = 0.0;
+    var legTiltSin = 0.0;
+    var bodyTiltSin = 0.0;
+    var hipSagRatio = 0.0;
+
+    if (sh != null && hip != null && ankle != null) {
+      final torsoLen = (hip - sh).distance + 1e-6;
+      final legLen = (ankle - hip).distance + 1e-6;
+      final bodyLen = (ankle - sh).distance + 1e-6;
+
+      torsoTiltSin = ((hip.dy - sh.dy) / torsoLen).clamp(-1.0, 1.0);
+      legTiltSin = ((ankle.dy - hip.dy) / legLen).clamp(-1.0, 1.0);
+      bodyTiltSin = ((ankle.dy - sh.dy) / bodyLen).clamp(-1.0, 1.0);
+      hipSagRatio = ((hip.dy - (sh.dy + ankle.dy) / 2.0) / bodyLen).clamp(
+        -1.0,
+        1.0,
+      );
+    }
+
+    return List<double>.unmodifiable(<double>[
+      elbowL,
+      elbowR,
+      shoulderL,
+      shoulderR,
+      hipL,
+      hipR,
+      kneeL,
+      kneeR,
+      torsoTiltSin,
+      legTiltSin,
+      bodyTiltSin,
+      hipSagRatio,
+    ]);
   }
 
   double _smooth(String key, double? rawValue) {
@@ -185,26 +358,15 @@ class PoseAnalyzer {
         elbowAngle: _emaState['activeElbow'] ?? 0.0,
         bodyLineAngle: _emaState['activeBodyLine'] ?? 0.0,
         horizonTiltAngle: _emaState['horizonTilt'] ?? 0.0,
-        normalizedAngles9: _currentNormalizedAngles9(),
+        features12: PoseMetrics.zeroFeatures12,
         formStatus: 'Không thấy người tập — hãy lùi xa camera',
         isGoodForm: false,
+        formConfidence: 0.0,
         fps: fps,
       );
     }
 
-    // 1. Tính & làm mượt EMA cho 8 góc khớp chuẩn hóa của cả 2 bên cơ thể.
-    final rawLeftShoulder = _angleFromTypes(
-      pose,
-      PoseLandmarkType.leftElbow,
-      PoseLandmarkType.leftShoulder,
-      PoseLandmarkType.leftHip,
-    );
-    final rawRightShoulder = _angleFromTypes(
-      pose,
-      PoseLandmarkType.rightElbow,
-      PoseLandmarkType.rightShoulder,
-      PoseLandmarkType.rightHip,
-    );
+    // 1. Tính góc sinh cơ học hiển thị (trái / phải) với bộ lọc EMA (alpha = 0.4).
     final rawLeftElbow = _angleFromTypes(
       pose,
       PoseLandmarkType.leftShoulder,
@@ -229,36 +391,13 @@ class PoseAnalyzer {
       PoseLandmarkType.rightHip,
       PoseLandmarkType.rightKnee,
     );
-    final rawLeftKnee = _angleFromTypes(
-      pose,
-      PoseLandmarkType.leftHip,
-      PoseLandmarkType.leftKnee,
-      PoseLandmarkType.leftAnkle,
-    );
-    final rawRightKnee = _angleFromTypes(
-      pose,
-      PoseLandmarkType.rightHip,
-      PoseLandmarkType.rightKnee,
-      PoseLandmarkType.rightAnkle,
-    );
 
-    final leftShoulder = _smooth('leftShoulder', rawLeftShoulder);
-    final rightShoulder = _smooth('rightShoulder', rawRightShoulder);
-    final leftElbow = _smooth('leftElbow', rawLeftElbow);
-    final rightElbow = _smooth('rightElbow', rawRightElbow);
-    final leftHip = _smooth('leftHip', rawLeftHip);
-    final rightHip = _smooth('rightHip', rawRightHip);
-    final leftKnee = _smooth('leftKnee', rawLeftKnee);
-    final rightKnee = _smooth('rightKnee', rawRightKnee);
-
-    // 2. Chọn bên cơ thể có tổng likelihood cao hơn để đo góc sinh cơ học chính.
     final leftScore = _sideLikelihoodSum(pose, left: true);
     final rightScore = _sideLikelihoodSum(pose, left: false);
     final useLeft = leftScore >= rightScore;
     _preferLeftSide = useLeft;
 
     final rawPrimaryElbow = useLeft ? rawLeftElbow : rawRightElbow;
-    // Góc đường thẳng thân người: Vai – Hông – Cổ chân (fallback sang Đầu gối nếu khuất Cổ chân).
     final rawPrimaryBodyLine = useLeft
         ? (_angleFromTypes(
                 pose,
@@ -286,22 +425,13 @@ class PoseAnalyzer {
     final bodyLineAngle = _smooth('activeBodyLine', rawPrimaryBodyLine);
     final horizonTiltAngle = _smooth('horizonTilt', rawPrimaryHorizon);
 
-    // 3. Đóng gói hợp đồng vector 9 đặc trưng chuẩn hóa [0..1].
-    final features9 = List<double>.unmodifiable(<double>[
-      (leftShoulder / 180.0).clamp(0.0, 1.0),
-      (rightShoulder / 180.0).clamp(0.0, 1.0),
-      (leftElbow / 180.0).clamp(0.0, 1.0),
-      (rightElbow / 180.0).clamp(0.0, 1.0),
-      (leftHip / 180.0).clamp(0.0, 1.0),
-      (rightHip / 180.0).clamp(0.0, 1.0),
-      (leftKnee / 180.0).clamp(0.0, 1.0),
-      (rightKnee / 180.0).clamp(0.0, 1.0),
-      (horizonTiltAngle / 90.0).clamp(0.0, 1.0),
-    ]);
-
-    final modelFeedback = _formEvaluator.evaluate(exerciseType, features9);
+    // 2. Trích xuất vector 12 đặc trưng khớp 1-1 với `scripts/pose_features.py`.
+    final features12 = extractFeatures12(pose, minLikelihood: minLikelihood);
 
     if (!hasValidElbow && !hasValidHorizon) {
+      if (exerciseType == PoseExerciseType.frontLever) {
+        _stage = 'IDLE';
+      }
       return PoseMetrics(
         reps: _reps,
         holdDuration: _holdDuration,
@@ -309,28 +439,34 @@ class PoseAnalyzer {
         elbowAngle: elbowAngle,
         bodyLineAngle: bodyLineAngle,
         horizonTiltAngle: horizonTiltAngle,
-        normalizedAngles9: features9,
-        formStatus: 'Đặt camera ngang thân người để thấy rõ Vai - Khuỷu - Hông',
+        features12: features12,
+        formStatus: 'Đặt camera thấy rõ Vai - Khuỷu - Hông',
         isGoodForm: false,
+        formConfidence: 0.0,
         fps: fps,
       );
     }
 
-    // 4. Thực thi máy trạng thái theo từng bài tập.
+    // 3. Thực thi máy trạng thái theo từng bài tập.
     switch (exerciseType) {
       case PoseExerciseType.pushup:
+        final modelFeedback = _formEvaluator.evaluate(
+          PoseExerciseType.pushup,
+          features12,
+        );
         return _evaluatePushup(
           elbowAngle: elbowAngle,
           bodyLineAngle: bodyLineAngle,
           horizonTiltAngle: horizonTiltAngle,
           hasValidElbow: hasValidElbow,
           hasValidBody: hasValidBody,
-          features9: features9,
+          features12: features12,
           modelFeedback: modelFeedback,
           fps: fps,
         );
       case PoseExerciseType.frontLever:
         return _evaluateFrontLever(
+          pose: pose,
           elbowAngle: elbowAngle,
           bodyLineAngle: bodyLineAngle,
           horizonTiltAngle: horizonTiltAngle,
@@ -338,8 +474,7 @@ class PoseAnalyzer {
           hasValidBody: hasValidBody,
           hasValidHorizon: hasValidHorizon,
           dt: dt,
-          features9: features9,
-          modelFeedback: modelFeedback,
+          features12: features12,
           fps: fps,
         );
     }
@@ -355,27 +490,13 @@ class PoseAnalyzer {
     return Duration(milliseconds: diffMs.clamp(0, 500));
   }
 
-  List<double> _currentNormalizedAngles9() {
-    return List<double>.unmodifiable(<double>[
-      ((_emaState['leftShoulder'] ?? 0.0) / 180.0).clamp(0.0, 1.0),
-      ((_emaState['rightShoulder'] ?? 0.0) / 180.0).clamp(0.0, 1.0),
-      ((_emaState['leftElbow'] ?? 0.0) / 180.0).clamp(0.0, 1.0),
-      ((_emaState['rightElbow'] ?? 0.0) / 180.0).clamp(0.0, 1.0),
-      ((_emaState['leftHip'] ?? 0.0) / 180.0).clamp(0.0, 1.0),
-      ((_emaState['rightHip'] ?? 0.0) / 180.0).clamp(0.0, 1.0),
-      ((_emaState['leftKnee'] ?? 0.0) / 180.0).clamp(0.0, 1.0),
-      ((_emaState['rightKnee'] ?? 0.0) / 180.0).clamp(0.0, 1.0),
-      ((_emaState['horizonTilt'] ?? 0.0) / 90.0).clamp(0.0, 1.0),
-    ]);
-  }
-
   PoseMetrics _evaluatePushup({
     required double elbowAngle,
     required double bodyLineAngle,
     required double horizonTiltAngle,
     required bool hasValidElbow,
     required bool hasValidBody,
-    required List<double> features9,
+    required List<double> features12,
     required FormFeedback modelFeedback,
     required double fps,
   }) {
@@ -402,11 +523,15 @@ class PoseAnalyzer {
 
     var isGoodForm = modelFeedback.isGoodForm;
     var status = modelFeedback.status;
+    var confidence = _formEvaluator is PlaceholderFormEvaluator
+        ? 0.0
+        : modelFeedback.confidence;
 
     if (hasValidBody && bodyLineAngle < 150.0) {
       isGoodForm = false;
-      status = 'võng/nhô hông (${bodyLineAngle.round()}°) — siết chặt bụng';
-    } else if (modelFeedback is! PlaceholderFormEvaluator &&
+      status = 'Võng/nhô hông (${bodyLineAngle.round()}°) — siết chặt bụng';
+      confidence = 0.0;
+    } else if (_formEvaluator is! PlaceholderFormEvaluator &&
         !modelFeedback.isGoodForm) {
       isGoodForm = false;
       status = modelFeedback.status;
@@ -419,14 +544,16 @@ class PoseAnalyzer {
       elbowAngle: elbowAngle,
       bodyLineAngle: bodyLineAngle,
       horizonTiltAngle: horizonTiltAngle,
-      normalizedAngles9: features9,
+      features12: features12,
       formStatus: status,
       isGoodForm: isGoodForm,
+      formConfidence: confidence,
       fps: fps,
     );
   }
 
   PoseMetrics _evaluateFrontLever({
+    required Pose pose,
     required double elbowAngle,
     required double bodyLineAngle,
     required double horizonTiltAngle,
@@ -434,36 +561,97 @@ class PoseAnalyzer {
     required bool hasValidBody,
     required bool hasValidHorizon,
     required Duration dt,
-    required List<double> features9,
-    required FormFeedback modelFeedback,
+    required List<double> features12,
     required double fps,
   }) {
-    final straightArms = hasValidElbow && elbowAngle > frontLeverMinElbowDeg;
-    final straightBody = hasValidBody && bodyLineAngle > frontLeverMinBodyLineDeg;
-    final horizontalHold =
-        hasValidHorizon && horizonTiltAngle <= frontLeverMaxHorizonTiltDeg;
+    final hasTorsoVisible =
+        (_validLandmark(pose, PoseLandmarkType.leftShoulder) != null ||
+            _validLandmark(pose, PoseLandmarkType.rightShoulder) != null) &&
+        (_validLandmark(pose, PoseLandmarkType.leftHip) != null ||
+            _validLandmark(pose, PoseLandmarkType.rightHip) != null);
 
-    final isHoldingClean = straightArms && straightBody && horizontalHold;
+    if (!hasTorsoVisible) {
+      _stage = 'IDLE';
+      return PoseMetrics(
+        reps: _reps,
+        holdDuration: _holdDuration,
+        stage: _stage,
+        elbowAngle: elbowAngle,
+        bodyLineAngle: bodyLineAngle,
+        horizonTiltAngle: horizonTiltAngle,
+        features12: features12,
+        formStatus: 'Đưa toàn bộ cơ thể vào khung hình',
+        isGoodForm: false,
+        formConfidence: 0.0,
+        fps: fps,
+      );
+    }
 
-    String status;
-    bool isGoodForm;
+    final feedback = _formEvaluator.evaluate(
+      PoseExerciseType.frontLever,
+      features12,
+    );
 
-    if (isHoldingClean) {
+    if (_formEvaluator is PlaceholderFormEvaluator) {
+      // Nếu đang cắm PlaceholderFormEvaluator (ví dụ test đơn thuần chưa có TFLite),
+      // kết hợp thêm ngưỡng sinh cơ học để giữ nguyên hành vi an toàn.
+      final isHoldingClean =
+          hasValidElbow &&
+          elbowAngle > frontLeverMinElbowDeg &&
+          hasValidBody &&
+          bodyLineAngle > frontLeverMinBodyLineDeg &&
+          hasValidHorizon &&
+          horizonTiltAngle <= frontLeverMaxHorizonTiltDeg;
+
+      if (isHoldingClean) {
+        _stage = 'HOLD';
+        _holdDuration += dt;
+        return PoseMetrics(
+          reps: _reps,
+          holdDuration: _holdDuration,
+          stage: _stage,
+          elbowAngle: elbowAngle,
+          bodyLineAngle: bodyLineAngle,
+          horizonTiltAngle: horizonTiltAngle,
+          features12: features12,
+          formStatus: feedback.status,
+          isGoodForm: true,
+          formConfidence: feedback.confidence,
+          fps: fps,
+        );
+      }
+
+      _stage = 'IDLE';
+      final cue = !(hasValidHorizon && horizonTiltAngle <= frontLeverMaxHorizonTiltDeg)
+          ? 'Giữ trục Vai-Hông song song sàn (lệch ${horizonTiltAngle.toStringAsFixed(0)}° > 15°)'
+          : !(hasValidElbow && elbowAngle > frontLeverMinElbowDeg)
+          ? 'Khóa thẳng khuỷu tay (> 155°)'
+          : 'Duỗi thẳng lưng - hông - chân (> 155°)';
+      return PoseMetrics(
+        reps: _reps,
+        holdDuration: _holdDuration,
+        stage: _stage,
+        elbowAngle: elbowAngle,
+        bodyLineAngle: bodyLineAngle,
+        horizonTiltAngle: horizonTiltAngle,
+        features12: features12,
+        formStatus: cue,
+        isGoodForm: false,
+        formConfidence: 0.0,
+        fps: fps,
+      );
+    }
+
+    final isConfidentGood =
+        feedback.isGoodForm &&
+        feedback.status == 'Chuẩn form' &&
+        feedback.confidence >= frontLeverMinConfidence;
+
+    if (isConfidentGood) {
       _stage = 'HOLD';
       _holdDuration += dt;
-      isGoodForm = modelFeedback.isGoodForm;
-      status = modelFeedback.status;
     } else {
       _stage = 'IDLE';
-      isGoodForm = false;
-      if (!horizontalHold) {
-        status =
-            'Giữ trục Vai-Hông song song sàn (lệch ${horizonTiltAngle.toStringAsFixed(0)}° > 15°)';
-      } else if (!straightArms) {
-        status = 'Khóa thẳng khuỷu tay (> 155°)';
-      } else {
-        status = 'Duỗi thẳng lưng - hông - chân (> 155°)';
-      }
     }
 
     return PoseMetrics(
@@ -473,9 +661,10 @@ class PoseAnalyzer {
       elbowAngle: elbowAngle,
       bodyLineAngle: bodyLineAngle,
       horizonTiltAngle: horizonTiltAngle,
-      normalizedAngles9: features9,
-      formStatus: status,
-      isGoodForm: isGoodForm,
+      features12: features12,
+      formStatus: feedback.status,
+      isGoodForm: isConfidentGood,
+      formConfidence: feedback.confidence,
       fps: fps,
     );
   }

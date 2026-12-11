@@ -254,14 +254,15 @@ void main() {
     );
 
     test(
-      'Chọn đúng bên cơ thể có likelihood cao hơn, loại khớp < 0.5 và xuất đúng vector 9 đặc trưng [0..1]',
+      'Port 1-1 extractFeatures12 khớp Python: 8 góc [0..1] + 4 độ dốc Y [-1..1] và fallback bên khuất',
       () {
         final analyzer = PoseAnalyzer(emaAlpha: 1.0);
-        // Bên phải có likelihood 0.96 > bên trái 0.30 (bị loại vì < 0.5).
+        // Bên phải có likelihood 0.96 > bên trái 0.30 (bên trái bị khuất -> kế thừa góc bên phải).
         final pose = _buildSyntheticPose(
           leftElbowDeg: 60.0,
           rightElbowDeg: 144.0,
-          horizonTiltDeg: 18.0,
+          bodyLineDeg: 180.0,
+          horizonTiltDeg: 30.0,
           leftLikelihood: 0.30,
           rightLikelihood: 0.96,
         );
@@ -275,21 +276,48 @@ void main() {
         expect(analyzer.preferLeftSide, isFalse);
         expect(metrics.elbowAngle, closeTo(144.0, 0.1));
 
-        // Hợp đồng vector 9 đặc trưng:
-        // [leftShoulder, rightShoulder, leftElbow, rightElbow, leftHip, rightHip, leftKnee, rightKnee, normalizedHorizonTilt]
-        expect(metrics.normalizedAngles9.length, 9);
-        for (final v in metrics.normalizedAngles9) {
-          expect(v, inInclusiveRange(0.0, 1.0));
+        // Hợp đồng 12 đặc trưng:
+        // [0..7]: elbowL, elbowR, shoulderL, shoulderR, hipL(sh-hip-ankle), hipR, kneeL, kneeR
+        // [8..11]: torso_tilt_sin, leg_tilt_sin, body_tilt_sin, hip_sag_ratio
+        expect(metrics.features12.length, 12);
+        for (var i = 0; i < 8; i++) {
+          expect(metrics.features12[i], inInclusiveRange(0.0, 1.0));
         }
-        // Bên trái có likelihood < 0.5 nên bị bỏ qua -> 0.0; bên phải = 144 / 180 = 0.8; tilt = 18 / 90 = 0.2.
-        expect(metrics.normalizedAngles9[2], closeTo(0.0, 1e-4));
-        expect(metrics.normalizedAngles9[3], closeTo(144.0 / 180.0, 1e-3));
-        expect(metrics.normalizedAngles9[8], closeTo(18.0 / 90.0, 1e-3));
+        for (var i = 8; i < 12; i++) {
+          expect(metrics.features12[i], inInclusiveRange(-1.0, 1.0));
+        }
+
+        // Bên trái bị khuất (< 0.5) nên kế thừa góc bên phải = 144/180 = 0.8 (không bị về 0°).
+        expect(metrics.features12[0], closeTo(144.0 / 180.0, 1e-3));
+        expect(metrics.features12[1], closeTo(144.0 / 180.0, 1e-3));
+        // Hip angle = 180/180 = 1.0.
+        expect(metrics.features12[4], closeTo(1.0, 1e-3));
+        expect(metrics.features12[5], closeTo(1.0, 1e-3));
+        // horizonTilt = +30° -> sin(30°) = 0.5 (>0 vì chân/hông nằm thấp hơn vai trên trục Y hướng xuống).
+        expect(metrics.features12[8], closeTo(0.5, 1e-3));
+        expect(metrics.features12[9], closeTo(0.5, 1e-3));
+        expect(metrics.features12[10], closeTo(0.5, 1e-3));
+        // Với tỉ lệ torso = 100, leg = 200 thẳng hàng nghiêng +30° -> hip cao hơn trung điểm (sh, ankle) đúng -25/300 = -1/12.
+        expect(metrics.features12[11], closeTo(-1.0 / 12.0, 1e-3));
+
+        // Kiểm chứng dấu đặc trưng theo đúng `pose_features.py`:
+        // Khi chân nâng cao hơn hông (ankle.y < hip.y) -> leg_tilt_sin < 0.
+        final highLegsPose = _buildSyntheticPose(
+          leftElbowDeg: 175.0,
+          rightElbowDeg: 175.0,
+          bodyLineDeg: 135.0,
+          horizonTiltDeg: 0.0,
+          leftLikelihood: 0.95,
+          rightLikelihood: 0.95,
+        );
+        final highLegsFeatures = PoseAnalyzer.extractFeatures12(highLegsPose);
+        // Lưu ý trong _buildSyntheticPose, bodyLineDeg = 135 xoay hướng lên trên (dy âm ở Y-down).
+        expect(highLegsFeatures[9], lessThan(0.0));
       },
     );
 
     test(
-      'Front Lever Hold Timer: cộng dồn chính xác khi thẳng tay, thẳng người, lệch ngang <= 15° và hỗ trợ reset()',
+      'Front Lever Hold Timer (PlaceholderFormEvaluator): cộng dồn khi chuẩn & dừng khi lệch góc + reset()',
       () {
         final analyzer = PoseAnalyzer(
           emaAlpha: 0.4,
@@ -355,5 +383,162 @@ void main() {
         expect(analyzer.stage, 'IDLE');
       },
     );
+  });
+
+  group('TfliteFrontLeverEvaluator — 5 Nhãn, Softmax, Cửa sổ 5 frame & Tích hợp', () {
+    test('Ánh xạ chính xác thứ tự 5 nhãn labels.csv (0..4) và chuẩn hóa logits qua Softmax', () async {
+      final expectedVi = <String>[
+        'Chuẩn form',
+        'Chân cao',
+        'Chân thấp',
+        'Cong tay',
+        'Không gồng bụng',
+      ];
+
+      for (var targetIdx = 0; targetIdx < 5; targetIdx++) {
+        final logits = List<double>.filled(5, -3.0);
+        logits[targetIdx] = 3.0; // Logit thô chưa qua Softmax
+
+        final evaluator = TfliteFrontLeverEvaluator(
+          smoothingWindow: 5,
+          customPredictor: (_) => logits,
+        );
+
+        final res = evaluator.evaluate(
+          PoseExerciseType.frontLever,
+          List<double>.filled(12, 0.5),
+        );
+        expect(res.status, expectedVi[targetIdx]);
+        expect(res.isGoodForm, targetIdx == 0);
+        expect(res.confidence, greaterThan(0.95));
+        await evaluator.close();
+      }
+    });
+
+    test('Làm mượt trượt 5 frame chống nhấp nháy nhãn và xóa sạch khi reset()', () async {
+      var callIdx = 0;
+      // 4 frame đầu: Chuẩn form (0.92), frame thứ 5 bị nhiễu sang Chân thấp (0.80) -> trung bình vẫn giữ Chuẩn form!
+      final sequence = <List<double>>[
+        [0.92, 0.02, 0.02, 0.02, 0.02],
+        [0.92, 0.02, 0.02, 0.02, 0.02],
+        [0.92, 0.02, 0.02, 0.02, 0.02],
+        [0.92, 0.02, 0.02, 0.02, 0.02],
+        [0.05, 0.05, 0.80, 0.05, 0.05], // Nhiễu 1 frame lẻ
+      ];
+
+      final evaluator = TfliteFrontLeverEvaluator(
+        smoothingWindow: 5,
+        customPredictor: (_) {
+          final v = sequence[callIdx.clamp(0, sequence.length - 1)];
+          callIdx += 1;
+          return v;
+        },
+      );
+
+      final dummy12 = List<double>.filled(12, 0.5);
+      for (var i = 0; i < 4; i++) {
+        final f = evaluator.evaluate(PoseExerciseType.frontLever, dummy12);
+        expect(f.status, 'Chuẩn form');
+        expect(f.isGoodForm, isTrue);
+      }
+
+      // Frame thứ 5 có nhiễu mạnh Chân thấp, nhưng trung bình 5 frame của lớp 0 là (0.92*4 + 0.05)/5 = 0.746 > lớp 2 (0.176).
+      final smoothed = evaluator.evaluate(PoseExerciseType.frontLever, dummy12);
+      expect(smoothed.status, 'Chuẩn form');
+      expect(smoothed.isGoodForm, isTrue);
+      expect(smoothed.confidence, closeTo(0.746, 0.01));
+
+      // Khi gọi reset() rồi chuyển sang dự đoán Chân thấp -> phản hồi ngay lập tức, không còn dư âm bộ đệm cũ.
+      evaluator.reset();
+      callIdx = 4; // Trỏ thẳng tới vector Chân thấp [0.05, 0.05, 0.80, 0.05, 0.05]
+      final afterReset = evaluator.evaluate(PoseExerciseType.frontLever, dummy12);
+      expect(afterReset.status, 'Chân thấp');
+      expect(afterReset.isGoodForm, isFalse);
+      expect(afterReset.confidence, closeTo(0.80, 0.01));
+
+      await evaluator.close();
+    });
+
+    test('PoseAnalyzer tích hợp TfliteFrontLeverEvaluator chỉ cộng Hold Timer khi Chuẩn form & conf >= 0.55', () async {
+      var probs = <double>[0.90, 0.03, 0.03, 0.02, 0.02];
+      final evaluator = TfliteFrontLeverEvaluator(
+        smoothingWindow: 1,
+        customPredictor: (_) => probs,
+      );
+      final analyzer = PoseAnalyzer(formEvaluator: evaluator);
+      var clock = DateTime(2026, 12, 11, 1, 0, 0);
+
+      PoseMetrics step(int deltaMs) {
+        clock = clock.add(Duration(milliseconds: deltaMs));
+        return analyzer.analyze(
+          pose: _buildSyntheticPose(
+            leftElbowDeg: 175.0,
+            bodyLineDeg: 175.0,
+            horizonTiltDeg: 3.0,
+          ),
+          exerciseType: PoseExerciseType.frontLever,
+          timestamp: clock,
+        );
+      }
+
+      // Frame 0: khởi tạo
+      final f0 = step(0);
+      expect(f0.stage, 'HOLD');
+      expect(f0.formStatus, 'Chuẩn form');
+      expect(f0.formattedFormBadge, 'Chuẩn form • 90%');
+
+      // Frame 1 (+400ms): Chuẩn form 90% -> cộng dồn holdDuration.
+      final f1 = step(400);
+      expect(f1.holdDuration.inMilliseconds, 400);
+      expect(f1.isGoodForm, isTrue);
+
+      // Ngưỡng tin cậy < 0.55 (dù Chuẩn form thắng argmax = 0.45) -> không cộng thêm giờ!
+      probs = <double>[0.45, 0.25, 0.15, 0.10, 0.05];
+      final fLowConf = step(300);
+      expect(fLowConf.isGoodForm, isFalse);
+      expect(fLowConf.stage, 'IDLE');
+      expect(fLowConf.holdDuration.inMilliseconds, 400);
+
+      // Lỗi kỹ thuật "Chân thấp" 85% -> không cộng giờ & badge hiển thị "Chân thấp • 85%".
+      probs = <double>[0.05, 0.04, 0.85, 0.03, 0.03];
+      final fBadForm = step(300);
+      expect(fBadForm.formStatus, 'Chân thấp');
+      expect(fBadForm.formattedFormBadge, 'Chân thấp • 85%');
+      expect(fBadForm.isGoodForm, isFalse);
+      expect(fBadForm.holdDuration.inMilliseconds, 400);
+
+      await evaluator.close();
+    });
+
+    test('Fallback an toàn khi chạy trên môi trường test không có native .so/.dll và close() không lỗi', () async {
+      final evaluator = TfliteFrontLeverEvaluator(smoothingWindow: 1);
+      final loaded = await evaluator.loadModel();
+      // Trên máy tính chạy flutter test (headless), loadModel() bắt ngoại lệ an toàn -> false hoặc true mà không crash.
+      expect(loaded, isA<bool>());
+
+      // Trạng thái fallback vẫn phân loại chính xác dựa trên 12 đặc trưng.
+      final bentArms12 = List<double>.filled(12, 0.0);
+      bentArms12[0] = 90.0 / 180.0;
+      bentArms12[1] = 90.0 / 180.0;
+      bentArms12[4] = 1.0;
+      bentArms12[5] = 1.0;
+
+      final resBent = evaluator.evaluate(PoseExerciseType.frontLever, bentArms12);
+      expect(resBent.status, 'Cong tay');
+      expect(resBent.isGoodForm, isFalse);
+
+      final good12 = List<double>.filled(12, 0.0);
+      good12[0] = 175.0 / 180.0;
+      good12[1] = 175.0 / 180.0;
+      good12[4] = 176.0 / 180.0;
+      good12[5] = 176.0 / 180.0;
+
+      final resGood = evaluator.evaluate(PoseExerciseType.frontLever, good12);
+      expect(resGood.status, 'Chuẩn form');
+      expect(resGood.isGoodForm, isTrue);
+
+      await evaluator.close();
+      expect(evaluator.isModelLoaded, isFalse);
+    });
   });
 }

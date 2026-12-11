@@ -56,12 +56,17 @@ class PoseMetrics {
   /// Góc nghiêng trục Vai – Hông so với phương ngang (`0°` là song song mặt đất, `90°` là thẳng đứng).
   final double horizonTiltAngle;
 
-  /// Hợp đồng vector 9 đặc trưng chuẩn hóa `[0..1]` theo đúng thứ tự cố định:
-  /// `[leftShoulder, rightShoulder, leftElbow, rightElbow, leftHip, rightHip, leftKnee, rightKnee, normalizedHorizonTilt]`.
-  final List<double> normalizedAngles9;
+  /// Vector 12 đặc trưng đầu vào khớp 1-1 với `scripts/pose_features.py`:
+  /// - `0..7`: `[elbowL, elbowR, shoulderL, shoulderR, hipL, hipR, kneeL, kneeR]` chuẩn hóa `[0..1]`
+  /// - `8..11`: `[torso_tilt_sin, leg_tilt_sin, body_tilt_sin, hip_sag_ratio]` có dấu trong `[-1..1]`
+  final List<double> features12;
 
   final String formStatus;
   final bool isGoodForm;
+
+  /// Độ tin cậy của nhãn phân loại tư thế từ model (`0.0..1.0`).
+  final double formConfidence;
+
   final double fps;
 
   const PoseMetrics({
@@ -71,13 +76,17 @@ class PoseMetrics {
     required this.elbowAngle,
     required this.bodyLineAngle,
     required this.horizonTiltAngle,
-    required this.normalizedAngles9,
+    required this.features12,
     required this.formStatus,
     required this.isGoodForm,
+    required this.formConfidence,
     required this.fps,
   });
 
-  static const List<double> zeroAngles9 = <double>[
+  static const List<double> zeroFeatures12 = <double>[
+    0.0,
+    0.0,
+    0.0,
     0.0,
     0.0,
     0.0,
@@ -99,9 +108,10 @@ class PoseMetrics {
       elbowAngle: 0.0,
       bodyLineAngle: 0.0,
       horizonTiltAngle: 0.0,
-      normalizedAngles9: zeroAngles9,
+      features12: zeroFeatures12,
       formStatus: formStatus,
       isGoodForm: true,
+      formConfidence: 0.0,
       fps: 0.0,
     );
   }
@@ -116,6 +126,15 @@ class PoseMetrics {
     return '$minutes:$seconds.$tenths';
   }
 
+  /// Nhãn hiển thị kèm `%` độ tin cậy trên HUD (ví dụ `Chuẩn form • 94%`).
+  String get formattedFormBadge {
+    if (formConfidence > 0.0 && formStatus != 'Sẵn sàng nạp model AI') {
+      final pct = (formConfidence * 100.0).round().clamp(0, 100);
+      return '$formStatus • $pct%';
+    }
+    return formStatus;
+  }
+
   bool get hasProgress => reps >= 1 || holdDuration.inMilliseconds >= 500;
 
   PoseMetrics copyWith({
@@ -125,9 +144,10 @@ class PoseMetrics {
     double? elbowAngle,
     double? bodyLineAngle,
     double? horizonTiltAngle,
-    List<double>? normalizedAngles9,
+    List<double>? features12,
     String? formStatus,
     bool? isGoodForm,
+    double? formConfidence,
     double? fps,
   }) {
     return PoseMetrics(
@@ -137,9 +157,10 @@ class PoseMetrics {
       elbowAngle: elbowAngle ?? this.elbowAngle,
       bodyLineAngle: bodyLineAngle ?? this.bodyLineAngle,
       horizonTiltAngle: horizonTiltAngle ?? this.horizonTiltAngle,
-      normalizedAngles9: normalizedAngles9 ?? this.normalizedAngles9,
+      features12: features12 ?? this.features12,
       formStatus: formStatus ?? this.formStatus,
       isGoodForm: isGoodForm ?? this.isGoodForm,
+      formConfidence: formConfidence ?? this.formConfidence,
       fps: fps ?? this.fps,
     );
   }

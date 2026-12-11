@@ -74,6 +74,9 @@ class _LivePoseScreenState extends State<LivePoseScreen>
     with WidgetsBindingObserver {
   late final PoseDetector _poseDetector;
   late final PoseAnalyzer _poseAnalyzer;
+  late final TfliteFrontLeverEvaluator _frontLeverEvaluator;
+  static const PlaceholderFormEvaluator _pushupEvaluator =
+      PlaceholderFormEvaluator();
 
   late final ValueNotifier<PoseExerciseType> _exerciseNotifier;
   late final ValueNotifier<PoseMetrics> _metricsNotifier;
@@ -108,7 +111,14 @@ class _LivePoseScreenState extends State<LivePoseScreen>
         model: PoseDetectionModel.base,
       ),
     );
-    _poseAnalyzer = PoseAnalyzer(formEvaluator: widget.formEvaluator);
+    _frontLeverEvaluator = TfliteFrontLeverEvaluator();
+    unawaited(_frontLeverEvaluator.loadModel());
+
+    final initialEvaluator = widget.formEvaluator ??
+        (widget.initialExercise == PoseExerciseType.frontLever
+            ? _frontLeverEvaluator
+            : _pushupEvaluator);
+    _poseAnalyzer = PoseAnalyzer(formEvaluator: initialEvaluator);
 
     _exerciseNotifier = ValueNotifier<PoseExerciseType>(widget.initialExercise);
     _metricsNotifier = ValueNotifier<PoseMetrics>(PoseMetrics.initial());
@@ -324,6 +334,14 @@ class _LivePoseScreenState extends State<LivePoseScreen>
   void _selectExercise(PoseExerciseType nextType) {
     if (_exerciseNotifier.value == nextType) return;
     unawaited(AudioService().playTap());
+    if (widget.formEvaluator == null) {
+      _poseAnalyzer.setFormEvaluator(
+        nextType == PoseExerciseType.frontLever
+            ? _frontLeverEvaluator
+            : _pushupEvaluator,
+      );
+    }
+    _frontLeverEvaluator.reset();
     _exerciseNotifier.value = nextType;
     _resetMetricsInternal();
   }
@@ -479,6 +497,11 @@ class _LivePoseScreenState extends State<LivePoseScreen>
       }());
     }
     unawaited(_poseDetector.close());
+    unawaited(_frontLeverEvaluator.close());
+    if (widget.formEvaluator != null &&
+        !identical(widget.formEvaluator, _frontLeverEvaluator)) {
+      unawaited(widget.formEvaluator!.close());
+    }
     _exerciseNotifier.dispose();
     _metricsNotifier.dispose();
     _overlayNotifier.dispose();
@@ -843,56 +866,7 @@ class _TopGlassHud extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: metrics.isGoodForm
-                                ? const Color(0x2E10B981)
-                                : const Color(0x33F59E0B),
-                            borderRadius: BorderRadius.circular(11),
-                            border: Border.all(
-                              color: metrics.isGoodForm
-                                  ? const Color(0xFF10B981).withValues(
-                                      alpha: 0.55,
-                                    )
-                                  : const Color(0xFFF59E0B).withValues(
-                                      alpha: 0.65,
-                                    ),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                metrics.isGoodForm
-                                    ? Icons.verified_rounded
-                                    : Icons.info_outline_rounded,
-                                size: 15,
-                                color: metrics.isGoodForm
-                                    ? const Color(0xFF34D399)
-                                    : const Color(0xFFFBBF24),
-                              ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  metrics.formStatus,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: metrics.isGoodForm
-                                        ? const Color(0xFFD1FAE5)
-                                        : const Color(0xFFFEF3C7),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                        _FormStatusBadge(metrics: metrics),
                       ],
                     );
                   },
@@ -901,6 +875,76 @@ class _TopGlassHud extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _FormStatusBadge extends StatelessWidget {
+  const _FormStatusBadge({required this.metrics});
+
+  final PoseMetrics metrics;
+
+  @override
+  Widget build(BuildContext context) {
+    final isGood = metrics.isGoodForm;
+    final isSevereError =
+        !isGood &&
+        (metrics.formStatus == 'Cong tay' ||
+            metrics.formStatus == 'Không gồng bụng');
+
+    final Color bgColor;
+    final Color borderColor;
+    final Color accentColor;
+    final Color textColor;
+    final IconData iconData;
+
+    if (isGood) {
+      bgColor = Colors.greenAccent.withValues(alpha: 0.16);
+      borderColor = Colors.greenAccent.withValues(alpha: 0.72);
+      accentColor = Colors.greenAccent;
+      textColor = const Color(0xFFD1FAE5);
+      iconData = Icons.verified_rounded;
+    } else if (isSevereError) {
+      bgColor = const Color(0x38EF4444);
+      borderColor = Colors.redAccent.withValues(alpha: 0.80);
+      accentColor = const Color(0xFFFF8A80);
+      textColor = const Color(0xFFFEE2E2);
+      iconData = Icons.error_outline_rounded;
+    } else {
+      bgColor = const Color(0x36F97316);
+      borderColor = Colors.orangeAccent.withValues(alpha: 0.75);
+      accentColor = const Color(0xFFFFD180);
+      textColor = const Color(0xFFFFEDD5);
+      iconData = Icons.warning_amber_rounded;
+    }
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: borderColor),
+      ),
+      child: Row(
+        children: [
+          Icon(iconData, size: 16, color: accentColor),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(
+              metrics.formattedFormBadge,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
+                color: textColor,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
