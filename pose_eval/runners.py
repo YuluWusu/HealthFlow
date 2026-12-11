@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
 import time
@@ -47,6 +47,7 @@ class InferenceRunResult:
     mean_jitter: float
     flicker_rate: float
     latency_summary: Optional[LatencySummary]
+    metadata: dict[str, str] = field(default_factory=dict)
 
 
 def frames_to_json_payload(frames: Sequence[PoseFrame]) -> dict[str, object]:
@@ -76,21 +77,93 @@ def frames_to_json_payload(frames: Sequence[PoseFrame]) -> dict[str, object]:
     return {"schema_version": "1.0.0", "frames": serialized}
 
 
-def _select_highest_conf_person(
+def _box_iou(
+    a: tuple[float, float, float, float],
+    b: tuple[float, float, float, float],
+) -> float:
+    ix1 = max(a[0], b[0])
+    iy1 = max(a[1], b[1])
+    ix2 = min(a[2], b[2])
+    iy2 = min(a[3], b[3])
+    iw = max(0.0, ix2 - ix1)
+    ih = max(0.0, iy2 - iy1)
+    inter = iw * ih
+    if inter <= 0.0:
+        return 0.0
+    area_a = max(0.0, a[2] - a[0]) * max(0.0, a[3] - a[1])
+    area_b = max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
+    union = area_a + area_b - inter
+    return inter / union if union > 1e-9 else 0.0
+
+
+def _bbox_from_visible_keypoints(
+    keypoints: Mapping[str, Keypoint],
+) -> Optional[tuple[float, float, float, float]]:
+    xs = [kp.x for kp in keypoints.values() if kp.visible and kp.in_bounds]
+    ys = [kp.y for kp in keypoints.values() if kp.visible and kp.in_bounds]
+    if len(xs) < 2:
+        return None
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def _bbox_from_raw_points(
+    points: Sequence[Sequence[float]],
+    min_confidence: float,
+) -> Optional[tuple[float, float, float, float]]:
+    xs = [float(p[0]) for p in points if len(p) >= 3 and float(p[2]) >= min_confidence]
+    ys = [float(p[1]) for p in points if len(p) >= 3 and float(p[2]) >= min_confidence]
+    if len(xs) < 2:
+        xs = [float(p[0]) for p in points if len(p) >= 2]
+        ys = [float(p[1]) for p in points if len(p) >= 2]
+    if len(xs) < 2:
+        return None
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def _select_subject_person(
     keypoints_list: Sequence[Sequence[Sequence[float]]],
     boxes_xyxy: Optional[Sequence[Sequence[float]]] = None,
     box_confs: Optional[Sequence[float]] = None,
+    prev_bbox: Optional[tuple[float, float, float, float]] = None,
+    *,
+    min_confidence: float = 0.5,
+    min_track_iou: float = 0.2,
 ) -> tuple[Optional[Sequence[Sequence[float]]], Optional[tuple[float, float, float, float]]]:
+    """Select the primary foreground subject and maintain continuity via IoU tracking."""
     if not keypoints_list:
         return None, None
-    best_idx = 0
-    if box_confs is not None and len(box_confs) == len(keypoints_list):
-        best_idx = max(range(len(box_confs)), key=lambda i: float(box_confs[i]))
-    bbox = None
-    if boxes_xyxy is not None and best_idx < len(boxes_xyxy) and len(boxes_xyxy[best_idx]) == 4:
-        b = boxes_xyxy[best_idx]
-        bbox = (float(b[0]), float(b[1]), float(b[2]), float(b[3]))
-    return keypoints_list[best_idx], bbox
+
+    candidates: list[tuple[int, Optional[tuple[float, float, float, float]], float]] = []
+    for idx, pts in enumerate(keypoints_list):
+        bbox: Optional[tuple[float, float, float, float]] = None
+        if boxes_xyxy is not None and idx < len(boxes_xyxy) and len(boxes_xyxy[idx]) == 4:
+            b = boxes_xyxy[idx]
+            bbox = (float(b[0]), float(b[1]), float(b[2]), float(b[3]))
+        else:
+            bbox = _bbox_from_raw_points(pts, min_confidence)
+        conf = float(box_confs[idx]) if box_confs is not None and idx < len(box_confs) else 1.0
+        candidates.append((idx, bbox, conf))
+
+    if prev_bbox is not None:
+        iou_scored = [
+            (_box_iou(prev_bbox, bbox), conf, idx, bbox)
+            for idx, bbox, conf in candidates
+            if bbox is not None
+        ]
+        if iou_scored:
+            best_iou, _, best_idx, best_bbox = max(iou_scored, key=lambda item: (item[0], item[1]))
+            if best_iou >= min_track_iou:
+                return keypoints_list[best_idx], best_bbox
+
+    def foreground_score(item: tuple[int, Optional[tuple[float, float, float, float]], float]) -> float:
+        _, bbox, conf = item
+        if bbox is None:
+            return 0.0
+        area = max(0.0, bbox[2] - bbox[0]) * max(0.0, bbox[3] - bbox[1])
+        return area * (0.5 + 0.5 * max(0.0, min(1.0, conf)))
+
+    best_idx, best_bbox, _ = max(candidates, key=foreground_score)
+    return keypoints_list[best_idx], best_bbox
 
 
 class MediaPipeLandmarkerAdapter:
@@ -101,13 +174,28 @@ class MediaPipeLandmarkerAdapter:
         model_asset_path: str | Path,
         *,
         model_name: str = "mediapipe",
+        running_mode: str = "video",
         min_confidence: float = 0.5,
         landmarker_override: Any = None,
     ) -> None:
+        if running_mode not in ("video", "image"):
+            raise ValueError(f"Unsupported running_mode: {running_mode!r}")
         self.model_name = model_name
+        self.running_mode = running_mode
         self.min_confidence = min_confidence
         self._landmarker = landmarker_override
         self._model_asset_path = str(model_asset_path)
+        self._last_video_ts_ms = -1
+
+    @property
+    def metadata(self) -> dict[str, str]:
+        return {
+            "running_mode": self.running_mode,
+            "model_asset": Path(self._model_asset_path).name,
+        }
+
+    def reset(self) -> None:
+        self._last_video_ts_ms = -1
 
     def _ensure_landmarker(self) -> Any:
         if self._landmarker is not None:
@@ -116,9 +204,14 @@ class MediaPipeLandmarkerAdapter:
         from mediapipe.tasks import python as mp_python
         from mediapipe.tasks.python import vision
 
+        mode = (
+            vision.RunningMode.VIDEO
+            if self.running_mode == "video"
+            else vision.RunningMode.IMAGE
+        )
         options = vision.PoseLandmarkerOptions(
             base_options=mp_python.BaseOptions(model_asset_path=self._model_asset_path),
-            running_mode=vision.RunningMode.IMAGE,
+            running_mode=mode,
             num_poses=1,
             min_pose_detection_confidence=self.min_confidence,
             min_pose_presence_confidence=self.min_confidence,
@@ -137,11 +230,17 @@ class MediaPipeLandmarkerAdapter:
         image_height: int,
     ) -> PoseFrame:
         landmarker = self._ensure_landmarker()
-        if hasattr(self, "_mp"):
-            mp_image = self._mp.Image(image_format=self._mp.ImageFormat.SRGB, data=frame_rgb)
-            result = landmarker.detect(mp_image)
+        payload = (
+            self._mp.Image(image_format=self._mp.ImageFormat.SRGB, data=frame_rgb)
+            if hasattr(self, "_mp")
+            else frame_rgb
+        )
+        if self.running_mode == "video":
+            ts_int = max(self._last_video_ts_ms + 1, int(round(timestamp_ms)))
+            self._last_video_ts_ms = ts_int
+            result = landmarker.detect_for_video(payload, ts_int)
         else:
-            result = landmarker.detect(frame_rgb)
+            result = landmarker.detect(payload)
 
         poses = getattr(result, "pose_landmarks", None) or []
         if not poses:
@@ -183,6 +282,7 @@ class YoloPoseAdapter:
         imgsz: int = 640,
         min_confidence: float = 0.5,
         device: Optional[str] = None,
+        min_track_iou: float = 0.2,
         model_override: Any = None,
     ) -> None:
         self.model_name = model_name
@@ -190,7 +290,21 @@ class YoloPoseAdapter:
         self.imgsz = imgsz
         self.min_confidence = min_confidence
         self.device = device
+        self.min_track_iou = min_track_iou
         self._model = model_override
+        self._prev_bbox: Optional[tuple[float, float, float, float]] = None
+
+    @property
+    def metadata(self) -> dict[str, str]:
+        return {
+            "weights": Path(self.weights_path).name,
+            "imgsz": str(self.imgsz),
+            "device": self.device or "auto",
+            "subject_selection": f"iou_track({self.min_track_iou})+foreground_area",
+        }
+
+    def reset(self) -> None:
+        self._prev_bbox = None
 
     def _ensure_model(self) -> Any:
         if self._model is None:
@@ -241,13 +355,29 @@ class YoloPoseAdapter:
             )
 
         boxes_obj = getattr(res, "boxes", None)
-        boxes_xyn = boxes_obj.xyxyn.tolist() if boxes_obj is not None and getattr(boxes_obj, "xyxyn", None) is not None else None
-        box_confs = boxes_obj.conf.tolist() if boxes_obj is not None and getattr(boxes_obj, "conf", None) is not None else None
+        boxes_xyn = (
+            boxes_obj.xyxyn.tolist()
+            if boxes_obj is not None and getattr(boxes_obj, "xyxyn", None) is not None
+            else None
+        )
+        box_confs = (
+            boxes_obj.conf.tolist()
+            if boxes_obj is not None and getattr(boxes_obj, "conf", None) is not None
+            else None
+        )
 
-        best_kps, bbox = _select_highest_conf_person(merged_people, boxes_xyn, box_confs)
+        best_kps, bbox = _select_subject_person(
+            merged_people,
+            boxes_xyn,
+            box_confs,
+            self._prev_bbox,
+            min_confidence=self.min_confidence,
+            min_track_iou=self.min_track_iou,
+        )
         if best_kps is None or len(best_kps) != len(COCO_17_NAMES):
             return PoseFrame(frame_index=frame_index, timestamp_ms=timestamp_ms, detected=False)
 
+        self._prev_bbox = bbox
         kps = normalize_keypoints(
             best_kps,
             "coco_17",
@@ -262,16 +392,6 @@ class YoloPoseAdapter:
             bbox=bbox or _bbox_from_visible_keypoints(kps),
             detected=True,
         )
-
-
-def _bbox_from_visible_keypoints(
-    keypoints: Mapping[str, Keypoint],
-) -> Optional[tuple[float, float, float, float]]:
-    xs = [kp.x for kp in keypoints.values() if kp.visible and kp.in_bounds]
-    ys = [kp.y for kp in keypoints.values() if kp.visible and kp.in_bounds]
-    if len(xs) < 2:
-        return None
-    return (min(xs), min(ys), max(xs), max(ys))
 
 
 def iter_video_frames(
@@ -318,6 +438,10 @@ def run_pose_inference(
     clock: Callable[[], float] = time.perf_counter,
 ) -> InferenceRunResult:
     """Run a detector across frames, recording latency, jitter, and features12."""
+    reset_fn = getattr(adapter, "reset", None)
+    if callable(reset_fn):
+        reset_fn()
+
     pose_frames: list[PoseFrame] = []
     latencies: list[float] = []
     features_series: list[tuple[float, ...]] = []
@@ -358,6 +482,7 @@ def run_pose_inference(
         if len(latencies) > warmup_count
         else None
     )
+    meta = dict(getattr(adapter, "metadata", {}))
 
     return InferenceRunResult(
         model_name=adapter.model_name,
@@ -368,6 +493,7 @@ def run_pose_inference(
         mean_jitter=jitter.mean_jitter,
         flicker_rate=jitter.flicker_rate,
         latency_summary=lat_summary,
+        metadata=meta,
     )
 
 
@@ -385,7 +511,13 @@ def save_inference_artifacts(
         encoding="utf-8",
     )
     lat_path.write_text(
-        json.dumps({"model_name": result.model_name, "latency_ms": result.latency_ms}),
+        json.dumps(
+            {
+                "model_name": result.model_name,
+                "metadata": result.metadata,
+                "latency_ms": result.latency_ms,
+            }
+        ),
         encoding="utf-8",
     )
     return pred_path, lat_path
