@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -88,7 +90,6 @@ class _LivePoseScreenState extends State<LivePoseScreen>
   int _activeCameraIndex = 0;
 
   _CameraBootStatus _bootStatus = _CameraBootStatus.initializing;
-  String? _bootErrorMessage;
 
   bool _isProcessingFrame = false;
   bool _isStoppingOrDisposing = false;
@@ -135,14 +136,16 @@ class _LivePoseScreenState extends State<LivePoseScreen>
     final controller = _cameraController;
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused) {
-      if (controller != null && controller.value.isInitialized) {
-        _teardownCameraController();
+      if (controller != null) {
+        unawaited(_teardownCameraController());
       }
     } else if (state == AppLifecycleState.resumed) {
       if (_cameraController == null &&
-          _bootStatus == _CameraBootStatus.ready &&
+          (_bootStatus == _CameraBootStatus.ready ||
+              _bootStatus == _CameraBootStatus.error) &&
+          _cameras.isNotEmpty &&
           mounted) {
-        _startCameraAtIndex(_activeCameraIndex);
+        unawaited(_startCameraAtIndex(_activeCameraIndex));
       }
     }
   }
@@ -151,7 +154,6 @@ class _LivePoseScreenState extends State<LivePoseScreen>
     if (!mounted) return;
     setState(() {
       _bootStatus = _CameraBootStatus.initializing;
-      _bootErrorMessage = null;
     });
 
     try {
@@ -181,11 +183,10 @@ class _LivePoseScreenState extends State<LivePoseScreen>
       _activeCameraIndex = frontIdx >= 0 ? frontIdx : 0;
 
       await _startCameraAtIndex(_activeCameraIndex);
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
         _bootStatus = _CameraBootStatus.error;
-        _bootErrorMessage = 'Không thể khởi tạo Camera: $e';
       });
     }
   }
@@ -204,42 +205,76 @@ class _LivePoseScreenState extends State<LivePoseScreen>
       imageFormatGroup: CameraInputConverter.preferredImageFormatGroup,
     );
 
-    _isStoppingOrDisposing = false;
-    _cameraController = controller;
-
     try {
-      await controller.initialize();
+      await controller.initialize().timeout(const Duration(seconds: 6));
       if (!mounted) {
         await controller.dispose();
+        return;
+      }
+      if (controller.value.hasError || !controller.value.isInitialized) {
+        await controller.dispose();
+        if (mounted) {
+          setState(() {
+            _bootStatus = _CameraBootStatus.error;
+          });
+        }
         return;
       }
 
       _fpsFrameCounter = 0;
       _fpsWindowStart = DateTime.now();
-      await controller.startImageStream(_onCameraFrame);
+      try {
+        await controller.startImageStream(_onCameraFrame);
+      } catch (_) {
+        // Nếu thiết bị không mở được image stream, vẫn tránh văng lỗi màn đỏ.
+      }
+
+      controller.addListener(() {
+        if (!mounted || _isStoppingOrDisposing) return;
+        if (identical(_cameraController, controller) &&
+            controller.value.hasError) {
+          unawaited(_handleRuntimeCameraFailure());
+        }
+      });
 
       if (mounted) {
         setState(() {
+          _isStoppingOrDisposing = false;
+          _cameraController = controller;
           _activeCameraIndex = safeIdx;
           _bootStatus = _CameraBootStatus.ready;
-          _bootErrorMessage = null;
         });
+      } else {
+        await controller.dispose();
       }
-    } catch (e) {
-      await _teardownCameraController();
+    } catch (_) {
+      try {
+        await controller.dispose();
+      } catch (_) {}
       if (!mounted) return;
       setState(() {
+        _cameraController = null;
         _bootStatus = _CameraBootStatus.error;
-        _bootErrorMessage = 'Không thể mở luồng hình ảnh: $e';
       });
     }
   }
 
-  Future<void> _teardownCameraController() async {
+  Future<void> _handleRuntimeCameraFailure() async {
+    await _teardownCameraController();
+    if (!mounted) return;
+    setState(() {
+      _bootStatus = _CameraBootStatus.error;
+    });
+  }
+
+  Future<void> _teardownCameraController({bool notify = true}) async {
     final controller = _cameraController;
     if (controller == null) return;
     _isStoppingOrDisposing = true;
     _cameraController = null;
+    if (notify && mounted) {
+      setState(() {});
+    }
 
     try {
       if (controller.value.isInitialized &&
@@ -514,7 +549,7 @@ class _LivePoseScreenState extends State<LivePoseScreen>
     return Theme(
       data: AppTheme.darkTheme,
       child: Scaffold(
-        backgroundColor: const Color(0xFF070B12),
+        backgroundColor: Colors.black,
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -529,7 +564,9 @@ class _LivePoseScreenState extends State<LivePoseScreen>
                     onSelectExercise: _selectExercise,
                     onClose: () => Navigator.of(context).pop(),
                   ),
-                  if (_bootStatus == _CameraBootStatus.ready)
+                  if (_bootStatus == _CameraBootStatus.ready ||
+                      _bootStatus == _CameraBootStatus.noCamera ||
+                      _bootStatus == _CameraBootStatus.error)
                     _BottomControlBar(
                       canSwitchCamera: _cameras.length > 1,
                       showAnglesNotifier: _showAnglesNotifier,
@@ -556,23 +593,7 @@ class _LivePoseScreenState extends State<LivePoseScreen>
   Widget _buildViewportContent() {
     switch (_bootStatus) {
       case _CameraBootStatus.initializing:
-        return const Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircularProgressIndicator(color: Color(0xFF10B981)),
-              SizedBox(height: 14),
-              Text(
-                'Đang khởi động AI Coach Camera...',
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        );
+        return const ColoredBox(color: Colors.black);
 
       case _CameraBootStatus.permissionDenied:
         return _PermissionDeniedView(
@@ -584,48 +605,15 @@ class _LivePoseScreenState extends State<LivePoseScreen>
 
       case _CameraBootStatus.noCamera:
       case _CameraBootStatus.error:
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.videocam_off_rounded,
-                  size: 54,
-                  color: Color(0xFFF87171),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  _bootStatus == _CameraBootStatus.noCamera
-                      ? 'Thiết bị không tìm thấy cảm biến Camera khả dụng.'
-                      : (_bootErrorMessage ?? 'Đã xảy ra lỗi khởi tạo Camera.'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                FilledButton.icon(
-                  onPressed: _bootCameraPipeline,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF10B981),
-                    foregroundColor: Colors.white,
-                  ),
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Thử khởi động lại'),
-                ),
-              ],
-            ),
-          ),
-        );
+        return const ColoredBox(color: Colors.black);
 
       case _CameraBootStatus.ready:
         final controller = _cameraController;
-        if (controller == null || !controller.value.isInitialized) {
-          return const SizedBox.shrink();
+        if (controller == null ||
+            _isStoppingOrDisposing ||
+            !controller.value.isInitialized ||
+            controller.value.hasError) {
+          return const ColoredBox(color: Colors.black);
         }
 
         // PreviewSize của Camera plugin luôn ở hướng landscape (width > height);
@@ -633,16 +621,22 @@ class _LivePoseScreenState extends State<LivePoseScreen>
         final isPortrait =
             MediaQuery.orientationOf(context) == Orientation.portrait;
         final rawPreviewSize = controller.value.previewSize;
-        final previewW = rawPreviewSize == null
-            ? 1.0
-            : (isPortrait ? rawPreviewSize.height : rawPreviewSize.width);
-        final previewH = rawPreviewSize == null
-            ? 1.0
-            : (isPortrait ? rawPreviewSize.width : rawPreviewSize.height);
+        if (rawPreviewSize == null ||
+            rawPreviewSize.width <= 0 ||
+            rawPreviewSize.height <= 0 ||
+            !rawPreviewSize.width.isFinite ||
+            !rawPreviewSize.height.isFinite) {
+          return const ColoredBox(color: Colors.black);
+        }
+        final previewW =
+            isPortrait ? rawPreviewSize.height : rawPreviewSize.width;
+        final previewH =
+            isPortrait ? rawPreviewSize.width : rawPreviewSize.height;
 
         return Stack(
           fit: StackFit.expand,
           children: [
+            const ColoredBox(color: Colors.black),
             SizedBox.expand(
               child: FittedBox(
                 fit: BoxFit.cover,
@@ -650,7 +644,12 @@ class _LivePoseScreenState extends State<LivePoseScreen>
                 child: SizedBox(
                   width: previewW,
                   height: previewH,
-                  child: CameraPreview(controller),
+                  child: _SafeCameraPreview(
+                    controller: controller,
+                    isDisposing: () =>
+                        _isStoppingOrDisposing ||
+                        !identical(_cameraController, controller),
+                  ),
                 ),
               ),
             ),
@@ -681,6 +680,80 @@ class _LivePoseScreenState extends State<LivePoseScreen>
             ),
           ],
         );
+    }
+  }
+}
+
+/// Lớp bọc hiển thị preview camera an toàn: khi cảm biến lỗi, mất kết nối hoặc
+/// controller đã giải phóng thì tự động trả về nền đen thay vì văng ErrorWidget đỏ.
+class _SafeCameraPreview extends StatelessWidget {
+  const _SafeCameraPreview({
+    required this.controller,
+    required this.isDisposing,
+  });
+
+  final CameraController controller;
+  final bool Function() isDisposing;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isDisposing()) {
+      return const ColoredBox(color: Colors.black);
+    }
+    try {
+      if (!controller.value.isInitialized || controller.value.hasError) {
+        return const ColoredBox(color: Colors.black);
+      }
+      return ValueListenableBuilder<CameraValue>(
+        valueListenable: controller,
+        builder: (context, value, _) {
+          if (isDisposing() || !value.isInitialized || value.hasError) {
+            return const ColoredBox(color: Colors.black);
+          }
+          final size = value.previewSize;
+          final ratio = value.aspectRatio;
+          if (size == null ||
+              size.width <= 0 ||
+              size.height <= 0 ||
+              !ratio.isFinite ||
+              ratio <= 0) {
+            return const ColoredBox(color: Colors.black);
+          }
+          try {
+            final preview = controller.buildPreview();
+            final orientation = value.isRecordingVideo
+                ? (value.recordingOrientation ?? value.deviceOrientation)
+                : (value.previewPauseOrientation ??
+                    value.lockedCaptureOrientation ??
+                    value.deviceOrientation);
+            final isLandscape =
+                orientation == DeviceOrientation.landscapeLeft ||
+                    orientation == DeviceOrientation.landscapeRight;
+            final effectiveRatio = isLandscape ? ratio : (1.0 / ratio);
+            if (!effectiveRatio.isFinite || effectiveRatio <= 0) {
+              return const ColoredBox(color: Colors.black);
+            }
+            Widget rotated = preview;
+            if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+              final turns = switch (orientation) {
+                DeviceOrientation.portraitUp => 0,
+                DeviceOrientation.landscapeRight => 1,
+                DeviceOrientation.portraitDown => 2,
+                DeviceOrientation.landscapeLeft => 3,
+              };
+              rotated = RotatedBox(quarterTurns: turns, child: preview);
+            }
+            return AspectRatio(
+              aspectRatio: effectiveRatio,
+              child: rotated,
+            );
+          } catch (_) {
+            return const ColoredBox(color: Colors.black);
+          }
+        },
+      );
+    } catch (_) {
+      return const ColoredBox(color: Colors.black);
     }
   }
 }

@@ -255,7 +255,9 @@ class StreetLiftingWeightCard extends StatelessWidget {
                       padding: const EdgeInsets.only(right: 6),
                       child: ChoiceChip(
                         key: ValueKey('street_lifting_weight_${w.round()}'),
-                        label: Text(w == 0 ? 'Bodyweight (0kg)' : '+${w.round()}kg'),
+                        label: Text(
+                          w == 0 ? 'Bodyweight (0kg)' : '+${w.round()}kg',
+                        ),
                         selected: addedWeightKg == w,
                         onSelected: (_) => onChanged(w),
                         selectedColor: const Color(0xFF0284C7),
@@ -501,10 +503,7 @@ class UnifiedSkillCardsList extends StatelessWidget {
 
 /// DẠNG 2: Danh sách bài tập Bổ trợ Kỹ năng chuyên biệt (Planche, Front Lever, Back Lever...).
 class UnifiedSupplementaryWorkoutsList extends StatelessWidget {
-  const UnifiedSupplementaryWorkoutsList({
-    super.key,
-    required this.workout,
-  });
+  const UnifiedSupplementaryWorkoutsList({super.key, required this.workout});
 
   final WorkoutRepository workout;
 
@@ -622,10 +621,7 @@ class UnifiedSupplementaryWorkoutsList extends StatelessWidget {
 
 /// Khối Bài tập tự tạo gộp gọn 2 trong 1 (Tạo nhanh Kéo/Đẩy & Tạ + Danh sách đã lưu).
 class UnifiedCustomWorkoutCard extends StatelessWidget {
-  const UnifiedCustomWorkoutCard({
-    super.key,
-    required this.workout,
-  });
+  const UnifiedCustomWorkoutCard({super.key, required this.workout});
 
   final WorkoutRepository workout;
 
@@ -675,9 +671,7 @@ class UnifiedCustomWorkoutCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      count > 0
-                          ? 'Đã lưu $count bài tập riêng'
-                          : 'Tự ghép hít đất, kéo xà, bổ trợ skill & thêm tạ +kg',
+                      count > 0 ? 'Đã lưu $count bài tập riêng' : 'Tự ghép hít đất, kéo xà, bổ trợ skill & thêm tạ +kg',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -751,10 +745,7 @@ class UnifiedCustomWorkoutCard extends StatelessWidget {
 
 /// Thẻ nổi bật mở màn hình AI Coach Camera (Real-time Pose Detection) ngay trong tab Tập luyện.
 class AiPoseCoachBannerCard extends StatelessWidget {
-  const AiPoseCoachBannerCard({
-    super.key,
-    this.compact = false,
-  });
+  const AiPoseCoachBannerCard({super.key, this.compact = false});
 
   final bool compact;
 
@@ -778,11 +769,7 @@ class AiPoseCoachBannerCard extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF0F172A),
-            Color(0xFF064E3B),
-            Color(0xFF059669),
-          ],
+          colors: [Color(0xFF0F172A), Color(0xFF064E3B), Color(0xFF059669)],
           stops: [0.0, 0.58, 1.0],
         ),
         borderRadius: BorderRadius.circular(compact ? 18 : 22),
@@ -814,9 +801,8 @@ class AiPoseCoachBannerCard extends StatelessWidget {
                         color: const Color(0xFF10B981).withValues(alpha: 0.22),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: const Color(0xFF34D399).withValues(
-                            alpha: 0.45,
-                          ),
+                          color: const Color(0xFF34D399)
+                              .withValues(alpha: 0.45),
                         ),
                       ),
                       child: Icon(

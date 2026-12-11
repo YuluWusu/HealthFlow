@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../data/app_scope.dart';
 import '../../data/auth_scope.dart';
 import '../../data/calisthenics_catalog.dart';
-import '../../data/exercise_catalog_source.dart';
 import '../../data/workout_repository.dart';
 import '../../models/workout.dart';
 import '../../services/workout_reminder_service.dart';

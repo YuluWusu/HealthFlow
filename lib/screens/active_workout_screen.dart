@@ -1617,7 +1617,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                   fit: StackFit.expand,
                   children: [
                     Image.asset(
-                      kUnifiedWorkoutImage,
+                      widget.workout.imageAsset ?? kUnifiedWorkoutImage,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => Container(
                         color: AppTheme.primary,
@@ -1766,7 +1766,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
           Stack(
             children: [
               Image.asset(
-                kUnifiedWorkoutImage,
+                widget.workout.imageAsset ?? kUnifiedWorkoutImage,
                 height: 290,
                 width: double.infinity,
                 fit: BoxFit.cover,
@@ -1996,7 +1996,23 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   }
 
   Widget _exerciseImage(Map<String, dynamic> ex, double height) {
-    final image = ex['image'] as String? ?? '';
+    final rawImage = ex['image'] as String? ?? '';
+    final id = ex['id']?.toString() ?? '';
+    final name = ex['name']?.toString() ?? '';
+    String image = rawImage;
+    if (image.isEmpty || image == kUnifiedWorkoutImage) {
+      final catalogMatch = (id.isNotEmpty
+              ? ExerciseCatalogSource.instance.findByNameOrId(id)
+              : null) ??
+          (name.isNotEmpty
+              ? ExerciseCatalogSource.instance.findByNameOrId(name)
+              : null);
+      if (catalogMatch != null) {
+        image = catalogMatch.imageAsset;
+      } else if (id.isNotEmpty) {
+        image = resolveMovementImage(id);
+      }
+    }
     if (image.isEmpty) {
       return Container(
         height: height,

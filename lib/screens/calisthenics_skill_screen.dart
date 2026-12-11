@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 import '../data/auth_scope.dart';
 import '../data/calisthenics_catalog.dart';
-import '../data/exercise_catalog_source.dart';
 import '../data/workout_repository.dart';
 import '../models/calisthenics_models.dart';
 import '../models/workout.dart';
@@ -60,7 +59,9 @@ class _CalisthenicsSkillScreenState extends State<CalisthenicsSkillScreen> {
       met: dayPlan.averageMet,
       exerciseCount: dayPlan.exercises.length,
       description: '${step.name} · ${dayPlan.focusLabel}',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: dayPlan.exercises.isNotEmpty
+          ? dayPlan.exercises.first.imageAsset
+          : widget.tree.imageAsset,
     );
 
     AudioService().playTap();
@@ -193,6 +194,15 @@ class _CalisthenicsSkillScreenState extends State<CalisthenicsSkillScreen> {
                                   height: 62,
                                   cacheWidth: 160,
                                   fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => Container(
+                                    width: 62,
+                                    height: 62,
+                                    color: Colors.white24,
+                                    child: const Icon(
+                                      Icons.fitness_center_rounded,
+                                      color: Colors.white,
+                                    ),
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 14),
