@@ -1079,6 +1079,8 @@ class _LandscapeDiscoverPane extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
+        const AiPoseCoachBannerCard(compact: true),
+        const SizedBox(height: 12),
         CalisthenicsModesStrip(workout: workout, lightHeader: true),
         const SizedBox(height: 14),
         Wrap(

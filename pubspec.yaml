@@ -64,6 +64,8 @@ dependencies:
   permission_handler: ^11.3.1
   speech_to_text: ^7.0.0
   url_launcher: ^6.3.1
+  google_mlkit_pose_detection: ^1.0.3
+  tflite_flutter: ^0.12.1
 
 dev_dependencies:
   flutter_test:
@@ -107,6 +109,10 @@ flutter:
     - assets/sounds/
     - assets/data/vn_foods.json
     - assets/data/ingredients.json
+    - assets/data/smart_recipes.json
+    - assets/health/health_rules.json
+    - assets/health/health_knowledge.json
+    - assets/models/front_lever_form.tflite
 
   fonts:
     - family: BeVietnamPro

@@ -5,6 +5,8 @@ import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../data/auth_scope.dart';
 import '../data/nutrition_repository.dart';
+import '../features/meal_planner/screens/meal_plan_result_screen.dart';
+import '../features/meal_planner/screens/meal_planner_wizard_screen.dart';
 import '../models/nutrition.dart';
 import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
@@ -389,6 +391,27 @@ class NutrientBalanceCard extends StatelessWidget {
 // 5. Gợi ý bữa theo calo còn lại
 // ---------------------------------------------------------------------------
 
+/// Trả về màn hình Smart Meal Planner phù hợp (Kết quả nếu đã có hồ sơ, ngược lại Wizard).
+Widget _resolveMealPlannerTarget(
+  BuildContext context,
+  NutritionRepository nutrition,
+) {
+  final userId = AuthScope.of(context, listen: false).currentUser?.id;
+  final saved = nutrition.loadMealPlannerProfile(userId: userId);
+  if (saved != null) {
+    return MealPlanResultScreen(initialProfile: saved);
+  }
+  return const MealPlannerWizardScreen();
+}
+
+void _openMealPlanner(BuildContext context, NutritionRepository nutrition) {
+  AudioService().playTap();
+  final target = _resolveMealPlannerTarget(context, nutrition);
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => target),
+  );
+}
+
 class MealSuggestionCard extends StatelessWidget {
   const MealSuggestionCard({super.key, required this.nutrition});
 
@@ -464,13 +487,50 @@ class MealSuggestionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Gợi ý cho ${slot.label.toLowerCase()}',
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Gợi ý cho ${slot.label.toLowerCase()}',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+              ),
+              InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => _openMealPlanner(context, nutrition),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AppTheme.lightGreen,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.auto_awesome_rounded,
+                        size: 14,
+                        color: AppTheme.primary,
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        'Lập thực đơn',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 3),
           Text(
@@ -917,6 +977,11 @@ class NutritionDrawer extends StatelessWidget {
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             ),
             head('GHI MÓN'),
+            item(
+              Icons.auto_awesome_rounded,
+              'Lập thực đơn thông minh',
+              () => go(_resolveMealPlannerTarget(context, nutrition)),
+            ),
             item(Icons.restaurant_menu_rounded, 'Thêm món ăn vào bữa', () => go(const AddFoodScreen())),
             item(Icons.soup_kitchen_rounded, 'Thêm món tự nấu',
                 () => go(RecipeBuilderScreen(nutrition: nutrition))),
