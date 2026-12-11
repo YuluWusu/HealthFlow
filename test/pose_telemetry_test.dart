@@ -406,7 +406,7 @@ extension on PoseTelemetryResponse {
           value: 168.0,
           unit: '°',
           formatted: '168°',
-          anchorLandmark: PoseLandmarkType.leftElbow,
+          anchorLandmark: 'leftElbow',
           severity: PoseMetricSeverity.good,
         ),
       ],

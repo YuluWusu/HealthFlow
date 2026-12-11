@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 
 import 'pose_metrics.dart';
 
@@ -160,7 +159,7 @@ class PoseLiveMetric {
   final double? value;
   final String unit;
   final String formatted;
-  final PoseLandmarkType? anchorLandmark;
+  final String? anchorLandmark;
   final PoseMetricSeverity severity;
 
   Map<String, Object?> toJson() => <String, Object?>{
@@ -170,21 +169,11 @@ class PoseLiveMetric {
     'value': value,
     'unit': unit,
     'formatted': formatted,
-    'anchor_landmark': anchorLandmark?.name,
+    'anchor_landmark': anchorLandmark,
     'severity': severity.wireName,
   };
 
   factory PoseLiveMetric.fromJson(Map<String, dynamic> json) {
-    final lmName = json['anchor_landmark'] as String?;
-    PoseLandmarkType? anchor;
-    if (lmName != null) {
-      for (final t in PoseLandmarkType.values) {
-        if (t.name == lmName) {
-          anchor = t;
-          break;
-        }
-      }
-    }
     return PoseLiveMetric(
       pinNumber: (json['pin_number'] as num?)?.toInt(),
       key: json['key'] as String,
@@ -192,7 +181,7 @@ class PoseLiveMetric {
       value: (json['value'] as num?)?.toDouble(),
       unit: json['unit'] as String? ?? '',
       formatted: json['formatted'] as String? ?? '...',
-      anchorLandmark: anchor,
+      anchorLandmark: json['anchor_landmark'] as String?,
       severity: PoseMetricSeverity.fromWire(json['severity'] as String?),
     );
   }

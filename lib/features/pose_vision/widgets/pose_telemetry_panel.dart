@@ -35,31 +35,37 @@ class PoseTelemetryPanel extends StatelessWidget {
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _PhaseAndScoreHeader(
-                    telemetry: telemetry,
-                    expanded: expanded,
-                    onToggleExpanded: onToggleExpanded,
-                  ),
-                  if (telemetry.repScores.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    _RepScoreStrip(repScores: telemetry.repScores),
-                  ],
-                  if (expanded) ...[
-                    const SizedBox(height: 8),
-                    Flexible(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 210),
-                        child: SingleChildScrollView(
-                          child: _ExpandedTelemetryDetails(telemetry: telemetry),
-                        ),
-                      ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final details = ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 210),
+                    child: SingleChildScrollView(
+                      child: _ExpandedTelemetryDetails(telemetry: telemetry),
                     ),
-                  ],
-                ],
+                  );
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _PhaseAndScoreHeader(
+                        telemetry: telemetry,
+                        expanded: expanded,
+                        onToggleExpanded: onToggleExpanded,
+                      ),
+                      if (telemetry.repScores.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        _RepScoreStrip(repScores: telemetry.repScores),
+                      ],
+                      if (expanded) ...[
+                        const SizedBox(height: 8),
+                        if (constraints.hasBoundedHeight)
+                          Flexible(child: details)
+                        else
+                          details,
+                      ],
+                    ],
+                  );
+                },
               ),
             );
           },

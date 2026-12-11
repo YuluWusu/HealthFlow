@@ -713,7 +713,7 @@ class PoseTelemetryTracker {
         value: metrics.elbowAngle,
         unit: '°',
         formatted: '${metrics.elbowAngle.round()}°',
-        anchorLandmark: pose == null ? null : elbowLm,
+        anchorLandmark: pose == null ? null : elbowLm.name,
         severity: exercise.isHoldBased
             ? (metrics.elbowAngle >= 155.0
                   ? PoseMetricSeverity.good
@@ -727,7 +727,7 @@ class PoseTelemetryTracker {
         value: metrics.bodyLineAngle,
         unit: '°',
         formatted: '${metrics.bodyLineAngle.round()}°',
-        anchorLandmark: pose == null ? null : hipLm,
+        anchorLandmark: pose == null ? null : hipLm.name,
         severity: metrics.bodyLineAngle >= 150.0
             ? PoseMetricSeverity.good
             : PoseMetricSeverity.error,
@@ -739,7 +739,7 @@ class PoseTelemetryTracker {
         value: metrics.horizonTiltAngle,
         unit: '°',
         formatted: '${metrics.horizonTiltAngle.round()}°',
-        anchorLandmark: pose == null ? null : shoulderLm,
+        anchorLandmark: pose == null ? null : shoulderLm.name,
         severity: exercise.isHoldBased
             ? (metrics.horizonTiltAngle <= 15.0
                   ? PoseMetricSeverity.good
@@ -753,7 +753,7 @@ class PoseTelemetryTracker {
         value: kneeDeg,
         unit: '°',
         formatted: '${kneeDeg.round()}°',
-        anchorLandmark: pose == null ? null : kneeLm,
+        anchorLandmark: pose == null ? null : kneeLm.name,
         severity: kneeDeg >= 155.0
             ? PoseMetricSeverity.good
             : PoseMetricSeverity.neutral,

@@ -63,6 +63,11 @@ class PosePainter extends CustomPainter {
         (PoseLandmarkType.rightHeel, PoseLandmarkType.rightFootIndex),
       ];
 
+  static final Map<String, PoseLandmarkType> _landmarkByName =
+      <String, PoseLandmarkType>{
+        for (final t in PoseLandmarkType.values) t.name: t,
+      };
+
   static const Set<PoseLandmarkType> _renderedJoints = <PoseLandmarkType>{
     PoseLandmarkType.nose,
     PoseLandmarkType.leftShoulder,
@@ -269,8 +274,10 @@ class PosePainter extends CustomPainter {
         // 4. Vẽ pin đánh số 1..4 lên các khớp mục tiêu (tương thích panel Live).
         for (final metric in liveMetrics) {
           final pin = metric.pinNumber;
-          final anchorType = metric.anchorLandmark;
-          if (pin == null || anchorType == null) continue;
+          final anchorName = metric.anchorLandmark;
+          if (pin == null || anchorName == null) continue;
+          final anchorType = _landmarkByName[anchorName];
+          if (anchorType == null) continue;
           final lm = pose.landmarks[anchorType];
           if (lm == null || lm.likelihood < 0.5) continue;
           final pos = _mapPoint(lm.x, lm.y, size);
