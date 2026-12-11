@@ -109,6 +109,7 @@ flutter:
     - assets/sounds/
     - assets/data/vn_foods.json
     - assets/data/ingredients.json
+    - assets/data/smart_recipes.json
     - assets/health/health_rules.json
     - assets/health/health_knowledge.json
     - assets/models/front_lever_form.tflite

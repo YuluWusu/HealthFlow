@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
+import '../features/meal_planner/screens/meal_planner_wizard_screen.dart';
 import '../models/nutrition.dart';
 import '../services/audio_service.dart';
 import '../services/food_photo_service.dart';
@@ -254,25 +254,59 @@ const List<BepXanhRecipe> kBepXanhRecipes = <BepXanhRecipe>[
   ),
 ];
 
-const Map<String, String> kBepXanhStores = <String, String>{
-  'WinMart': 'https://winmart.vn',
-  'Bách Hóa Xanh': 'https://www.bachhoaxanh.com',
-  'Co.opmart': 'https://cooponline.vn',
-  'GO!': 'https://go-vietnam.vn',
-  'LOTTE Mart': 'https://www.lottemart.vn',
-  'AEON': 'https://aeoneshop.com',
-  'MM Mega Market': 'https://mmvietnam.com',
-};
+/// Kênh mua sắm offline dùng để ước tính hệ số giá nguyên liệu trong Bếp Xanh.
+class BepXanhChannelTier {
+  final String id;
+  final String label;
+  final String subtitle;
+  final double priceMultiplier;
+  final Color accentColor;
+  final IconData icon;
 
-const Map<String, Color> kBepXanhStoreColors = <String, Color>{
-  'WinMart': Color(0xFFE53935),
-  'Bách Hóa Xanh': Color(0xFF008C44),
-  'Co.opmart': Color(0xFF1565C0),
-  'GO!': Color(0xFFD32F2F),
-  'LOTTE Mart': Color(0xFFE60026),
-  'AEON': Color(0xFFB00081),
-  'MM Mega Market': Color(0xFF004B93),
-};
+  const BepXanhChannelTier({
+    required this.id,
+    required this.label,
+    required this.subtitle,
+    required this.priceMultiplier,
+    required this.accentColor,
+    required this.icon,
+  });
+}
+
+const List<BepXanhChannelTier> kBepXanhChannelTiers = <BepXanhChannelTier>[
+  BepXanhChannelTier(
+    id: 'traditional_market',
+    label: 'Chợ truyền thống',
+    subtitle: 'Giá gốc mềm nhất · 1.00x',
+    priceMultiplier: 1.00,
+    accentColor: Color(0xFF15803D),
+    icon: Icons.storefront_rounded,
+  ),
+  BepXanhChannelTier(
+    id: 'supermarket',
+    label: 'Siêu thị lớn',
+    subtitle: 'Niêm yết ổn định · 1.15x',
+    priceMultiplier: 1.15,
+    accentColor: Color(0xFF1D4ED8),
+    icon: Icons.local_grocery_store_rounded,
+  ),
+  BepXanhChannelTier(
+    id: 'convenience_store',
+    label: 'Cửa hàng tiện lợi',
+    subtitle: 'Mua nhanh gần nhà · 1.28x',
+    priceMultiplier: 1.28,
+    accentColor: Color(0xFFD97706),
+    icon: Icons.shopping_bag_rounded,
+  ),
+  BepXanhChannelTier(
+    id: 'organic_market',
+    label: 'Chợ nông sản',
+    subtitle: 'Thực phẩm sạch / hữu cơ · 1.35x',
+    priceMultiplier: 1.35,
+    accentColor: Color(0xFF047857),
+    icon: Icons.eco_rounded,
+  ),
+];
 
 const List<String> kBepXanhAppliances = <String>[
   'Bếp',
@@ -454,7 +488,7 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
   Map<String, int> _plan = <String, int>{};
   Map<String, String> _pantry = <String, String>{};
   Set<String> _devices = <String>{'Bếp', 'Lò vi sóng', 'Nồi chiên không dầu'};
-  Set<String> _shops = <String>{'WinMart', 'Bách Hóa Xanh'};
+  Set<String> _channels = <String>{'traditional_market'};
   Set<String> _avoid = <String>{};
   Set<String> _checked = <String>{};
   Set<int> _favorites = <int>{};
@@ -494,8 +528,14 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
         if (m['devices'] is Iterable) {
           _devices = Set<String>.from(m['devices'] as Iterable);
         }
-        if (m['shops'] is Iterable) {
-          _shops = Set<String>.from(m['shops'] as Iterable);
+        if (m['channels'] is Iterable) {
+          final validIds = kBepXanhChannelTiers.map((c) => c.id).toSet();
+          final loaded = Set<String>.from(m['channels'] as Iterable)
+              .where(validIds.contains)
+              .toSet();
+          if (loaded.isNotEmpty) {
+            _channels = loaded;
+          }
         }
         if (m['avoid'] is Iterable) {
           _avoid = Set<String>.from(m['avoid'] as Iterable);
@@ -529,13 +569,49 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
         'plan': _plan,
         'pantry': _pantry,
         'devices': _devices.toList(),
-        'shops': _shops.toList(),
+        'channels': _channels.toList(),
         'avoid': _avoid.toList(),
         'checked': _checked.toList(),
         'favorites': _favorites.toList(),
         'collections': _collections,
         'maxBudgetVnd': _maxBudgetVnd,
       }),
+    );
+  }
+
+  double get _priceMultiplier {
+    if (_channels.isEmpty) return 1.0;
+    var sum = 0.0;
+    var count = 0;
+    for (final tier in kBepXanhChannelTiers) {
+      if (_channels.contains(tier.id)) {
+        sum += tier.priceMultiplier;
+        count++;
+      }
+    }
+    return count == 0 ? 1.0 : sum / count;
+  }
+
+  int _scaledPrice(int basePrice) => (basePrice * _priceMultiplier).round();
+
+  void _toggleChannel(String channelId) {
+    _update(() {
+      if (_channels.contains(channelId)) {
+        if (_channels.length > 1) {
+          _channels.remove(channelId);
+        }
+      } else {
+        _channels.add(channelId);
+      }
+    });
+  }
+
+  void _openSmartMealPlanner() {
+    AudioService().playTap();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const MealPlannerWizardScreen(),
+      ),
     );
   }
 
@@ -550,7 +626,7 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
         (bad) => ing.toLowerCase().contains(bad.toLowerCase()),
       ),
     );
-    final budgetOk = _maxBudgetVnd <= 0 || r.price <= _maxBudgetVnd;
+    final budgetOk = _maxBudgetVnd <= 0 || _scaledPrice(r.price) <= _maxBudgetVnd;
     return deviceOk && allergyOk && budgetOk;
   }
 
@@ -669,7 +745,7 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       subtitle: Text(
-                        '${kBepXanhRecipes[i].calories} kcal · ${_formatMoney(kBepXanhRecipes[i].price)} · ${kBepXanhRecipes[i].device}',
+                        '${kBepXanhRecipes[i].calories} kcal · ${_formatMoney(_scaledPrice(kBepXanhRecipes[i].price))} · ${kBepXanhRecipes[i].device}',
                       ),
                       onTap: () => Navigator.pop(ctx, i),
                     ),
@@ -747,7 +823,7 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                '${r.minutes} phút · ${_formatMoney(r.price)} (ước tính) · ${r.device}',
+                '${r.minutes} phút · ${_formatMoney(_scaledPrice(r.price))} (ước tính) · ${r.device}',
                 style: const TextStyle(
                   color: AppTheme.textSecondary,
                   fontWeight: FontWeight.w600,
@@ -915,7 +991,7 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         subtitle: Text(
-          '${r.calories} kcal · ${r.minutes} phút · ${_formatMoney(r.price)}'
+          '${r.calories} kcal · ${r.minutes} phút · ${_formatMoney(_scaledPrice(r.price))}'
           '${pantryHits > 0 ? ' · Có sẵn $pantryHits NL' : ''}',
           style: const TextStyle(fontSize: 12.5),
         ),
@@ -948,6 +1024,85 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
     );
   }
 
+  Widget _buildSmartPlannerBanner() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF104F35), Color(0xFF15803D)],
+        ),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Smart Meal Planner 12 bước',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14.5,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Lập thực đơn 63+ món theo khẩu phần, thiết bị & ngân sách',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Color(0xFFDCFCE7),
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _openSmartMealPlanner,
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: const Color(0xFF14532D),
+                padding: const EdgeInsets.symmetric(vertical: 10),
+              ),
+              icon: const Icon(Icons.tune_rounded, size: 18),
+              label: const Text(
+                'Mở Smart Meal Planner 12 bước',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ── Tab 0: Thực đơn tuần & Gợi ý theo ngân sách ────────────────────────────
   Widget _buildMealPlanTab() {
     const dayLabels = <String>['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
@@ -964,13 +1119,14 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
       final idx = _plan[_planKey(_day, m)];
       if (idx != null && idx >= 0 && idx < kBepXanhRecipes.length) {
         dayCalories += kBepXanhRecipes[idx].calories;
-        dayCost += kBepXanhRecipes[idx].price;
+        dayCost += _scaledPrice(kBepXanhRecipes[idx].price);
       }
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        _buildSmartPlannerBanner(),
         _sectionHeading(
           'Thực đơn 7 ngày',
           'Gợi ý thông minh theo ngân sách, thiết bị bếp & nguyên liệu sẵn có',
@@ -1100,7 +1256,7 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
         ),
         subtitle: Text(
           recipe != null
-              ? '${recipe.name} · ${recipe.calories} kcal · ${_formatMoney(recipe.price)}'
+              ? '${recipe.name} · ${recipe.calories} kcal · ${_formatMoney(_scaledPrice(recipe.price))}'
               : 'Chạm để chọn món ăn phù hợp',
         ),
         onTap: () => hasRecipe
@@ -1369,7 +1525,7 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
     );
   }
 
-  // ── Tab 3: Danh sách đi chợ & Siêu thị Việt Nam ────────────────────────────
+  // ── Tab 3: Danh sách đi chợ & Kênh mua sắm (ước tính offline) ────────────────
   Widget _buildGroceryTab() {
     final counts = <String, int>{};
     for (final idx in _plan.values) {
@@ -1383,18 +1539,15 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
 
     final totalCost = _plan.values.fold<int>(
       0,
-      (sum, idx) =>
-          (idx >= 0 && idx < kBepXanhRecipes.length)
-              ? sum + kBepXanhRecipes[idx].price
-              : sum,
+      (sum, idx) => (idx >= 0 && idx < kBepXanhRecipes.length)
+          ? sum + _scaledPrice(kBepXanhRecipes[idx].price)
+          : sum,
     );
 
-    final storeNames = kBepXanhStores.keys.toList()
-      ..sort((a, b) {
-        final first = _shops.contains(a) ? 0 : 1;
-        final second = _shops.contains(b) ? 0 : 1;
-        return first.compareTo(second);
-      });
+    final selectedLabels = [
+      for (final tier in kBepXanhChannelTiers)
+        if (_channels.contains(tier.id)) tier.label,
+    ].join(', ');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1430,6 +1583,15 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
                           fontSize: 24,
                           fontWeight: FontWeight.w900,
                           color: Color(0xFF15803D),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Hệ số giá ${_priceMultiplier.toStringAsFixed(2)}x ($selectedLabels)',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF065F46),
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -1507,90 +1669,78 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
             ),
           ),
         const SizedBox(height: 14),
-        _sectionHeading('Siêu thị trực tuyến', 'Chạm để mở website đặt hàng nhanh'),
+        _sectionHeading(
+          'Kênh mua sắm & Mức giá ước tính',
+          'Chọn kênh mua sắm để quy đổi hệ số giá nguyên liệu offline',
+        ),
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: storeNames.length,
+          itemCount: kBepXanhChannelTiers.length,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
-            childAspectRatio: 1.18,
+            childAspectRatio: 1.24,
           ),
           itemBuilder: (context, index) {
-            final store = storeNames[index];
-            final color = kBepXanhStoreColors[store] ?? const Color(0xFF15803D);
-            final isFav = _shops.contains(store);
+            final tier = kBepXanhChannelTiers[index];
+            final selected = _channels.contains(tier.id);
 
             return Card(
               elevation: 0,
-              color: Colors.white,
+              color: selected ? const Color(0xFFF0FDF4) : Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
                 side: BorderSide(
-                  color: isFav ? const Color(0xFF15803D) : Colors.grey.shade200,
-                  width: isFav ? 2 : 1,
+                  color: selected ? tier.accentColor : Colors.grey.shade200,
+                  width: selected ? 2 : 1,
                 ),
               ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(18),
-                onTap: () async {
-                  try {
-                    final ok = await launchUrl(
-                      Uri.parse(kBepXanhStores[store]!),
-                      mode: LaunchMode.externalApplication,
-                    );
-                    if (!ok && mounted) {
-                      _notice('Không mở được website $store');
-                    }
-                  } catch (_) {
-                    if (mounted) {
-                      _notice('Không mở được website $store');
-                    }
-                  }
-                },
+                onTap: () => _toggleChannel(tier.id),
                 child: Stack(
                   children: [
-                    Positioned(
-                      top: 0,
-                      right: 0,
-                      child: IconButton(
-                        icon: Icon(
-                          isFav
-                              ? Icons.favorite_rounded
-                              : Icons.favorite_border_rounded,
-                          color: isFav ? Colors.redAccent : Colors.grey,
+                    if (selected)
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: Icon(
+                          Icons.check_circle_rounded,
+                          color: tier.accentColor,
                           size: 20,
                         ),
-                        onPressed: () => _update(
-                          () => isFav ? _shops.remove(store) : _shops.add(store),
-                        ),
                       ),
-                    ),
                     Center(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.storefront_rounded, color: color, size: 36),
+                            Icon(tier.icon, color: tier.accentColor, size: 32),
                             const SizedBox(height: 6),
                             Text(
-                              store,
+                              tier.label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: color,
+                                color: tier.accentColor,
                                 fontWeight: FontWeight.w800,
-                                fontSize: 14,
+                                fontSize: 13.5,
                               ),
                             ),
                             const SizedBox(height: 2),
-                            const Text(
-                              'Mua sắm',
-                              style: TextStyle(fontSize: 11.5, color: Colors.grey),
+                            Text(
+                              tier.subtitle,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppTheme.textSecondary,
+                              ),
                             ),
                           ],
                         ),
@@ -1604,7 +1754,7 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
         ),
         const SizedBox(height: 16),
         const Text(
-          'Chi phí chỉ mang tính tham khảo. Vui lòng kiểm tra giá thực tế tại siêu thị.',
+          'Chi phí ước tính offline theo kênh mua sắm. Giá thực tế có thể thay đổi theo khu vực.',
           style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
         ),
       ],
@@ -1640,7 +1790,7 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
         ),
         const SizedBox(height: 20),
         const Text(
-          'Siêu thị ưu tiên',
+          'Kênh mua sắm ưu tiên (hệ số giá)',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
@@ -1648,12 +1798,11 @@ class _BepXanhScreenState extends State<BepXanhScreen> {
           spacing: 8,
           runSpacing: 6,
           children: [
-            for (final s in kBepXanhStores.keys)
+            for (final tier in kBepXanhChannelTiers)
               FilterChip(
-                label: Text(s),
-                selected: _shops.contains(s),
-                onSelected: (v) =>
-                    _update(() => v ? _shops.add(s) : _shops.remove(s)),
+                label: Text('${tier.label} (${tier.priceMultiplier.toStringAsFixed(2)}x)'),
+                selected: _channels.contains(tier.id),
+                onSelected: (_) => _toggleChannel(tier.id),
               ),
           ],
         ),
