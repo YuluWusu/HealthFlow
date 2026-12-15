@@ -3,7 +3,6 @@
 **HealthFlow** là ứng dụng di động đa nền tảng viết bằng **Flutter**, giúp người dùng theo dõi chỉ số sức khỏe, quản lý dinh dưỡng hằng ngày và tập luyện **Calisthenics / Street-Lifting** bài bản theo lộ trình khoa học ngay trên một nền tảng thống nhất.
 
 > **Đồ án Học phần Phát triển Ứng dụng Di động — Trường Đại học Công Thương TP.HCM (HUIT)**  
-> Sản phẩm đạt **9.5/10** của nhóm 4 sinh viên HUIT, hiện được quản lý và tiếp tục phát triển chuyên môn bởi **CLB HUIT Calisthenics**.
 
 ---
 
