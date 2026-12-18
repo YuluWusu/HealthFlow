@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "experimentId": "EXP-SUS-01",
+  "evidenceClass": "NOT_AVAILABLE",
+  "status": "not_published",
+  "message": "Experimental data not yet published.",
+  "surveyDate": null,
+  "participantCount": 0,
+  "overallScore": null,
+  "scoreDistribution": [],
+  "dimensions": [],
+  "responses": [],
+  "methodology": "System Usability Scale (SUS): 10 Likert items (1–5). Score = 2.5 * (sum(odd items - 1) + sum(5 - even items)), yielding 0–100 per participant.",
+  "limitations": "No verified participant SUS responses were present on branch ssiic-2026. This schema is ready to accept anonymized real survey results without modifying UI components."
+}

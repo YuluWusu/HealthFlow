@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "experimentId": "EXP-PPG-SYNTH-01",
+  "title": "PPG Analyzer Synthetic Signal Regression Test Suite",
+  "evidenceClass": "SYNTHETIC_TEST",
+  "label": "Synthetic signal regression tests — not real-world camera validation.",
+  "sourceFiles": [
+    "lib/utils/ppg_analyzer.dart",
+    "test/ppg_analyzer_test.dart"
+  ],
+  "commitSha": "5039d2b",
+  "realWorldCameraValidationAvailable": false,
+  "algorithmNotes": {
+    "nominalSampleRateHz": 30,
+    "reliableQualityThreshold": 0.5,
+    "hrvReliableThresholds": {
+      "minPeriodicity": 0.75,
+      "minQuality": 0.6
+    },
+    "note": "Values below represent assertion specifications in test/ppg_analyzer_test.dart, NOT measured real-world camera accuracy."
+  },
+  "scenarios": [
+    { "id": "ppg-48", "scenario": "Synthetic pulse 48 BPM (low noise)", "expectedBpm": 48, "estimatedBpm": null, "maxAllowedErrorBpm": 2, "noiseStd": 0.2, "durationSeconds": 30, "expectedReliability": "reliable", "status": "assertion_spec_not_executed_in_this_env" },
+    { "id": "ppg-60", "scenario": "Synthetic pulse 60 BPM (low noise)", "expectedBpm": 60, "estimatedBpm": null, "maxAllowedErrorBpm": 2, "noiseStd": 0.2, "durationSeconds": 30, "expectedReliability": "reliable", "status": "assertion_spec_not_executed_in_this_env" },
+    { "id": "ppg-72", "scenario": "Synthetic pulse 72 BPM (low noise)", "expectedBpm": 72, "estimatedBpm": null, "maxAllowedErrorBpm": 2, "noiseStd": 0.2, "durationSeconds": 30, "expectedReliability": "reliable", "status": "assertion_spec_not_executed_in_this_env" },
+    { "id": "ppg-85", "scenario": "Synthetic pulse 85 BPM (low noise)", "expectedBpm": 85, "estimatedBpm": null, "maxAllowedErrorBpm": 2, "noiseStd": 0.2, "durationSeconds": 30, "expectedReliability": "reliable", "status": "assertion_spec_not_executed_in_this_env" },
+    { "id": "ppg-100", "scenario": "Synthetic pulse 100 BPM (low noise)", "expectedBpm": 100, "estimatedBpm": null, "maxAllowedErrorBpm": 2, "noiseStd": 0.2, "durationSeconds": 30, "expectedReliability": "reliable", "status": "assertion_spec_not_executed_in_this_env" },
+    { "id": "ppg-120", "scenario": "Synthetic pulse 120 BPM (low noise)", "expectedBpm": 120, "estimatedBpm": null, "maxAllowedErrorBpm": 2, "noiseStd": 0.2, "durationSeconds": 30, "expectedReliability": "reliable", "status": "assertion_spec_not_executed_in_this_env" },
+    { "id": "ppg-150", "scenario": "Synthetic pulse 150 BPM (low noise)", "expectedBpm": 150, "estimatedBpm": null, "maxAllowedErrorBpm": 2, "noiseStd": 0.2, "durationSeconds": 30, "expectedReliability": "reliable", "status": "assertion_spec_not_executed_in_this_env" },
+    { "id": "ppg-75-noisy", "scenario": "Synthetic pulse 75 BPM (high noise)", "expectedBpm": 75, "estimatedBpm": null, "maxAllowedErrorBpm": 3, "noiseStd": 1.2, "durationSeconds": 30, "expectedReliability": "not_asserted", "status": "assertion_spec_not_executed_in_this_env" },
+    { "id": "ppg-hrv", "scenario": "Synthetic 70 BPM steady vs variable HRV (60 ms)", "expectedBpm": 70, "estimatedBpm": null, "maxAllowedErrorBpm": null, "noiseStd": 0.2, "durationSeconds": 30, "expectedReliability": "rmssd_variable_gt_2x_steady", "status": "assertion_spec_not_executed_in_this_env" },
+    { "id": "ppg-reject-noise", "scenario": "Pure random noise (no finger)", "expectedBpm": null, "estimatedBpm": null, "maxAllowedErrorBpm": null, "noiseStd": null, "durationSeconds": 30, "expectedReliability": "rejected_null", "status": "assertion_spec_not_executed_in_this_env" },
+    { "id": "ppg-reject-flat", "scenario": "Flat signal (constant value 100)", "expectedBpm": null, "estimatedBpm": null, "maxAllowedErrorBpm": null, "noiseStd": 0, "durationSeconds": 30, "expectedReliability": "rejected_null", "status": "assertion_spec_not_executed_in_this_env" },
+    { "id": "ppg-reject-short", "scenario": "Too short signal (5 seconds)", "expectedBpm": 72, "estimatedBpm": null, "maxAllowedErrorBpm": null, "noiseStd": 0.2, "durationSeconds": 5, "expectedReliability": "rejected_null", "status": "assertion_spec_not_executed_in_this_env" }
+  ]
+}
