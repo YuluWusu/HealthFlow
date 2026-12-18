@@ -171,6 +171,76 @@
       "application": "18–60 tuổi: ≥7 giờ; 61–64: 7–9 giờ; ≥65: 7–8 giờ.",
       "role": "Trang chính thức; ngày hiển thị.",
       "checked_on": "2026-12-08"
+    },
+    "WHO-05": {
+      "organization": "WHO",
+      "document": "Diabetes",
+      "date": null,
+      "url": "https://www.who.int/news-room/fact-sheets/detail/diabetes",
+      "section": "Overview; Symptoms; Prevention; Diagnosis and treatment",
+      "application": "Triệu chứng điển hình, phòng ngừa đái tháo đường típ 2 và vai trò xét nghiệm phát hiện sớm.",
+      "role": "Trang thông tin chính thức của WHO; không dùng thay tiêu chuẩn chẩn đoán phòng xét nghiệm.",
+      "checked_on": "2026-12-19"
+    },
+    "AHA-03": {
+      "organization": "American Heart Association",
+      "document": "Understanding Blood Pressure Readings",
+      "date": null,
+      "url": "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings",
+      "section": "Blood Pressure Categories; Severe Hypertension",
+      "application": "Đối chiếu sự khác biệt phân độ huyết áp AHA/ACC (Elevated 120–129/<80; Stage 1 130–139/80–89; Stage 2 ≥140/≥90; >180/>120) so với Bộ Y tế/WHO.",
+      "role": "Tham chiếu đối chiếu quốc tế; không trộn lẫn vào luật phân độ phòng khám BYT.",
+      "checked_on": "2026-12-19"
+    },
+    "AHA-04": {
+      "organization": "American Heart Association",
+      "document": "Monitoring Your Blood Pressure at Home",
+      "date": null,
+      "url": "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/monitoring-your-blood-pressure-at-home",
+      "section": "Choosing a monitor; Preparing to measure; Proper positioning",
+      "application": "Chuẩn bị và tư thế đo huyết áp tại nhà (băng quấn bắp tay, nghỉ 5 phút, ngồi tựa lưng, tay ngang tim, 2 lần cách 1 phút).",
+      "role": "Hướng dẫn thực hành đo huyết áp tại nhà chính thức.",
+      "checked_on": "2026-12-19"
+    },
+    "CDC-02": {
+      "organization": "CDC",
+      "document": "Prevent High Blood Pressure",
+      "date": null,
+      "url": "https://www.cdc.gov/high-blood-pressure/prevention/",
+      "section": "Healthy lifestyle habits",
+      "application": "Thay đổi lối sống phòng ngừa tăng huyết áp (giảm natri/DASH, hạn chế rượu bia, vận động, giấc ngủ, kiểm soát căng thẳng).",
+      "role": "Thông tin y tế công cộng chính thức của CDC.",
+      "checked_on": "2026-12-19"
+    },
+    "CDC-03": {
+      "organization": "CDC",
+      "document": "Adult Activity: An Overview",
+      "date": null,
+      "url": "https://www.cdc.gov/physical-activity-basics/guidelines/adults.html",
+      "section": "Recommended weekly physical activity; Measuring intensity",
+      "application": "Khuyến nghị 150 phút vừa / 75 phút mạnh + 2 ngày tập cơ cho người trưởng thành và cách ước lượng cường độ.",
+      "role": "Thông tin y tế công cộng chính thức của CDC.",
+      "checked_on": "2026-12-19"
+    },
+    "CDC-05": {
+      "organization": "CDC",
+      "document": "Assessing Your Weight",
+      "date": null,
+      "url": "https://www.cdc.gov/healthy-weight-growth/assessing/index.html",
+      "section": "Body Mass Index; Waist circumference; Healthy weight loss benefits",
+      "application": "Đánh giá bổ sung chu vi vòng eo bên cạnh BMI và lợi ích sức khỏe của giảm cân khiêm tốn 5–10%.",
+      "role": "Thông tin y tế công cộng chính thức của CDC; ngưỡng vòng eo tham chiếu dân số Hoa Kỳ.",
+      "checked_on": "2026-12-19"
+    },
+    "CDC-06": {
+      "organization": "CDC",
+      "document": "Diabetes Testing",
+      "date": null,
+      "url": "https://www.cdc.gov/diabetes/diabetes-testing/index.html",
+      "section": "A1C test; Fasting blood sugar test; Who should get tested",
+      "application": "Sàng lọc tiền đái tháo đường và đái tháo đường bằng xét nghiệm A1C / đường huyết đói theo tuổi và yếu tố nguy cơ (BMI ≥23 ở người gốc Á).",
+      "role": "Thông tin y tế công cộng chính thức của CDC.",
+      "checked_on": "2026-12-19"
     }
   },
   "metrics": {
