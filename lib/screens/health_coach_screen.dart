@@ -161,6 +161,7 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
         question: text,
         dataSummary: coach.summaryForPrompt(),
         history: history,
+        completeResponse: true,
       );
       if (remote != null) {
         reply = _Message(
