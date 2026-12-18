@@ -29,15 +29,24 @@ class HealthReportPdf {
   static const _mild = PdfColor.fromInt(0xFFE65100);
 
   /// Dựng PDF với font lấy từ asset của ứng dụng.
-  static Future<Uint8List> buildWithAssetFonts(MonthlyHealthReport report) async {
+  static Future<Uint8List> buildWithAssetFonts(
+    MonthlyHealthReport report, {
+    List<String> overview = const [],
+  }) async {
     final regular = await rootBundle.load(regularFontAsset);
     final bold = await rootBundle.load(boldFontAsset);
-    return build(report, regularFont: regular, boldFont: bold);
+    return build(
+      report,
+      overview: overview,
+      regularFont: regular,
+      boldFont: bold,
+    );
   }
 
   /// Dựng PDF với font truyền vào (dùng được cả trong test, không cần asset).
   static Future<Uint8List> build(
     MonthlyHealthReport report, {
+    List<String> overview = const [],
     required ByteData regularFont,
     required ByteData boldFont,
   }) async {
@@ -82,17 +91,33 @@ class HealthReportPdf {
           _title(report),
           pw.SizedBox(height: 12),
           _patientBlock(report),
-          pw.SizedBox(height: 16),
+          pw.SizedBox(height: 10),
+          if (overview.isNotEmpty)
+            pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                _sectionTitle('Sức khỏe, dinh dưỡng và tập luyện'),
+                for (final line in overview)
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.only(bottom: 3),
+                    child: pw.Text(
+                      line,
+                      style: const pw.TextStyle(fontSize: 9.5, color: _ink),
+                    ),
+                  ),
+                pw.SizedBox(height: 10),
+              ],
+            ),
           _sectionTitle('1. Tóm tắt chỉ số trong tháng'),
           _summaryTable(report),
           ..._missingNote(report),
-          pw.SizedBox(height: 16),
+          pw.SizedBox(height: 10),
           _sectionTitle('2. Cảnh báo cần lưu ý'),
           ..._alertBlock(report),
-          pw.SizedBox(height: 16),
+          pw.SizedBox(height: 10),
           _sectionTitle('3. Chi tiết các lần ghi (${report.totalReadings} lần)'),
           _readingsTable(report),
-          pw.SizedBox(height: 16),
+          pw.SizedBox(height: 10),
           _disclaimer(),
         ],
       ),
@@ -104,26 +129,13 @@ class HealthReportPdf {
   // ---- Các khối nội dung --------------------------------------------------
 
   static pw.Widget _title(MonthlyHealthReport report) {
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
+    return pw.Row(
+      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
       children: [
-        pw.Text(
-          'BÁO CÁO SỨC KHỎE',
-          style: pw.TextStyle(
-            fontSize: 20,
-            fontWeight: pw.FontWeight.bold,
-            color: _brand,
-          ),
-        ),
-        pw.SizedBox(height: 2),
-        pw.Text(
-          report.periodText,
-          style: pw.TextStyle(
-            fontSize: 13,
-            fontWeight: pw.FontWeight.bold,
-            color: _ink,
-          ),
-        ),
+        pw.Text('BÁO CÁO SỨC KHỎE', style: pw.TextStyle(fontSize: 18,
+            fontWeight: pw.FontWeight.bold, color: _brand)),
+        pw.Text(report.periodText, style: pw.TextStyle(fontSize: 12,
+            fontWeight: pw.FontWeight.bold, color: _ink)),
       ],
     );
   }
@@ -135,7 +147,7 @@ class HealthReportPdf {
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.SizedBox(
-            width: 120,
+            width: 87,
             child: pw.Text(
               label,
               style: const pw.TextStyle(fontSize: 10, color: _muted),
@@ -170,21 +182,20 @@ class HealthReportPdf {
         color: _headerBg,
         borderRadius: pw.BorderRadius.circular(6),
       ),
-      child: pw.Column(
+      child: pw.Row(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          _kv('Họ và tên', p.name),
-          _kv('Giới tính', p.genderText),
-          _kv('Chiều cao', '${p.heightCm.toStringAsFixed(0)} cm'),
-          if (weight != null)
-            _kv('Cân nặng (gần nhất)', '${weight.toStringAsFixed(1)} kg'),
-          if (bmi != null)
-            _kv(
-              'BMI',
-              '${bmi.toStringAsFixed(1)}'
-                  '${bmiStatus == null ? '' : ' (${bmiStatus.label})'}',
-            ),
-          if (goalParts.isNotEmpty) _kv('Mục tiêu', goalParts.join(', ')),
+          pw.Expanded(child: pw.Column(children: [
+            _kv('Họ và tên', p.name),
+            _kv('Giới tính', p.genderText),
+            _kv('Chiều cao', '${p.heightCm.toStringAsFixed(0)} cm'),
+          ])),
+          pw.Expanded(child: pw.Column(children: [
+            if (weight != null) _kv('Cân gần nhất', '${weight.toStringAsFixed(1)} kg'),
+            if (bmi != null) _kv('BMI', '${bmi.toStringAsFixed(1)}'
+                '${bmiStatus == null ? '' : ' (${bmiStatus.label})'}'),
+            if (goalParts.isNotEmpty) _kv('Mục tiêu', goalParts.join(', ')),
+          ])),
         ],
       ),
     );
@@ -211,7 +222,7 @@ class HealthReportPdf {
     PdfColor color = _ink,
   }) {
     return pw.Padding(
-      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2.8),
       child: pw.Text(
         text,
         textAlign: align,
@@ -409,7 +420,7 @@ class HealthReportPdf {
         'Lưu ý: số liệu do người dùng tự nhập trong ứng dụng nên có thể chưa '
         'đầy đủ hoặc chưa được đo chuẩn. Ngưỡng đánh giá chỉ mang tính tham '
         'khảo (BMI theo chuẩn Châu Á, huyết áp theo AHA/AMA) và không thay thế '
-        'chẩn đoán của bác sĩ.',
+        'chẩn đoán của bác sĩ. Một lần đo chưa đủ để kết luận tăng huyết áp.',
         style: const pw.TextStyle(fontSize: 8.5, color: _muted),
       ),
     );
