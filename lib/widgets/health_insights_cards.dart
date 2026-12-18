@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../data/health_repository.dart';
 import '../data/step_tracker.dart';
-import '../models/health_metric.dart';
 import '../models/user.dart';
 import '../screens/health_coach_screen.dart';
 import '../theme/app_theme.dart';
 import '../utils/health_achievements.dart';
 import '../utils/health_correlations.dart';
-import '../utils/health_demo_data.dart';
+import '../utils/recorded_data.dart';
 import '../utils/personal_baseline.dart';
+import 'correlation_view.dart';
 
 BoxDecoration _cardDecoration() =>
     BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18));
@@ -173,18 +173,19 @@ class HealthProgressSection extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([health, tracker]),
       builder: (context, _) {
+        final metrics = RecordedData(user?.id ?? '', DateTime.now()).metrics(health.metrics);
         final progress = HealthAchievements.compute(
-          health.metrics,
+          metrics,
           todaySteps: tracker.todaySteps,
           stepGoal: tracker.goal,
         );
-        final insights = HealthCorrelations.find(health.metrics);
+        final insights = HealthCorrelations.find(metrics);
 
         return Column(
           children: [
             _ChallengesCard(progress: progress),
             const SizedBox(height: 16),
-            _InsightsCard(insights: insights, health: health, user: user),
+            _InsightsCard(insights: insights, user: user),
           ],
         );
       },
@@ -500,21 +501,10 @@ class _ChallengeRow extends StatelessWidget {
 }
 
 class _InsightsCard extends StatelessWidget {
-  const _InsightsCard({
-    required this.insights,
-    required this.health,
-    required this.user,
-  });
+  const _InsightsCard({required this.insights, required this.user});
 
   final List<CorrelationInsight> insights;
-  final HealthRepository health;
   final User? user;
-
-  bool get _fewData =>
-      health.metrics
-          .where((m) => !m.type.isDerived && m.type != HealthMetricType.steps)
-          .length <
-      20;
 
   @override
   Widget build(BuildContext context) {
@@ -562,72 +552,28 @@ class _InsightsCard extends StatelessWidget {
               style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
             ),
           ],
-          if (user != null && (health.hasDemoData || _fewData)) ...[
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () => health.hasDemoData
-                    ? _removeDemo(context)
-                    : _createDemo(context),
-                icon: Icon(
-                  health.hasDemoData
-                      ? Icons.delete_outline_rounded
-                      : Icons.science_outlined,
-                  size: 18,
+          if (user != null) ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => showCorrelations(context, user!.id),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppTheme.primaryDark,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(0, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
-                label: Text(
-                  health.hasDemoData
-                      ? 'Xóa dữ liệu mẫu'
-                      : 'Chưa đủ dữ liệu? Tạo dữ liệu mẫu để xem thử',
-                ),
+                icon: const Icon(Icons.insights_rounded, size: 21),
+                label: const Text('Xem biểu đồ tương quan', textAlign: TextAlign.center,
+                    style: TextStyle(fontWeight: FontWeight.w600)),
               ),
             ),
           ],
         ],
       ),
     );
-  }
-
-  Future<void> _createDemo(BuildContext context) async {
-    final u = user;
-    if (u == null) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Tạo dữ liệu mẫu?'),
-        content: const Text(
-          'App sẽ thêm khoảng 5 tuần số liệu giả (giấc ngủ, nhịp tim, huyết áp, bước '
-          'chân...) có ghi chú "[Demo]" để bạn xem thử các tính năng phân tích.\n\n'
-          'Dữ liệu này được lưu như dữ liệu thật và có thể đồng bộ lên đám mây cho '
-          'tới khi bạn bấm "Xóa dữ liệu mẫu".',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Hủy'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Tạo'),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    await health.addAll(HealthDemoData.generate(u.id));
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Đã thêm dữ liệu mẫu.')),
-    );
-  }
-
-  Future<void> _removeDemo(BuildContext context) async {
-    final u = user;
-    if (u == null) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final n = await health.removeDemo(u.id);
-    messenger.showSnackBar(SnackBar(content: Text('Đã xóa $n bản ghi mẫu.')));
   }
 }
 
