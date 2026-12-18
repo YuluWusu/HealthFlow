@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthFlow — SSIIC 2026 Public Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg sticky-top hf-navbar border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#top">
+        <span class="hf-brand-badge">HF</span>
+        <span>HealthFlow <span class="badge rounded-pill text-bg-primary ms-1 fw-semibold">SSIIC 2026</span></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-1">
+          <li class="nav-item"><a class="nav-link" href="#catalog">Bài tập</a></li>
+          <li class="nav-item"><a class="nav-link" href="#progressions">Lộ trình Skill</a></li>
+          <li class="nav-item"><a class="nav-link" href="#experiments">Thực nghiệm</a></li>
+          <li class="nav-item"><a class="nav-link" href="#download">Tải APK</a></li>
+          <li class="nav-item ms-lg-2">
+            <button id="themeToggle" class="btn btn-sm btn-outline-secondary" type="button" aria-label="Đổi giao diện sáng/tối">
+              Tối
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <header id="top" class="hf-hero py-5">
+    <div class="container py-lg-4">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <span class="badge rounded-pill hf-eyebrow mb-3">Offline-first Flutter · SQLite · Firebase · On-device AI</span>
+          <h1 class="display-5 fw-bold mb-3">HealthFlow Public Portal</h1>
+          <p class="lead text-body-secondary mb-4">
+            Cổng thông tin trình bày danh mục Calisthenics xuất trực tiếp từ mã nguồn ứng dụng,
+            bằng chứng kỹ thuật trung thực (PPG, Pose/Front Lever TFLite, SUS), và kênh phân phối
+            Android APK cho vòng chung kết <strong>SSIIC 2026</strong>.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary btn-lg px-4" href="#catalog">Khám phá danh mục</a>
+            <a class="btn btn-outline-primary btn-lg px-4" href="#experiments">Xem bằng chứng</a>
+            <a class="btn btn-outline-secondary btn-lg px-4" href="#download">Trạng thái APK</a>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="card hf-stat-panel border-0 shadow-sm">
+            <div class="card-body p-4">
+              <div class="row g-3 text-center" id="heroStats">
+                <div class="col-6">
+                  <div class="hf-stat-value" id="statExercises">—</div>
+                  <div class="small text-body-secondary">Bài tập Calisthenics</div>
+                </div>
+                <div class="col-6">
+                  <div class="hf-stat-value" id="statSkillTrees">—</div>
+                  <div class="small text-body-secondary">Cây kỹ năng</div>
+                </div>
+                <div class="col-6">
+                  <div class="hf-stat-value" id="statSteps">—</div>
+                  <div class="small text-body-secondary">Bậc tiến triển</div>
+                </div>
+                <div class="col-6">
+                  <div class="hf-stat-value" id="statPresets">—</div>
+                  <div class="small text-body-secondary">Giáo án mẫu</div>
+                </div>
+              </div>
+              <hr class="my-3" />
+              <p class="small text-body-secondary mb-0">
+                Phiên bản ứng dụng ghi nhận trong repo: <strong id="heroVersion">2.2.0+8</strong>.
+                Dữ liệu được nạp trực tiếp từ <code>./data/*.json</code>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="catalog" class="py-5 border-top">
+      <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+          <div>
+            <h2 class="h2 fw-bold mb-1">Danh mục bài tập Calisthenics</h2>
+            <p class="text-body-secondary mb-0">
+              Xuất tự động từ <code>lib/data/exercise_catalog_source.dart</code> và <code>lib/data/calisthenics_catalog.dart</code>.
+            </p>
+          </div>
+          <span class="badge text-bg-warning-subtle border border-warning-subtle text-warning-emphasis py-2 px-3">
+            Danh mục ứng dụng — không phải tập dữ liệu huấn luyện CV có gán nhãn
+          </span>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body">
+            <div class="row g-3 align-items-end">
+              <div class="col-md-5">
+                <label class="form-label small fw-semibold" for="searchInput">Tìm kiếm</label>
+                <input id="searchInput" type="search" class="form-control" placeholder="Tên bài tập tiếng Việt, tiếng Anh, hoặc nhóm cơ..." />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold" for="muscleFilter">Nhóm cơ</label>
+                <select id="muscleFilter" class="form-select">
+                  <option value="all">Tất cả nhóm cơ</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold" for="difficultyFilter">Độ khó</label>
+                <select id="difficultyFilter" class="form-select">
+                  <option value="all">Tất cả cấp độ</option>
+                  <option value="beginner">Cơ bản</option>
+                  <option value="intermediate">Trung cấp</option>
+                  <option value="advanced">Nâng cao</option>
+                </select>
+              </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-3 small text-body-secondary">
+              <span id="catalogCount">Đang tải danh mục...</span>
+              <button id="resetFiltersBtn" type="button" class="btn btn-link btn-sm p-0">Đặt lại bộ lọc</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3" id="exerciseGrid"></div>
+      </div>
+    </section>
+
+    <section id="progressions" class="py-5 border-top bg-body-tertiary">
+      <div class="container">
+        <h2 class="h2 fw-bold mb-1">Lộ trình Skill &amp; Giáo án mẫu</h2>
+        <p class="text-body-secondary mb-4">
+          Bao gồm tiến triển Static Skill, Dynamic Skill, bài tập Basic và nhóm bài bổ trợ.
+        </p>
+
+        <ul class="nav nav-pills mb-4 gap-2" id="progressionTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-static-btn" data-bs-toggle="pill" data-bs-target="#tab-static" type="button" role="tab">Static Skills</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-dynamic-btn" data-bs-toggle="pill" data-bs-target="#tab-dynamic" type="button" role="tab">Dynamic Skills</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-basic-btn" data-bs-toggle="pill" data-bs-target="#tab-basic" type="button" role="tab">Basic Workouts</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-supp-btn" data-bs-toggle="pill" data-bs-target="#tab-supp" type="button" role="tab">Supplementary</button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="tab-static" role="tabpanel">
+            <div class="accordion" id="staticSkillsAccordion"></div>
+          </div>
+          <div class="tab-pane fade" id="tab-dynamic" role="tabpanel">
+            <div class="accordion" id="dynamicSkillsAccordion"></div>
+          </div>
+          <div class="tab-pane fade" id="tab-basic" role="tabpanel">
+            <div class="row g-3" id="basicWorkoutsGrid"></div>
+          </div>
+          <div class="tab-pane fade" id="tab-supp" role="tabpanel">
+            <div class="row g-3" id="suppWorkoutsGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="experiments" class="py-5 border-top">
+      <div class="container">
+        <div class="mb-4">
+          <h2 class="h2 fw-bold mb-1">Kết quả &amp; Đặc tả thực nghiệm</h2>
+          <p class="text-body-secondary mb-0">
+            Mọi số liệu đều gắn phân loại bằng chứng rõ ràng. Không có số liệu giả lập được trình bày như thử nghiệm thực tế.
+          </p>
+        </div>
+
+        <div class="row g-4">
+          <!-- SUS Usability -->
+          <div class="col-lg-6">
+            <div class="card h-100 border-0 shadow-sm">
+              <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                  <h3 class="h5 fw-bold mb-0">A. Đánh giá khả năng sử dụng (SUS)</h3>
+                  <span class="badge text-bg-secondary" id="susBadge">NOT_AVAILABLE</span>
+                </div>
+                <div id="susContainer" class="flex-grow-1 d-flex flex-column justify-content-center">
+                  <p class="text-body-secondary mb-0">Đang tải dữ liệu...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pose Estimation Spec -->
+          <div class="col-lg-6">
+            <div class="card h-100 border-0 shadow-sm">
+              <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                  <h3 class="h5 fw-bold mb-0">C. Đặc tả Pose &amp; Front Lever TFLite</h3>
+                  <span class="badge text-bg-info-subtle text-info-emphasis border border-info-subtle">SPEC / UNIT_TEST</span>
+                </div>
+                <div id="poseSpecContainer">
+                  <p class="text-body-secondary mb-0">Đang tải đặc tả...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PPG Regression Specs -->
+          <div class="col-12">
+            <div class="card border-0 shadow-sm">
+              <div class="card-body p-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                  <div>
+                    <h3 class="h5 fw-bold mb-1">B. Kiểm thử hồi quy tín hiệu PPG giả lập</h3>
+                    <div class="small fw-semibold text-warning-emphasis" id="ppgLabel">
+                      Synthetic signal regression tests — not real-world camera validation.
+                    </div>
+                  </div>
+                  <span class="badge text-bg-warning">SYNTHETIC_TEST</span>
+                </div>
+                <p class="small text-body-secondary mb-3">
+                  Biểu đồ dưới đây hiển thị <strong>giới hạn sai số cho phép (assertion tolerance)</strong> trong
+                  <code>test/ppg_analyzer_test.dart</code> cho từng kịch bản BPM giả lập — không phải sai số đo bằng camera thực tế.
+                </p>
+                <div id="ppgChart" class="hf-svg-chart mb-4" aria-label="Biểu đồ kịch bản kiểm thử PPG giả lập"></div>
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover align-middle mb-0">
+                    <thead>
+                      <tr>
+                        <th>Kịch bản</th>
+                        <th>BPM kỳ vọng</th>
+                        <th>Ngưỡng sai số (BPM)</th>
+                        <th>Thời lượng</th>
+                        <th>Kỳ vọng trạng thái</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ppgTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download" class="py-5 border-top bg-body-tertiary">
+      <div class="container">
+        <div class="row g-4 align-items-stretch">
+          <div class="col-lg-7">
+            <div class="card h-100 border-0 shadow-sm">
+              <div class="card-body p-4 p-lg-5">
+                <span class="badge text-bg-secondary mb-2" id="apkStatusBadge">Đang chờ bản phát hành</span>
+                <h2 class="h3 fw-bold mb-2">Tải ứng dụng Android (APK)</h2>
+                <p class="text-body-secondary mb-3">
+                  Phiên bản cấu hình: <strong id="apkVersion">2.2.0+8</strong>.
+                  Liên kết tải chỉ được kích hoạt khi có URL GitHub Release chính thức đã xác minh trong <code>config.js</code>.
+                </p>
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                  <a id="apkDownloadBtn" class="btn btn-primary btn-lg disabled" aria-disabled="true" tabindex="-1" href="#">
+                    APK chưa sẵn sàng phát hành
+                  </a>
+                  <a id="repoLink" class="btn btn-outline-secondary" href="https://github.com/YuluWusu/HealthFlow" target="_blank" rel="noopener noreferrer">
+                    Xem mã nguồn GitHub
+                  </a>
+                </div>
+                <div class="small text-body-secondary" id="apkChecksumWrap" hidden>
+                  SHA-256: <code id="apkChecksum"></code>
+                </div>
+                <div class="alert alert-light border mt-3 mb-0 small">
+                  <strong>Lưu ý cài đặt:</strong> Trên Android, sau khi tải file APK từ bản phát hành chính thức,
+                  bật quyền cài đặt từ nguồn không xác định cho trình duyệt/trình quản lý tệp và đối chiếu mã băm SHA-256 (nếu có).
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="card h-100 border-0 shadow-sm">
+              <div class="card-body p-4 p-lg-5 text-center d-flex flex-column justify-content-center align-items-center">
+                <h3 class="h5 fw-bold mb-2">Mã QR cho Slide Chung kết</h3>
+                <div id="qrBox" class="hf-qr-placeholder my-3">
+                  <span class="small text-body-secondary px-3">
+                    Chưa tạo mã QR vì URL triển khai công khai chưa được xác minh.
+                  </span>
+                </div>
+                <p class="small text-body-secondary mb-0">
+                  Sau khi GitHub Pages hoạt động, chạy <code>scripts/generate_qr.py --url &lt;URL_THỰC&gt;</code> và cập nhật <code>config.js</code>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-4 border-top">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-body-secondary">
+      <span>HealthFlow · SSIIC 2026 Public Web Portal</span>
+      <span>Thông tin sức khỏe chỉ mang tính tham khảo giáo dục, không thay thế tư vấn bác sĩ.</span>
+    </div>
+  </footer>
+
+  <!-- Exercise Detail Modal -->
+  <div class="modal fade" id="exerciseModal" tabindex="-1" aria-labelledby="exerciseModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title fw-bold" id="exerciseModalTitle">Chi tiết bài tập</h5>
+            <div class="small text-body-secondary" id="exerciseModalSubtitle"></div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body" id="exerciseModalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
