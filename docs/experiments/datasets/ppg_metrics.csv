@@ -8,6 +8,6 @@ EXP-PPG-SYNTH-01,SYNTHETIC_TEST,synth_120_bpm,30,0.2,0,120,,2,isReliable_true,no
 EXP-PPG-SYNTH-01,SYNTHETIC_TEST,synth_150_bpm,30,0.2,0,150,,2,isReliable_true,not_executed_in_this_env,test/ppg_analyzer_test.dart,5039d2b
 EXP-PPG-SYNTH-01,SYNTHETIC_TEST,synth_75_bpm_high_noise,30,1.2,0,75,,3,abs_err_le_3,not_executed_in_this_env,test/ppg_analyzer_test.dart,5039d2b
 EXP-PPG-SYNTH-01,SYNTHETIC_TEST,synth_70_bpm_hrv_pair,30,0.2,0_vs_60,70,,,rmssd_var_gt_2x_steady,not_executed_in_this_env,test/ppg_analyzer_test.dart,5039d2b
-EXP-PPG-SYNTH-01,SYNTHETIC_TEST,pure_random_noise,30,,,,,null_rejected,not_executed_in_this_env,test/ppg_analyzer_test.dart,5039d2b
-EXP-PPG-SYNTH-01,SYNTHETIC_TEST,flat_constant_100,30,0,,,,null_rejected,not_executed_in_this_env,test/ppg_analyzer_test.dart,5039d2b
+EXP-PPG-SYNTH-01,SYNTHETIC_TEST,pure_random_noise,30,,,,,,null_rejected,not_executed_in_this_env,test/ppg_analyzer_test.dart,5039d2b
+EXP-PPG-SYNTH-01,SYNTHETIC_TEST,flat_constant_100,30,0,,,,,null_rejected,not_executed_in_this_env,test/ppg_analyzer_test.dart,5039d2b
 EXP-PPG-SYNTH-01,SYNTHETIC_TEST,short_5_seconds,5,0.2,0,72,,,null_rejected,not_executed_in_this_env,test/ppg_analyzer_test.dart,5039d2b
