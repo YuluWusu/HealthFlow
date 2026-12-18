@@ -118,7 +118,7 @@ class SyncService extends ChangeNotifier {
     try {
       await firestore
           .collection('users')
-          .doc(user.id)
+          .doc(fbUser.uid)
           .set(user.toFirestoreMap(), SetOptions(merge: true));
 
       if (db != null) {
@@ -169,7 +169,8 @@ class SyncService extends ChangeNotifier {
     String? sqliteTable,
   }) async {
     final firestore = FirebaseBootstrap.firestore;
-    if (firestore == null || FirebaseBootstrap.auth?.currentUser == null) {
+    final fbUser = FirebaseBootstrap.auth?.currentUser;
+    if (firestore == null || fbUser == null) {
       return false;
     }
     try {
@@ -179,7 +180,7 @@ class SyncService extends ChangeNotifier {
       });
       await firestore
           .collection('users')
-          .doc(userId)
+          .doc(fbUser.uid)
           .collection(collection)
           .doc(docId)
           .set(payload, SetOptions(merge: true));
@@ -209,13 +210,14 @@ class SyncService extends ChangeNotifier {
     required String docId,
   }) async {
     final firestore = FirebaseBootstrap.firestore;
-    if (firestore == null || FirebaseBootstrap.auth?.currentUser == null) {
+    final fbUser = FirebaseBootstrap.auth?.currentUser;
+    if (firestore == null || fbUser == null) {
       return false;
     }
     try {
       await firestore
           .collection('users')
-          .doc(userId)
+          .doc(fbUser.uid)
           .collection(collection)
           .doc(docId)
           .delete();
@@ -233,13 +235,14 @@ class SyncService extends ChangeNotifier {
     required String collection,
   }) async {
     final firestore = FirebaseBootstrap.firestore;
-    if (firestore == null || FirebaseBootstrap.auth?.currentUser == null) {
+    final fbUser = FirebaseBootstrap.auth?.currentUser;
+    if (firestore == null || fbUser == null) {
       return const [];
     }
     try {
       final snap = await firestore
           .collection('users')
-          .doc(userId)
+          .doc(fbUser.uid)
           .collection(collection)
           .get();
       return snap.docs

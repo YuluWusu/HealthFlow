@@ -1763,7 +1763,7 @@ class _MenuTabState extends State<_MenuTab> {
           else if (_query.length < 2 && _source != _Source.drink)
             _WorldHint(
               examples: _worldExamples,
-              demoKey: widget.nutrition.usdaUsesDemoKey,
+              proxyConfigured: widget.nutrition.usdaConfigured,
               onPick: (text) {
                 _controller.text = text;
                 _controller.selection =
@@ -2388,12 +2388,12 @@ class _InfoBox extends StatelessWidget {
 class _WorldHint extends StatelessWidget {
   const _WorldHint({
     required this.examples,
-    required this.demoKey,
+    required this.proxyConfigured,
     required this.onPick,
   });
 
   final List<String> examples;
-  final bool demoKey;
+  final bool proxyConfigured;
   final ValueChanged<String> onPick;
 
   @override
@@ -2445,10 +2445,10 @@ class _WorldHint extends StatelessWidget {
                 ),
             ],
           ),
-          if (demoKey) ...[
+          if (!proxyConfigured) ...[
             const SizedBox(height: 10),
             const Text(
-              'Đang dùng DEMO_KEY (giới hạn lượt gọi). Chạy app với --dart-define=USDA_API_KEY=... để dùng key riêng.',
+              'Chưa cấu hình máy chủ tra cứu USDA (--dart-define=HEALTHFLOW_API_BASE_URL=...). Món Việt Nam offline vẫn hoạt động bình thường.',
               style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
             ),
           ],

@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'api_config.dart';
 import 'vietnam_food_source.dart';
 
 class UsdaException implements Exception {
@@ -13,26 +15,30 @@ class UsdaException implements Exception {
   String toString() => message;
 }
 
-/// Tra cứu món quốc tế qua USDA FoodData Central.
+/// Tra cứu món quốc tế qua máy chủ trung gian Cloudflare Worker (`/api/v1/usda/foods/search`).
 ///
-/// Chạy app với key riêng (đăng ký miễn phí tại fdc.nal.usda.gov/api-key-signup):
-///   flutter run --dart-define=USDA_API_KEY=xxxxxxxx
-/// Không truyền thì dùng DEMO_KEY (giới hạn số lượt gọi rất thấp).
+/// Không còn nhúng `USDA_API_KEY` trong mã nguồn hay URL phía Flutter.
+/// Cấu hình URL công khai của Worker:
+///   flutter run --dart-define=HEALTHFLOW_API_BASE_URL=https://healthflow-api.<subdomain>.workers.dev
 class UsdaFoodService {
-  UsdaFoodService({http.Client? client, String? apiKey})
-    : _client = client ?? http.Client(),
-      _apiKey = apiKey ?? _envKey;
+  UsdaFoodService({
+    http.Client? client,
+    String? baseUrl,
+    int maxCacheEntries = 100,
+  }) : _client = client ?? http.Client(),
+       _baseUrl = baseUrl != null
+           ? ApiConfig.normalizeBaseUrl(baseUrl)
+           : ApiConfig.baseUrl,
+       _maxCacheEntries = maxCacheEntries < 1 ? 1 : maxCacheEntries;
 
-  static const _envKey = String.fromEnvironment(
-    'USDA_API_KEY',
-    defaultValue: 'b8Ri2dkz9bdr9OUMSJT60p5FPmI8ReB1ZmWDNvoU',
-  );
+  static const int _maxPageSize = 60;
 
   final http.Client _client;
-  final String _apiKey;
-  final Map<String, List<CatalogFood>> _cache = {};
+  final String? _baseUrl;
+  final int _maxCacheEntries;
+  final LinkedHashMap<String, List<CatalogFood>> _cache = LinkedHashMap();
 
-  bool get usesDemoKey => _apiKey == 'DEMO_KEY';
+  bool get isConfigured => _baseUrl != null;
 
   /// Từ khóa tiếng Việt thông dụng -> tiếng Anh (USDA chỉ hiểu tiếng Anh).
   static const _viToEn = <String, String>{
@@ -115,18 +121,30 @@ class UsdaFoodService {
   Future<List<CatalogFood>> search(String query, {int pageSize = 60}) async {
     final raw = query.trim();
     if (raw.length < 2) return const [];
+
+    final baseUrl = _baseUrl;
+    if (baseUrl == null) {
+      throw const UsdaException(
+        'Chưa cấu hình máy chủ tra cứu USDA (HEALTHFLOW_API_BASE_URL).',
+      );
+    }
+
+    final boundedPageSize = pageSize.clamp(1, _maxPageSize);
     final term = _translate(raw);
+    final cacheKey = '${term.toLowerCase()}::$boundedPageSize';
+    final cached = _cache.remove(cacheKey);
+    if (cached != null) {
+      _cache[cacheKey] = cached;
+      return cached;
+    }
 
-    final cacheKey = term.toLowerCase();
-    final cached = _cache[cacheKey];
-    if (cached != null) return cached;
-
-    final uri = Uri.https('api.nal.usda.gov', '/fdc/v1/foods/search', {
-      'api_key': _apiKey,
-      'query': term,
-      'pageSize': '$pageSize',
-      'dataType': 'Foundation,SR Legacy,Survey (FNDDS)',
-    });
+    final baseUri = Uri.parse('$baseUrl/api/v1/usda/foods/search');
+    final uri = baseUri.replace(
+      queryParameters: {
+        'query': term,
+        'pageSize': '$boundedPageSize',
+      },
+    );
 
     http.Response res;
     try {
@@ -138,14 +156,17 @@ class UsdaFoodService {
     }
 
     if (res.statusCode == 429) {
-      throw UsdaException(
-        usesDemoKey
-            ? 'DEMO_KEY đã hết lượt gọi. Hãy dùng API key riêng của bạn.'
-            : 'Đã vượt giới hạn truy vấn USDA. Thử lại sau ít phút.',
+      throw const UsdaException(
+        'Đã vượt giới hạn truy vấn USDA. Thử lại sau ít phút.',
       );
     }
-    if (res.statusCode == 401 || res.statusCode == 403) {
-      throw const UsdaException('API key USDA không hợp lệ.');
+    if (res.statusCode == 503) {
+      throw const UsdaException(
+        'Dịch vụ tra cứu USDA tạm thời chưa sẵn sàng.',
+      );
+    }
+    if (res.statusCode == 504) {
+      throw const UsdaException('USDA phản hồi quá lâu. Hãy thử lại sau.');
     }
     if (res.statusCode != 200) {
       throw UsdaException('USDA lỗi (${res.statusCode}).');
@@ -158,7 +179,13 @@ class UsdaFoodService {
       final food = _parse(item as Map<String, dynamic>);
       if (food != null && seen.add(food.name.toLowerCase())) foods.add(food);
     }
-    return _cache[cacheKey] = List.unmodifiable(foods);
+
+    final frozen = List<CatalogFood>.unmodifiable(foods);
+    _cache[cacheKey] = frozen;
+    while (_cache.length > _maxCacheEntries) {
+      _cache.remove(_cache.keys.first);
+    }
+    return frozen;
   }
 
   /// Giá trị trong kết quả tìm kiếm của USDA tính trên 100g.

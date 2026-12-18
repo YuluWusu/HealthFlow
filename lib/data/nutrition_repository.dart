@@ -185,7 +185,7 @@ class NutritionRepository extends ChangeNotifier {
   List<Ingredient> get ingredients => _ingredients;
   List<MealEntry> get todayEntries => _todayEntries;
   NutritionSummary get summary => _summary;
-  bool get usdaUsesDemoKey => _usda.usesDemoKey;
+  bool get usdaConfigured => _usda.isConfigured;
 
   List<PortionedFood> get cart => List.unmodifiable(_cart);
   int get cartCount => _cart.length;
