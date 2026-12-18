@@ -14,6 +14,7 @@ import '../data/auth_scope.dart';
 import '../data/nutrition_repository.dart';
 import '../data/usda_food_service.dart';
 import '../data/vietnam_food_source.dart';
+import '../services/cross_module_intelligence.dart';
 import '../services/food_photo_service.dart';
 import '../models/ingredient.dart';
 import '../models/meal_combo.dart';
@@ -4557,7 +4558,15 @@ class _WaterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = AuthScope.of(context, listen: false).currentUser;
-    final goal = NutritionRepository.waterGoalFor(user?.weightKg ?? 55);
+    final appData = context.getInheritedWidgetOfExactType<AppScope>()?.notifier;
+    final baseGoal = NutritionRepository.waterGoalFor(user?.weightKg ?? 55);
+    final extraWorkoutMl = (appData != null && nutrition.isToday)
+        ? CrossModuleIntelligenceEngine.fromScope(
+            user: user,
+            appData: appData,
+          ).postWorkoutAdvice.extraWaterMl
+        : 0;
+    final goal = baseGoal + extraWorkoutMl;
     final ml = nutrition.waterMl;
     final progress = (ml / goal).clamp(0.0, 1.0).toDouble();
     final done = ml >= goal;
@@ -4604,6 +4613,17 @@ class _WaterCard extends StatelessWidget {
                       color: AppTheme.textSecondary,
                     ),
                   ),
+                  if (extraWorkoutMl > 0) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      'Nền ${_liters(baseGoal)} L + bù tập +$extraWorkoutMl ml',
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.blue,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 8),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(20),
@@ -4658,7 +4678,15 @@ class _WaterDayStatsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = AuthScope.of(context, listen: false).currentUser;
-    final goal = NutritionRepository.waterGoalFor(user?.weightKg ?? 55);
+    final appData = context.getInheritedWidgetOfExactType<AppScope>()?.notifier;
+    final baseGoal = NutritionRepository.waterGoalFor(user?.weightKg ?? 55);
+    final extraWorkoutMl = (appData != null && nutrition.isToday)
+        ? CrossModuleIntelligenceEngine.fromScope(
+            user: user,
+            appData: appData,
+          ).postWorkoutAdvice.extraWaterMl
+        : 0;
+    final goal = baseGoal + extraWorkoutMl;
     final ml = nutrition.waterMl;
     final progress = (ml / goal).clamp(0.0, 1.0).toDouble();
     final percent = (ml * 100 / goal).round();

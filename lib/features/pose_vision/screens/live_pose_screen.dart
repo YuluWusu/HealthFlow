@@ -13,11 +13,14 @@ import '../../../../data/app_scope.dart';
 import '../../../../data/auth_scope.dart';
 import '../../../../models/workout.dart';
 import '../../../../services/audio_service.dart';
+import '../../../../services/cross_module_intelligence.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../../utils/workout_calculator.dart';
+import '../../../../widgets/workout_readiness_banner.dart';
 import '../models/pose_metrics.dart';
 import '../services/form_evaluator.dart';
 import '../services/pose_analyzer.dart';
+import '../services/pose_voice_coach.dart';
 import '../utils/camera_input_converter.dart';
 import '../widgets/pose_painter.dart';
 
@@ -29,6 +32,8 @@ class _SkeletonOverlayState {
   final CameraLensDirection lensDirection;
   final double elbowAngle;
   final double bodyLineAngle;
+  final double kneeAngle;
+  final PoseExerciseType exerciseType;
   final bool preferLeftSide;
 
   const _SkeletonOverlayState({
@@ -38,6 +43,8 @@ class _SkeletonOverlayState {
     required this.lensDirection,
     required this.elbowAngle,
     required this.bodyLineAngle,
+    required this.kneeAngle,
+    required this.exerciseType,
     required this.preferLeftSide,
   });
 
@@ -48,6 +55,8 @@ class _SkeletonOverlayState {
     lensDirection: CameraLensDirection.back,
     elbowAngle: 0.0,
     bodyLineAngle: 0.0,
+    kneeAngle: 0.0,
+    exerciseType: PoseExerciseType.pushup,
     preferLeftSide: true,
   );
 }
@@ -77,6 +86,7 @@ class _LivePoseScreenState extends State<LivePoseScreen>
   late final PoseDetector _poseDetector;
   late final PoseAnalyzer _poseAnalyzer;
   late final TfliteFrontLeverEvaluator _frontLeverEvaluator;
+  late final PoseVoiceCoachService _voiceCoach;
   static const PlaceholderFormEvaluator _pushupEvaluator =
       PlaceholderFormEvaluator();
 
@@ -114,6 +124,9 @@ class _LivePoseScreenState extends State<LivePoseScreen>
     );
     _frontLeverEvaluator = TfliteFrontLeverEvaluator();
     unawaited(_frontLeverEvaluator.loadModel());
+
+    _voiceCoach = PoseVoiceCoachService();
+    unawaited(_voiceCoach.init());
 
     final initialEvaluator = widget.formEvaluator ??
         (widget.initialExercise == PoseExerciseType.frontLever
@@ -328,10 +341,11 @@ class _LivePoseScreenState extends State<LivePoseScreen>
         fps: _currentFps,
       );
 
-      // Phát âm thanh phản hồi tức thì qua AudioService khi +1 Rep hoặc đạt mốc mỗi 5 giây giữ chuẩn.
+      // Phát âm thanh + rung nhẹ tức thì khi +1 Rep hoặc đạt mốc mỗi 5 giây giữ chuẩn.
       if (!activeExercise.isHoldBased) {
         if (nextMetrics.reps > prevMetrics.reps) {
           unawaited(AudioService().playDing());
+          unawaited(HapticFeedback.lightImpact());
         }
       } else {
         final fiveSecBucket = nextMetrics.holdDuration.inSeconds ~/ 5;
@@ -341,6 +355,14 @@ class _LivePoseScreenState extends State<LivePoseScreen>
         }
       }
 
+      // Phát câu nhắc giọng nói bất đồng bộ (không block khung hình 30 FPS).
+      _voiceCoach.onFrame(
+        exercise: activeExercise,
+        prev: prevMetrics,
+        next: nextMetrics,
+        now: now,
+      );
+
       _metricsNotifier.value = nextMetrics;
       _overlayNotifier.value = _SkeletonOverlayState(
         poses: poses,
@@ -349,6 +371,8 @@ class _LivePoseScreenState extends State<LivePoseScreen>
         lensDirection: camera.lensDirection,
         elbowAngle: nextMetrics.elbowAngle,
         bodyLineAngle: nextMetrics.bodyLineAngle,
+        kneeAngle: nextMetrics.kneeAngle,
+        exerciseType: activeExercise,
         preferLeftSide: _poseAnalyzer.preferLeftSide,
       );
     } catch (_) {
@@ -369,6 +393,7 @@ class _LivePoseScreenState extends State<LivePoseScreen>
   void _selectExercise(PoseExerciseType nextType) {
     if (_exerciseNotifier.value == nextType) return;
     unawaited(AudioService().playTap());
+    unawaited(HapticFeedback.lightImpact());
     if (widget.formEvaluator == null) {
       _poseAnalyzer.setFormEvaluator(
         nextType == PoseExerciseType.frontLever
@@ -383,11 +408,14 @@ class _LivePoseScreenState extends State<LivePoseScreen>
 
   void _resetSession() {
     unawaited(AudioService().playTap());
+    unawaited(HapticFeedback.selectionClick());
     _resetMetricsInternal();
   }
 
   void _resetMetricsInternal() {
     _poseAnalyzer.reset();
+    _voiceCoach.resetSession();
+    unawaited(_voiceCoach.stop());
     _sessionStartedAt = DateTime.now();
     _lastAnnouncedFiveSecBucket = 0;
     _metricsNotifier.value = PoseMetrics.initial().copyWith(fps: _currentFps);
@@ -409,14 +437,16 @@ class _LivePoseScreenState extends State<LivePoseScreen>
           backgroundColor: const Color(0xFF1E293B),
           content: Text(
             exercise.isHoldBased
-                ? 'Hãy giữ chuẩn Front Lever ít nhất 1 giây trước khi lưu buổi tập.'
-                : 'Hãy thực hiện ít nhất 1 Rep hít đất trước khi lưu buổi tập.',
+                ? 'Hãy giữ chuẩn ${exercise.shortLabel} ít nhất 1 giây trước khi lưu.'
+                : 'Hãy thực hiện ít nhất 1 nhịp ${exercise.shortLabel} trước khi lưu.',
             style: const TextStyle(color: Colors.white),
           ),
         ),
       );
       return;
     }
+
+    unawaited(_voiceCoach.stop());
 
     final user = AuthScope.of(context, listen: false).currentUser;
     if (user == null) {
@@ -449,8 +479,10 @@ class _LivePoseScreenState extends State<LivePoseScreen>
 
       final durationMins = ((effectiveSeconds + 30) ~/ 60).clamp(1, 600);
       final summaryNote = exercise.isHoldBased
-          ? 'AI Coach Camera · Giữ chuẩn ${metrics.formattedHoldTime} (${metrics.holdDuration.inSeconds}s) · Góc lệch ${metrics.horizonTiltAngle.round()}°'
-          : 'AI Coach Camera · ${metrics.reps} reps chuẩn form · Góc khuỷu ${metrics.elbowAngle.round()}°';
+          ? 'AI Coach Camera · Giữ chuẩn ${exercise.shortLabel} ${metrics.formattedHoldTime} (${metrics.holdDuration.inSeconds}s) · Góc lệch ${metrics.horizonTiltAngle.round()}°'
+          : exercise == PoseExerciseType.squat
+          ? 'AI Coach Camera · ${metrics.reps} reps ${exercise.shortLabel} · Góc gối ${metrics.kneeAngle.round()}°'
+          : 'AI Coach Camera · ${metrics.reps} reps ${exercise.shortLabel} · Góc khuỷu ${metrics.elbowAngle.round()}°';
 
       final aiWorkout = Workout(
         id: exercise.id,
@@ -482,14 +514,14 @@ class _LivePoseScreenState extends State<LivePoseScreen>
       if (!mounted) return;
 
       final resultLabel = exercise.isHoldBased
-          ? 'Giữ Front Lever ${metrics.formattedHoldTime}'
-          : '${metrics.reps} reps Hít đất';
+          ? 'Giữ ${exercise.shortLabel} ${metrics.formattedHoldTime}'
+          : '${metrics.reps} nhịp ${exercise.shortLabel}';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
           backgroundColor: AppTheme.primary,
           content: Text(
-            'Đã lưu buổi tập AI: $resultLabel (~$estimatedKcal kcal)',
+            'Đã lưu buổi tập: $resultLabel (~$estimatedKcal kcal)',
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w700,
@@ -531,6 +563,7 @@ class _LivePoseScreenState extends State<LivePoseScreen>
         } catch (_) {}
       }());
     }
+    unawaited(_voiceCoach.dispose());
     unawaited(_poseDetector.close());
     unawaited(_frontLeverEvaluator.close());
     if (widget.formEvaluator != null &&
@@ -544,8 +577,21 @@ class _LivePoseScreenState extends State<LivePoseScreen>
     super.dispose();
   }
 
+  WorkoutReadiness? _resolveReadiness(BuildContext context) {
+    final appData =
+        context.getInheritedWidgetOfExactType<AppScope>()?.notifier;
+    if (appData == null) return null;
+    final user =
+        context.getInheritedWidgetOfExactType<AuthScope>()?.notifier?.currentUser;
+    return CrossModuleIntelligenceEngine.fromScope(
+      user: user,
+      appData: appData,
+    ).workoutReadiness;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final readiness = _resolveReadiness(context);
     return Theme(
       data: AppTheme.darkTheme,
       child: Scaffold(
@@ -558,11 +604,35 @@ class _LivePoseScreenState extends State<LivePoseScreen>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _TopGlassHud(
-                    exerciseNotifier: _exerciseNotifier,
-                    metricsNotifier: _metricsNotifier,
-                    onSelectExercise: _selectExercise,
-                    onClose: () => Navigator.of(context).pop(),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _TopGlassHud(
+                        exerciseNotifier: _exerciseNotifier,
+                        metricsNotifier: _metricsNotifier,
+                        voiceEnabledNotifier: _voiceCoach.voiceEnabled,
+                        isSpeakingNotifier: _voiceCoach.isSpeaking,
+                        onSelectExercise: _selectExercise,
+                        onToggleVoice: () {
+                          unawaited(HapticFeedback.selectionClick());
+                          unawaited(_voiceCoach.toggleVoice());
+                        },
+                        onClose: () {
+                          unawaited(_voiceCoach.stop());
+                          Navigator.of(context).pop();
+                        },
+                      ),
+                      if (readiness != null &&
+                          readiness.level != ReadinessLevel.high)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+                          child: WorkoutReadinessBanner(
+                            readiness: readiness,
+                            compact: true,
+                            darkSurface: true,
+                          ),
+                        ),
+                    ],
                   ),
                   if (_bootStatus == _CameraBootStatus.ready ||
                       _bootStatus == _CameraBootStatus.noCamera ||
@@ -670,6 +740,8 @@ class _LivePoseScreenState extends State<LivePoseScreen>
                           showAngles: showAngles,
                           elbowAngle: overlay.elbowAngle,
                           bodyLineAngle: overlay.bodyLineAngle,
+                          kneeAngle: overlay.kneeAngle,
+                          exerciseType: overlay.exerciseType,
                           preferLeftSide: overlay.preferLeftSide,
                         ),
                       );
@@ -764,13 +836,19 @@ class _TopGlassHud extends StatelessWidget {
   const _TopGlassHud({
     required this.exerciseNotifier,
     required this.metricsNotifier,
+    required this.voiceEnabledNotifier,
+    required this.isSpeakingNotifier,
     required this.onSelectExercise,
+    required this.onToggleVoice,
     required this.onClose,
   });
 
   final ValueNotifier<PoseExerciseType> exerciseNotifier;
   final ValueNotifier<PoseMetrics> metricsNotifier;
+  final ValueNotifier<bool> voiceEnabledNotifier;
+  final ValueNotifier<bool> isSpeakingNotifier;
   final ValueChanged<PoseExerciseType> onSelectExercise;
+  final VoidCallback onToggleVoice;
   final VoidCallback onClose;
 
   @override
@@ -778,15 +856,15 @@ class _TopGlassHud extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Container(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            padding: const EdgeInsets.fromLTRB(12, 9, 12, 10),
             decoration: BoxDecoration(
-              color: const Color(0xB80F172A),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+              color: const Color(0xB8111827),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
             ),
             child: ValueListenableBuilder<PoseExerciseType>(
               valueListenable: exerciseNotifier,
@@ -794,6 +872,9 @@ class _TopGlassHud extends StatelessWidget {
                 return ValueListenableBuilder<PoseMetrics>(
                   valueListenable: metricsNotifier,
                   builder: (context, metrics, _) {
+                    final angleSummary = exercise == PoseExerciseType.squat
+                        ? 'Gối ${metrics.kneeAngle.round()}° · Nghiêng ${metrics.horizonTiltAngle.round()}°'
+                        : 'Khuỷu ${metrics.elbowAngle.round()}° · Thân ${metrics.bodyLineAngle.round()}°';
                     return Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -802,61 +883,70 @@ class _TopGlassHud extends StatelessWidget {
                           children: [
                             InkWell(
                               onTap: onClose,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(11),
                               child: Container(
-                                width: 36,
-                                height: 36,
+                                width: 34,
+                                height: 34,
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(12),
+                                  color: Colors.white.withValues(alpha: 0.10),
+                                  borderRadius: BorderRadius.circular(11),
                                 ),
                                 child: const Icon(
                                   Icons.arrow_back_rounded,
                                   color: Colors.white,
-                                  size: 20,
+                                  size: 19,
                                 ),
                               ),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.all(3),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.35),
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                physics: const BouncingScrollPhysics(),
                                 child: Row(
                                   children: [
                                     for (final type in PoseExerciseType.values)
-                                      Expanded(
-                                        child: GestureDetector(
-                                          onTap: () => onSelectExercise(type),
-                                          child: AnimatedContainer(
-                                            duration: const Duration(
-                                              milliseconds: 180,
-                                            ),
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 7,
-                                              horizontal: 8,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: exercise == type
-                                                  ? const Color(0xFF10B981)
-                                                  : Colors.transparent,
-                                              borderRadius:
-                                                  BorderRadius.circular(11),
-                                            ),
-                                            child: Text(
-                                              type.title,
-                                              textAlign: TextAlign.center,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w800,
+                                      Padding(
+                                        padding: const EdgeInsets.only(right: 6),
+                                        child: Material(
+                                          color: Colors.transparent,
+                                          child: InkWell(
+                                            borderRadius: BorderRadius.circular(12),
+                                            onTap: () => onSelectExercise(type),
+                                            child: AnimatedContainer(
+                                              duration: const Duration(
+                                                milliseconds: 180,
+                                              ),
+                                              padding: const EdgeInsets.symmetric(
+                                                vertical: 6,
+                                                horizontal: 11,
+                                              ),
+                                              decoration: BoxDecoration(
                                                 color: exercise == type
-                                                    ? Colors.white
-                                                    : Colors.white70,
+                                                    ? AppTheme.primary
+                                                    : Colors.white.withValues(
+                                                        alpha: 0.08,
+                                                      ),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                                border: Border.all(
+                                                  color: exercise == type
+                                                      ? AppTheme.primary
+                                                      : Colors.white.withValues(
+                                                          alpha: 0.08,
+                                                        ),
+                                                ),
+                                              ),
+                                              child: Text(
+                                                type.shortLabel,
+                                                maxLines: 1,
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: exercise == type
+                                                      ? Colors.white
+                                                      : Colors.white70,
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -866,11 +956,15 @@ class _TopGlassHud extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            _FpsBadge(fps: metrics.fps),
+                            const SizedBox(width: 6),
+                            _VoiceCoachToggleButton(
+                              voiceEnabledNotifier: voiceEnabledNotifier,
+                              isSpeakingNotifier: isSpeakingNotifier,
+                              onTap: onToggleVoice,
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
@@ -879,62 +973,69 @@ class _TopGlassHud extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.baseline,
                                 textBaseline: TextBaseline.alphabetic,
                                 children: [
-                                  Flexible(
+                                  AnimatedSwitcher(
+                                    duration: const Duration(milliseconds: 180),
+                                    transitionBuilder: (child, anim) =>
+                                        ScaleTransition(
+                                      scale: Tween<double>(
+                                        begin: 0.86,
+                                        end: 1.0,
+                                      ).animate(anim),
+                                      child: FadeTransition(
+                                        opacity: anim,
+                                        child: child,
+                                      ),
+                                    ),
                                     child: Text(
                                       exercise.isHoldBased
                                           ? metrics.formattedHoldTime
                                           : '${metrics.reps}',
+                                      key: ValueKey<String>(
+                                        exercise.isHoldBased
+                                            ? 'hold_${metrics.formattedHoldTime}'
+                                            : 'rep_${metrics.reps}',
+                                      ),
                                       maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 34,
+                                      style: TextStyle(
+                                        fontSize: exercise.isHoldBased ? 36 : 44,
                                         fontWeight: FontWeight.w900,
                                         color: Colors.white,
                                         height: 1.0,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: 8),
                                   Text(
                                     exercise.isHoldBased ? 'HOLD' : 'REPS',
                                     style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w800,
-                                      color: Color(0xFF34D399),
+                                      color: Color(0xFF6EE7B7),
                                       letterSpacing: 0.6,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            _StagePill(stage: metrics.stage),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _MetricMiniChip(
-                                label: 'Khuỷu',
-                                value: '${metrics.elbowAngle.round()}°',
-                                accent: const Color(0xFF38BDF8),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: _MetricMiniChip(
-                                label: 'Lưng-Hông',
-                                value: '${metrics.bodyLineAngle.round()}°',
-                                accent: const Color(0xFFFBBF24),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: _MetricMiniChip(
-                                label: 'Ngang',
-                                value: '${metrics.horizonTiltAngle.round()}°',
-                                accent: const Color(0xFFA78BFA),
-                              ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                _StagePill(stage: metrics.stage),
+                                const SizedBox(height: 4),
+                                Text(
+                                  '$angleSummary · ${metrics.fps.round()} FPS',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white70,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -953,17 +1054,152 @@ class _TopGlassHud extends StatelessWidget {
   }
 }
 
+class _VoiceCoachToggleButton extends StatelessWidget {
+  const _VoiceCoachToggleButton({
+    required this.voiceEnabledNotifier,
+    required this.isSpeakingNotifier,
+    required this.onTap,
+  });
+
+  final ValueNotifier<bool> voiceEnabledNotifier;
+  final ValueNotifier<bool> isSpeakingNotifier;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: voiceEnabledNotifier,
+      builder: (context, enabled, _) {
+        return ValueListenableBuilder<bool>(
+          valueListenable: isSpeakingNotifier,
+          builder: (context, speaking, _) {
+            final activeSpeaking = enabled && speaking;
+            return Tooltip(
+              message: enabled ? 'Tắt giọng nói nhắc lỗi' : 'Bật giọng nói nhắc lỗi',
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(11),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  height: 34,
+                  padding: const EdgeInsets.symmetric(horizontal: 9),
+                  decoration: BoxDecoration(
+                    color: enabled
+                        ? AppTheme.primary.withValues(alpha: 0.24)
+                        : Colors.white.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(11),
+                    border: Border.all(
+                      color: enabled
+                          ? const Color(0xFF6EE7B7).withValues(alpha: 0.45)
+                          : Colors.white.withValues(alpha: 0.10),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        enabled
+                            ? Icons.volume_up_rounded
+                            : Icons.volume_off_rounded,
+                        color: enabled
+                            ? const Color(0xFF6EE7B7)
+                            : Colors.white54,
+                        size: 18,
+                      ),
+                      if (activeSpeaking) ...[
+                        const SizedBox(width: 5),
+                        const _SpeakingWaveBars(),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _SpeakingWaveBars extends StatefulWidget {
+  const _SpeakingWaveBars();
+
+  @override
+  State<_SpeakingWaveBars> createState() => _SpeakingWaveBarsState();
+}
+
+class _SpeakingWaveBarsState extends State<_SpeakingWaveBars>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final t = _controller.value;
+        final h1 = 6.0 + 7.0 * t;
+        final h2 = 12.0 - 6.0 * (t - 0.5).abs();
+        final h3 = 6.0 + 7.0 * (1.0 - t);
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            _waveBar(h1),
+            const SizedBox(width: 2),
+            _waveBar(h2),
+            const SizedBox(width: 2),
+            _waveBar(h3),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _waveBar(double h) {
+    return Container(
+      width: 2.5,
+      height: h.clamp(5.0, 14.0),
+      decoration: BoxDecoration(
+        color: const Color(0xFF6EE7B7),
+        borderRadius: BorderRadius.circular(2),
+      ),
+    );
+  }
+}
+
 class _FormStatusBadge extends StatelessWidget {
   const _FormStatusBadge({required this.metrics});
 
   final PoseMetrics metrics;
+
+  static const Set<String> _severeFaultKeys = <String>{
+    'pushup_hip',
+    'squat_lean',
+    'pullup_swing',
+    'plank_hip',
+    'fl_bent_arms',
+    'fl_hip_sag',
+  };
 
   @override
   Widget build(BuildContext context) {
     final isGood = metrics.isGoodForm;
     final isSevereError =
         !isGood &&
-        (metrics.formStatus == 'Cong tay' ||
+        (metrics.faultKey != null &&
+                _severeFaultKeys.contains(metrics.faultKey) ||
+            metrics.formStatus == 'Cong tay' ||
             metrics.formStatus == 'Không gồng bụng');
 
     final Color bgColor;
@@ -973,24 +1209,28 @@ class _FormStatusBadge extends StatelessWidget {
     final IconData iconData;
 
     if (isGood) {
-      bgColor = Colors.greenAccent.withValues(alpha: 0.16);
-      borderColor = Colors.greenAccent.withValues(alpha: 0.72);
-      accentColor = Colors.greenAccent;
+      bgColor = const Color(0x2E23865B);
+      borderColor = const Color(0xFF2BB673).withValues(alpha: 0.58);
+      accentColor = const Color(0xFF6EE7B7);
       textColor = const Color(0xFFD1FAE5);
-      iconData = Icons.verified_rounded;
+      iconData = Icons.check_circle_outline_rounded;
     } else if (isSevereError) {
-      bgColor = const Color(0x38EF4444);
-      borderColor = Colors.redAccent.withValues(alpha: 0.80);
-      accentColor = const Color(0xFFFF8A80);
+      bgColor = const Color(0x33DC2626);
+      borderColor = const Color(0xFFEF4444).withValues(alpha: 0.65);
+      accentColor = const Color(0xFFFCA5A5);
       textColor = const Color(0xFFFEE2E2);
       iconData = Icons.error_outline_rounded;
     } else {
-      bgColor = const Color(0x36F97316);
-      borderColor = Colors.orangeAccent.withValues(alpha: 0.75);
-      accentColor = const Color(0xFFFFD180);
-      textColor = const Color(0xFFFFEDD5);
-      iconData = Icons.warning_amber_rounded;
+      bgColor = const Color(0x33D97706);
+      borderColor = const Color(0xFFF59E0B).withValues(alpha: 0.65);
+      accentColor = const Color(0xFFFCD34D);
+      textColor = const Color(0xFFFEF3C7);
+      iconData = Icons.info_outline_rounded;
     }
+
+    final displayBadge = metrics.formStatus == 'Sẵn sàng nạp model AI'
+        ? 'Tư thế đạt chuẩn'
+        : metrics.formattedFormBadge;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
@@ -1007,42 +1247,17 @@ class _FormStatusBadge extends StatelessWidget {
           const SizedBox(width: 7),
           Expanded(
             child: Text(
-              metrics.formattedFormBadge,
+              displayBadge,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w800,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
                 color: textColor,
               ),
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _FpsBadge extends StatelessWidget {
-  const _FpsBadge({required this.fps});
-
-  final double fps;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(11),
-      ),
-      child: Text(
-        '${fps.round()} FPS',
-        style: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          color: Color(0xFF34D399),
-        ),
       ),
     );
   }
@@ -1092,55 +1307,6 @@ class _StagePill extends StatelessWidget {
   }
 }
 
-class _MetricMiniChip extends StatelessWidget {
-  const _MetricMiniChip({
-    required this.label,
-    required this.value,
-    required this.accent,
-  });
-
-  final String label;
-  final String value;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.30),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 11,
-                color: Colors.white70,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w800,
-              color: accent,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // ── Thanh điều khiển cạnh dưới ─────────────────────────────────────────────────
 
 class _BottomControlBar extends StatelessWidget {
@@ -1177,9 +1343,9 @@ class _BottomControlBar extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xBF0F172A),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+              color: const Color(0xB8111827),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
             ),
             child: Row(
               children: [
@@ -1225,7 +1391,7 @@ class _BottomControlBar extends StatelessWidget {
                             onPressed: isSaving ? null : onCompleteAndSave,
                             style: FilledButton.styleFrom(
                               backgroundColor: readyToSave
-                                  ? const Color(0xFF10B981)
+                                  ? AppTheme.primary
                                   : const Color(0xFF334155),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(
@@ -1359,7 +1525,7 @@ class _PermissionDeniedView extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               const Text(
-                'Cần cấp quyền Camera cho AI Coach',
+                'Cần cấp quyền Camera để theo dõi bài tập',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 17,

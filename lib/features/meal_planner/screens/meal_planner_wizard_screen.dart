@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../data/app_scope.dart';
 import '../../../data/auth_scope.dart';
+import '../../../services/cross_module_intelligence.dart';
 import '../../../theme/app_theme.dart';
 import '../models/meal_planner_constants.dart';
 import '../models/meal_planner_profile.dart';
@@ -312,15 +313,23 @@ class _MealPlannerWizardScreenState extends State<MealPlannerWizardScreen> {
           .getInheritedWidgetOfExactType<AuthScope>()
           ?.notifier
           ?.currentUser;
-      final nutrition =
-          context.getInheritedWidgetOfExactType<AppScope>()?.notifier?.nutrition;
+      final appData =
+          context.getInheritedWidgetOfExactType<AppScope>()?.notifier;
+      final nutrition = appData?.nutrition;
       final profile = _buildProfile(userId: user?.id);
+      final holistic = appData == null
+          ? null
+          : CrossModuleIntelligenceEngine.fromScope(
+              user: user,
+              appData: appData,
+            );
 
       final recipes = await SmartRecipeSource.instance.load();
       await nutrition?.saveMealPlannerProfile(profile, userId: user?.id);
       final plan = SmartMealPlannerEngine.generate(
         catalog: recipes,
         profile: profile,
+        holistic: holistic,
       );
 
       if (!mounted) return;

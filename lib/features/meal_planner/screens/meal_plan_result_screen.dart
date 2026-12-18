@@ -4,6 +4,7 @@ import '../../../data/app_scope.dart';
 import '../../../data/auth_scope.dart';
 import '../../../data/nutrition_repository.dart';
 import '../../../services/audio_service.dart';
+import '../../../services/cross_module_intelligence.dart';
 import '../../../theme/app_theme.dart';
 import '../models/generated_meal_plan.dart';
 import '../models/meal_planner_constants.dart';
@@ -45,6 +46,18 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
 
   NutritionRepository? get _nutritionRepo =>
       context.getInheritedWidgetOfExactType<AppScope>()?.notifier?.nutrition;
+
+  HolisticProfileSnapshot? _resolveHolisticSnapshot() {
+    final appData =
+        context.getInheritedWidgetOfExactType<AppScope>()?.notifier;
+    if (appData == null) return null;
+    final user =
+        context.getInheritedWidgetOfExactType<AuthScope>()?.notifier?.currentUser;
+    return CrossModuleIntelligenceEngine.fromScope(
+      user: user,
+      appData: appData,
+    );
+  }
 
   @override
   void didChangeDependencies() {
@@ -108,9 +121,11 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
       final recipes = _catalog.isNotEmpty
           ? _catalog
           : await SmartRecipeSource.instance.load();
+      final holistic = _resolveHolisticSnapshot();
       final plan = SmartMealPlannerEngine.generate(
         catalog: recipes,
         profile: profile,
+        holistic: holistic,
       );
       if (!mounted) return;
       setState(() {
@@ -184,12 +199,14 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
     }
 
     if (!mounted) return;
+    final holistic = _resolveHolisticSnapshot();
     final alternatives = SmartMealPlannerEngine.alternativesFor(
       catalog: catalog,
       currentPlan: currentPlan,
       dayOfWeek: slot.dayOfWeek,
       mealType: slot.mealType,
       limit: 10,
+      holistic: holistic,
     );
 
     await showModalBottomSheet<void>(
@@ -298,6 +315,7 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
                                         dayOfWeek: slot.dayOfWeek,
                                         mealType: slot.mealType,
                                         newRecipe: alt,
+                                        holistic: holistic,
                                       );
                                     });
                                     AudioService().playTap();
@@ -646,6 +664,10 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
       children: [
         _OverviewSummaryCard(plan: plan),
+        if (plan.holisticHighlights.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _HolisticTailoringBanner(highlights: plan.holisticHighlights),
+        ],
         if (plan.relaxationNotices.isNotEmpty) ...[
           const SizedBox(height: 12),
           _RelaxationBanner(notices: plan.relaxationNotices),
@@ -1125,6 +1147,71 @@ class _MetricBlock extends StatelessWidget {
   }
 }
 
+class _HolisticTailoringBanner extends StatelessWidget {
+  const _HolisticTailoringBanner({required this.highlights});
+
+  final List<String> highlights;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppTheme.tintOf(
+          context,
+          AppTheme.lightGreen,
+          AppTheme.primary,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppTheme.primary.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.auto_awesome_rounded,
+            color: AppTheme.primary,
+            size: 20,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Cá nhân hóa theo Sức khỏe & Tập luyện hôm nay',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.textPrimaryOf(context),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                for (var i = 0; i < highlights.length; i++)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      bottom: i == highlights.length - 1 ? 0 : 4,
+                    ),
+                    child: Text(
+                      '• ${highlights[i]}',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.4,
+                        color: AppTheme.textPrimaryOf(context),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _RelaxationBanner extends StatelessWidget {
   const _RelaxationBanner({required this.notices});
 
@@ -1363,6 +1450,29 @@ class _PlannedMealCard extends StatelessWidget {
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                   color: AppTheme.blue,
+                                ),
+                              ),
+                            ),
+                          for (final tag in slot.holisticTags)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.tintOf(
+                                  context,
+                                  AppTheme.lightGreen,
+                                  AppTheme.primary,
+                                ),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                tag,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.primary,
                                 ),
                               ),
                             ),

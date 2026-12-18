@@ -1,15 +1,39 @@
 import 'package:flutter/foundation.dart';
 
 /// Các bài tập được hỗ trợ bởi hệ thống nhận diện tư thế thời gian thực (AI Coach).
-/// Thiết kế mở để dễ dàng bổ sung `backLever`, `handstand`, `squat` sau này.
+/// Tập trung các bài tập căn bản phổ thông (Hít đất, Squat, Kéo xà, Plank) cùng kỹ năng Front Lever.
 enum PoseExerciseType {
   pushup(
     id: 'ai_pose_pushup',
     title: 'Hít đất (Push-up)',
-    shortLabel: 'Push-up',
+    shortLabel: 'Hít đất',
     category: 'Hít đất & Dip (Push)',
     met: 8.0,
     isHoldBased: false,
+  ),
+  squat(
+    id: 'ai_pose_squat',
+    title: 'Squat',
+    shortLabel: 'Squat',
+    category: 'Tập chân (Legs)',
+    met: 5.5,
+    isHoldBased: false,
+  ),
+  pullup(
+    id: 'ai_pose_pullup',
+    title: 'Kéo xà đơn',
+    shortLabel: 'Kéo xà',
+    category: 'Kéo xà (Pull)',
+    met: 8.5,
+    isHoldBased: false,
+  ),
+  plank(
+    id: 'ai_pose_plank',
+    title: 'Plank',
+    shortLabel: 'Plank',
+    category: 'Gập bụng (Core)',
+    met: 4.0,
+    isHoldBased: true,
   ),
   frontLever(
     id: 'ai_pose_front_lever',
@@ -56,6 +80,12 @@ class PoseMetrics {
   /// Góc nghiêng trục Vai – Hông so với phương ngang (`0°` là song song mặt đất, `90°` là thẳng đứng).
   final double horizonTiltAngle;
 
+  /// Góc khớp gối đã làm mượt EMA (`0°..180°`), dùng cho bài tập Squat.
+  final double kneeAngle;
+
+  /// Mã lỗi tư thế chuẩn hóa dùng cho dịch vụ nhắc giọng nói Offline.
+  final String? faultKey;
+
   /// Vector 12 đặc trưng đầu vào khớp 1-1 với `scripts/pose_features.py`:
   /// - `0..7`: `[elbowL, elbowR, shoulderL, shoulderR, hipL, hipR, kneeL, kneeR]` chuẩn hóa `[0..1]`
   /// - `8..11`: `[torso_tilt_sin, leg_tilt_sin, body_tilt_sin, hip_sag_ratio]` có dấu trong `[-1..1]`
@@ -76,6 +106,8 @@ class PoseMetrics {
     required this.elbowAngle,
     required this.bodyLineAngle,
     required this.horizonTiltAngle,
+    this.kneeAngle = 0.0,
+    this.faultKey,
     required this.features12,
     required this.formStatus,
     required this.isGoodForm,
@@ -108,6 +140,8 @@ class PoseMetrics {
       elbowAngle: 0.0,
       bodyLineAngle: 0.0,
       horizonTiltAngle: 0.0,
+      kneeAngle: 0.0,
+      faultKey: null,
       features12: zeroFeatures12,
       formStatus: formStatus,
       isGoodForm: true,
@@ -144,6 +178,9 @@ class PoseMetrics {
     double? elbowAngle,
     double? bodyLineAngle,
     double? horizonTiltAngle,
+    double? kneeAngle,
+    String? faultKey,
+    bool clearFaultKey = false,
     List<double>? features12,
     String? formStatus,
     bool? isGoodForm,
@@ -157,6 +194,8 @@ class PoseMetrics {
       elbowAngle: elbowAngle ?? this.elbowAngle,
       bodyLineAngle: bodyLineAngle ?? this.bodyLineAngle,
       horizonTiltAngle: horizonTiltAngle ?? this.horizonTiltAngle,
+      kneeAngle: kneeAngle ?? this.kneeAngle,
+      faultKey: clearFaultKey ? null : (faultKey ?? this.faultKey),
       features12: features12 ?? this.features12,
       formStatus: formStatus ?? this.formStatus,
       isGoodForm: isGoodForm ?? this.isGoodForm,
