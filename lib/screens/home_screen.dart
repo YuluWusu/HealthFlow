@@ -11,10 +11,13 @@ import '../data/auth_scope.dart';
 import '../data/health_repository.dart';
 import '../data/nutrition_repository.dart';
 import '../data/workout_repository.dart';
+import '../features/meal_planner/screens/meal_plan_result_screen.dart';
+import '../features/meal_planner/screens/meal_planner_wizard_screen.dart';
 import '../models/health_metric.dart';
 import '../models/nutrition.dart';
 import '../models/user.dart';
 import '../services/audio_service.dart';
+import '../services/cross_module_intelligence.dart';
 import '../services/firebase_bootstrap.dart';
 import '../services/meal_reminder_service.dart';
 import '../services/step_counter_service.dart';
@@ -22,9 +25,12 @@ import '../services/sync_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/achievements.dart';
 import '../widgets/adaptive_layout.dart';
+import '../widgets/holistic_loop_card.dart';
 import '../widgets/home_interactive_hub.dart';
 import '../widgets/user_avatar.dart';
 import 'add_food_screen.dart';
+import 'breathing_screen.dart';
+import 'health_coach_screen.dart';
 import 'step_tracker_screen.dart';
 import 'water_screen.dart';
 
@@ -139,8 +145,15 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             app.health,
             app.nutrition,
             app.workout,
+            app.steps,
+            auth,
           ]),
           builder: (context, _) {
+            final activeUser = auth.currentUser;
+            final holistic = CrossModuleIntelligenceEngine.fromScope(
+              user: activeUser,
+              appData: app,
+            );
             final isLandscape = AdaptiveLayout.isLandscape(context);
             if (isLandscape) {
               return AdaptiveTwoPane(
@@ -196,7 +209,17 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     right: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _buildAnimatedChild(1, _buildStatsRow(app, user)),
+                        _buildAnimatedChild(1, _buildStatsRow(app, activeUser)),
+                        const SizedBox(height: 14),
+                        _buildAnimatedChild(
+                          2,
+                          _buildHolisticLoopCard(
+                            context,
+                            app,
+                            activeUser,
+                            holistic,
+                          ),
+                        ),
                         const SizedBox(height: 14),
                         _buildAnimatedChild(
                           2,
@@ -251,7 +274,17 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _buildAnimatedChild(1, _buildStatsRow(app, user)),
+                    _buildAnimatedChild(1, _buildStatsRow(app, activeUser)),
+                    const SizedBox(height: 16),
+                    _buildAnimatedChild(
+                      2,
+                      _buildHolisticLoopCard(
+                        context,
+                        app,
+                        activeUser,
+                        holistic,
+                      ),
+                    ),
                     const SizedBox(height: 18),
                     _buildAnimatedChild(
                       2,
@@ -539,6 +572,48 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildHolisticLoopCard(
+    BuildContext context,
+    AppData app,
+    User? user,
+    HolisticProfileSnapshot holistic,
+  ) {
+    return HolisticLoopCard(
+      snapshot: holistic,
+      onNavigateTab: widget.onNavigate,
+      onOpenMealPlanner: () {
+        AudioService().playTap();
+        final hasProfile =
+            app.nutrition.loadMealPlannerProfile(userId: user?.id) != null;
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => hasProfile
+                ? const MealPlanResultScreen()
+                : const MealPlannerWizardScreen(),
+          ),
+        );
+      },
+      onOpenWater: () {
+        AudioService().playTap();
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const WaterScreen()),
+        );
+      },
+      onOpenCoach: () {
+        AudioService().playTap();
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const HealthCoachScreen()),
+        );
+      },
+      onOpenBreathing: () {
+        AudioService().playTap();
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const BreathingScreen()),
+        );
+      },
     );
   }
 

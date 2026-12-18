@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../data/auth_scope.dart';
 import '../data/calisthenics_catalog.dart';
 import '../data/workout_repository.dart';
+import '../features/pose_vision/models/pose_metrics.dart';
+import '../features/pose_vision/screens/live_pose_screen.dart';
 import '../models/calisthenics_models.dart';
 import '../screens/calisthenics_builder_sheet.dart';
 import '../screens/calisthenics_skill_screen.dart';
@@ -54,6 +57,10 @@ class CalisthenicsModesStrip extends StatelessWidget {
       ),
     };
 
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+    final isDark = AppTheme.isDark(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -62,7 +69,7 @@ class CalisthenicsModesStrip extends StatelessWidget {
           style: TextStyle(
             fontSize: 16.5,
             fontWeight: FontWeight.bold,
-            color: lightHeader ? Colors.white : AppTheme.textPrimary,
+            color: lightHeader ? Colors.white : textPrimary,
           ),
         ),
         const SizedBox(height: 10),
@@ -70,19 +77,25 @@ class CalisthenicsModesStrip extends StatelessWidget {
           height: 86,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
             itemCount: CalisthenicsMode.values.length,
             separatorBuilder: (_, _) => const SizedBox(width: 10),
             itemBuilder: (context, index) {
               final mode = CalisthenicsMode.values[index];
               final (icon, color, tint) = visuals[mode]!;
+              final cardSurface = AppTheme.surfaceOf(context);
+              final startColor = isDark
+                  ? Color.alphaBlend(color.withValues(alpha: 0.14), cardSurface)
+                  : tint;
               return Material(
-                color: Colors.white,
+                color: cardSurface,
                 borderRadius: BorderRadius.circular(18),
                 child: InkWell(
                   key: ValueKey('cali_mode_card_${mode.id}'),
                   borderRadius: BorderRadius.circular(18),
                   onTap: () {
                     AudioService().playTap();
+                    HapticFeedback.selectionClick();
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => CalisthenicsTimerScreen(
@@ -103,9 +116,11 @@ class CalisthenicsModesStrip extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [tint, Colors.white],
+                        colors: [startColor, cardSurface],
                       ),
-                      border: Border.all(color: color.withValues(alpha: 0.25)),
+                      border: Border.all(
+                        color: color.withValues(alpha: isDark ? 0.30 : 0.22),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -125,8 +140,8 @@ class CalisthenicsModesStrip extends StatelessWidget {
                           mode.shortTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppTheme.textPrimary,
+                          style: TextStyle(
+                            color: textPrimary,
                             fontSize: 13.5,
                             fontWeight: FontWeight.bold,
                           ),
@@ -135,8 +150,8 @@ class CalisthenicsModesStrip extends StatelessWidget {
                           mode.subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppTheme.textSecondary,
+                          style: TextStyle(
+                            color: textSecondary,
                             fontSize: 11,
                           ),
                         ),
@@ -168,12 +183,18 @@ class StreetLiftingWeightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
+    final surface = AppTheme.surfaceOf(context);
+    final chipBg = AppTheme.backgroundOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: surface,
         borderRadius: BorderRadius.circular(18),
-        boxShadow: AppTheme.softShadow(opacity: 0.05),
+        border: Border.all(color: AppTheme.borderColorOf(context)),
+        boxShadow: AppTheme.softShadow(opacity: isDark ? 0.14 : 0.05),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,11 +274,13 @@ class StreetLiftingWeightCard extends StatelessWidget {
                       padding: const EdgeInsets.only(right: 6),
                       child: ChoiceChip(
                         key: ValueKey('street_lifting_weight_${w.round()}'),
-                        label: Text(w == 0 ? 'Bodyweight (0kg)' : '+${w.round()}kg'),
+                        label: Text(
+                          w == 0 ? 'Bodyweight (0kg)' : '+${w.round()}kg',
+                        ),
                         selected: addedWeightKg == w,
                         onSelected: (_) => onChanged(w),
                         selectedColor: const Color(0xFF0284C7),
-                        backgroundColor: AppTheme.background,
+                        backgroundColor: chipBg,
                         showCheckmark: false,
                         side: BorderSide.none,
                         visualDensity: VisualDensity.compact,
@@ -266,7 +289,7 @@ class StreetLiftingWeightCard extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                           color: addedWeightKg == w
                               ? Colors.white
-                              : AppTheme.textPrimary,
+                              : textPrimary,
                         ),
                       ),
                     ),
@@ -380,113 +403,129 @@ class UnifiedSkillCardsList extends StatelessWidget {
                   .map((m) => m.name)
                   .take(3)
                   .join(' · ');
+              final surface = AppTheme.surfaceOf(context);
+              final textPrimary = AppTheme.textPrimaryOf(context);
+              final textSecondary = AppTheme.textSecondaryOf(context);
+              final isDark = AppTheme.isDark(context);
 
-              return GestureDetector(
-                key: ValueKey('cali_skill_card_${tree.id}'),
-                onTap: () {
-                  AudioService().playTap();
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => CalisthenicsSkillScreen(
-                        repository: workout,
-                        tree: tree,
-                      ),
-                    ),
-                  );
-                },
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Material(
+                  color: surface,
+                  borderRadius: BorderRadius.circular(18),
+                  child: InkWell(
+                    key: ValueKey('cali_skill_card_${tree.id}'),
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: accent.withValues(alpha: 0.16)),
-                    boxShadow: AppTheme.softShadow(opacity: 0.04),
-                  ),
-                  child: Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: Image.asset(
-                          tree.imageAsset,
-                          width: 60,
-                          height: 60,
-                          cacheWidth: 160,
-                          fit: BoxFit.cover,
+                    onTap: () {
+                      AudioService().playTap();
+                      HapticFeedback.selectionClick();
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => CalisthenicsSkillScreen(
+                            repository: workout,
+                            tree: tree,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: accent.withValues(alpha: isDark ? 0.28 : 0.16),
+                        ),
+                        boxShadow: AppTheme.softShadow(
+                          opacity: isDark ? 0.14 : 0.04,
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: Image.asset(
+                              tree.imageAsset,
+                              width: 60,
+                              height: 60,
+                              cacheWidth: 160,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(
-                                  child: Text(
-                                    tree.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppTheme.textPrimary,
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        tree.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.bold,
+                                          color: textPrimary,
+                                        ),
+                                      ),
                                     ),
-                                  ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '$unlocked/$total bậc',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                        color: accent,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(width: 6),
+                                const SizedBox(height: 2),
                                 Text(
-                                  '$unlocked/$total bậc',
+                                  'Đang tập: ${focusStep.name} ($focusDays/14 ngày)',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: accent,
+                                    color: textPrimary,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                if (upgradesText.isNotEmpty) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Nâng cấp: $upgradesText',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: textSecondary,
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(height: 7),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(4),
+                                  child: LinearProgressIndicator(
+                                    value: unlocked / total,
+                                    minHeight: 5,
+                                    backgroundColor:
+                                        accent.withValues(alpha: 0.12),
+                                    valueColor: AlwaysStoppedAnimation(accent),
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Đang tập: ${focusStep.name} ($focusDays/14 ngày)',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppTheme.textPrimary,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            if (upgradesText.isNotEmpty) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                'Nâng cấp: $upgradesText',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: AppTheme.textSecondary,
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 7),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
-                              child: LinearProgressIndicator(
-                                value: unlocked / total,
-                                minHeight: 5,
-                                backgroundColor: accent.withValues(alpha: 0.12),
-                                valueColor: AlwaysStoppedAnimation(accent),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: textSecondary,
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 6),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               );
@@ -499,10 +538,7 @@ class UnifiedSkillCardsList extends StatelessWidget {
 
 /// DẠNG 2: Danh sách bài tập Bổ trợ Kỹ năng chuyên biệt (Planche, Front Lever, Back Lever...).
 class UnifiedSupplementaryWorkoutsList extends StatelessWidget {
-  const UnifiedSupplementaryWorkoutsList({
-    super.key,
-    required this.workout,
-  });
+  const UnifiedSupplementaryWorkoutsList({super.key, required this.workout});
 
   final WorkoutRepository workout;
 
@@ -519,95 +555,113 @@ class UnifiedSupplementaryWorkoutsList extends StatelessWidget {
             builder: (context) {
               final wObj = preset.toWorkout(weightKg: user?.weightKg);
               final done = workout.isCompletedToday(wObj.id);
-              return GestureDetector(
-                key: ValueKey('supp_workout_${preset.id}'),
-                onTap: () => openWorkoutDetailScreen(
-                  context,
-                  workout,
-                  wObj,
-                  presetExercises: preset.exercises,
-                ),
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
+              final surface = AppTheme.surfaceOf(context);
+              final textPrimary = AppTheme.textPrimaryOf(context);
+              final textSecondary = AppTheme.textSecondaryOf(context);
+              final isDark = AppTheme.isDark(context);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Material(
+                  color: surface,
+                  borderRadius: BorderRadius.circular(18),
+                  child: InkWell(
+                    key: ValueKey('supp_workout_${preset.id}'),
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: const Color(0xFF7C3AED).withValues(alpha: 0.14),
-                    ),
-                    boxShadow: AppTheme.softShadow(opacity: 0.04),
-                  ),
-                  child: Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: Image.asset(
-                          wObj.imageAsset ??
-                              'assets/images/exercise/workout_unified.png',
-                          width: 60,
-                          height: 60,
-                          cacheWidth: 160,
-                          fit: BoxFit.cover,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      openWorkoutDetailScreen(
+                        context,
+                        workout,
+                        wObj,
+                        presetExercises: preset.exercises,
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: const Color(0xFF7C3AED)
+                              .withValues(alpha: isDark ? 0.28 : 0.14),
+                        ),
+                        boxShadow: AppTheme.softShadow(
+                          opacity: isDark ? 0.14 : 0.04,
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: Image.asset(
+                              wObj.imageAsset ??
+                                  'assets/images/exercise/workout_unified.png',
+                              width: 60,
+                              height: 60,
+                              cacheWidth: 160,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(
-                                  child: Text(
-                                    preset.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 14.5,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppTheme.textPrimary,
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        preset.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: textPrimary,
+                                        ),
+                                      ),
                                     ),
+                                    if (done)
+                                      const Icon(
+                                        Icons.check_circle_rounded,
+                                        size: 17,
+                                        color: AppTheme.primary,
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  preset.subtitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: textSecondary,
                                   ),
                                 ),
-                                if (done)
-                                  const Icon(
-                                    Icons.check_circle_rounded,
-                                    size: 17,
-                                    color: AppTheme.primary,
+                                const SizedBox(height: 4),
+                                Text(
+                                  '${wObj.durationMinutes} phút · ${preset.exercises.length} bài bổ trợ · ~${wObj.caloriesBurned} kcal',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark
+                                        ? const Color(0xFFC4B5FD)
+                                        : const Color(0xFF7C3AED),
                                   ),
+                                ),
                               ],
                             ),
-                            const SizedBox(height: 3),
-                            Text(
-                              preset.subtitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppTheme.textSecondary,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${wObj.durationMinutes} phút · ${preset.exercises.length} bài bổ trợ · ~${wObj.caloriesBurned} kcal',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF7C3AED),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: textSecondary,
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 6),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               );
@@ -620,22 +674,24 @@ class UnifiedSupplementaryWorkoutsList extends StatelessWidget {
 
 /// Khối Bài tập tự tạo gộp gọn 2 trong 1 (Tạo nhanh Kéo/Đẩy & Tạ + Danh sách đã lưu).
 class UnifiedCustomWorkoutCard extends StatelessWidget {
-  const UnifiedCustomWorkoutCard({
-    super.key,
-    required this.workout,
-  });
+  const UnifiedCustomWorkoutCard({super.key, required this.workout});
 
   final WorkoutRepository workout;
 
   @override
   Widget build(BuildContext context) {
     final count = workout.customPlans.length;
+    final isDark = AppTheme.isDark(context);
+    final surface = AppTheme.surfaceOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: surface,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: AppTheme.softShadow(opacity: 0.05),
+        border: Border.all(color: AppTheme.borderColorOf(context)),
+        boxShadow: AppTheme.softShadow(opacity: isDark ? 0.14 : 0.05),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -646,14 +702,12 @@ class UnifiedCustomWorkoutCard extends StatelessWidget {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF0EA5E9), Color(0xFF2BB673)],
-                  ),
+                  color: const Color(0xFF0284C7).withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
                   Icons.tune_rounded,
-                  color: Colors.white,
+                  color: Color(0xFF0284C7),
                   size: 21,
                 ),
               ),
@@ -662,25 +716,23 @@ class UnifiedCustomWorkoutCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Tự tạo Kéo / Đẩy & Tạ',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
+                        color: textPrimary,
                       ),
                     ),
                     Text(
-                      count > 0
-                          ? 'Đã lưu $count bài tập riêng'
-                          : 'Tự ghép hít đất, kéo xà, bổ trợ skill & thêm tạ +kg',
+                      count > 0 ? 'Đã lưu $count bài tập riêng' : 'Tự ghép hít đất, kéo xà, bổ trợ skill & thêm tạ +kg',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.textSecondary,
+                        color: textSecondary,
                       ),
                     ),
                   ],
@@ -742,6 +794,238 @@ class UnifiedCustomWorkoutCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Thẻ truy cập nhanh Camera tập luyện (Đếm nhịp, giữ thế & nhắc chỉnh tư thế Offline).
+class AiPoseCoachBannerCard extends StatelessWidget {
+  const AiPoseCoachBannerCard({super.key, this.compact = false});
+
+  final bool compact;
+
+  void _openLivePose(
+    BuildContext context, {
+    PoseExerciseType initial = PoseExerciseType.pushup,
+  }) {
+    AudioService().playTap();
+    HapticFeedback.selectionClick();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LivePoseScreen(initialExercise: initial),
+      ),
+    );
+  }
+
+  static IconData _iconForExercise(PoseExerciseType type) {
+    switch (type) {
+      case PoseExerciseType.pushup:
+        return Icons.fitness_center_rounded;
+      case PoseExerciseType.squat:
+        return Icons.accessibility_new_rounded;
+      case PoseExerciseType.pullup:
+        return Icons.sports_gymnastics_rounded;
+      case PoseExerciseType.plank:
+        return Icons.timer_outlined;
+      case PoseExerciseType.frontLever:
+        return Icons.straighten_rounded;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
+    final surface = AppTheme.surfaceOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+    final accentTint = AppTheme.tintOf(
+      context,
+      AppTheme.lightGreen,
+      AppTheme.primary,
+    );
+
+    return Container(
+      key: const ValueKey('open_ai_pose_coach_card'),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(compact ? 18 : 22),
+        border: Border.all(
+          color: AppTheme.primary.withValues(alpha: isDark ? 0.34 : 0.20),
+        ),
+        boxShadow: AppTheme.softShadow(opacity: isDark ? 0.16 : 0.05),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey('open_ai_pose_coach_btn'),
+          borderRadius: BorderRadius.circular(compact ? 18 : 22),
+          onTap: () => _openLivePose(context),
+          child: Padding(
+            padding: EdgeInsets.all(compact ? 13 : 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: compact ? 42 : 46,
+                      height: compact ? 42 : 46,
+                      decoration: BoxDecoration(
+                        color: accentTint,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.videocam_rounded,
+                        color: AppTheme.primary,
+                        size: 23,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: accentTint,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              'Camera hỗ trợ · Nhắc giọng Offline',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: isDark
+                                    ? const Color(0xFF6EE7B7)
+                                    : AppTheme.primaryDark,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            'Camera tập luyện & Đếm nhịp',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: compact ? 15 : 16.5,
+                              fontWeight: FontWeight.w800,
+                              color: textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: const BoxDecoration(
+                        color: AppTheme.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.arrow_forward_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: compact ? 8 : 10),
+                Text(
+                  'Đếm nhịp Hít đất, Squat, Kéo xà, bấm giờ Plank & nhắc chỉnh tư thế qua loa.',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: compact ? 11.5 : 12.5,
+                    height: 1.38,
+                    color: textSecondary,
+                  ),
+                ),
+                if (!compact) ...[
+                  const SizedBox(height: 12),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    child: Row(
+                      children: [
+                        for (final type in PoseExerciseType.values)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: _QuickPoseChip(
+                              icon: _iconForExercise(type),
+                              label: type.shortLabel,
+                              onTap: () => _openLivePose(context, initial: type),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickPoseChip extends StatelessWidget {
+  const _QuickPoseChip({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
+    final bg = AppTheme.backgroundOf(context);
+    final textColor = AppTheme.textPrimaryOf(context);
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(11),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(11),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.10)
+                  : AppTheme.primary.withValues(alpha: 0.16),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 14, color: AppTheme.primary),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: textColor,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

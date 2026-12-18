@@ -229,12 +229,12 @@ class InMemoryWorkoutStore implements WorkoutStore {
         intensity: WorkoutIntensity.light,
         restSeconds: 25,
         createdAt: ref,
-        exercises: const [
+        exercises: [
           ConfiguredExercise(
             exerciseId: 'arm_circles',
             name: 'Xoay tay khởi động',
             reps: '00:30',
-            imageAsset: 'assets/images/exercise/workout_unified.png',
+            imageAsset: resolveMovementImage('arm_circles'),
             muscleGroup: 'Vai & Lưng',
             met: 3.5,
           ),
@@ -242,7 +242,7 @@ class InMemoryWorkoutStore implements WorkoutStore {
             exerciseId: 'abs_crunch',
             name: 'Gập bụng cơ bản',
             reps: 'x15',
-            imageAsset: 'assets/images/exercise/workout_unified.png',
+            imageAsset: resolveMovementImage('abs_crunch'),
             muscleGroup: 'Bụng',
             met: 4.5,
           ),
@@ -250,7 +250,7 @@ class InMemoryWorkoutStore implements WorkoutStore {
             exerciseId: 'plank',
             name: 'Plank siết cơ lõi',
             reps: '00:30',
-            imageAsset: 'assets/images/exercise/workout_unified.png',
+            imageAsset: resolveMovementImage('plank'),
             muscleGroup: 'Bụng',
             met: 4.8,
           ),
@@ -258,7 +258,7 @@ class InMemoryWorkoutStore implements WorkoutStore {
             exerciseId: 'wall_pushups',
             name: 'Chống đẩy vào tường',
             reps: 'x15',
-            imageAsset: 'assets/images/exercise/workout_unified.png',
+            imageAsset: resolveMovementImage('wall_pushups'),
             muscleGroup: 'Cánh tay',
             met: 4.0,
           ),
@@ -269,8 +269,7 @@ class InMemoryWorkoutStore implements WorkoutStore {
 
   /// Danh sách bài tập sức bền & vận động gợi ý tiêu chuẩn.
   static List<Workout> seedCatalog() {
-    const img = 'assets/images/exercise/workout_unified.png';
-    return const [
+    return [
       Workout(
         id: 'workout-suc-ben-push-pull',
         name: 'Hít đất & Kéo xà sức bền',
@@ -281,7 +280,7 @@ class InMemoryWorkoutStore implements WorkoutStore {
         met: 7.2,
         exerciseCount: 5,
         description: 'Kết hợp hít đất, kéo xà và chống xà tăng sức bền thân trên.',
-        imageAsset: img,
+        imageAsset: resolveMovementImage('strict_pullup'),
       ),
       Workout(
         id: 'workout-cardio-nhe',
@@ -293,7 +292,7 @@ class InMemoryWorkoutStore implements WorkoutStore {
         met: 5.0,
         exerciseCount: 5,
         description: 'Tăng nhịp tim vừa phải, đốt mỡ toàn thân không cần dụng cụ.',
-        imageAsset: img,
+        imageAsset: resolveMovementImage('high_knees'),
       ),
       Workout(
         id: 'workout-tap-suc-manh',
@@ -305,7 +304,7 @@ class InMemoryWorkoutStore implements WorkoutStore {
         met: 7.5,
         exerciseCount: 6,
         description: 'Hít đất, kéo xà, gập bụng và squat phát triển cơ đều đặn.',
-        imageAsset: img,
+        imageAsset: resolveMovementImage('pushups'),
       ),
       Workout(
         id: 'workout-hiit-dot-mo',
@@ -317,7 +316,7 @@ class InMemoryWorkoutStore implements WorkoutStore {
         met: 9.0,
         exerciseCount: 6,
         description: 'Tập ngắt quãng cường độ cao giúp tiêu hao năng lượng nhanh.',
-        imageAsset: img,
+        imageAsset: resolveMovementImage('burpees'),
       ),
       Workout(
         id: 'workout-yoga',
@@ -329,7 +328,7 @@ class InMemoryWorkoutStore implements WorkoutStore {
         met: 3.2,
         exerciseCount: 4,
         description: 'Mở khớp vai, cổ tay và giải tỏa căng cơ sau buổi tập.',
-        imageAsset: img,
+        imageAsset: resolveMovementImage('bird_dog'),
       ),
       Workout(
         id: 'workout-di-bo-nhanh',
@@ -341,7 +340,7 @@ class InMemoryWorkoutStore implements WorkoutStore {
         met: 4.5,
         exerciseCount: 1,
         description: 'Vận động tim mạch bền bỉ ngoài trời hoặc trên máy.',
-        imageAsset: img,
+        imageAsset: resolveMuscleLevelImage('Chân', WorkoutIntensity.moderate),
       ),
       Workout(
         id: 'workout-gian-co',
@@ -353,7 +352,7 @@ class InMemoryWorkoutStore implements WorkoutStore {
         met: 2.8,
         exerciseCount: 4,
         description: 'Thư giãn khớp và phục hồi cơ bắp sau ngày dài.',
-        imageAsset: img,
+        imageAsset: resolveMovementImage('inchworm'),
       ),
       Workout(
         id: 'workout-chay-bo',
@@ -365,7 +364,7 @@ class InMemoryWorkoutStore implements WorkoutStore {
         met: 8.5,
         exerciseCount: 1,
         description: 'Đốt calo tốc độ cao và tăng sức bền tim phổi.',
-        imageAsset: img,
+        imageAsset: resolveMovementImage('skaters'),
       ),
     ];
   }

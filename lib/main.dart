@@ -131,7 +131,8 @@ class _HealthFlowAppState extends State<HealthFlowApp>
     final prefs = widget.prefs;
     _data = AppData(
       health: HealthRepository(store: healthStore),
-      nutrition: widget.nutrition ??
+      nutrition:
+          widget.nutrition ??
           (prefs == null
               ? null
               : NutritionRepository(
@@ -207,9 +208,7 @@ class AuthGate extends StatelessWidget {
 
     if (auth.isRestoring) {
       return const LeaderThemeScope(
-        child: Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        ),
+        child: Scaffold(body: Center(child: CircularProgressIndicator())),
       );
     }
 

@@ -1,0 +1,1251 @@
+{
+  "name": "HealthFlow Medical Rule Set",
+  "version": "1.1-draft",
+  "language": "vi",
+  "review_status": "Đối chiếu nguồn công khai đến 08/12/2026; chưa thẩm định y khoa, chưa xác nhận đầy đủ hiệu lực pháp lý của văn bản cũ, chưa tích hợp Flutter.",
+  "disclaimer": "Thông tin chỉ mang tính tham khảo, không thay thế chẩn đoán và tư vấn của bác sĩ.",
+  "scope": {
+    "min_age_years": 18,
+    "population": "Người trưởng thành; BMI theo bảng châu Á; không dùng làm mục tiêu điều trị cá nhân hoặc áp dụng cho thai kỳ.",
+    "missing_context_policy": "Không tự suy đoán ngữ cảnh; thiếu điều kiện thì trả unknown. Cờ cảnh báo số đo nguy cơ cao vẫn cần được hiển thị, không chờ AI.",
+    "clinical_review_required": true
+  },
+  "evaluation": {
+    "strategy": "first_match",
+    "operators": [
+      "eq",
+      "gt",
+      "gte",
+      "lt",
+      "lte"
+    ],
+    "logical_groups": [
+      "all",
+      "any"
+    ],
+    "missing_field": "predicate_false",
+    "validation": "Kiểm tra số hữu hạn, đúng đơn vị và validity trước khi phân loại; xác nhận phạm vi đối tượng; không tự gán giá trị cho trường ngữ cảnh.",
+    "levels": [
+      "normal",
+      "caution",
+      "alert",
+      "unknown"
+    ],
+    "level_note": "Mức màu giao diện do HealthFlow quy ước, không phải phân cấp cấp cứu chính thức.",
+    "default_result": {
+      "label": "Chưa đủ điều kiện đánh giá",
+      "level": "unknown"
+    },
+    "invalid_result": {
+      "label": "Dữ liệu không hợp lệ hoặc chưa có dữ liệu",
+      "level": "unknown"
+    }
+  },
+  "sources": {
+    "BYT-06": {
+      "organization": "Bộ Y tế",
+      "document": "Quyết định 1983/QĐ-BYT – Hướng dẫn kiểm soát yếu tố nguy cơ, người có yếu tố nguy cơ, người mắc bệnh không lây nhiễm tại cộng đồng",
+      "date": "2026-07-01",
+      "url": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-1983-QD-BYT-2026-Huong-dan-kiem-soat-nguoi-mac-benh-khong-lay-nhiem-tai-cong-dong-713082.aspx",
+      "section": "Phần 1, mục kiểm soát cân nặng; Phụ lục 1, Bước 6; Phụ lục 2, bảng vận động",
+      "application": "BMI 18,5–<23; 23–<25; ≥25. Mốc huyết áp rất cao 180/110; đường huyết đói 5,6–6,9 và ≥7,0 mmol/L; vận động tối thiểu 150 phút vừa hoặc 75 phút mạnh/tuần.",
+      "role": "Nguồn nền tảng; bản đăng lại văn bản.",
+      "checked_on": "2026-12-08"
+    },
+    "BYT-01": {
+      "organization": "Bộ Y tế",
+      "document": "Quyết định 2892/QĐ-BYT – Hướng dẫn chẩn đoán và điều trị bệnh béo phì",
+      "date": "2022-10-22",
+      "url": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-2892-QD-BYT-2022-tai-lieu-Huong-dan-chan-doan-va-dieu-tri-benh-beo-phi-533849.aspx",
+      "section": "Mục 4.1, Bảng 4.1",
+      "application": "BMI người châu Á: <18,5; 18,5–<23; 23–<25; 25–<30; ≥30.",
+      "role": "Nguồn ngưỡng BMI chi tiết; bản đăng lại.",
+      "checked_on": "2026-12-08"
+    },
+    "BYT-02": {
+      "organization": "Bộ Y tế",
+      "document": "Quyết định 5904/QĐ-BYT – Hướng dẫn chẩn đoán, điều trị và quản lý một số bệnh không lây nhiễm tại trạm y tế xã",
+      "date": "2019-12-20",
+      "url": "https://thuvienphapluat.vn/van-ban/the-thao-y-te/Quyet-dinh-5904-QD-BYT-2019-tai-lieu-Huong-dan-chan-doan-benh-khong-lay-nhiem-tai-tram-y-te-xa-433174.aspx",
+      "section": "Bước 3: Phân độ huyết áp",
+      "application": "Bảng phân độ tại cơ sở y tế; phân biệt độ 1 và độ 2, lấy mức cao hơn của hai thành phần.",
+      "role": "Tham chiếu bổ sung; chưa xác nhận tình trạng thay thế pháp lý toàn văn.",
+      "checked_on": "2026-12-08"
+    },
+    "BYT-05": {
+      "organization": "Bộ Y tế",
+      "document": "Quyết định 3192/QĐ-BYT – Hướng dẫn chẩn đoán và điều trị tăng huyết áp",
+      "date": "2010-08-31",
+      "url": "https://kcb.vn/van-ban/huong-dan-chan-doan-va-dieu-tri-tang-huyet-ap.html",
+      "section": "Mục 3.1, Bảng 1",
+      "application": "Ngưỡng trung bình nhiều lần đo tại nhà 135/85 mmHg, khác đo tại cơ sở y tế.",
+      "role": "Tham chiếu phương pháp đo; nguồn cũ, chưa xác nhận tình trạng thay thế pháp lý.",
+      "checked_on": "2026-12-08"
+    },
+    "WHO-01": {
+      "organization": "WHO",
+      "document": "Hypertension",
+      "date": "2025-09-25",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
+      "section": "Overview; Symptoms",
+      "application": "Ngưỡng 140/90 tại cơ sở y tế, cần xác nhận qua các ngày khác nhau; dấu hiệu nguy hiểm khi huyết áp cao.",
+      "role": "Thông tin sức khỏe chính thức; không thay thế đánh giá lâm sàng.",
+      "checked_on": "2026-12-08"
+    },
+    "WHO-03": {
+      "organization": "WHO",
+      "document": "Obesity and overweight",
+      "date": "2026-10-07",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+      "section": "Definition of overweight and obesity",
+      "application": "Ngưỡng toàn cầu ở người lớn: thừa cân từ 25, béo phì từ 30. Chỉ dùng làm bối cảnh; không thay ngưỡng châu Á của BYT.",
+      "role": "Thông tin chính thức cập nhật 2026.",
+      "checked_on": "2026-12-08"
+    },
+    "WHO-04": {
+      "organization": "WHO",
+      "document": "Physical activity",
+      "date": "2026-11-04",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity/",
+      "section": "Guidelines and recommendations",
+      "application": "Vận động đều đặn có lợi; trang cập nhật dẫn tới hướng dẫn WHO hiện hành, không thiết lập ngưỡng bước/ngày.",
+      "role": "Thông tin chính thức cập nhật 2026.",
+      "checked_on": "2026-12-08"
+    },
+    "WHO-02": {
+      "organization": "WHO",
+      "document": "WHO guidelines on physical activity and sedentary behaviour: at a glance",
+      "date": "2020-11-25",
+      "url": "https://www.who.int/publications/i/item/9789240014886",
+      "section": "Khuyến nghị cho người trưởng thành",
+      "application": "150–300 phút vận động aerobic vừa/tuần hoặc lượng vận động mạnh tương đương. Không quy đổi thành 10.000 bước/ngày.",
+      "role": "Hướng dẫn chuyên môn; vẫn được trang WHO 2026 dẫn chiếu.",
+      "checked_on": "2026-12-08"
+    },
+    "ADA-01": {
+      "organization": "American Diabetes Association",
+      "document": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes—2026",
+      "date": "2025-12-08",
+      "url": "https://doi.org/10.2337/dc26-s002",
+      "section": "Tables 2.1–2.2; fasting plasma glucose",
+      "application": "100–125 mg/dL và ≥126 mg/dL cho xét nghiệm huyết tương lúc đói; cần xác nhận chẩn đoán khi không có tăng glucose rõ ràng.",
+      "role": "Ấn bản 2026; chưa tìm được bản 2027 đã công bố.",
+      "checked_on": "2026-12-08"
+    },
+    "ADA-02": {
+      "organization": "American Diabetes Association",
+      "document": "6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes—2026",
+      "date": "2025-12-08",
+      "url": "https://doi.org/10.2337/dc26-s006",
+      "section": "Table 6.4; hypoglycemia",
+      "application": "Mốc cảnh báo <70 mg/dL, mức 2 <54 mg/dL trong bối cảnh đái tháo đường. Không tự chẩn đoán nguyên nhân ở người không mắc đái tháo đường.",
+      "role": "Ấn bản 2026; dùng làm cờ an toàn.",
+      "checked_on": "2026-12-08"
+    },
+    "AHA-01": {
+      "organization": "American Heart Association",
+      "document": "All About Heart Rate",
+      "date": "2024-05-13",
+      "url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse",
+      "section": "How do you check if your heart rate is normal?",
+      "application": "Nhịp tim lúc nghỉ 60–100 bpm; lưu ý thuốc, vận động và triệu chứng.",
+      "role": "Trang chính thức; ngày rà soát hiển thị.",
+      "checked_on": "2026-12-08"
+    },
+    "AHA-02": {
+      "organization": "American Heart Association",
+      "document": "Low Blood Pressure – When Blood Pressure Is Too Low",
+      "date": "2024-05-06",
+      "url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/low-blood-pressure-when-blood-pressure-is-too-low/",
+      "section": "How low is too low for blood pressure?",
+      "application": "Mốc 90/60 mmHg; triệu chứng quyết định mức độ cần chú ý. App dùng cờ thấp ở từng thành phần, không tự chẩn đoán.",
+      "role": "Trang chính thức; ngày rà soát hiển thị.",
+      "checked_on": "2026-12-08"
+    },
+    "CDC-01": {
+      "organization": "CDC",
+      "document": "About Sleep",
+      "date": "2024-05-15",
+      "url": "https://www.cdc.gov/sleep/about/",
+      "section": "Getting enough sleep",
+      "application": "18–60 tuổi: ≥7 giờ; 61–64: 7–9 giờ; ≥65: 7–8 giờ.",
+      "role": "Trang chính thức; ngày hiển thị.",
+      "checked_on": "2026-12-08"
+    }
+  },
+  "metrics": {
+    "bmi": {
+      "unit": "kg/m²",
+      "context_fields": [
+        "age_years",
+        "adult_asian",
+        "pregnant"
+      ],
+      "validity": {
+        "all": [
+          {
+            "field": "value",
+            "op": "gt",
+            "value": 0
+          }
+        ]
+      },
+      "rules": [
+        {
+          "id": "BMI-1",
+          "label": "Thiếu cân",
+          "level": "caution",
+          "when": {
+            "all": [
+              {
+                "field": "value",
+                "op": "lt",
+                "value": 18.5
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-01"
+          ],
+          "explanation": "BMI thấp hơn khoảng tham chiếu."
+        },
+        {
+          "id": "BMI-2",
+          "label": "Trong khoảng BMI tham chiếu",
+          "level": "normal",
+          "when": {
+            "all": [
+              {
+                "field": "value",
+                "op": "gte",
+                "value": 18.5
+              },
+              {
+                "field": "value",
+                "op": "lt",
+                "value": 23
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-01",
+            "BYT-06"
+          ],
+          "explanation": "BMI nằm trong khoảng tham chiếu cho người trưởng thành châu Á."
+        },
+        {
+          "id": "BMI-3",
+          "label": "Thừa cân",
+          "level": "caution",
+          "when": {
+            "all": [
+              {
+                "field": "value",
+                "op": "gte",
+                "value": 23
+              },
+              {
+                "field": "value",
+                "op": "lt",
+                "value": 25
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-01",
+            "BYT-06"
+          ],
+          "explanation": "BMI thuộc khoảng thừa cân theo bảng tham chiếu."
+        },
+        {
+          "id": "BMI-4",
+          "label": "Béo phì độ I (theo BMI)",
+          "level": "alert",
+          "when": {
+            "all": [
+              {
+                "field": "value",
+                "op": "gte",
+                "value": 25
+              },
+              {
+                "field": "value",
+                "op": "lt",
+                "value": 30
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-01",
+            "BYT-06"
+          ],
+          "explanation": "BMI nằm trong khoảng béo phì độ I; BMI không tự xác định tình trạng sức khỏe toàn diện."
+        },
+        {
+          "id": "BMI-5",
+          "label": "Béo phì độ II (theo BMI)",
+          "level": "alert",
+          "when": {
+            "all": [
+              {
+                "field": "value",
+                "op": "gte",
+                "value": 30
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-01",
+            "BYT-06"
+          ],
+          "explanation": "BMI nằm trong khoảng béo phì độ II; nên trao đổi với nhân viên y tế để đánh giá thêm."
+        }
+      ],
+      "notes": [
+        "Dùng giá trị chưa làm tròn để phân loại; điều chỉnh cách hiển thị ở bước tích hợp để tránh mâu thuẫn.",
+        "Chỉ áp dụng nếu xác nhận người trưởng thành châu Á, không mang thai. BMI không đo trực tiếp thành phần mỡ.",
+        "WHO-03 nêu ngưỡng toàn cầu khác; HealthFlow chọn bảng BYT-01 và BYT-06 cho đối tượng người trưởng thành châu Á, không trộn hai hệ."
+      ],
+      "formula": "weight_kg / (height_cm / 100)^2",
+      "required_context": {
+        "all": [
+          {
+            "field": "age_years",
+            "op": "gte",
+            "value": 18
+          },
+          {
+            "field": "adult_asian",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "pregnant",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "background_source_ids": [
+        "WHO-03"
+      ]
+    },
+    "blood_pressure": {
+      "unit": "mmHg",
+      "context_fields": [
+        "measurement_setting"
+      ],
+      "validity": {
+        "all": [
+          {
+            "field": "value",
+            "op": "gt",
+            "value": 0
+          },
+          {
+            "field": "value_secondary",
+            "op": "gt",
+            "value": 0
+          }
+        ]
+      },
+      "rules": [
+        {
+          "id": "BP-01",
+          "label": "Huyết áp rất cao, cần đánh giá y tế ngay",
+          "level": "alert",
+          "when": {
+            "any": [
+              {
+                "field": "value",
+                "op": "gte",
+                "value": 180
+              },
+              {
+                "field": "value_secondary",
+                "op": "gte",
+                "value": 110
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-06",
+            "BYT-02",
+            "WHO-01"
+          ],
+          "explanation": "Cờ an toàn của app theo mốc tâm thu ≥180 hoặc tâm trương ≥110 mmHg từ hướng dẫn BYT. Liên hệ cơ sở y tế ngay; nếu đau ngực, khó thở, liệt chi, rối loạn ý thức hoặc dấu hiệu thần kinh cấp, gọi 115. Không chờ AI. WHO mô tả huyết áp rất cao thường từ 180/120; HealthFlow ưu tiên mốc cảnh báo thận trọng của BYT, không đồng nghĩa chẩn đoán cấp cứu."
+        },
+        {
+          "id": "BP-04",
+          "label": "Trong khoảng tăng huyết áp độ 2",
+          "level": "alert",
+          "when": {
+            "all": [
+              {
+                "field": "measurement_setting",
+                "op": "eq",
+                "value": "clinic"
+              },
+              {
+                "any": [
+                  {
+                    "field": "value",
+                    "op": "gte",
+                    "value": 160
+                  },
+                  {
+                    "field": "value_secondary",
+                    "op": "gte",
+                    "value": 100
+                  }
+                ]
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-02",
+            "BYT-06"
+          ],
+          "explanation": "Phân loại theo mức cao hơn của hai thành phần khi đo tại cơ sở y tế; một số đo không xác lập chẩn đoán."
+        },
+        {
+          "id": "BP-05",
+          "label": "Trong khoảng tăng huyết áp độ 1",
+          "level": "alert",
+          "when": {
+            "all": [
+              {
+                "field": "measurement_setting",
+                "op": "eq",
+                "value": "clinic"
+              },
+              {
+                "any": [
+                  {
+                    "field": "value",
+                    "op": "gte",
+                    "value": 140
+                  },
+                  {
+                    "field": "value_secondary",
+                    "op": "gte",
+                    "value": 90
+                  }
+                ]
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-02",
+            "BYT-06"
+          ],
+          "explanation": "Phân loại theo mức cao hơn của hai thành phần khi đo tại cơ sở y tế; một số đo không xác lập chẩn đoán."
+        },
+        {
+          "id": "BP-09",
+          "label": "Trung bình huyết áp tại nhà vượt ngưỡng",
+          "level": "alert",
+          "when": {
+            "all": [
+              {
+                "field": "measurement_setting",
+                "op": "eq",
+                "value": "home_average"
+              },
+              {
+                "any": [
+                  {
+                    "field": "value",
+                    "op": "gte",
+                    "value": 135
+                  },
+                  {
+                    "field": "value_secondary",
+                    "op": "gte",
+                    "value": 85
+                  }
+                ]
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-05"
+          ],
+          "explanation": "Trung bình nhiều lần đo tại nhà đạt ngưỡng cần đánh giá y tế."
+        },
+        {
+          "id": "BP-11",
+          "label": "Số đo huyết áp cao, cần xác minh",
+          "level": "alert",
+          "when": {
+            "any": [
+              {
+                "field": "value",
+                "op": "gte",
+                "value": 140
+              },
+              {
+                "field": "value_secondary",
+                "op": "gte",
+                "value": 90
+              }
+            ]
+          },
+          "source_ids": [
+            "WHO-01",
+            "BYT-06"
+          ],
+          "explanation": "Cần đo lại đúng cách và trao đổi với nhân viên y tế; chưa thể chẩn đoán từ một số đo."
+        },
+        {
+          "id": "BP-12",
+          "label": "Số đo tại nhà cần theo dõi thêm",
+          "level": "caution",
+          "when": {
+            "all": [
+              {
+                "field": "measurement_setting",
+                "op": "eq",
+                "value": "home_single"
+              },
+              {
+                "any": [
+                  {
+                    "field": "value",
+                    "op": "gte",
+                    "value": 135
+                  },
+                  {
+                    "field": "value_secondary",
+                    "op": "gte",
+                    "value": 85
+                  }
+                ]
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-05"
+          ],
+          "explanation": "Một lần đo tại nhà đạt mốc tham chiếu dành cho trung bình nhiều lần đo; cần xác minh bằng các lần đo đúng cách."
+        },
+        {
+          "id": "BP-02",
+          "label": "Có thành phần huyết áp thấp",
+          "level": "caution",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "value",
+                    "op": "lt",
+                    "value": 90
+                  },
+                  {
+                    "field": "value_secondary",
+                    "op": "lt",
+                    "value": 60
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "field": "value",
+                    "op": "lt",
+                    "value": 140
+                  },
+                  {
+                    "field": "value_secondary",
+                    "op": "lt",
+                    "value": 90
+                  }
+                ]
+              }
+            ]
+          },
+          "source_ids": [
+            "AHA-02"
+          ],
+          "explanation": "Đo lại đúng cách. Nếu choáng, ngất hoặc có triệu chứng nghiêm trọng, cần được đánh giá y tế kịp thời. Đây là cờ sàng lọc do app quy ước cho từng thành phần."
+        },
+        {
+          "id": "BP-06",
+          "label": "Tiền tăng huyết áp (khoảng tham chiếu tại cơ sở y tế)",
+          "level": "caution",
+          "when": {
+            "all": [
+              {
+                "field": "measurement_setting",
+                "op": "eq",
+                "value": "clinic"
+              },
+              {
+                "any": [
+                  {
+                    "field": "value",
+                    "op": "gte",
+                    "value": 130
+                  },
+                  {
+                    "field": "value_secondary",
+                    "op": "gte",
+                    "value": 85
+                  }
+                ]
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-02",
+            "BYT-06"
+          ],
+          "explanation": "Phân loại theo mức cao hơn của hai thành phần khi đo tại cơ sở y tế; một số đo không xác lập chẩn đoán."
+        },
+        {
+          "id": "BP-07",
+          "label": "Huyết áp bình thường",
+          "level": "normal",
+          "when": {
+            "all": [
+              {
+                "field": "measurement_setting",
+                "op": "eq",
+                "value": "clinic"
+              },
+              {
+                "any": [
+                  {
+                    "field": "value",
+                    "op": "gte",
+                    "value": 120
+                  },
+                  {
+                    "field": "value_secondary",
+                    "op": "gte",
+                    "value": 80
+                  }
+                ]
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-02"
+          ],
+          "explanation": "Phân loại theo mức cao hơn của hai thành phần khi đo tại cơ sở y tế; một số đo không xác lập chẩn đoán."
+        },
+        {
+          "id": "BP-08",
+          "label": "Huyết áp tối ưu",
+          "level": "normal",
+          "when": {
+            "all": [
+              {
+                "field": "measurement_setting",
+                "op": "eq",
+                "value": "clinic"
+              },
+              {
+                "field": "value",
+                "op": "lt",
+                "value": 120
+              },
+              {
+                "field": "value_secondary",
+                "op": "lt",
+                "value": 80
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-02"
+          ],
+          "explanation": "Thuộc khoảng tối ưu của bảng phân độ tại cơ sở y tế."
+        },
+        {
+          "id": "BP-10",
+          "label": "Trung bình tại nhà dưới ngưỡng tăng huyết áp",
+          "level": "normal",
+          "when": {
+            "all": [
+              {
+                "field": "measurement_setting",
+                "op": "eq",
+                "value": "home_average"
+              },
+              {
+                "field": "value",
+                "op": "lt",
+                "value": 135
+              },
+              {
+                "field": "value_secondary",
+                "op": "lt",
+                "value": 85
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-05"
+          ],
+          "explanation": "Dưới ngưỡng tăng huyết áp tại nhà; không khẳng định sức khỏe bình thường."
+        }
+      ],
+      "notes": [
+        "value là tâm thu; value_secondary là tâm trương; tâm thu phải lớn hơn tâm trương.",
+        "Không dùng bảng phân độ phòng khám cho trung bình tại nhà.",
+        "WHO cần đo hai ngày khác nhau để xác lập chẩn đoán tăng huyết áp.",
+        "Nếu thiếu ngữ cảnh, chỉ hiển thị cờ cần theo dõi khi có căn cứ; không tự gán tối ưu/bình thường.",
+        "Ưu tiên cờ rất cao 180 hoặc 110 theo BYT; gộp BP-03 vào BP-01 để tránh luật không thể tới được.",
+        "Nếu một thành phần cao và thành phần kia thấp, ưu tiên cờ cao; khi tích hợp cần hiển thị cả hai số đo và lưu ý thành phần thấp, không xem mức phân loại là chẩn đoán."
+      ],
+      "measurement_setting_values": [
+        "clinic",
+        "home_average",
+        "home_single",
+        "unknown"
+      ],
+      "additional_validation": "value > value_secondary"
+    },
+    "blood_glucose": {
+      "unit": "mg/dL",
+      "context_fields": [
+        "glucose_context"
+      ],
+      "validity": {
+        "all": [
+          {
+            "field": "value",
+            "op": "gt",
+            "value": 0
+          }
+        ]
+      },
+      "rules": [
+        {
+          "id": "GLU-01",
+          "label": "Đường huyết rất thấp",
+          "level": "alert",
+          "when": {
+            "field": "value",
+            "op": "lt",
+            "value": 54
+          },
+          "source_ids": [
+            "ADA-02"
+          ],
+          "explanation": "Dưới 54 mg/dL là mốc hạ glucose mức 2 trong hướng dẫn đái tháo đường; cần xử trí kịp thời và hỗ trợ y tế. Nếu lú lẫn, co giật hoặc mất ý thức, gọi 115; không cho ăn uống khi không thể nuốt."
+        },
+        {
+          "id": "GLU-02",
+          "label": "Đường huyết thấp",
+          "level": "alert",
+          "when": {
+            "field": "value",
+            "op": "lt",
+            "value": 70
+          },
+          "source_ids": [
+            "ADA-02"
+          ],
+          "explanation": "Dưới mốc cảnh báo hạ glucose trong hướng dẫn đái tháo đường; cần xử trí kịp thời, kiểm tra lại và tìm tư vấn y tế."
+        },
+        {
+          "id": "GLU-03",
+          "label": "Trong khoảng tham chiếu lúc đói",
+          "level": "normal",
+          "when": {
+            "all": [
+              {
+                "field": "glucose_context",
+                "op": "eq",
+                "value": "fasting_venous_plasma"
+              },
+              {
+                "field": "value",
+                "op": "gte",
+                "value": 70
+              },
+              {
+                "field": "value",
+                "op": "lt",
+                "value": 100
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-06",
+            "ADA-01",
+            "ADA-02"
+          ],
+          "explanation": "Không vượt ngưỡng rối loạn glucose lúc đói và không dưới mốc cảnh báo hạ glucose."
+        },
+        {
+          "id": "GLU-04",
+          "label": "Đường huyết lúc đói cao hơn tham chiếu",
+          "level": "caution",
+          "when": {
+            "all": [
+              {
+                "field": "glucose_context",
+                "op": "eq",
+                "value": "fasting_venous_plasma"
+              },
+              {
+                "field": "value",
+                "op": "gte",
+                "value": 100
+              },
+              {
+                "field": "value",
+                "op": "lt",
+                "value": 126
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-06",
+            "ADA-01"
+          ],
+          "explanation": "Nằm trong khoảng rối loạn glucose lúc đói; cần đánh giá thêm."
+        },
+        {
+          "id": "GLU-05",
+          "label": "Đường huyết lúc đói cao",
+          "level": "alert",
+          "when": {
+            "all": [
+              {
+                "field": "glucose_context",
+                "op": "eq",
+                "value": "fasting_venous_plasma"
+              },
+              {
+                "field": "value",
+                "op": "gte",
+                "value": 126
+              }
+            ]
+          },
+          "source_ids": [
+            "BYT-06",
+            "ADA-01"
+          ],
+          "explanation": "Đạt mốc xét nghiệm glucose huyết tương lúc đói cần kiểm tra xác nhận; không chẩn đoán đái tháo đường từ một số đo."
+        }
+      ],
+      "notes": [
+        "Nhịn ăn ít nhất 8 giờ và xác nhận xét nghiệm huyết tương tĩnh mạch để áp dụng ngưỡng lúc đói.",
+        "Máy đo mao mạch tại nhà không thay thế xét nghiệm chẩn đoán. Nếu đo tại nhà, giữ số đo và chỉ hiển thị cảnh báo thấp theo nguồn, không tự phân loại chẩn đoán.",
+        "Không dùng mục tiêu điều trị đái tháo đường làm khoảng bình thường chung.",
+        "Mốc hạ glucose từ ADA dành cho bối cảnh đái tháo đường; app dùng như cờ an toàn, không suy ra nguyên nhân. Mốc mg/dL giữ theo ADA, không tự chuyển đổi bằng số làm tròn."
+      ],
+      "glucose_context_values": [
+        "fasting_venous_plasma",
+        "other",
+        "unknown"
+      ]
+    },
+    "heart_rate": {
+      "unit": "bpm",
+      "context_fields": [
+        "resting"
+      ],
+      "validity": {
+        "all": [
+          {
+            "field": "value",
+            "op": "gt",
+            "value": 0
+          }
+        ]
+      },
+      "rules": [
+        {
+          "id": "HR-1",
+          "label": "Nhịp tim lúc nghỉ thấp",
+          "level": "caution",
+          "when": {
+            "all": [
+              {
+                "field": "resting",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "field": "value",
+                "op": "lt",
+                "value": 60
+              }
+            ]
+          },
+          "source_ids": [
+            "AHA-01"
+          ],
+          "explanation": "Nhịp tim thấp hơn khoảng tham chiếu; người tập luyện hoặc dùng một số thuốc có thể có nhịp thấp."
+        },
+        {
+          "id": "HR-2",
+          "label": "Nhịp tim lúc nghỉ trong khoảng tham chiếu",
+          "level": "normal",
+          "when": {
+            "all": [
+              {
+                "field": "resting",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "field": "value",
+                "op": "gte",
+                "value": 60
+              },
+              {
+                "field": "value",
+                "op": "lte",
+                "value": 100
+              }
+            ]
+          },
+          "source_ids": [
+            "AHA-01"
+          ],
+          "explanation": "Trong khoảng tham chiếu nhịp tim lúc nghỉ của đa số người trưởng thành."
+        },
+        {
+          "id": "HR-3",
+          "label": "Nhịp tim lúc nghỉ cao",
+          "level": "caution",
+          "when": {
+            "all": [
+              {
+                "field": "resting",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "field": "value",
+                "op": "gt",
+                "value": 100
+              }
+            ]
+          },
+          "source_ids": [
+            "AHA-01"
+          ],
+          "explanation": "Nhịp tim cao hơn khoảng tham chiếu lúc nghỉ; nên kiểm tra lại khi nghỉ ngơi và trao đổi với nhân viên y tế nếu kéo dài."
+        }
+      ],
+      "notes": [
+        "Chỉ phân loại khi xác nhận đo lúc nghỉ; camera PPG chỉ là ước tính.",
+        "Nếu đau ngực, khó thở nghiêm trọng hoặc ngất, cần cấp cứu bất kể kết quả."
+      ]
+    },
+    "sleep": {
+      "unit": "giờ/24 giờ",
+      "context_fields": [
+        "age_years"
+      ],
+      "validity": {
+        "all": [
+          {
+            "field": "value",
+            "op": "gte",
+            "value": 0
+          },
+          {
+            "field": "value",
+            "op": "lte",
+            "value": 24
+          }
+        ]
+      },
+      "rules": [
+        {
+          "id": "SLP-A1",
+          "label": "Ngủ dưới thời lượng khuyến nghị",
+          "level": "caution",
+          "when": {
+            "all": [
+              {
+                "field": "age_years",
+                "op": "gte",
+                "value": 18
+              },
+              {
+                "field": "age_years",
+                "op": "lte",
+                "value": 60
+              },
+              {
+                "field": "value",
+                "op": "lt",
+                "value": 7
+              }
+            ]
+          },
+          "source_ids": [
+            "CDC-01"
+          ],
+          "explanation": "Thời lượng ngủ thấp hơn khuyến nghị theo tuổi; cần xem xét thói quen và chất lượng giấc ngủ."
+        },
+        {
+          "id": "SLP-A2",
+          "label": "Đạt thời lượng ngủ khuyến nghị",
+          "level": "normal",
+          "when": {
+            "all": [
+              {
+                "field": "age_years",
+                "op": "gte",
+                "value": 18
+              },
+              {
+                "field": "age_years",
+                "op": "lte",
+                "value": 60
+              },
+              {
+                "field": "value",
+                "op": "gte",
+                "value": 7
+              }
+            ]
+          },
+          "source_ids": [
+            "CDC-01"
+          ],
+          "explanation": "Thời lượng ngủ đạt khuyến nghị theo nhóm tuổi; không đánh giá được chất lượng giấc ngủ chỉ từ số giờ."
+        },
+        {
+          "id": "SLP-B1",
+          "label": "Ngủ dưới thời lượng khuyến nghị",
+          "level": "caution",
+          "when": {
+            "all": [
+              {
+                "field": "age_years",
+                "op": "gte",
+                "value": 61
+              },
+              {
+                "field": "age_years",
+                "op": "lte",
+                "value": 64
+              },
+              {
+                "field": "value",
+                "op": "lt",
+                "value": 7
+              }
+            ]
+          },
+          "source_ids": [
+            "CDC-01"
+          ],
+          "explanation": "Thời lượng ngủ thấp hơn khuyến nghị theo tuổi; cần xem xét thói quen và chất lượng giấc ngủ."
+        },
+        {
+          "id": "SLP-B2",
+          "label": "Đạt thời lượng ngủ khuyến nghị",
+          "level": "normal",
+          "when": {
+            "all": [
+              {
+                "field": "age_years",
+                "op": "gte",
+                "value": 61
+              },
+              {
+                "field": "age_years",
+                "op": "lte",
+                "value": 64
+              },
+              {
+                "field": "value",
+                "op": "gte",
+                "value": 7
+              },
+              {
+                "field": "value",
+                "op": "lte",
+                "value": 9
+              }
+            ]
+          },
+          "source_ids": [
+            "CDC-01"
+          ],
+          "explanation": "Thời lượng ngủ đạt khuyến nghị theo nhóm tuổi; không đánh giá được chất lượng giấc ngủ chỉ từ số giờ."
+        },
+        {
+          "id": "SLP-B3",
+          "label": "Ngủ trên khoảng thời lượng khuyến nghị",
+          "level": "caution",
+          "when": {
+            "all": [
+              {
+                "field": "age_years",
+                "op": "gte",
+                "value": 61
+              },
+              {
+                "field": "age_years",
+                "op": "lte",
+                "value": 64
+              },
+              {
+                "field": "value",
+                "op": "gt",
+                "value": 9
+              }
+            ]
+          },
+          "source_ids": [
+            "CDC-01"
+          ],
+          "explanation": "Nằm trên khoảng khuyến nghị theo tuổi; không tự kết luận bệnh lý."
+        },
+        {
+          "id": "SLP-C1",
+          "label": "Ngủ dưới thời lượng khuyến nghị",
+          "level": "caution",
+          "when": {
+            "all": [
+              {
+                "field": "age_years",
+                "op": "gte",
+                "value": 65
+              },
+              {
+                "field": "value",
+                "op": "lt",
+                "value": 7
+              }
+            ]
+          },
+          "source_ids": [
+            "CDC-01"
+          ],
+          "explanation": "Thời lượng ngủ thấp hơn khuyến nghị theo tuổi; cần xem xét thói quen và chất lượng giấc ngủ."
+        },
+        {
+          "id": "SLP-C2",
+          "label": "Đạt thời lượng ngủ khuyến nghị",
+          "level": "normal",
+          "when": {
+            "all": [
+              {
+                "field": "age_years",
+                "op": "gte",
+                "value": 65
+              },
+              {
+                "field": "value",
+                "op": "gte",
+                "value": 7
+              },
+              {
+                "field": "value",
+                "op": "lte",
+                "value": 8
+              }
+            ]
+          },
+          "source_ids": [
+            "CDC-01"
+          ],
+          "explanation": "Thời lượng ngủ đạt khuyến nghị theo nhóm tuổi; không đánh giá được chất lượng giấc ngủ chỉ từ số giờ."
+        },
+        {
+          "id": "SLP-C3",
+          "label": "Ngủ trên khoảng thời lượng khuyến nghị",
+          "level": "caution",
+          "when": {
+            "all": [
+              {
+                "field": "age_years",
+                "op": "gte",
+                "value": 65
+              },
+              {
+                "field": "value",
+                "op": "gt",
+                "value": 8
+              }
+            ]
+          },
+          "source_ids": [
+            "CDC-01"
+          ],
+          "explanation": "Nằm trên khoảng khuyến nghị theo tuổi; không tự kết luận bệnh lý."
+        }
+      ],
+      "notes": [
+        "CDC không đặt giới hạn trên cho nhóm 18–60 tuổi trong bảng này.",
+        "Chỉ dùng tổng thời lượng ngủ trong 24 giờ; số giờ không phản ánh toàn bộ chất lượng ngủ."
+      ],
+      "required_context": {
+        "field": "age_years",
+        "op": "gte",
+        "value": 18
+      }
+    },
+    "weight": {
+      "unit": "kg",
+      "context_fields": [],
+      "validity": {
+        "all": [
+          {
+            "field": "value",
+            "op": "gt",
+            "value": 0
+          }
+        ]
+      },
+      "rules": [],
+      "notes": [
+        "Không có ngưỡng cân nặng chung. Theo dõi số đo và xu hướng; nếu đủ chiều cao và điều kiện thì dùng bộ luật BMI."
+      ],
+      "source_ids": [
+        "BYT-06",
+        "BYT-01",
+        "WHO-03"
+      ],
+      "assessment_mode": "tracking_only"
+    },
+    "steps": {
+      "unit": "bước",
+      "context_fields": [],
+      "validity": {
+        "all": [
+          {
+            "field": "value",
+            "op": "gte",
+            "value": 0
+          }
+        ]
+      },
+      "rules": [],
+      "notes": [
+        "WHO khuyến nghị 150–300 phút vận động aerobic cường độ vừa mỗi tuần hoặc lượng vận động mạnh tương đương. Không quy đổi trực tiếp thành một ngưỡng bước chân y khoa. Theo dõi số bước và mục tiêu cá nhân."
+      ],
+      "source_ids": [
+        "BYT-06",
+        "WHO-02",
+        "WHO-04"
+      ],
+      "assessment_mode": "tracking_only"
+    }
+  },
+  "integration_notes": [
+    "Mã metric khớp HealthMetricType.storeName trong file ZIP.",
+    "Các trường ngữ cảnh chưa tồn tại trong HealthMetric; chỉ truyền nếu có dữ liệu xác nhận, không tự đặt mặc định.",
+    "Không dùng bộ luật này để thay thế kiểm tra nhập liệu HealthValidator.",
+    "Mỗi rule có source_ids và explanation để tra cứu, tái sử dụng khi triển khai RAG; không gửi dữ liệu cá nhân ra API khi chưa có đồng ý.",
+    "Các dấu hiệu cấp cứu cần được xử lý theo hướng dẫn y khoa, không phụ thuộc LLM.",
+    "Chỉ dùng nguồn WHO-03 để diễn giải ngưỡng toàn cầu; không đưa vào luật BMI châu Á. Giữ dữ liệu tham chiếu tách khỏi quyết định thực thi."
+  ],
+  "updated_on": "2026-12-08"
+}

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -85,6 +87,53 @@ void main() {
         'Maltese',
         '1-Arm Planche',
       ]));
+
+      // Mọi bài tập, cây kỹ năng và giáo án đều trỏ tới file ảnh tồn tại thực tế
+      for (final ex in repo.exerciseCatalog) {
+        expect(
+          File(ex.imageAsset).existsSync(),
+          isTrue,
+          reason: 'Thiếu file ảnh ${ex.imageAsset} cho bài ${ex.id}',
+        );
+      }
+      expect(
+        repo.exerciseCatalog
+            .firstWhere((e) => e.id == 'archer_pullup')
+            .imageAsset,
+        'assets/images/exercise/exercise_archer_pullup.png',
+      );
+      expect(
+        repo.exerciseCatalog
+            .firstWhere((e) => e.id == 'full_planche')
+            .imageAsset,
+        'assets/images/exercise/exercise_full_planche.png',
+      );
+      for (final tree in CalisthenicsCatalog.skillTrees) {
+        expect(
+          File(tree.imageAsset).existsSync(),
+          isTrue,
+          reason: 'Thiếu file ảnh ${tree.imageAsset} cho skill ${tree.id}',
+        );
+        for (final step in tree.steps) {
+          for (final drill in step.buildDayPlan(3).exercises) {
+            expect(
+              File(drill.imageAsset).existsSync(),
+              isTrue,
+              reason: 'Thiếu file ảnh ${drill.imageAsset} trong ${step.id}',
+            );
+          }
+        }
+      }
+      for (final preset in [
+        ...CalisthenicsCatalog.basicWorkouts,
+        ...CalisthenicsCatalog.supplementaryWorkouts,
+      ]) {
+        final w = preset.toWorkout();
+        expect(File(w.imageAsset!).existsSync(), isTrue);
+        for (final drill in preset.exercises) {
+          expect(File(drill.imageAsset).existsSync(), isTrue);
+        }
+      }
     });
 
     test('lộ trình 14 ngày / level khóa tuần tự và tự động Up Level khi đủ 14 ngày', () async {

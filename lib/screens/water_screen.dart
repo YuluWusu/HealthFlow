@@ -12,6 +12,7 @@ import '../data/auth_scope.dart';
 import '../data/nutrition_repository.dart';
 import '../models/nutrition.dart';
 import '../services/audio_service.dart';
+import '../services/cross_module_intelligence.dart';
 import '../theme/app_theme.dart';
 
 /// 1250 -> "1,25", 2000 -> "2,0" (đơn vị lít).
@@ -178,9 +179,9 @@ class _WaterScreenState extends State<WaterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final nutrition = AppScope.of(context).nutrition;
+    final app = AppScope.of(context);
+    final nutrition = app.nutrition;
     final user = AuthScope.of(context, listen: false).currentUser;
-    final goal = NutritionRepository.waterGoalFor(user?.weightKg ?? 55);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -200,8 +201,17 @@ class _WaterScreenState extends State<WaterScreen> {
         ),
       ),
       body: ListenableBuilder(
-        listenable: nutrition,
+        listenable: Listenable.merge([nutrition, app.workout]),
         builder: (context, _) {
+          final baseGoal = NutritionRepository.waterGoalFor(user?.weightKg ?? 55);
+          final extraWorkoutMl = nutrition.isToday
+              ? CrossModuleIntelligenceEngine.fromScope(
+                  user: user,
+                  appData: app,
+                ).postWorkoutAdvice.extraWaterMl
+              : 0;
+          final goal = baseGoal + extraWorkoutMl;
+
           final fromDrinks = [
             for (final e in nutrition.todayEntries)
               if (e.waterMl > 0) e,
@@ -222,7 +232,9 @@ class _WaterScreenState extends State<WaterScreen> {
               _ProgressCard(
                 ml: nutrition.waterMl,
                 goal: goal,
-                onEditGoal: () => _editGoal(nutrition, goal),
+                baseGoal: baseGoal,
+                extraWorkoutMl: extraWorkoutMl,
+                onEditGoal: () => _editGoal(nutrition, baseGoal),
               ),
               const SizedBox(height: 22),
               const _SectionLabel('Thêm nhanh'),
@@ -408,11 +420,15 @@ class _ProgressCard extends StatelessWidget {
   const _ProgressCard({
     required this.ml,
     required this.goal,
+    int? baseGoal,
+    this.extraWorkoutMl = 0,
     required this.onEditGoal,
-  });
+  }) : baseGoal = baseGoal ?? goal;
 
   final int ml;
   final int goal;
+  final int baseGoal;
+  final int extraWorkoutMl;
   final VoidCallback onEditGoal;
 
   @override
@@ -499,6 +515,36 @@ class _ProgressCard extends StatelessWidget {
               color: AppTheme.textSecondaryOf(context),
             ),
           ),
+          if (extraWorkoutMl > 0) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: blueTint,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.fitness_center_rounded,
+                    size: 14,
+                    color: AppTheme.blue,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Mục tiêu nền ${_fmtL(baseGoal)} L (33 ml/kg) + bù vận động +$extraWorkoutMl ml',
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.blue,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );

@@ -5,7 +5,13 @@ import 'health_correlations.dart';
 import 'personal_baseline.dart';
 
 /// Hành động gợi ý đi kèm câu trả lời của trợ lý.
-enum CoachAction { measureHeartRate, breathing }
+enum CoachAction {
+  measureHeartRate,
+  breathing,
+  openMealPlanner,
+  openWorkout,
+  openWater,
+}
 
 /// Một câu trả lời của trợ lý sức khỏe.
 class CoachReply {
@@ -14,6 +20,8 @@ class CoachReply {
     this.suggestions = const [],
     this.action,
     this.urgent = false,
+    this.sources = const [],
+    this.engineLabel = 'Offline AI Engine',
   });
 
   final String text;
@@ -25,6 +33,12 @@ class CoachReply {
 
   /// `true` khi phát hiện dấu hiệu cần cấp cứu.
   final bool urgent;
+
+  /// Mã nguồn chuẩn đã trích dẫn từ kho tri thức (ví dụ BYT-01, WHO-01).
+  final List<String> sources;
+
+  /// Tên tầng xử lý tạo ra câu trả lời.
+  final String engineLabel;
 }
 
 /// Trợ lý sức khỏe chạy ngay trên máy (không cần mạng, không gửi dữ liệu đi đâu).
