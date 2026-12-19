@@ -1,7 +1,7 @@
 {
-  "version": "1.0-draft",
+  "version": "2.0-draft",
   "rule_set_version": "1.1-draft",
-  "description": "Các đoạn tóm lược tiếng Việt có nguồn, không phải toàn văn hoặc trích dẫn nguyên văn. Chưa được thẩm định y khoa.",
+  "description": "Kho kiến thức sức khỏe tiếng Việt mở rộng (46 mục độc lập) có truy xuất nguồn cấp đoạn/mục. Thông tin chỉ mang tính tham khảo giáo dục, chưa được thẩm định y khoa lâm sàng.",
   "chunks": [
     {
       "id": "BMI-REF",
@@ -11,7 +11,21 @@
       "section": "Mục 4.1, Bảng 4.1",
       "url": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-2892-QD-BYT-2022-tai-lieu-Huong-dan-chan-doan-va-dieu-tri-benh-beo-phi-533849.aspx",
       "rule_ids": [],
-      "text": "Bảng BMI dành cho người trưởng thành châu Á: dưới 18,5 là thiếu cân; từ 18,5 đến dưới 23 là khoảng bình thường; từ 23 đến dưới 25 là thừa cân; từ 25 đến dưới 30 là béo phì độ I; từ 30 là độ II. Chỉ diễn giải theo bảng đã chọn, không áp dụng cho thai kỳ."
+      "text": "Bảng BMI dành cho người trưởng thành châu Á: dưới 18,5 là thiếu cân; từ 18,5 đến dưới 23 là khoảng bình thường; từ 23 đến dưới 25 là thừa cân; từ 25 đến dưới 30 là béo phì độ I; từ 30 là độ II. Chỉ diễn giải theo bảng đã chọn, không áp dụng cho thai kỳ.",
+      "citation": {
+        "issuing_organization": "Bộ Y tế",
+        "document_title": "Quyết định 2892/QĐ-BYT – Hướng dẫn chẩn đoán và điều trị bệnh béo phì",
+        "document_number": "Quyết định 2892/QĐ-BYT",
+        "publication_date": "2022-10-22",
+        "version": "Quyết định 2892/QĐ-BYT",
+        "page": null,
+        "section": "Mục 4.1, Bảng 4.1",
+        "source_url": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-2892-QD-BYT-2022-tai-lieu-Huong-dan-chan-doan-va-dieu-tri-benh-beo-phi-533849.aspx",
+        "source_type": "official_clinical_guideline_secondary_copy",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_secondary_republication_needs_official_pdf",
+        "evidence_statement": "Ngưỡng phân loại BMI châu Á theo Quyết định 2892/QĐ-BYT."
+      }
     },
     {
       "id": "BMI-LIMIT",
@@ -21,7 +35,148 @@
       "section": "Definition of overweight and obesity",
       "url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
       "rule_ids": [],
-      "text": "BMI tính từ cân nặng và chiều cao. Đây là chỉ số gián tiếp về lượng mỡ cơ thể; các phép đo khác như vòng eo có thể bổ sung thông tin. Không đổi sang ngưỡng toàn cầu khi kết quả đang dùng bảng châu Á."
+      "text": "BMI tính từ cân nặng và chiều cao. Đây là chỉ số gián tiếp về lượng mỡ cơ thể; các phép đo khác như vòng eo có thể bổ sung thông tin. Không đổi sang ngưỡng toàn cầu khi kết quả đang dùng bảng châu Á.",
+      "citation": {
+        "issuing_organization": "WHO",
+        "document_title": "Obesity and overweight",
+        "document_number": null,
+        "publication_date": "2026-10-07",
+        "version": "2026-10-07",
+        "page": null,
+        "section": "Definition of overweight and obesity",
+        "source_url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+        "source_type": "official_fact_sheet",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "BMI là chỉ số gián tiếp về mỡ cơ thể, không thay thế đánh giá phân bố mỡ."
+      }
+    },
+    {
+      "id": "BMI-GLOBAL-VS-ASIAN",
+      "metric": "bmi",
+      "source_id": "WHO-03",
+      "document": "Obesity and overweight",
+      "section": "Definition of overweight and obesity",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+      "rule_ids": [
+        "BMI-3",
+        "BMI-4",
+        "BMI-5"
+      ],
+      "text": "Ngưỡng BMI toàn cầu của WHO cho người trưởng thành là thừa cân từ 25 và béo phì từ 30. HealthFlow chọn bảng châu Á của Bộ Y tế (thừa cân từ 23, béo phì độ I từ 25, độ II từ 30) cho người trưởng thành châu Á; tuyệt đối không trộn hai hệ phân loại.",
+      "citation": {
+        "issuing_organization": "WHO",
+        "document_title": "Obesity and overweight",
+        "document_number": null,
+        "publication_date": "2026-10-07",
+        "version": "2026-10-07",
+        "page": null,
+        "section": "Definition of overweight and obesity",
+        "source_url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+        "source_type": "official_fact_sheet",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Phân biệt rõ ngưỡng BMI toàn cầu (WHO) và ngưỡng BMI châu Á (Bộ Y tế)."
+      }
+    },
+    {
+      "id": "BMI-RISKS",
+      "metric": "bmi",
+      "source_id": "WHO-03",
+      "document": "Obesity and overweight",
+      "section": "Health consequences of overweight and obesity",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+      "rule_ids": [
+        "BMI-4",
+        "BMI-5"
+      ],
+      "text": "BMI cao hơn mức tối ưu làm tăng nguy cơ bệnh không lây nhiễm gồm đái tháo đường típ 2, bệnh tim mạch (bệnh tim, đột quỵ), tăng huyết áp, một số loại ung thư và bệnh cơ xương khớp như thoái hóa khớp. Mức nguy cơ cá nhân cần bác sĩ đánh giá tổng thể.",
+      "citation": {
+        "issuing_organization": "WHO",
+        "document_title": "Obesity and overweight",
+        "document_number": null,
+        "publication_date": "2026-10-07",
+        "version": "2026-10-07",
+        "page": null,
+        "section": "Health consequences of overweight and obesity",
+        "source_url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+        "source_type": "official_fact_sheet",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Thừa cân và béo phì liên quan tăng nguy cơ bệnh mạn tính không lây."
+      }
+    },
+    {
+      "id": "BMI-WAIST",
+      "metric": "bmi",
+      "source_id": "CDC-05",
+      "document": "Assessing Your Weight",
+      "section": "Waist circumference",
+      "url": "https://www.cdc.gov/healthy-weight-growth/assessing/index.html",
+      "rule_ids": [],
+      "text": "Chu vi vòng eo giúp bổ sung thông tin về mỡ bụng/mỡ nội tạng mà BMI không đo được. Tài liệu CDC nêu ngưỡng tham chiếu tăng nguy cơ ở dân số Hoa Kỳ là trên 35 inch (~89 cm) ở nữ và trên 40 inch (~102 cm) ở nam; cần xác minh ngưỡng riêng nếu áp dụng cho người Việt Nam.",
+      "citation": {
+        "issuing_organization": "CDC",
+        "document_title": "Assessing Your Weight",
+        "document_number": null,
+        "publication_date": null,
+        "version": "live_web_page",
+        "page": null,
+        "section": "Waist circumference",
+        "source_url": "https://www.cdc.gov/healthy-weight-growth/assessing/index.html",
+        "source_type": "official_public_health_guidance",
+        "accessed_at": "2026-12-19",
+        "verification_status": "verified_official_date_not_captured",
+        "evidence_statement": "Chu vi vòng eo bổ sung cho BMI để đánh giá mỡ bụng."
+      }
+    },
+    {
+      "id": "WEIGHT-BMI",
+      "metric": "weight",
+      "source_id": "WHO-03",
+      "document": "Obesity and overweight",
+      "section": "Definition of overweight and obesity",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+      "rule_ids": [],
+      "text": "Cân nặng cần được xem xét cùng chiều cao; BMI được tính bằng cân nặng (kg) chia bình phương chiều cao (m). BMI là chỉ số gián tiếp, không phản ánh toàn bộ thành phần cơ thể. Không kết luận cân nặng cao hoặc thấp nếu thiếu căn cứ.",
+      "citation": {
+        "issuing_organization": "WHO",
+        "document_title": "Obesity and overweight",
+        "document_number": null,
+        "publication_date": "2026-10-07",
+        "version": "2026-10-07",
+        "page": null,
+        "section": "Definition of overweight and obesity",
+        "source_url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+        "source_type": "official_fact_sheet",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Cân nặng đơn lẻ không đủ để phân loại thừa cân hay thiếu cân."
+      }
+    },
+    {
+      "id": "WEIGHT-MODEST-LOSS",
+      "metric": "weight",
+      "source_id": "CDC-05",
+      "document": "Assessing Your Weight",
+      "section": "Healthy weight loss benefits",
+      "url": "https://www.cdc.gov/healthy-weight-growth/assessing/index.html",
+      "rule_ids": [],
+      "text": "Với người thừa cân hoặc béo phì, giảm khoảng 5–10% cân nặng ban đầu với tốc độ từ từ đã có thể cải thiện đáng kể huyết áp, cholesterol và đường huyết. Đây là thông tin giáo dục chung, không phải mục tiêu điều trị bắt buộc cho từng cá nhân.",
+      "citation": {
+        "issuing_organization": "CDC",
+        "document_title": "Assessing Your Weight",
+        "document_number": null,
+        "publication_date": null,
+        "version": "live_web_page",
+        "page": null,
+        "section": "Healthy weight loss benefits",
+        "source_url": "https://www.cdc.gov/healthy-weight-growth/assessing/index.html",
+        "source_type": "official_public_health_guidance",
+        "accessed_at": "2026-12-19",
+        "verification_status": "verified_official_date_not_captured",
+        "evidence_statement": "Giảm cân khiêm tốn 5–10% mang lại lợi ích chuyển hóa đáng kể."
+      }
     },
     {
       "id": "BP-GENERAL",
@@ -31,7 +186,21 @@
       "section": "Overview; Symptoms",
       "url": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
       "rule_ids": [],
-      "text": "Huyết áp gồm tâm thu và tâm trương. WHO yêu cầu đo ở hai ngày khác nhau để xác lập tăng huyết áp; một số đo không đủ để kết luận. Huyết áp rất cao kèm đau ngực, khó thở hoặc rối loạn thị giác cần được chăm sóc y tế ngay."
+      "text": "Huyết áp gồm tâm thu và tâm trương. WHO yêu cầu đo ở hai ngày khác nhau để xác lập tăng huyết áp; một số đo không đủ để kết luận. Huyết áp rất cao kèm đau ngực, khó thở hoặc rối loạn thị giác cần được chăm sóc y tế ngay.",
+      "citation": {
+        "issuing_organization": "WHO",
+        "document_title": "Hypertension",
+        "document_number": null,
+        "publication_date": "2025-09-25",
+        "version": "2025-09-25",
+        "page": null,
+        "section": "Overview; Symptoms",
+        "source_url": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
+        "source_type": "official_fact_sheet",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Tăng huyết áp cần được xác lập qua đo ở hai ngày khác nhau."
+      }
     },
     {
       "id": "BP-LOW",
@@ -43,7 +212,209 @@
       "rule_ids": [
         "BP-02"
       ],
-      "text": "Huyết áp thấp thường được mô tả với mốc 90/60 mmHg. Cần xem xét triệu chứng và hoàn cảnh đo; không thể kết luận nguyên nhân từ số đo đơn lẻ."
+      "text": "Huyết áp thấp thường được mô tả với mốc 90/60 mmHg. Cần xem xét triệu chứng và hoàn cảnh đo; không thể kết luận nguyên nhân từ số đo đơn lẻ.",
+      "citation": {
+        "issuing_organization": "American Heart Association",
+        "document_title": "Low Blood Pressure – When Blood Pressure Is Too Low",
+        "document_number": null,
+        "publication_date": "2024-05-06",
+        "version": "2024-05-06",
+        "page": null,
+        "section": "How low is too low for blood pressure?",
+        "source_url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/low-blood-pressure-when-blood-pressure-is-too-low/",
+        "source_type": "official_patient_guidance",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Mốc tham chiếu huyết áp thấp 90/60 mmHg cần diễn giải cùng triệu chứng."
+      }
+    },
+    {
+      "id": "BP-CLINIC-GRADES",
+      "metric": "blood_pressure",
+      "source_id": "BYT-02",
+      "document": "Quyết định 5904/QĐ-BYT – Hướng dẫn chẩn đoán, điều trị và quản lý một số bệnh không lây nhiễm tại trạm y tế xã",
+      "section": "Bước 3: Phân độ huyết áp",
+      "url": "https://thuvienphapluat.vn/van-ban/the-thao-y-te/Quyet-dinh-5904-QD-BYT-2019-tai-lieu-Huong-dan-chan-doan-benh-khong-lay-nhiem-tai-tram-y-te-xa-433174.aspx",
+      "rule_ids": [
+        "BP-04",
+        "BP-05",
+        "BP-06",
+        "BP-07",
+        "BP-08"
+      ],
+      "text": "Khi đo tại cơ sở y tế theo hướng dẫn BYT, huyết áp tối ưu là <120/<80 mmHg, bình thường 120–129/80–84, tiền tăng huyết áp 130–139/85–89, độ 1 từ 140/90 và độ 2 từ 160/100. Nếu tâm thu và tâm trương thuộc hai mức khác nhau thì lấy mức cao hơn.",
+      "citation": {
+        "issuing_organization": "Bộ Y tế",
+        "document_title": "Quyết định 5904/QĐ-BYT – Hướng dẫn chẩn đoán, điều trị và quản lý một số bệnh không lây nhiễm tại trạm y tế xã",
+        "document_number": "Quyết định 5904/QĐ-BYT (2019)",
+        "publication_date": "2019-12-20",
+        "version": "Quyết định 5904/QĐ-BYT (2019)",
+        "page": null,
+        "section": "Bước 3: Phân độ huyết áp",
+        "source_url": "https://thuvienphapluat.vn/van-ban/the-thao-y-te/Quyet-dinh-5904-QD-BYT-2019-tai-lieu-Huong-dan-chan-doan-benh-khong-lay-nhiem-tai-tram-y-te-xa-433174.aspx",
+        "source_type": "official_clinical_guideline_secondary_copy",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_secondary_republication_check_superseding_and_same_number_2021",
+        "evidence_statement": "Bảng phân độ huyết áp đo tại cơ sở y tế của Bộ Y tế."
+      }
+    },
+    {
+      "id": "BP-HOME-THRESHOLD",
+      "metric": "blood_pressure",
+      "source_id": "BYT-05",
+      "document": "Quyết định 3192/QĐ-BYT – Hướng dẫn chẩn đoán và điều trị tăng huyết áp",
+      "section": "Mục 3.1, Bảng 1",
+      "url": "https://kcb.vn/van-ban/huong-dan-chan-doan-va-dieu-tri-tang-huyet-ap.html",
+      "rule_ids": [
+        "BP-09",
+        "BP-10",
+        "BP-12"
+      ],
+      "text": "Ngưỡng tăng huyết áp cho giá trị trung bình nhiều lần đo tại nhà là ≥135/85 mmHg, thấp hơn ngưỡng ≥140/90 mmHg tại phòng khám. Không dùng bảng phân độ phòng khám cho số đo tại nhà và không chẩn đoán từ một lần đo đơn lẻ.",
+      "citation": {
+        "issuing_organization": "Bộ Y tế",
+        "document_title": "Quyết định 3192/QĐ-BYT – Hướng dẫn chẩn đoán và điều trị tăng huyết áp",
+        "document_number": "Quyết định 3192/QĐ-BYT",
+        "publication_date": "2010-08-31",
+        "version": "Quyết định 3192/QĐ-BYT",
+        "page": null,
+        "section": "Mục 3.1, Bảng 1",
+        "source_url": "https://kcb.vn/van-ban/huong-dan-chan-doan-va-dieu-tri-tang-huyet-ap.html",
+        "source_type": "official_clinical_guideline",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official_check_superseding_status",
+        "evidence_statement": "Ngưỡng trung bình huyết áp tại nhà ≥135/85 mmHg khác ngưỡng phòng khám."
+      }
+    },
+    {
+      "id": "BP-SEVERE-SAFETY",
+      "metric": "blood_pressure",
+      "source_id": "BYT-06",
+      "document": "Quyết định 1983/QĐ-BYT – Hướng dẫn kiểm soát yếu tố nguy cơ, người có yếu tố nguy cơ, người mắc bệnh không lây nhiễm tại cộng đồng",
+      "section": "Phụ lục 1, Bước 6",
+      "url": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-1983-QD-BYT-2026-Huong-dan-kiem-soat-nguoi-mac-benh-khong-lay-nhiem-tai-cong-dong-713082.aspx",
+      "rule_ids": [
+        "BP-01"
+      ],
+      "text": "HealthFlow kích hoạt cờ cảnh báo an toàn offline khi tâm thu ≥180 hoặc tâm trương ≥110 mmHg theo mốc thận trọng của Bộ Y tế (WHO/AHA nêu mốc huyết áp rất cao từ 180/120 mmHg). Nếu có đau ngực, khó thở, yếu liệt, nói khó hoặc rối loạn thị giác, hãy gọi cấp cứu 115 ngay và không chờ AI.",
+      "citation": {
+        "issuing_organization": "Bộ Y tế",
+        "document_title": "Quyết định 1983/QĐ-BYT – Hướng dẫn kiểm soát yếu tố nguy cơ, người có yếu tố nguy cơ, người mắc bệnh không lây nhiễm tại cộng đồng",
+        "document_number": "Quyết định 1983/QĐ-BYT",
+        "publication_date": "2026-07-01",
+        "version": "Quyết định 1983/QĐ-BYT",
+        "page": null,
+        "section": "Phụ lục 1, Bước 6",
+        "source_url": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-1983-QD-BYT-2026-Huong-dan-kiem-soat-nguoi-mac-benh-khong-lay-nhiem-tai-cong-dong-713082.aspx",
+        "source_type": "official_ministerial_decision_secondary_copy",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_secondary_republication_needs_official_pdf",
+        "evidence_statement": "Mốc cảnh báo huyết áp rất cao và xử trí dấu hiệu nguy hiểm."
+      }
+    },
+    {
+      "id": "BP-SILENT-SYMPTOMS",
+      "metric": "blood_pressure",
+      "source_id": "WHO-01",
+      "document": "Hypertension",
+      "section": "Symptoms",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
+      "rule_ids": [],
+      "text": "Phần lớn người bị tăng huyết áp không có triệu chứng rõ ràng, vì vậy chỉ dựa vào cảm giác cơ thể không thể phát hiện sớm. Khi huyết áp tăng nặng kéo dài hoặc rất cao có thể xuất hiện đau đầu buổi sáng, chảy máu cam, thay đổi thị lực, ù tai hoặc đau ngực.",
+      "citation": {
+        "issuing_organization": "WHO",
+        "document_title": "Hypertension",
+        "document_number": null,
+        "publication_date": "2025-09-25",
+        "version": "2025-09-25",
+        "page": null,
+        "section": "Symptoms",
+        "source_url": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
+        "source_type": "official_fact_sheet",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Tăng huyết áp thường không có triệu chứng cho đến khi nặng hoặc có biến chứng."
+      }
+    },
+    {
+      "id": "BP-AHA-DIFF",
+      "metric": "blood_pressure",
+      "source_id": "AHA-03",
+      "document": "Understanding Blood Pressure Readings",
+      "section": "Blood Pressure Categories; Severe Hypertension",
+      "url": "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings",
+      "rule_ids": [
+        "BP-05",
+        "BP-06",
+        "BP-11"
+      ],
+      "text": "Theo hệ phân loại Hoa Kỳ của AHA/ACC, mức bình thường là <120/<80, tăng nhẹ (Elevated) 120–129/<80, tăng huyết áp độ 1 từ 130–139/80–89 và độ 2 từ ≥140/≥90 mmHg. HealthFlow ghi nhận sự khác biệt này để tham chiếu và giữ bảng Bộ Y tế/WHO làm chuẩn chính trong bộ luật.",
+      "citation": {
+        "issuing_organization": "American Heart Association",
+        "document_title": "Understanding Blood Pressure Readings",
+        "document_number": null,
+        "publication_date": null,
+        "version": "live_web_page",
+        "page": null,
+        "section": "Blood Pressure Categories; Severe Hypertension",
+        "source_url": "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings",
+        "source_type": "official_patient_guidance",
+        "accessed_at": "2026-12-19",
+        "verification_status": "verified_official_date_not_captured",
+        "evidence_statement": "Khác biệt ngưỡng phân loại tăng huyết áp giữa AHA/ACC và Bộ Y tế/WHO."
+      }
+    },
+    {
+      "id": "BP-HOME-PREP",
+      "metric": "blood_pressure",
+      "source_id": "AHA-04",
+      "document": "Monitoring Your Blood Pressure at Home",
+      "section": "Choosing a monitor; Preparing to measure; Proper positioning",
+      "url": "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/monitoring-your-blood-pressure-at-home",
+      "rule_ids": [
+        "BP-09",
+        "BP-10",
+        "BP-12"
+      ],
+      "text": "Để đo huyết áp tại nhà chính xác, dùng máy đo bắp tay tự động đã kiểm định với cỡ băng quấn phù hợp. Tránh hút thuốc, cà phê, rượu bia và vận động mạnh 30 phút trước đo; đi tiểu trước đo; ngồi nghỉ yên 5 phút, tựa lưng, chân đặt phẳng trên sàn, không bắt chéo chân và kê tay ngang tim. Đo ít nhất 2 lần cách nhau khoảng 1 phút.",
+      "citation": {
+        "issuing_organization": "American Heart Association",
+        "document_title": "Monitoring Your Blood Pressure at Home",
+        "document_number": null,
+        "publication_date": null,
+        "version": "live_web_page",
+        "page": null,
+        "section": "Choosing a monitor; Preparing to measure; Proper positioning",
+        "source_url": "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/monitoring-your-blood-pressure-at-home",
+        "source_type": "official_patient_guidance",
+        "accessed_at": "2026-12-19",
+        "verification_status": "verified_official_date_not_captured",
+        "evidence_statement": "Quy trình chuẩn bị và tư thế đo huyết áp tại nhà giúp giảm sai số."
+      }
+    },
+    {
+      "id": "BP-PREVENTION",
+      "metric": "blood_pressure",
+      "source_id": "CDC-02",
+      "document": "Prevent High Blood Pressure",
+      "section": "Healthy lifestyle habits",
+      "url": "https://www.cdc.gov/high-blood-pressure/prevention/",
+      "rule_ids": [],
+      "text": "CDC khuyến nghị phòng ngừa và hỗ trợ kiểm soát huyết áp bằng chế độ ăn ít natri (như mô hình DASH), hạn chế rượu bia (không quá 2 ly/ngày ở nam và 1 ly/ngày ở nữ), duy trì vận động thể chất đều đặn, ngủ đủ giấc, bỏ thuốc lá và quản lý căng thẳng.",
+      "citation": {
+        "issuing_organization": "CDC",
+        "document_title": "Prevent High Blood Pressure",
+        "document_number": null,
+        "publication_date": null,
+        "version": "live_web_page",
+        "page": null,
+        "section": "Healthy lifestyle habits",
+        "source_url": "https://www.cdc.gov/high-blood-pressure/prevention/",
+        "source_type": "official_public_health_guidance",
+        "accessed_at": "2026-12-19",
+        "verification_status": "verified_official_date_not_captured",
+        "evidence_statement": "Các yếu tố lối sống giúp phòng ngừa tăng huyết áp."
+      }
     },
     {
       "id": "GLU-FASTING",
@@ -57,7 +428,21 @@
         "GLU-04",
         "GLU-05"
       ],
-      "text": "Ngưỡng glucose huyết tương lúc đói dùng sau ít nhất 8 giờ không nạp năng lượng. 100–125 mg/dL là khoảng rối loạn glucose lúc đói; từ 126 mg/dL là ngưỡng cần đánh giá xác nhận. Khi không có tăng đường huyết rõ ràng, chẩn đoán cần xét nghiệm xác nhận. Không áp dụng máy móc cho số đo mao mạch tại nhà."
+      "text": "Ngưỡng glucose huyết tương lúc đói dùng sau ít nhất 8 giờ không nạp năng lượng. 100–125 mg/dL là khoảng rối loạn glucose lúc đói; từ 126 mg/dL là ngưỡng cần đánh giá xác nhận. Khi không có tăng đường huyết rõ ràng, chẩn đoán cần xét nghiệm xác nhận. Không áp dụng máy móc cho số đo mao mạch tại nhà.",
+      "citation": {
+        "issuing_organization": "American Diabetes Association",
+        "document_title": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes—2026",
+        "document_number": "DOI 10.2337/dc26-s002",
+        "publication_date": "2025-12-08",
+        "version": "DOI 10.2337/dc26-s002",
+        "page": null,
+        "section": "Tables 2.1–2.2; fasting plasma glucose",
+        "source_url": "https://doi.org/10.2337/dc26-s002",
+        "source_type": "clinical_practice_standard",
+        "accessed_at": "2026-12-19",
+        "verification_status": "verified_official_abstract_and_tables_check_full_pdf",
+        "evidence_statement": "Ngưỡng glucose huyết tương lúc đói bình thường, tiền đái tháo đường và nghi đái tháo đường."
+      }
     },
     {
       "id": "GLU-LOW",
@@ -70,7 +455,192 @@
         "GLU-01",
         "GLU-02"
       ],
-      "text": "Trong hướng dẫn đái tháo đường, dưới 70 mg/dL là mức cần chú ý; dưới 54 mg/dL cần xử trí ngay. Không suy ra nguyên nhân hay chẩn đoán bệnh chỉ từ số đo. Không trì hoãn cảnh báo offline để chờ AI."
+      "text": "Trong hướng dẫn đái tháo đường, dưới 70 mg/dL là mức cần chú ý; dưới 54 mg/dL cần xử trí ngay. Không suy ra nguyên nhân hay chẩn đoán bệnh chỉ từ số đo. Không trì hoãn cảnh báo offline để chờ AI.",
+      "citation": {
+        "issuing_organization": "American Diabetes Association",
+        "document_title": "6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes—2026",
+        "document_number": "DOI 10.2337/dc26-s006",
+        "publication_date": "2025-12-08",
+        "version": "DOI 10.2337/dc26-s006",
+        "page": null,
+        "section": "Table 6.4; hypoglycemia",
+        "source_url": "https://doi.org/10.2337/dc26-s006",
+        "source_type": "clinical_practice_standard",
+        "accessed_at": "2026-12-19",
+        "verification_status": "verified_official_abstract_and_tables_check_full_pdf",
+        "evidence_statement": "Ngưỡng hạ đường huyết mức 1 (<70 mg/dL) và mức 2 (<54 mg/dL)."
+      }
+    },
+    {
+      "id": "GLU-LEVEL3-SEVERE",
+      "metric": "blood_glucose",
+      "source_id": "ADA-02",
+      "document": "6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes—2026",
+      "section": "Table 6.4; hypoglycemia",
+      "url": "https://doi.org/10.2337/dc26-s006",
+      "rule_ids": [
+        "GLU-01",
+        "GLU-02"
+      ],
+      "text": "Hạ đường huyết mức 3 được định nghĩa là biến cố nặng gây rối loạn ý thức hoặc khả năng vận động cần người khác hỗ trợ xử trí, bất kể con số glucose đo được là bao nhiêu. Nếu người bệnh lú lẫn, co giật hoặc bất tỉnh, cần gọi cấp cứu ngay.",
+      "citation": {
+        "issuing_organization": "American Diabetes Association",
+        "document_title": "6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes—2026",
+        "document_number": "DOI 10.2337/dc26-s006",
+        "publication_date": "2025-12-08",
+        "version": "DOI 10.2337/dc26-s006",
+        "page": null,
+        "section": "Table 6.4; hypoglycemia",
+        "source_url": "https://doi.org/10.2337/dc26-s006",
+        "source_type": "clinical_practice_standard",
+        "accessed_at": "2026-12-19",
+        "verification_status": "verified_official_abstract_and_tables_check_full_pdf",
+        "evidence_statement": "Hạ đường huyết mức 3 dựa trên tình trạng cần trợ giúp, không chỉ dựa vào con số."
+      }
+    },
+    {
+      "id": "GLU-A1C-CRITERIA",
+      "metric": "blood_glucose",
+      "source_id": "ADA-01",
+      "document": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes—2026",
+      "section": "Tables 2.1–2.2; A1C criteria",
+      "url": "https://doi.org/10.2337/dc26-s002",
+      "rule_ids": [],
+      "text": "Xét nghiệm HbA1c phản ánh mức đường huyết trung bình khoảng 2–3 tháng qua và không bắt buộc nhịn ăn. Theo ADA 2026, mức dưới 5,7% là bình thường, 5,7–6,4% là tiền đái tháo đường và từ 6,5% (≥48 mmol/mol) là tiêu chí chẩn đoán đái tháo đường khi thực hiện tại phòng xét nghiệm chuẩn NGSP/DCCT.",
+      "citation": {
+        "issuing_organization": "American Diabetes Association",
+        "document_title": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes—2026",
+        "document_number": "DOI 10.2337/dc26-s002",
+        "publication_date": "2025-12-08",
+        "version": "DOI 10.2337/dc26-s002",
+        "page": null,
+        "section": "Tables 2.1–2.2; A1C criteria",
+        "source_url": "https://doi.org/10.2337/dc26-s002",
+        "source_type": "clinical_practice_standard",
+        "accessed_at": "2026-12-19",
+        "verification_status": "verified_official_abstract_and_tables_check_full_pdf",
+        "evidence_statement": "Tiêu chí HbA1c khác ngữ cảnh glucose lúc đói và không quy đổi trực tiếp từ một lần đo."
+      }
+    },
+    {
+      "id": "GLU-OGTT-2H",
+      "metric": "blood_glucose",
+      "source_id": "ADA-01",
+      "document": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes—2026",
+      "section": "Tables 2.1–2.2; 2-h plasma glucose (75-g OGTT)",
+      "url": "https://doi.org/10.2337/dc26-s002",
+      "rule_ids": [],
+      "text": "Trong nghiệm pháp dung nạp glucose đường uống 75 g (OGTT), mức glucose huyết tương sau 2 giờ từ 140–199 mg/dL (7,8–11,0 mmol/L) gợi ý rối loạn dung nạp glucose (tiền đái tháo đường), còn ≥200 mg/dL (≥11,1 mmol/L) là ngưỡng chẩn đoán đái tháo đường.",
+      "citation": {
+        "issuing_organization": "American Diabetes Association",
+        "document_title": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes—2026",
+        "document_number": "DOI 10.2337/dc26-s002",
+        "publication_date": "2025-12-08",
+        "version": "DOI 10.2337/dc26-s002",
+        "page": null,
+        "section": "Tables 2.1–2.2; 2-h plasma glucose (75-g OGTT)",
+        "source_url": "https://doi.org/10.2337/dc26-s002",
+        "source_type": "clinical_practice_standard",
+        "accessed_at": "2026-12-19",
+        "verification_status": "verified_official_abstract_and_tables_check_full_pdf",
+        "evidence_statement": "Ngưỡng OGTT 2 giờ tách biệt với glucose huyết tương lúc đói."
+      }
+    },
+    {
+      "id": "GLU-RANDOM-CRISIS",
+      "metric": "blood_glucose",
+      "source_id": "ADA-01",
+      "document": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes—2026",
+      "section": "Table 2.1; random plasma glucose",
+      "url": "https://doi.org/10.2337/dc26-s002",
+      "rule_ids": [],
+      "text": "Glucose huyết tương bất kỳ ≥200 mg/dL (≥11,1 mmol/L) chỉ được xem là tiêu chí chẩn đoán khi đi kèm triệu chứng tăng đường huyết điển hình (khát nhiều, tiểu nhiều, sụt cân không rõ nguyên nhân) hoặc cơn tăng đường huyết cấp. Không áp dụng ngưỡng 100–125 mg/dL lúc đói cho mẫu bất kỳ.",
+      "citation": {
+        "issuing_organization": "American Diabetes Association",
+        "document_title": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes—2026",
+        "document_number": "DOI 10.2337/dc26-s002",
+        "publication_date": "2025-12-08",
+        "version": "DOI 10.2337/dc26-s002",
+        "page": null,
+        "section": "Table 2.1; random plasma glucose",
+        "source_url": "https://doi.org/10.2337/dc26-s002",
+        "source_type": "clinical_practice_standard",
+        "accessed_at": "2026-12-19",
+        "verification_status": "verified_official_abstract_and_tables_check_full_pdf",
+        "evidence_statement": "Ngưỡng glucose bất kỳ ≥200 mg/dL chỉ hợp lệ cùng triệu chứng điển hình hoặc cơn cấp."
+      }
+    },
+    {
+      "id": "GLU-SCREENING-RISK",
+      "metric": "blood_glucose",
+      "source_id": "CDC-06",
+      "document": "Diabetes Testing",
+      "section": "Who should get tested; A1C test",
+      "url": "https://www.cdc.gov/diabetes/diabetes-testing/index.html",
+      "rule_ids": [],
+      "text": "CDC khuyến nghị sàng lọc đái tháo đường cho người trưởng thành từ 45 tuổi trở lên, hoặc người trẻ hơn có thừa cân (BMI ≥25; riêng người gốc Á là BMI ≥23) kèm yếu tố nguy cơ như tăng huyết áp, ít vận động hoặc tiền sử gia đình mắc bệnh.",
+      "citation": {
+        "issuing_organization": "CDC",
+        "document_title": "Diabetes Testing",
+        "document_number": null,
+        "publication_date": null,
+        "version": "live_web_page",
+        "page": null,
+        "section": "Who should get tested; A1C test",
+        "source_url": "https://www.cdc.gov/diabetes/diabetes-testing/index.html",
+        "source_type": "official_public_health_guidance",
+        "accessed_at": "2026-12-19",
+        "verification_status": "verified_official_date_not_captured",
+        "evidence_statement": "Đối tượng nên sàng lọc tiền đái tháo đường và đái tháo đường."
+      }
+    },
+    {
+      "id": "GLU-WHO-SYMPTOMS",
+      "metric": "blood_glucose",
+      "source_id": "WHO-05",
+      "document": "Diabetes",
+      "section": "Symptoms",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/diabetes",
+      "rule_ids": [],
+      "text": "Triệu chứng điển hình của đái tháo đường gồm khát nhiều, đi tiểu thường xuyên, đói liên tục, sụt cân không rõ nguyên nhân, mệt mỏi, khô da và nhìn mờ. Ở đái tháo đường típ 2, triệu chứng thường âm thầm nên nhiều trường hợp phát hiện muộn qua xét nghiệm máu.",
+      "citation": {
+        "issuing_organization": "WHO",
+        "document_title": "Diabetes",
+        "document_number": null,
+        "publication_date": null,
+        "version": "live_web_page",
+        "page": null,
+        "section": "Symptoms",
+        "source_url": "https://www.who.int/news-room/fact-sheets/detail/diabetes",
+        "source_type": "official_fact_sheet",
+        "accessed_at": "2026-12-19",
+        "verification_status": "verified_official_date_not_captured",
+        "evidence_statement": "Nhận diện triệu chứng đái tháo đường và tính âm thầm của típ 2."
+      }
+    },
+    {
+      "id": "GLU-WHO-PREVENTION",
+      "metric": "blood_glucose",
+      "source_id": "WHO-05",
+      "document": "Diabetes",
+      "section": "Prevention",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/diabetes",
+      "rule_ids": [],
+      "text": "Đái tháo đường típ 2 thường có thể phòng ngừa hoặc trì hoãn nhờ duy trì cân nặng hợp lý, vận động vừa ít nhất 30 phút hầu hết các ngày, ăn 3–5 phần rau quả mỗi ngày, giảm đường tự do và chất béo bão hòa, đồng thời không hút thuốc lá.",
+      "citation": {
+        "issuing_organization": "WHO",
+        "document_title": "Diabetes",
+        "document_number": null,
+        "publication_date": null,
+        "version": "live_web_page",
+        "page": null,
+        "section": "Prevention",
+        "source_url": "https://www.who.int/news-room/fact-sheets/detail/diabetes",
+        "source_type": "official_fact_sheet",
+        "accessed_at": "2026-12-19",
+        "verification_status": "verified_official_date_not_captured",
+        "evidence_statement": "Biện pháp lối sống phòng ngừa đái tháo đường típ 2."
+      }
     },
     {
       "id": "HR-REST",
@@ -80,7 +650,157 @@
       "section": "How do you check if your heart rate is normal?",
       "url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse",
       "rule_ids": [],
-      "text": "Nhịp tim lúc nghỉ của đa số người trưởng thành nằm trong 60–100 nhịp/phút khi bình tĩnh, ngồi hoặc nằm và cảm thấy khỏe. Hoạt động thể chất, thuốc và tình trạng cơ thể có thể ảnh hưởng nhịp tim; một số người tập luyện có nhịp nghỉ thấp hơn. Nhịp bất thường đột ngột kèm đau ngực, khó thở hoặc ngất cần cấp cứu."
+      "text": "Nhịp tim lúc nghỉ của đa số người trưởng thành nằm trong 60–100 nhịp/phút khi bình tĩnh, ngồi hoặc nằm và cảm thấy khỏe. Hoạt động thể chất, thuốc và tình trạng cơ thể có thể ảnh hưởng nhịp tim; một số người tập luyện có nhịp nghỉ thấp hơn. Nhịp bất thường đột ngột kèm đau ngực, khó thở hoặc ngất cần cấp cứu.",
+      "citation": {
+        "issuing_organization": "American Heart Association",
+        "document_title": "All About Heart Rate",
+        "document_number": null,
+        "publication_date": "2024-05-13",
+        "version": "2024-05-13",
+        "page": null,
+        "section": "How do you check if your heart rate is normal?",
+        "source_url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse",
+        "source_type": "official_patient_guidance",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Khoảng nhịp tim lúc nghỉ tham chiếu 60–100 bpm ở đa số người trưởng thành."
+      }
+    },
+    {
+      "id": "HR-ATHLETES",
+      "metric": "heart_rate",
+      "source_id": "AHA-01",
+      "document": "All About Heart Rate",
+      "section": "What is a normal resting heart rate?",
+      "url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse",
+      "rule_ids": [
+        "HR-1"
+      ],
+      "text": "Người tập luyện sức bền thường xuyên hoặc vận động viên có thể có nhịp tim lúc nghỉ thấp hơn 60 nhịp/phút (đôi khi khoảng 40 nhịp/phút) do cơ tim khỏe và bơm máu hiệu quả hơn. Nhịp nghỉ thấp mà không có triệu chứng khó chịu ở nhóm này thường không phải bệnh lý.",
+      "citation": {
+        "issuing_organization": "American Heart Association",
+        "document_title": "All About Heart Rate",
+        "document_number": null,
+        "publication_date": "2024-05-13",
+        "version": "2024-05-13",
+        "page": null,
+        "section": "What is a normal resting heart rate?",
+        "source_url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse",
+        "source_type": "official_patient_guidance",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Nhịp tim nghỉ dưới 60 bpm có thể bình thường ở người rèn luyện thể lực tốt."
+      }
+    },
+    {
+      "id": "HR-MEDICATIONS",
+      "metric": "heart_rate",
+      "source_id": "AHA-01",
+      "document": "All About Heart Rate",
+      "section": "Medications and heart rate",
+      "url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse",
+      "rule_ids": [
+        "HR-1",
+        "HR-3"
+      ],
+      "text": "Một số thuốc tim mạch như thuốc chẹn beta (beta blockers) làm chậm nhịp tim lúc nghỉ và giảm đáp ứng tăng nhịp khi gắng sức. Khi dùng nhóm thuốc này, công thức nhịp tim mục tiêu theo tuổi có thể không chính xác; không tự ý ngừng hay đổi liều thuốc dựa vào ứng dụng.",
+      "citation": {
+        "issuing_organization": "American Heart Association",
+        "document_title": "All About Heart Rate",
+        "document_number": null,
+        "publication_date": "2024-05-13",
+        "version": "2024-05-13",
+        "page": null,
+        "section": "Medications and heart rate",
+        "source_url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse",
+        "source_type": "official_patient_guidance",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Thuốc chẹn beta làm chậm nhịp tim và ảnh hưởng đánh giá nhịp mục tiêu."
+      }
+    },
+    {
+      "id": "HR-MEASUREMENT-CONTEXT",
+      "metric": "heart_rate",
+      "source_id": "AHA-01",
+      "document": "All About Heart Rate",
+      "section": "How do you check if your heart rate is normal?",
+      "url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse",
+      "rule_ids": [
+        "HR-1",
+        "HR-2",
+        "HR-3"
+      ],
+      "text": "Chỉ nên đối chiếu với khoảng 60–100 nhịp/phút khi đo ở trạng thái nghỉ ngơi, bình tĩnh, ngồi hoặc nằm yên. Đo ngay sau khi đi lại, tập luyện, căng thẳng hoặc dùng caffeine có thể khiến nhịp cao hơn tạm thời và không phản ánh nhịp nghỉ thực sự.",
+      "citation": {
+        "issuing_organization": "American Heart Association",
+        "document_title": "All About Heart Rate",
+        "document_number": null,
+        "publication_date": "2024-05-13",
+        "version": "2024-05-13",
+        "page": null,
+        "section": "How do you check if your heart rate is normal?",
+        "source_url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse",
+        "source_type": "official_patient_guidance",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Nhịp tim tham chiếu 60–100 bpm chỉ áp dụng khi đo trong điều kiện nghỉ ngơi."
+      }
+    },
+    {
+      "id": "HR-TACHY-BRADY-LIMITS",
+      "metric": "heart_rate",
+      "source_id": "AHA-01",
+      "document": "All About Heart Rate",
+      "section": "When to consult a healthcare professional",
+      "url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse",
+      "rule_ids": [
+        "HR-1",
+        "HR-2",
+        "HR-3"
+      ],
+      "text": "Nhịp tim nghỉ nằm ngoài 60–100 nhịp/phút là cờ cần lưu ý theo dõi, không phải chẩn đoán rối loạn nhịp tim. Ý nghĩa lâm sàng phụ thuộc vào xu hướng lặp lại, tiền sử thuốc, mức độ rèn luyện và việc có đi kèm triệu chứng hay không.",
+      "citation": {
+        "issuing_organization": "American Heart Association",
+        "document_title": "All About Heart Rate",
+        "document_number": null,
+        "publication_date": "2024-05-13",
+        "version": "2024-05-13",
+        "page": null,
+        "section": "When to consult a healthcare professional",
+        "source_url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse",
+        "source_type": "official_patient_guidance",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Nhịp ngoài khoảng 60–100 bpm cần đánh giá theo bối cảnh lâm sàng, không tự chẩn đoán."
+      }
+    },
+    {
+      "id": "HR-EMERGENCY-SIGNS",
+      "metric": "heart_rate",
+      "source_id": "AHA-01",
+      "document": "All About Heart Rate",
+      "section": "When to seek emergency care",
+      "url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse",
+      "rule_ids": [
+        "HR-1",
+        "HR-3"
+      ],
+      "text": "Nếu nhịp tim nhanh hoặc chậm bất thường xuất hiện đột ngột kèm đau tức ngực, khó thở, chóng mặt nặng hoặc ngất xỉu, cần được chăm sóc y tế khẩn cấp (gọi 115) thay vì chờ đo lại hoặc tham khảo trợ lý AI.",
+      "citation": {
+        "issuing_organization": "American Heart Association",
+        "document_title": "All About Heart Rate",
+        "document_number": null,
+        "publication_date": "2024-05-13",
+        "version": "2024-05-13",
+        "page": null,
+        "section": "When to seek emergency care",
+        "source_url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse",
+        "source_type": "official_patient_guidance",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Triệu chứng cảnh báo cấp cứu khi kèm nhịp tim bất thường."
+      }
     },
     {
       "id": "SLEEP-AGE",
@@ -90,17 +810,177 @@
       "section": "Getting enough sleep",
       "url": "https://www.cdc.gov/sleep/about/",
       "rule_ids": [],
-      "text": "Thời lượng ngủ khuyến nghị thay đổi theo tuổi: 18–60 tuổi ít nhất 7 giờ; 61–64 tuổi 7–9 giờ; từ 65 tuổi 7–8 giờ. Thời lượng không phản ánh đầy đủ chất lượng giấc ngủ."
+      "text": "Thời lượng ngủ khuyến nghị thay đổi theo tuổi: 18–60 tuổi ít nhất 7 giờ; 61–64 tuổi 7–9 giờ; từ 65 tuổi 7–8 giờ. Thời lượng không phản ánh đầy đủ chất lượng giấc ngủ.",
+      "citation": {
+        "issuing_organization": "CDC",
+        "document_title": "About Sleep",
+        "document_number": null,
+        "publication_date": "2024-05-15",
+        "version": "2024-05-15",
+        "page": null,
+        "section": "Getting enough sleep",
+        "source_url": "https://www.cdc.gov/sleep/about/",
+        "source_type": "official_public_health_guidance",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Khuyến nghị số giờ ngủ theo nhóm tuổi người trưởng thành."
+      }
     },
     {
-      "id": "WEIGHT-BMI",
-      "metric": "weight",
-      "source_id": "WHO-03",
-      "document": "Obesity and overweight",
-      "section": "Definition of overweight and obesity",
-      "url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+      "id": "SLEEP-CARDIOMETABOLIC",
+      "metric": "sleep",
+      "source_id": "CDC-01",
+      "document": "About Sleep",
+      "section": "Health risks of poor sleep",
+      "url": "https://www.cdc.gov/sleep/about/",
+      "rule_ids": [
+        "SLP-A1",
+        "SLP-B1",
+        "SLP-C1"
+      ],
+      "text": "Ngủ thường xuyên ít hơn mức khuyến nghị liên quan đến tăng nguy cơ các bệnh tim mạch – chuyển hóa như tăng huyết áp, đái tháo đường típ 2, bệnh tim và đột quỵ. Số liệu ngủ đơn lẻ trong một ngày không đủ để kết luận nguy cơ bệnh.",
+      "citation": {
+        "issuing_organization": "CDC",
+        "document_title": "About Sleep",
+        "document_number": null,
+        "publication_date": "2024-05-15",
+        "version": "2024-05-15",
+        "page": null,
+        "section": "Health risks of poor sleep",
+        "source_url": "https://www.cdc.gov/sleep/about/",
+        "source_type": "official_public_health_guidance",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Thiếu ngủ kéo dài tăng nguy cơ bệnh tim mạch và đái tháo đường típ 2."
+      }
+    },
+    {
+      "id": "SLEEP-WEIGHT-MENTAL",
+      "metric": "sleep",
+      "source_id": "CDC-01",
+      "document": "About Sleep",
+      "section": "Health risks of poor sleep",
+      "url": "https://www.cdc.gov/sleep/about/",
+      "rule_ids": [
+        "SLP-A1",
+        "SLP-B1",
+        "SLP-C1"
+      ],
+      "text": "Thiếu ngủ kéo dài cũng liên quan đến nguy cơ tăng cân/béo phì, suy giảm miễn dịch, trầm cảm hoặc căng thẳng tâm lý và tăng nguy cơ sai sót, tai nạn trong sinh hoạt.",
+      "citation": {
+        "issuing_organization": "CDC",
+        "document_title": "About Sleep",
+        "document_number": null,
+        "publication_date": "2024-05-15",
+        "version": "2024-05-15",
+        "page": null,
+        "section": "Health risks of poor sleep",
+        "source_url": "https://www.cdc.gov/sleep/about/",
+        "source_type": "official_public_health_guidance",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Thiếu ngủ ảnh hưởng cân nặng, sức khỏe tâm thần, miễn dịch và an toàn."
+      }
+    },
+    {
+      "id": "SLEEP-DURATION-QUALITY",
+      "metric": "sleep",
+      "source_id": "CDC-01",
+      "document": "About Sleep",
+      "section": "About sleep quality",
+      "url": "https://www.cdc.gov/sleep/about/",
+      "rule_ids": [
+        "SLP-A2",
+        "SLP-B2",
+        "SLP-C2"
+      ],
+      "text": "Đạt đủ số giờ ngủ khuyến nghị chưa đảm bảo giấc ngủ có chất lượng tốt. Nếu thường xuyên thức giấc nhiều lần, ngáy to ngắt quãng hoặc thức dậy vẫn mệt mỏi ban ngày, nên trao đổi với nhân viên y tế.",
+      "citation": {
+        "issuing_organization": "CDC",
+        "document_title": "About Sleep",
+        "document_number": null,
+        "publication_date": "2024-05-15",
+        "version": "2024-05-15",
+        "page": null,
+        "section": "About sleep quality",
+        "source_url": "https://www.cdc.gov/sleep/about/",
+        "source_type": "official_public_health_guidance",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Thời lượng ngủ không thay thế được đánh giá chất lượng giấc ngủ."
+      }
+    },
+    {
+      "id": "SLEEP-HYGIENE-SCHEDULE",
+      "metric": "sleep",
+      "source_id": "CDC-01",
+      "document": "About Sleep",
+      "section": "Tips for better sleep",
+      "url": "https://www.cdc.gov/sleep/about/",
       "rule_ids": [],
-      "text": "Cân nặng cần được xem xét cùng chiều cao; BMI được tính bằng cân nặng (kg) chia bình phương chiều cao (m). BMI là chỉ số gián tiếp, không phản ánh toàn bộ thành phần cơ thể. Không kết luận cân nặng cao hoặc thấp nếu thiếu căn cứ."
+      "text": "Duy trì giờ đi ngủ và thức dậy cố định mỗi ngày (kể cả cuối tuần), đồng thời giữ phòng ngủ yên tĩnh, tối và ở nhiệt độ dễ chịu giúp cơ thể thiết lập nhịp ngủ ổn định.",
+      "citation": {
+        "issuing_organization": "CDC",
+        "document_title": "About Sleep",
+        "document_number": null,
+        "publication_date": "2024-05-15",
+        "version": "2024-05-15",
+        "page": null,
+        "section": "Tips for better sleep",
+        "source_url": "https://www.cdc.gov/sleep/about/",
+        "source_type": "official_public_health_guidance",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Lịch ngủ đều đặn và môi trường phòng ngủ hỗ trợ cải thiện giấc ngủ."
+      }
+    },
+    {
+      "id": "SLEEP-HYGIENE-HABITS",
+      "metric": "sleep",
+      "source_id": "CDC-01",
+      "document": "About Sleep",
+      "section": "Tips for better sleep",
+      "url": "https://www.cdc.gov/sleep/about/",
+      "rule_ids": [],
+      "text": "Loại bỏ hoặc hạn chế thiết bị điện tử (TV, điện thoại, máy tính) trong phòng ngủ và tránh bữa ăn quá no, caffeine, rượu bia, nicotine sát giờ đi ngủ để giảm gián đoạn giấc ngủ.",
+      "citation": {
+        "issuing_organization": "CDC",
+        "document_title": "About Sleep",
+        "document_number": null,
+        "publication_date": "2024-05-15",
+        "version": "2024-05-15",
+        "page": null,
+        "section": "Tips for better sleep",
+        "source_url": "https://www.cdc.gov/sleep/about/",
+        "source_type": "official_public_health_guidance",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Hạn chế màn hình, caffeine, rượu bia và nicotine trước giờ ngủ."
+      }
+    },
+    {
+      "id": "SLEEP-EXERCISE-TIMING",
+      "metric": "sleep",
+      "source_id": "CDC-01",
+      "document": "About Sleep",
+      "section": "Tips for better sleep",
+      "url": "https://www.cdc.gov/sleep/about/",
+      "rule_ids": [],
+      "text": "Vận động thể chất đều đặn ban ngày giúp dễ đi vào giấc ngủ hơn vào buổi tối, tuy nhiên nên hoàn thành bài tập nặng ít nhất vài giờ (tối thiểu khoảng 3 giờ) trước khi đi ngủ nếu thấy khó ngủ sau tập.",
+      "citation": {
+        "issuing_organization": "CDC",
+        "document_title": "About Sleep",
+        "document_number": null,
+        "publication_date": "2024-05-15",
+        "version": "2024-05-15",
+        "page": null,
+        "section": "Tips for better sleep",
+        "source_url": "https://www.cdc.gov/sleep/about/",
+        "source_type": "official_public_health_guidance",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Vận động ban ngày hỗ trợ giấc ngủ nhưng nên tránh tập nặng quá sát giờ ngủ."
+      }
     },
     {
       "id": "STEPS-ACTIVITY",
@@ -110,7 +990,189 @@
       "section": "Khuyến nghị cho người trưởng thành",
       "url": "https://www.who.int/publications/i/item/9789240014886",
       "rule_ids": [],
-      "text": "WHO khuyến nghị người trưởng thành vận động aerobic cường độ vừa 150–300 phút mỗi tuần hoặc lượng vận động mạnh tương đương. Hướng dẫn này tính theo thời lượng và cường độ, không đưa ra ngưỡng phân loại sức khỏe chung dựa riêng vào số bước mỗi ngày."
+      "text": "WHO khuyến nghị người trưởng thành vận động aerobic cường độ vừa 150–300 phút mỗi tuần hoặc lượng vận động mạnh tương đương. Hướng dẫn này tính theo thời lượng và cường độ, không đưa ra ngưỡng phân loại sức khỏe chung dựa riêng vào số bước mỗi ngày.",
+      "citation": {
+        "issuing_organization": "WHO",
+        "document_title": "WHO guidelines on physical activity and sedentary behaviour: at a glance",
+        "document_number": "ISBN 978-92-4-001488-6",
+        "publication_date": "2020-11-25",
+        "version": "ISBN 978-92-4-001488-6",
+        "page": null,
+        "section": "Khuyến nghị cho người trưởng thành",
+        "source_url": "https://www.who.int/publications/i/item/9789240014886",
+        "source_type": "official_guideline_summary",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Khuyến nghị aerobic hàng tuần tính theo thời lượng và cường độ, không theo số bước."
+      }
+    },
+    {
+      "id": "STEPS-VIGOROUS-EQUIV",
+      "metric": "steps",
+      "source_id": "WHO-02",
+      "document": "WHO guidelines on physical activity and sedentary behaviour: at a glance",
+      "section": "Physical activity for adults aged 18–64 years",
+      "url": "https://www.who.int/publications/i/item/9789240014886",
+      "rule_ids": [],
+      "text": "Người trưởng thành có thể đạt khuyến nghị bằng ít nhất 75–150 phút vận động aerobic cường độ mạnh mỗi tuần hoặc kết hợp tương đương giữa vừa và mạnh. Vượt trên 300 phút vừa (hoặc 150 phút mạnh) mỗi tuần mang lại thêm lợi ích sức khỏe.",
+      "citation": {
+        "issuing_organization": "WHO",
+        "document_title": "WHO guidelines on physical activity and sedentary behaviour: at a glance",
+        "document_number": "ISBN 978-92-4-001488-6",
+        "publication_date": "2020-11-25",
+        "version": "ISBN 978-92-4-001488-6",
+        "page": null,
+        "section": "Physical activity for adults aged 18–64 years",
+        "source_url": "https://www.who.int/publications/i/item/9789240014886",
+        "source_type": "official_guideline_summary",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Khuyến nghị aerobic cường độ mạnh 75–150 phút/tuần hoặc phối hợp tương đương."
+      }
+    },
+    {
+      "id": "STEPS-STRENGTH",
+      "metric": "steps",
+      "source_id": "WHO-02",
+      "document": "WHO guidelines on physical activity and sedentary behaviour: at a glance",
+      "section": "Physical activity for adults aged 18–64 years",
+      "url": "https://www.who.int/publications/i/item/9789240014886",
+      "rule_ids": [],
+      "text": "Bên cạnh cardio/đi bộ, WHO khuyến nghị thực hiện các bài tập tăng cường sức mạnh cơ cho tất cả nhóm cơ lớn ít nhất 2 ngày mỗi tuần để bổ sung lợi ích sức khỏe.",
+      "citation": {
+        "issuing_organization": "WHO",
+        "document_title": "WHO guidelines on physical activity and sedentary behaviour: at a glance",
+        "document_number": "ISBN 978-92-4-001488-6",
+        "publication_date": "2020-11-25",
+        "version": "ISBN 978-92-4-001488-6",
+        "page": null,
+        "section": "Physical activity for adults aged 18–64 years",
+        "source_url": "https://www.who.int/publications/i/item/9789240014886",
+        "source_type": "official_guideline_summary",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Tập kháng lực cho các nhóm cơ lớn tối thiểu 2 ngày/tuần."
+      }
+    },
+    {
+      "id": "STEPS-SEDENTARY",
+      "metric": "steps",
+      "source_id": "WHO-04",
+      "document": "Physical activity",
+      "section": "Guidelines and recommendations",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity/",
+      "rule_ids": [],
+      "text": "WHO khuyến cáo hạn chế tổng thời gian ngồi tĩnh tại và thay thế thời gian ít vận động bằng bất kỳ hoạt động thể chất nào, kể cả vận động cường độ nhẹ, đều mang lại lợi ích sức khỏe.",
+      "citation": {
+        "issuing_organization": "WHO",
+        "document_title": "Physical activity",
+        "document_number": null,
+        "publication_date": "2026-11-04",
+        "version": "2026-11-04",
+        "page": null,
+        "section": "Guidelines and recommendations",
+        "source_url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity/",
+        "source_type": "official_fact_sheet",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Giảm thời gian ngồi tĩnh tại và thay thế bằng vận động ở mọi cường độ."
+      }
+    },
+    {
+      "id": "STEPS-BYT-COMMUNITY",
+      "metric": "steps",
+      "source_id": "BYT-06",
+      "document": "Quyết định 1983/QĐ-BYT – Hướng dẫn kiểm soát yếu tố nguy cơ, người có yếu tố nguy cơ, người mắc bệnh không lây nhiễm tại cộng đồng",
+      "section": "Phụ lục 2, bảng vận động",
+      "url": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-1983-QD-BYT-2026-Huong-dan-kiem-soat-nguoi-mac-benh-khong-lay-nhiem-tai-cong-dong-713082.aspx",
+      "rule_ids": [],
+      "text": "Hướng dẫn cộng đồng của Bộ Y tế (Quyết định 1983/QĐ-BYT) thống nhất khuyến nghị tối thiểu 150 phút vận động cường độ vừa hoặc 75 phút cường độ mạnh mỗi tuần nhằm giảm nguy cơ bệnh không lây nhiễm.",
+      "citation": {
+        "issuing_organization": "Bộ Y tế",
+        "document_title": "Quyết định 1983/QĐ-BYT – Hướng dẫn kiểm soát yếu tố nguy cơ, người có yếu tố nguy cơ, người mắc bệnh không lây nhiễm tại cộng đồng",
+        "document_number": "Quyết định 1983/QĐ-BYT",
+        "publication_date": "2026-07-01",
+        "version": "Quyết định 1983/QĐ-BYT",
+        "page": null,
+        "section": "Phụ lục 2, bảng vận động",
+        "source_url": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-1983-QD-BYT-2026-Huong-dan-kiem-soat-nguoi-mac-benh-khong-lay-nhiem-tai-cong-dong-713082.aspx",
+        "source_type": "official_ministerial_decision_secondary_copy",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_secondary_republication_needs_official_pdf",
+        "evidence_statement": "Khuyến nghị vận động trong nước nhất quán với hướng dẫn WHO."
+      }
+    },
+    {
+      "id": "STEPS-TALK-TEST",
+      "metric": "steps",
+      "source_id": "CDC-03",
+      "document": "Adult Activity: An Overview",
+      "section": "Measuring intensity",
+      "url": "https://www.cdc.gov/physical-activity-basics/guidelines/adults.html",
+      "rule_ids": [],
+      "text": "CDC gợi ý ước lượng cường độ vận động bằng khả năng nói chuyện: ở mức vừa (5–6/10) bạn thở nhanh hơn nhưng vẫn nói chuyện được (không hát được); ở mức mạnh (7–8/10) chỉ nói được vài từ trước khi phải lấy hơi.",
+      "citation": {
+        "issuing_organization": "CDC",
+        "document_title": "Adult Activity: An Overview",
+        "document_number": null,
+        "publication_date": null,
+        "version": "live_web_page",
+        "page": null,
+        "section": "Measuring intensity",
+        "source_url": "https://www.cdc.gov/physical-activity-basics/guidelines/adults.html",
+        "source_type": "official_public_health_guidance",
+        "accessed_at": "2026-12-19",
+        "verification_status": "verified_official_date_not_captured",
+        "evidence_statement": "Cách tự ước lượng cường độ vận động vừa và mạnh bằng quy tắc nói chuyện."
+      }
+    },
+    {
+      "id": "STEPS-NO-10K-RULE",
+      "metric": "steps",
+      "source_id": "WHO-02",
+      "document": "WHO guidelines on physical activity and sedentary behaviour: at a glance",
+      "section": "Khuyến nghị cho người trưởng thành",
+      "url": "https://www.who.int/publications/i/item/9789240014886",
+      "rule_ids": [],
+      "text": "Mục tiêu 10.000 bước/ngày không phải là ngưỡng chẩn đoán y khoa trong hướng dẫn của WHO. Ứng dụng ghi nhận số bước như công cụ theo dõi thói quen cá nhân, không phân loại tốt/xấu mang tính bệnh lý.",
+      "citation": {
+        "issuing_organization": "WHO",
+        "document_title": "WHO guidelines on physical activity and sedentary behaviour: at a glance",
+        "document_number": "ISBN 978-92-4-001488-6",
+        "publication_date": "2020-11-25",
+        "version": "ISBN 978-92-4-001488-6",
+        "page": null,
+        "section": "Khuyến nghị cho người trưởng thành",
+        "source_url": "https://www.who.int/publications/i/item/9789240014886",
+        "source_type": "official_guideline_summary",
+        "accessed_at": "2026-12-08",
+        "verification_status": "verified_official",
+        "evidence_statement": "Không dùng mốc 10.000 bước/ngày như ngưỡng chẩn đoán y khoa."
+      }
+    },
+    {
+      "id": "STEPS-WEEKLY-SPREAD",
+      "metric": "steps",
+      "source_id": "CDC-03",
+      "document": "Adult Activity: An Overview",
+      "section": "Recommended weekly physical activity",
+      "url": "https://www.cdc.gov/physical-activity-basics/guidelines/adults.html",
+      "rule_ids": [],
+      "text": "Mục tiêu 150 phút vận động vừa mỗi tuần có thể chia linh hoạt, ví dụ 30 phút mỗi ngày trong 5 ngày hoặc chia thành các khoảng ngắn hơn phù hợp thể trạng và lịch sinh hoạt.",
+      "citation": {
+        "issuing_organization": "CDC",
+        "document_title": "Adult Activity: An Overview",
+        "document_number": null,
+        "publication_date": null,
+        "version": "live_web_page",
+        "page": null,
+        "section": "Recommended weekly physical activity",
+        "source_url": "https://www.cdc.gov/physical-activity-basics/guidelines/adults.html",
+        "source_type": "official_public_health_guidance",
+        "accessed_at": "2026-12-19",
+        "verification_status": "verified_official_date_not_captured",
+        "evidence_statement": "Có thể chia nhỏ 150 phút vận động vừa/tuần theo lịch linh hoạt."
+      }
     }
   ]
 }

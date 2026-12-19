@@ -30,12 +30,17 @@ void main() {
     final chunks = getChunks('blood_glucose', 110, context: {
       ...adult, 'glucose_context': 'fasting_venous_plasma',
     });
-    expect(chunks.map((c) => c.id), ['GLU-FASTING']);
+    final ids = chunks.map((c) => c.id).toList();
+    expect(ids.first, 'GLU-FASTING');
+    expect(ids, isNot(contains('GLU-LOW')));
+    expect(ids, isNot(contains('GLU-LEVEL3-SEVERE')));
   });
 
   test('Cờ đường huyết thấp lấy tài liệu an toàn đúng luật', () {
     final chunks = getChunks('blood_glucose', 50);
-    expect(chunks.map((c) => c.id), ['GLU-LOW']);
+    final ids = chunks.map((c) => c.id).toList();
+    expect(ids.take(2), containsAll(['GLU-LOW', 'GLU-LEVEL3-SEVERE']));
+    expect(ids, isNot(contains('GLU-FASTING')));
   });
 
   test('Thiếu ngữ cảnh hoặc chỉ số lạ không tạo căn cứ giả', () {

@@ -59,3 +59,10 @@ ios/Runner/GoogleService-Info.plist
 macos/Runner/GoogleService-Info.plist
 lib/firebase_options.dart
 firebase.json
+
+# Temp folder and file
+data/
+outputs
+specs/
+tasks/
+temp-docs/
