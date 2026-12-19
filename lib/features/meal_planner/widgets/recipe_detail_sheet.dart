@@ -5,6 +5,7 @@ import '../models/generated_meal_plan.dart';
 import '../models/meal_planner_constants.dart';
 import '../models/meal_planner_profile.dart';
 import '../models/smart_recipe.dart';
+import 'recipe_thumbnail.dart';
 
 /// Mở modal bottom sheet chi tiết công thức, định lượng theo khẩu phần và các bước nấu.
 Future<void> showSmartRecipeDetailSheet(
@@ -76,19 +77,6 @@ class RecipeDetailSheet extends StatelessWidget {
     }
   }
 
-  static Color _difficultyAccent(String difficulty) {
-    switch (difficulty) {
-      case 'easy':
-        return AppTheme.primary;
-      case 'medium':
-        return AppTheme.orange;
-      case 'hard':
-        return AppTheme.danger;
-      default:
-        return AppTheme.blue;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final recipe = slot.recipe;
@@ -136,43 +124,23 @@ class RecipeDetailSheet extends StatelessWidget {
                   controller: scrollController,
                   padding: const EdgeInsets.fromLTRB(20, 6, 20, 20),
                   children: [
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        _BadgePill(
-                          label: slot.mealSlot.label,
-                          background: AppTheme.tintOf(
-                            context,
-                            AppTheme.lightGreen,
-                            AppTheme.primary,
-                          ),
-                          foreground: AppTheme.primary,
-                          icon: Icons.restaurant_rounded,
-                        ),
-                        _BadgePill(
-                          label: _difficultyLabel(recipe.difficulty),
-                          background: AppTheme.tintOf(
-                            context,
-                            AppTheme.lightBlue,
-                            _difficultyAccent(recipe.difficulty),
-                          ),
-                          foreground: _difficultyAccent(recipe.difficulty),
-                        ),
-                        _BadgePill(
-                          label: '${recipe.totalMinutes} phút',
-                          background: AppTheme.tintOf(
-                            context,
-                            AppTheme.lightOrange,
-                            AppTheme.orange,
-                          ),
-                          foreground: AppTheme.orange,
-                          icon: Icons.schedule_rounded,
-                        ),
-                      ],
+                    Center(child: RecipeThumbnail(recipe: recipe, size: 180)),
+                    const SizedBox(height: 14),
+                    Text(
+                      '${slot.mealSlot.label} · ${_difficultyLabel(recipe.difficulty)} · ${recipe.totalMinutes} phút',
+                      style: TextStyle(color: textSecondary),
                     ),
-                    const SizedBox(height: 10),
+                    if (slot.holisticTags.isNotEmpty)
+                      Text(
+                        slot.holisticTags.join(' · '),
+                        style: TextStyle(color: textSecondary),
+                      ),
+                    if (slot.pantryUsedCount > 0)
+                      Text(
+                        'Dùng ${slot.pantryUsedCount} nguyên liệu từ tủ lạnh',
+                        style: TextStyle(color: textSecondary),
+                      ),
+                    const SizedBox(height: 6),
                     Text(
                       recipe.name,
                       style: TextStyle(
@@ -565,10 +533,7 @@ class RecipeDetailSheet extends StatelessWidget {
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
-                        icon: const Icon(
-                          Icons.add_task_rounded,
-                          size: 18,
-                        ),
+                        icon: const Icon(Icons.add_task_rounded, size: 18),
                         label: const Text(
                           'Ghi vào nhật ký hôm nay',
                           maxLines: 1,
@@ -604,48 +569,6 @@ class RecipeDetailSheet extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _BadgePill extends StatelessWidget {
-  const _BadgePill({
-    required this.label,
-    required this.background,
-    required this.foreground,
-    this.icon,
-  });
-
-  final String label;
-  final Color background;
-  final Color foreground;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 13, color: foreground),
-            const SizedBox(width: 5),
-          ],
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              color: foreground,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

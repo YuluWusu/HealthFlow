@@ -1,3 +1,4 @@
+import 'package:healthcare/features/meal_planner/widgets/recipe_thumbnail.dart';
 import 'package:healthcare/features/meal_planner/services/grocery_export.dart';
 import 'dart:io';
 
@@ -1175,6 +1176,18 @@ void main() {
     );
   });
 
+  test('Each catalog recipe has its own tile on a bundled sheet', () {
+    final tiles = catalog.map((r) => RecipeThumbnail.tileFor(r.id)).toSet();
+    expect(tiles, isNot(contains(null)));
+    expect(tiles, hasLength(catalog.length));
+    for (final tile in tiles) {
+      expect(
+        File('assets/images/food/recipes_${tile! ~/ 16 + 1}.jpg').existsSync(),
+        isTrue,
+      );
+    }
+  });
+
   group('6. Widget Smoke Tests (Wizard 8 Steps & Result Screen 2 Tabs)', () {
     setUp(() {
       AuthRepository.simulatedLatency = Duration.zero;
@@ -1307,10 +1320,16 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        expect(find.byType(RecipeThumbnail), findsWidgets);
+        expect(find.text('Hiệu quả tiết kiệm chi phí'), findsNothing);
+        await tester.tap(find.text('Chi tiết'));
+        await tester.pumpAndSettle();
         expect(find.text('Hiệu quả tiết kiệm chi phí'), findsOneWidget);
-        expect(find.text('Thực đơn đề xuất'), findsOneWidget);
-        expect(find.text('Danh sách đi chợ thông minh'), findsOneWidget);
-        expect(find.text('Chỉnh sửa sở thích'), findsOneWidget);
+        Navigator.of(tester.element(find.text('Chi tiết thực đơn'))).pop();
+        await tester.pumpAndSettle();
+        expect(find.text('Thực đơn'), findsOneWidget);
+        expect(find.text('Đi chợ'), findsOneWidget);
+        expect(find.byTooltip('Chỉnh sửa sở thích'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
         final verticalScrollable = find.descendant(
@@ -1320,7 +1339,7 @@ void main() {
           ),
         );
 
-        final firstLogBtn = find.text('Ghi vào nhật ký hôm nay').first;
+        final firstLogBtn = find.text('Ghi nhật ký').first;
         await tester.scrollUntilVisible(
           firstLogBtn,
           200,
@@ -1341,7 +1360,7 @@ void main() {
         expect(tester.takeException(), isNull);
 
         // Switch to Tab 2 ("Danh sách đi chợ thông minh") and verify both sections.
-        await tester.tap(find.text('Danh sách đi chợ thông minh'));
+        await tester.tap(find.text('Đi chợ'));
         await tester.pumpAndSettle();
 
         expect(

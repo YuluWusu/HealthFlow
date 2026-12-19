@@ -55,6 +55,8 @@ add_subdirectory("runner")
 
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
+# flutter_tts can reuse the NuGet CLI fetched by audioplayers_windows.
+list(APPEND CMAKE_PROGRAM_PATH "${CMAKE_BINARY_DIR}/_deps/nuget-src")
 include(flutter/generated_plugins.cmake)
 
 

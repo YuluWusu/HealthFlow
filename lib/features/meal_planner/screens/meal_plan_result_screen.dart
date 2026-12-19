@@ -14,6 +14,7 @@ import '../services/smart_meal_planner_engine.dart';
 import '../services/smart_recipe_source.dart';
 import '../services/grocery_export.dart';
 import '../widgets/recipe_detail_sheet.dart';
+import '../widgets/recipe_thumbnail.dart';
 import 'meal_planner_wizard_screen.dart';
 
 /// Màn hình hiển thị kết quả **Thực đơn đề xuất** và **Danh sách đi chợ thông minh**.
@@ -52,11 +53,12 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
       context.getInheritedWidgetOfExactType<AppScope>()?.notifier?.nutrition;
 
   HolisticProfileSnapshot? _resolveHolisticSnapshot() {
-    final appData =
-        context.getInheritedWidgetOfExactType<AppScope>()?.notifier;
+    final appData = context.getInheritedWidgetOfExactType<AppScope>()?.notifier;
     if (appData == null) return null;
-    final user =
-        context.getInheritedWidgetOfExactType<AuthScope>()?.notifier?.currentUser;
+    final user = context
+        .getInheritedWidgetOfExactType<AuthScope>()
+        ?.notifier
+        ?.currentUser;
     return CrossModuleIntelligenceEngine.fromScope(
       user: user,
       appData: appData,
@@ -304,9 +306,6 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
                               final netCost = alt.netShoppingCostForProfile(
                                 profile,
                               );
-                              final pantryMatches = alt.matchedPantryTags(
-                                profile.pantryIngredients,
-                              );
                               return Material(
                                 color: elevated,
                                 borderRadius: BorderRadius.circular(16),
@@ -335,62 +334,33 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(color: borderColor),
                                     ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                    child: Row(
                                       children: [
-                                        Row(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Expanded(
-                                              child: Text(
+                                        RecipeThumbnail(recipe: alt, size: 72),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
                                                 alt.name,
                                                 style: TextStyle(
-                                                  fontSize: 14.5,
-                                                  fontWeight: FontWeight.w800,
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.w700,
                                                   color: textPrimary,
                                                 ),
                                               ),
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Text(
-                                              formatVnd(netCost),
-                                              style: const TextStyle(
-                                                fontSize: 13.5,
-                                                fontWeight: FontWeight.w800,
-                                                color: AppTheme.primary,
+                                              const SizedBox(height: 6),
+                                              Text(
+                                                '${formatVnd(netCost)} · ${alt.totalMinutes} phút',
+                                                style: TextStyle(
+                                                  fontSize: 13,
+                                                  color: textSecondary,
+                                                ),
                                               ),
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Wrap(
-                                          spacing: 8,
-                                          runSpacing: 4,
-                                          children: [
-                                            _MiniTag(
-                                              label: '${alt.totalMinutes} phút',
-                                              color: textSecondary,
-                                            ),
-                                            _MiniTag(
-                                              label:
-                                                  '${alt.caloriesPerServing} kcal',
-                                              color: AppTheme.primary,
-                                            ),
-                                            _MiniTag(
-                                              label: alt.requiredAppliances
-                                                  .map(applianceLabel)
-                                                  .join(', '),
-                                              color: textSecondary,
-                                            ),
-                                            if (pantryMatches.isNotEmpty)
-                                              _MiniTag(
-                                                label:
-                                                    'Tận dụng ${pantryMatches.length} nguyên liệu sẵn có',
-                                                color: AppTheme.primary,
-                                              ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -476,31 +446,19 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
             ),
           ),
           actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: TextButton.icon(
-                onPressed: () => _openEditWizard(),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppTheme.primary,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                icon: const Icon(Icons.tune_rounded, size: 17),
-                label: const Text(
-                  'Chỉnh sửa sở thích',
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
-                ),
-              ),
+            IconButton(
+              tooltip: 'Chỉnh sửa sở thích',
+              onPressed: () => _openEditWizard(),
+              icon: const Icon(Icons.tune_rounded),
             ),
           ],
           bottom: TabBar(
-            labelColor: AppTheme.primary,
-            unselectedLabelColor: textSecondary,
+            labelColor: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xFF91DEB2)
+                : AppTheme.primaryDark,
+            unselectedLabelColor: Theme.of(context)
+                .colorScheme
+                .onSurfaceVariant,
             indicatorColor: AppTheme.primary,
             dividerColor: AppTheme.borderColorOf(context),
             indicatorWeight: 3,
@@ -515,8 +473,8 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
               fontWeight: FontWeight.w600,
             ),
             tabs: const [
-              Tab(text: 'Thực đơn đề xuất'),
-              Tab(text: 'Danh sách đi chợ thông minh'),
+              Tab(text: 'Thực đơn'),
+              Tab(text: 'Đi chợ'),
             ],
           ),
         ),
@@ -665,12 +623,6 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
       children: [
         _OverviewSummaryCard(plan: plan),
-        if (plan.holisticHighlights.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          _HolisticTailoringBanner(highlights: plan.holisticHighlights),
-        ],
-        const SizedBox(height: 12),
-        _SavingsCard(plan: plan),
         if (plan.relaxationNotices.isNotEmpty) ...[
           const SizedBox(height: 12),
           _RelaxationBanner(notices: plan.relaxationNotices),
@@ -684,11 +636,12 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: const Text('Tất cả các ngày'),
+                    label: const Text('Tất cả'),
                     selected: activeDayFilter == null,
-                    selectedColor: AppTheme.primary,
+                    selectedColor: AppTheme.primaryDark,
                     checkmarkColor: Colors.white,
                     labelStyle: TextStyle(
+                      fontFamily: AppTheme.fontFamily,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                       color: activeDayFilter == null
@@ -705,9 +658,10 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
                     child: ChoiceChip(
                       label: Text(day.shortDayLabel),
                       selected: activeDayFilter == day.dayOfWeek,
-                      selectedColor: AppTheme.primary,
+                      selectedColor: AppTheme.primaryDark,
                       checkmarkColor: Colors.white,
                       labelStyle: TextStyle(
+                        fontFamily: AppTheme.fontFamily,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                         color: activeDayFilter == day.dayOfWeek
@@ -734,7 +688,6 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
             for (final slot in day.meals)
               _PlannedMealCard(
                 slot: slot,
-                profile: profile,
                 onTap: () => showSmartRecipeDetailSheet(
                   context,
                   slot: slot,
@@ -957,222 +910,140 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
 
 class _OverviewSummaryCard extends StatelessWidget {
   const _OverviewSummaryCard({required this.plan});
-
   final GeneratedMealPlan plan;
 
-  @override
-  Widget build(BuildContext context) {
+  void _showDetails(BuildContext context) {
     final profile = plan.profile;
-    final surface = AppTheme.surfaceOf(context);
-    final textPrimary = AppTheme.textPrimaryOf(context);
-    final textSecondary = AppTheme.textSecondaryOf(context);
-    final borderColor = AppTheme.borderColorOf(context);
-
-    final budgetRatio = profile.budgetVnd > 0
-        ? (plan.totalNetShoppingCostVnd / profile.budgetVnd).clamp(0.0, 1.0)
-        : 0.0;
-    final overBudget =
-        profile.budgetVnd > 0 &&
-        plan.totalNetShoppingCostVnd > profile.budgetVnd;
-    final barColor = overBudget ? AppTheme.orange : AppTheme.primary;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor),
-        boxShadow: AppTheme.softShadow(opacity: 0.05, blur: 14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _MiniBadge(
-                icon: Icons.people_alt_rounded,
-                label:
-                    '${profile.adults} người lớn${profile.children > 0 ? ' · ${profile.children} trẻ em' : ''}',
-                accent: AppTheme.primary,
-                lightTint: AppTheme.lightGreen,
+              Text(
+                'Chi tiết thực đơn',
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-              _MiniBadge(
-                icon: Icons.spa_rounded,
-                label: dietLabel(profile.diet),
-                accent: AppTheme.blue,
-                lightTint: AppTheme.lightBlue,
+              const SizedBox(height: 12),
+              Text(
+                '${profile.adults} người lớn · ${profile.children} trẻ em · ${plan.totalPlannedSlots} bữa',
               ),
-              _MiniBadge(
-                icon: Icons.calendar_today_rounded,
-                label: '${plan.totalPlannedSlots} bữa',
-                accent: AppTheme.purple,
-                lightTint: AppTheme.lightPurple,
+              Text(dietLabel(profile.diet)),
+              Text(
+                'Trung bình mỗi người lớn: ${plan.averageDailyCaloriesPerAdult} kcal/ngày',
               ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Tổng chi phí ước tính',
-                      style: TextStyle(fontSize: 12, color: textSecondary),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      formatVnd(plan.totalNetShoppingCostVnd),
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: barColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    'Ngân sách mục tiêu',
-                    style: TextStyle(fontSize: 12, color: textSecondary),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    formatVnd(profile.budgetVnd),
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: LinearProgressIndicator(
-              value: budgetRatio,
-              minHeight: 7,
-              backgroundColor: barColor.withValues(alpha: 0.16),
-              valueColor: AlwaysStoppedAnimation<Color>(barColor),
-            ),
-          ),
-          if (plan.savedByPantryVnd > 0) ...[
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                const Icon(
-                  Icons.savings_rounded,
-                  size: 16,
-                  color: AppTheme.primary,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    'Tiết kiệm ${formatVnd(plan.savedByPantryVnd)} nhờ nguyên liệu sẵn có trong bếp',
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.primary,
-                    ),
-                  ),
-                ),
+              if (profile.hasCalorieGoal)
+                Text('Mục tiêu: ${profile.dailyCalorieTarget} kcal/ngày'),
+              const SizedBox(height: 16),
+              _SavingsCard(plan: plan),
+              if (plan.holisticHighlights.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                _HolisticTailoringBanner(highlights: plan.holisticHighlights),
               ],
-            ),
-          ],
-          const SizedBox(height: 12),
-          Divider(height: 1, color: borderColor),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _MetricBlock(
-                  icon: Icons.local_fire_department_rounded,
-                  accent: AppTheme.orange,
-                  title: '${plan.averageDailyCaloriesPerAdult} kcal/ngày',
-                  subtitle: profile.hasCalorieGoal
-                      ? 'Mục tiêu: ${profile.dailyCalorieTarget} kcal/ngày'
-                      : 'Trung bình mỗi người lớn',
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _MetricBlock(
-                  icon: Icons.kitchen_rounded,
-                  accent: AppTheme.primary,
-                  title:
-                      '${plan.distinctPantryIngredientsUsed} nguyên liệu sẵn có',
-                  subtitle: 'Tận dụng từ tủ lạnh',
-                ),
-              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
-}
-
-class _MetricBlock extends StatelessWidget {
-  const _MetricBlock({
-    required this.icon,
-    required this.accent,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final IconData icon;
-  final Color accent;
-  final String title;
-  final String subtitle;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppTheme.elevatedSurfaceOf(context),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.borderColorOf(context)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: accent),
-          const SizedBox(width: 8),
-          Expanded(
+    final budget = plan.profile.budgetVnd;
+    final cost = plan.totalNetShoppingCostVnd;
+    final over = budget > 0 && cost > budget;
+    return Material(
+      color: AppTheme.primaryDark,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _showDetails(context),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.textPrimaryOf(context),
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text('Dự chi · ${plan.totalPlannedSlots} bữa'),
+                    ),
+                    const Text('Chi tiết'),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: AppTheme.textSecondaryOf(context),
-                  ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      formatVnd(cost),
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    if (budget > 0) Text('/ ${formatVnd(budget)}'),
+                  ],
                 ),
+                if (budget > 0) ...[
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(
+                    value: (cost / budget).clamp(0.0, 1.0),
+                    backgroundColor: Colors.white24,
+                    color: over
+                        ? Colors.amber.shade200
+                        : const Color(0xFF9DE7B1),
+                    minHeight: 5,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ],
+                if (over) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Vượt ngân sách ${formatVnd(cost - budget)}',
+                    style: TextStyle(color: Colors.amber.shade100),
+                  ),
+                ],
+                if (plan.savedByPantryVnd > 0) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.savings_outlined,
+                        size: 18,
+                        color: Colors.white,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Tiết kiệm ${formatVnd(plan.savedByPantryVnd)} từ tủ lạnh',
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -1188,15 +1059,9 @@ class _HolisticTailoringBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppTheme.tintOf(
-          context,
-          AppTheme.lightGreen,
-          AppTheme.primary,
-        ),
+        color: AppTheme.tintOf(context, AppTheme.lightGreen, AppTheme.primary),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppTheme.primary.withValues(alpha: 0.35),
-        ),
+        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.35)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1309,35 +1174,25 @@ class _DayHeaderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 8,
       children: [
-        Expanded(
-          child: Text(
-            day.fullDayLabel,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: AppTheme.textPrimaryOf(context),
-            ),
+        Text(
+          day.fullDayLabel,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+            color: AppTheme.textPrimaryOf(context),
           ),
         ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: AppTheme.tintOf(
-              context,
-              AppTheme.lightGreen,
-              AppTheme.primary,
-            ),
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Text(
-            '${day.dailyCaloriesPerAdult} kcal · ${formatVnd(day.dailyNetCostVnd)}',
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.primary,
-            ),
+        Text(
+          '${day.dailyCaloriesPerAdult} kcal · ${formatVnd(day.dailyNetCostVnd)}',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -1385,14 +1240,12 @@ class _EmptyDayNoticeCard extends StatelessWidget {
 class _PlannedMealCard extends StatelessWidget {
   const _PlannedMealCard({
     required this.slot,
-    required this.profile,
     required this.onTap,
     required this.onSwap,
     required this.onLogToday,
   });
 
   final PlannedMealSlot slot;
-  final MealPlannerProfile profile;
   final VoidCallback onTap;
   final VoidCallback onSwap;
   final VoidCallback onLogToday;
@@ -1400,261 +1253,130 @@ class _PlannedMealCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final recipe = slot.recipe;
-    final surface = AppTheme.surfaceOf(context);
-    final textPrimary = AppTheme.textPrimaryOf(context);
-    final textSecondary = AppTheme.textSecondaryOf(context);
-    final borderColor = AppTheme.borderColorOf(context);
-    final hasSavings = slot.scaledGrossCostVnd > slot.scaledNetCostVnd;
-
+    final secondary = Theme.of(context).colorScheme.onSurfaceVariant;
+    final accent = Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF91DEB2)
+        : AppTheme.primaryDark;
+    final compact =
+        MediaQuery.sizeOf(context).width < 370 ||
+        MediaQuery.textScalerOf(context).scale(14) > 17;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Material(
-        color: surface,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: borderColor),
-              boxShadow: AppTheme.softShadow(opacity: 0.04, blur: 10),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        color: AppTheme.surfaceOf(context),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: AppTheme.borderColorOf(context)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
                   children: [
+                    RecipeThumbnail(recipe: recipe, size: compact ? 82 : 110),
+                    const SizedBox(width: 12),
                     Expanded(
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppTheme.tintOf(
-                                context,
-                                AppTheme.lightGreen,
-                                AppTheme.primary,
-                              ),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              slot.mealSlot.label,
-                              style: const TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                                color: AppTheme.primary,
-                              ),
-                            ),
-                          ),
-                          if (slot.pantryUsedCount > 0)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppTheme.tintOf(
-                                  context,
-                                  AppTheme.lightBlue,
-                                  AppTheme.blue,
-                                ),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                'Tận dụng ${slot.pantryUsedCount} nguyên liệu sẵn có',
-                                style: const TextStyle(
-                                  fontSize: 11,
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            spacing: 10,
+                            children: [
+                              Text(
+                                slot.mealSlot.label,
+                                style: TextStyle(
+                                  color: accent,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: AppTheme.blue,
                                 ),
                               ),
-                            ),
-                          for (final tag in slot.holisticTags)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppTheme.tintOf(
-                                  context,
-                                  AppTheme.lightGreen,
-                                  AppTheme.primary,
-                                ),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                tag,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppTheme.primary,
+                              Text(
+                                formatVnd(slot.scaledNetCostVnd),
+                                style: TextStyle(
+                                  color: secondary,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          formatVnd(slot.scaledNetCostVnd),
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            color: AppTheme.primary,
+                            ],
                           ),
-                        ),
-                        if (hasSavings)
+                          const SizedBox(height: 5),
                           Text(
-                            'Gốc ${formatVnd(slot.scaledGrossCostVnd)}',
+                            recipe.name,
                             style: TextStyle(
-                              fontSize: 11,
-                              decoration: TextDecoration.lineThrough,
-                              color: textSecondary,
+                              color: AppTheme.textPrimaryOf(context),
+                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                              height: 1.35,
                             ),
                           ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        recipe.name,
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w800,
-                          color: textPrimary,
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      size: 20,
-                      color: textSecondary,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 4,
-                  children: [
-                    _MetaItem(
-                      icon: Icons.schedule_rounded,
-                      text: '${recipe.totalMinutes} phút',
-                      color: textSecondary,
-                    ),
-                    _MetaItem(
-                      icon: Icons.local_fire_department_rounded,
-                      text: '${recipe.caloriesPerServing} kcal',
-                      color: AppTheme.orange,
-                    ),
-                    _MetaItem(
-                      icon: Icons.kitchen_rounded,
-                      text: recipe.requiredAppliances.isEmpty
-                          ? applianceLabel('no_cook')
-                          : recipe.requiredAppliances
-                                .map(applianceLabel)
-                                .join(', '),
-                      color: textSecondary,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final swapButton = OutlinedButton.icon(
-                      onPressed: onSwap,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.primary,
-                        side: BorderSide(
-                          color: AppTheme.primary.withValues(alpha: 0.45),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 9,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        textStyle: const TextStyle(
-                          fontFamily: AppTheme.fontFamily,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      icon: const Icon(Icons.swap_horiz_rounded, size: 16),
-                      label: const Text(
-                        'Đổi món khác',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    );
-
-                    final logButton = FilledButton.icon(
-                      onPressed: onLogToday,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppTheme.primary,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 9,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        textStyle: const TextStyle(
-                          fontFamily: AppTheme.fontFamily,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      icon: const Icon(Icons.add_task_rounded, size: 16),
-                      label: const Text(
-                        'Ghi vào nhật ký hôm nay',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    );
-
-                    if (constraints.maxWidth < 360) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          logButton,
                           const SizedBox(height: 8),
-                          swapButton,
+                          Wrap(
+                            spacing: 12,
+                            runSpacing: 4,
+                            children: [
+                              _MetaItem(
+                                icon: Icons.schedule_rounded,
+                                text: '${recipe.totalMinutes} phút',
+                                color: secondary,
+                              ),
+                              _MetaItem(
+                                icon: Icons.local_fire_department_outlined,
+                                text: '${recipe.caloriesPerServing} kcal',
+                                color: secondary,
+                              ),
+                            ],
+                          ),
                         ],
-                      );
-                    }
-
-                    return Row(
-                      children: [
-                        Expanded(flex: 2, child: swapButton),
-                        const SizedBox(width: 8),
-                        Expanded(flex: 3, child: logButton),
-                      ],
-                    );
-                  },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Divider(height: 1, color: AppTheme.borderColorOf(context)),
+            Row(
+              children: [
+                Expanded(
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: secondary,
+                      minimumSize: const Size(48, 48),
+                    ),
+                    onPressed: onSwap,
+                    icon: const Icon(Icons.swap_horiz_rounded, size: 20),
+                    label: const Text('Đổi món'),
+                  ),
+                ),
+                SizedBox(
+                  height: 20,
+                  child: VerticalDivider(
+                    width: 1,
+                    color: AppTheme.borderColorOf(context),
+                  ),
+                ),
+                Expanded(
+                  child: Tooltip(
+                    message: 'Ghi vào nhật ký hôm nay',
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(
+                        foregroundColor: accent,
+                        minimumSize: const Size(48, 48),
+                      ),
+                      onPressed: onLogToday,
+                      icon: const Icon(Icons.add_rounded, size: 20),
+                      label: const Text('Ghi nhật ký'),
+                    ),
+                  ),
                 ),
               ],
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -1940,46 +1662,6 @@ class _PantryUsedTile extends StatelessWidget {
   }
 }
 
-class _MiniBadge extends StatelessWidget {
-  const _MiniBadge({
-    required this.icon,
-    required this.label,
-    required this.accent,
-    required this.lightTint,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color accent;
-  final Color lightTint;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
-        color: AppTheme.tintOf(context, lightTint, accent),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: accent),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              color: accent,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _MetaItem extends StatelessWidget {
   const _MetaItem({
     required this.icon,
@@ -2009,21 +1691,6 @@ class _MetaItem extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _MiniTag extends StatelessWidget {
-  const _MiniTag({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      label,
-      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
     );
   }
 }
