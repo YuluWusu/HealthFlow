@@ -151,7 +151,7 @@ class HealthCorrelations {
       DateTime(d.year, d.month, d.day + offset);
 
   /// Trung bình theo ngày (số bước lấy giá trị lớn nhất của ngày).
-  static Map<DateTime, double> _daily(
+  static Map<DateTime, double> daily(
     List<HealthMetric> metrics,
     HealthMetricType type,
   ) {
@@ -168,7 +168,8 @@ class HealthCorrelations {
     };
   }
 
-  static double? _pearson(List<double> xs, List<double> ys) {
+  static double? pearson(List<double> xs, List<double> ys) {
+    if (xs.length != ys.length || xs.length < 2) return null;
     final n = xs.length;
     final mx = xs.reduce((a, b) => a + b) / n;
     final my = ys.reduce((a, b) => a + b) / n;
@@ -229,8 +230,8 @@ class HealthCorrelations {
 
     final results = <CorrelationInsight>[];
     for (final pair in _pairs) {
-      final xDaily = _daily(recent, pair.x);
-      final yDaily = _daily(recent, pair.y);
+      final xDaily = daily(recent, pair.x);
+      final yDaily = daily(recent, pair.y);
       final xs = <double>[];
       final ys = <double>[];
       for (final e in yDaily.entries) {
@@ -243,7 +244,7 @@ class HealthCorrelations {
       final n = xs.length;
       if (n < minPairs) continue;
 
-      final r = _pearson(xs, ys);
+      final r = pearson(xs, ys);
       if (r == null || r.abs() < math.max(minAbsR, _criticalR(n))) continue;
 
       final m = _median(xs);

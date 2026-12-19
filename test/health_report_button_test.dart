@@ -40,6 +40,7 @@ void main() {
         ));
 
     final health = HealthRepository(store: InMemoryHealthStore());
+    await health.addAll(InMemoryHealthStore.seedFor(auth.currentUser!.id));
     await health.addMetric(HealthMetric(
       id: 'h1',
       userId: auth.currentUser!.id,
@@ -60,9 +61,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder exportButton({required bool enabled}) => find.byWidgetPredicate(
-        (w) => w is FilledButton && (w.onPressed != null) == enabled,
+  Finder exportButton({required bool enabled}) => find.ancestor(
+        of: find.text('Xuất PDF'),
+        matching: find.byWidgetPredicate(
+          (w) => w is FilledButton && (w.onPressed != null) == enabled,
+        ),
       );
+
+  testWidgets('Mở biểu đồ và không suy diễn khi thiếu dữ liệu', (tester) async {
+    await openHealthScreen(tester);
+    expect(find.textContaining('Tạo dữ liệu mẫu'), findsNothing);
+    final button = find.text('Xem biểu đồ tương quan');
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('Tương quan trong 60 ngày'), findsOneWidget);
+    expect(find.textContaining('Cần thêm 7 ngày'), findsNWidgets(3));
+    expect(find.text('Xem ví dụ'), findsNothing);
+    expect(find.textContaining('r = '), findsNothing);
+  });
 
   testWidgets('thanh tiêu đề có nút báo cáo PDF', (tester) async {
     await openHealthScreen(tester);
@@ -81,7 +98,7 @@ void main() {
     final now = DateTime.now();
     expect(find.text('Báo cáo cho bác sĩ'), findsOneWidget);
     expect(find.text('Tháng ${now.month}/${now.year}'), findsOneWidget);
-    expect(find.textContaining('lần ghi trong tháng này.'), findsOneWidget);
+    expect(find.text('Có 1 lần ghi trong tháng này.'), findsOneWidget);
     expect(exportButton(enabled: true), findsOneWidget);
 
     // Đang ở tháng hiện tại nên không cho sang tháng sau.
