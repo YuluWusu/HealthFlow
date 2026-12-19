@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/nutrition_store.dart';
+import '../features/meal_planner/models/meal_planner_profile.dart';
 import '../models/ingredient.dart';
 import '../models/food_group.dart';
 import '../models/meal_combo.dart';
@@ -184,7 +185,7 @@ class NutritionRepository extends ChangeNotifier {
   List<Ingredient> get ingredients => _ingredients;
   List<MealEntry> get todayEntries => _todayEntries;
   NutritionSummary get summary => _summary;
-  bool get usdaUsesDemoKey => _usda.usesDemoKey;
+  bool get usdaConfigured => _usda.isConfigured;
 
   List<PortionedFood> get cart => List.unmodifiable(_cart);
   int get cartCount => _cart.length;
@@ -601,6 +602,7 @@ class NutritionRepository extends ChangeNotifier {
     double portion = 1,
     DateTime? eatenAt,
     int? customCalories,
+    String? photoPath,
   }) async {
     final entry = MealEntry.fromFood(
       id: 'meal-${DateTime.now().microsecondsSinceEpoch}',
@@ -610,7 +612,7 @@ class NutritionRepository extends ChangeNotifier {
       portion: portion,
       eatenAt: eatenAt ?? _eatenAtForSelectedDay(),
       caloriesOverride: customCalories,
-    );
+    ).withNote(photoPath:photoPath);
     await _store.insertEntry(entry);
     await _shiftWater(userId, entry.eatenAt, entry.waterMl);
     await loadDay(userId: userId, calorieGoal: calorieGoal);
@@ -950,14 +952,18 @@ class NutritionRepository extends ChangeNotifier {
   static String _modeKey(String u) => 'hf_diet_mode_v1_$u';
   static String _macroKey(String u) => 'hf_macro_goal_v1_$u';
   static String _celebKey(String u) => 'hf_goal_celebrated_v1_$u';
+  static const String _plannerCheckedKeyPrefix = 'hf_meal_planner_checked_v1';
 
   List<FoodItem> _favorites = const [];
   List<FoodItem> _recentFoods = const [];
   List<Recipe> _recipes = const [];
   DietMode? _dietModeOverride;
   MacroGoalConfig? _macroConfig;
+  MealPlannerProfile? _mealPlannerProfile;
   NutritionAchievements _achievements = NutritionAchievements.empty;
   bool _pendingCelebration = false;
+
+  MealPlannerProfile? get mealPlannerProfile => _mealPlannerProfile;
 
   List<T> _decodeList<T>(String? raw, T Function(Map<String, Object?>) build) {
     if (raw == null || raw.isEmpty) return <T>[];
@@ -999,6 +1005,69 @@ class NutritionRepository extends ChangeNotifier {
         _macroConfig = null;
       }
     }
+
+    _mealPlannerProfile = loadMealPlannerProfile(userId: userId);
+  }
+
+  /// Mỗi tài khoản có hồ sơ riêng, kể cả khi dùng chung thiết bị.
+  MealPlannerProfile? loadMealPlannerProfile({String? userId}) {
+    final uid = (userId != null && userId.isNotEmpty) ? userId : _userId;
+    final raw = _read(MealPlannerProfile.storageKeyForUser(uid));
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return MealPlannerProfile.fromJson(raw);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveMealPlannerProfile(
+    MealPlannerProfile profile, {
+    String? userId,
+  }) async {
+    final uid = (userId != null && userId.isNotEmpty)
+        ? userId
+        : (_userId?.isNotEmpty == true
+              ? _userId
+              : (profile.userId?.isNotEmpty == true ? profile.userId : null));
+    final saved = profile.copyWith(
+      userId: uid,
+      clearUserId: uid == null,
+      updatedAt: DateTime.now(),
+    );
+    _mealPlannerProfile = saved;
+    notifyListeners();
+    final encoded = saved.toJson();
+    await _write(MealPlannerProfile.storageKeyForUser(uid), encoded);
+  }
+
+  /// Đọc danh sách khóa nguyên liệu đã đánh dấu mua xong trong Smart Meal Planner.
+  Set<String> loadMealPlannerGroceryChecked({String? userId}) {
+    final uid = (userId != null && userId.isNotEmpty) ? userId : _userId;
+    final raw = _read(uid != null && uid.isNotEmpty
+        ? '${_plannerCheckedKeyPrefix}_$uid'
+        : _plannerCheckedKeyPrefix);
+    if (raw == null || raw.isEmpty) return <String>{};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return <String>{};
+      return decoded.map((e) => e.toString()).toSet();
+    } catch (_) {
+      return <String>{};
+    }
+  }
+
+  /// Lưu danh sách khóa nguyên liệu đã đánh dấu mua xong trong Smart Meal Planner.
+  Future<void> saveMealPlannerGroceryChecked(
+    Set<String> keys, {
+    String? userId,
+  }) async {
+    final uid = (userId != null && userId.isNotEmpty) ? userId : _userId;
+    final sorted = keys.toList()..sort();
+    final encoded = jsonEncode(sorted);
+    await _write(uid != null && uid.isNotEmpty
+        ? '${_plannerCheckedKeyPrefix}_$uid'
+        : _plannerCheckedKeyPrefix, encoded);
   }
 
   // --- Yêu thích / gần đây ---
@@ -1417,6 +1486,7 @@ class NutritionRepository extends ChangeNotifier {
       remainingProtein: remainingProtein,
       eatenFoodIds: {for (final e in _todayEntries) e.foodId},
       mode: effectiveDietMode(healthGoal),
+      plannerProfile: _mealPlannerProfile,
     );
   }
 
@@ -1473,6 +1543,7 @@ class NutritionRepository extends ChangeNotifier {
     _dietModeOverride = null;
     _customWaterGoalMl = null;
     _macroConfig = null;
+    _mealPlannerProfile = null;
     _achievements = NutritionAchievements.empty;
     _pendingCelebration = false;
     _rebuildCatalog();

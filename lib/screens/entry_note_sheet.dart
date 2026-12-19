@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
+import '../services/meal_photo_library.dart';
 
 import '../data/nutrition_repository.dart';
 import '../models/nutrition.dart';
@@ -77,7 +77,6 @@ class EntryNoteSheet extends StatefulWidget {
 }
 
 class _EntryNoteSheetState extends State<EntryNoteSheet> {
-  static const _folder = 'meal_photos';
 
   late final TextEditingController _note =
       TextEditingController(text: widget.entry.note ?? '');
@@ -115,26 +114,6 @@ class _EntryNoteSheetState extends State<EntryNoteSheet> {
     }
   }
 
-  /// Chép ảnh vào thư mục riêng của app (ảnh tạm của image_picker có thể bị hệ
-  /// thống dọn mất).
-  Future<String> _persist(String sourcePath) async {
-    final docs = await getApplicationDocumentsDirectory();
-    final dir = Directory('${docs.path}/$_folder');
-    if (!await dir.exists()) await dir.create(recursive: true);
-    final dest =
-        '${dir.path}/${widget.entry.id}_${DateTime.now().millisecondsSinceEpoch}.jpg';
-    await File(sourcePath).copy(dest);
-    return dest;
-  }
-
-  Future<void> _deleteIfOurs(String? path) async {
-    if (path == null || !path.contains('/$_folder/')) return;
-    try {
-      final f = File(path);
-      if (await f.exists()) await f.delete();
-    } catch (_) {}
-  }
-
   Future<void> _save() async {
     if (_saving) return;
     setState(() => _saving = true);
@@ -142,7 +121,7 @@ class _EntryNoteSheetState extends State<EntryNoteSheet> {
     final old = widget.entry.photoPath;
     String? photo = _photo;
     try {
-      if (photo != null && photo != old) photo = await _persist(photo);
+      if (photo != null && photo != old) photo = await MealPhotoLibrary.persist(photo);
     } catch (_) {
       photo = old; // chép ảnh lỗi thì giữ ảnh cũ, vẫn lưu ghi chú
     }
@@ -151,7 +130,7 @@ class _EntryNoteSheetState extends State<EntryNoteSheet> {
       note: _note.text,
       photoPath: photo,
     );
-    if (old != photo) await _deleteIfOurs(old);
+    if (old != photo) await MealPhotoLibrary.discard(old);
     if (navigator.mounted) navigator.pop();
   }
 
