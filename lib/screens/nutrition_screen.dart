@@ -21,6 +21,7 @@ import '../models/nutrition.dart';
 import '../theme/app_theme.dart';
 import '../theme/food_images.dart';
 import '../utils/nutrition_insights.dart';
+import '../features/meal_planner/widgets/smart_meal_planner_promo_card.dart';
 import 'add_food_screen.dart';
 import 'entry_note_sheet.dart';
 import 'meal_reminder_sheet.dart';
@@ -511,10 +512,14 @@ class _TodayTab extends StatelessWidget {
         const SizedBox(height: 10),
         _StaggerIn(
           index: 9,
-          child: NutrientBalanceCard(nutrition: nutrition),
+          child: SmartMealPlannerPromoCard(nutrition: nutrition),
         ),
         _StaggerIn(
           index: 10,
+          child: NutrientBalanceCard(nutrition: nutrition),
+        ),
+        _StaggerIn(
+          index: 11,
           child: MealSuggestionCard(nutrition: nutrition),
         ),
         _StaggerIn(
@@ -1606,6 +1611,7 @@ class _MenuTabState extends State<_MenuTab> {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(20, 8, 20, hasCart ? 110 : 28),
       children: [
+        SmartMealPlannerPromoCard(nutrition: widget.nutrition),
         _SegmentedPills(
           labels: const ['Theo món ăn', 'Theo định lượng (g)'],
           selected: _byGrams ? 1 : 0,

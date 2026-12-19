@@ -1,4 +1,5 @@
 import '../models/health_metric.dart';
+import 'health_rule_engine.dart';
 
 /// Mức độ của một kết quả đánh giá, dùng để chọn màu hiển thị.
 enum HealthLevel {
@@ -57,6 +58,23 @@ class NormalRange {
 /// Đây là công cụ tham khảo, không thay thế chẩn đoán của bác sĩ.
 class HealthAssessor {
   const HealthAssessor._();
+
+
+  /// Đánh giá chỉ số theo bộ luật y khoa chuẩn hóa.
+  /// Hoạt động offline và không tự giả định ngữ cảnh đo.
+  static HealthRuleResult assessStandardized(
+      HealthMetric metric, {
+        required HealthRuleEngine engine,
+        Map<String, Object?> context = const {},
+      }) {
+    return engine.evaluate(
+      metric: metric.type.storeName,
+      value: metric.value,
+      valueSecondary: metric.valueSecondary,
+      context: context,
+    );
+  }
+
 
   /// BMI = cân nặng (kg) / chiều cao (m)^2. Trả về `null` nếu thiếu hoặc sai
   /// dữ liệu đầu vào.

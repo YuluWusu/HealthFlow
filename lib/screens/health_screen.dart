@@ -27,6 +27,7 @@ import '../widgets/screen_backdrop.dart';
 import '../widgets/steps_card.dart';
 import '../services/audio_service.dart';
 import 'health_report_sheet.dart';
+import 'health_standardized_screen.dart';
 
 /// Màn hình theo dõi Sức khỏe với 4 tab:
 /// 1. Tổng quan (Chỉ số & Cảnh báo)
@@ -99,6 +100,24 @@ class _HealthScreenState extends State<HealthScreen> {
               ),
             ),
             actions: [
+
+              IconButton(
+                tooltip: 'Đánh giá theo chuẩn y khoa',
+                icon: const Icon(
+                  Icons.fact_check_outlined,
+                  color: Colors.white,
+                ),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => HealthStandardizedScreen(
+                        metrics: app.health.metrics,
+                      ),
+                    ),
+                  );
+                },
+              ),
+
               IconButton(
                 tooltip: 'Báo cáo cho bác sĩ (PDF)',
                 icon: const Icon(
