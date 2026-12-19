@@ -249,6 +249,9 @@ void main() {
       );
       await pumpFrames(tester);
       expect(find.byType(NutritionLandscapeView), findsOneWidget);
+      expect(find.byType(NutritionColumns), findsOneWidget);
+      expect(find.byKey(const PageStorageKey('nutrition-overview')), findsOneWidget);
+      expect(find.byKey(const PageStorageKey('nutrition-diary')), findsOneWidget);
 
       PaintingBinding.instance.imageCache.clear();
       await tester.tap(
@@ -429,6 +432,9 @@ void main() {
       );
       await pumpFrames(tester);
       expect(find.byType(NutritionLandscapeView), findsOneWidget);
+      expect(find.byType(NutritionColumns), findsOneWidget);
+      expect(find.byKey(const PageStorageKey('nutrition-overview')), findsOneWidget);
+      expect(find.byKey(const PageStorageKey('nutrition-diary')), findsOneWidget);
 
       tester.view.physicalSize = const Size(390, 844);
       await pumpFrames(tester);

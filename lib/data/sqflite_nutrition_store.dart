@@ -316,7 +316,7 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
       entry.userId,
       'meal_entries',
       entry.id,
-      entry.toMap(),
+      entry.toCloudMap(),
       onSynced: () => _db.update(
         NutritionTables.tableMealEntries,
         {kColSynced: 1},
@@ -339,7 +339,7 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
         entry.userId,
         'meal_entries',
         entry.id,
-        entry.toMap(),
+        entry.toCloudMap(),
         onSynced: () => _db.update(
           NutritionTables.tableMealEntries,
           {kColSynced: 1},
@@ -549,7 +549,7 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
     for (final row in meals) {
       try {
         final entry = MealEntry.fromMap(row);
-        await cloud.put(userId, 'meal_entries', entry.id, entry.toMap());
+        await cloud.put(userId, 'meal_entries', entry.id, entry.toCloudMap());
         await _db.update(
           NutritionTables.tableMealEntries,
           {kColSynced: 1},
@@ -684,7 +684,7 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
         }
       }
       for (final d in (data['meal_entries'] ?? {}).values) {
-        final entry = MealEntry.fromMap(d);
+        final entry = MealEntry.fromMap({...d, 'photo_path': null});
         if (pendingDeleted.contains('meal_entries:${entry.id}')) continue;
         if (await _putMeal(entry, c: ConflictAlgorithm.ignore, synced: true) > 0) {
           any = true;

@@ -1,0 +1,23 @@
+{
+  "name": "healthflow-api",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Cloudflare Worker API proxy for HealthFlow (Gemini AI and USDA FoodData Central).",
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "scripts": {
+    "dev": "cf dev",
+    "test": "node --experimental-strip-types --test test/worker.test.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test",
+    "deploy:dry-run": "cf deploy --dry-run",
+    "deploy": "cf deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250501.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  }
+}

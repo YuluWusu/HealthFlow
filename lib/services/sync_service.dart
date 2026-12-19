@@ -325,7 +325,7 @@ class SyncService extends ChangeNotifier {
         for (final meal in mealList.take(150)) {
           batch.set(
             userDoc.collection('meal_entries').doc(meal.id),
-            {...meal.toMap(), 'updated_at': nowEpochMs()},
+            {...meal.toCloudMap(), 'updated_at': nowEpochMs()},
             SetOptions(merge: true),
           );
           batchOps++;

@@ -1,8 +1,24 @@
+import '../features/meal_planner/models/meal_planner_constants.dart'
+    show foldVietnamese;
+
 import 'package:google_mlkit_image_labeling/google_mlkit_image_labeling.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
 /// Nhãn ML Kit & từ khóa OCR -> từ khóa tìm trong danh mục món Việt.
 const _keywords = {
+  'rice noodle soup': 'phở',
+  'noodle soup': 'bún',
+  'fried rice': 'cơm chiên',
+  'spring roll': 'gỏi cuốn',
+  'summer roll': 'gỏi cuốn',
+  'sticky rice': 'xôi',
+  'porridge': 'cháo',
+  'congee': 'cháo',
+  'rice vermicelli': 'bún',
+  'noodles': 'bún',
+  'dumpling': 'bánh bao',
+  'tofu': 'đậu hũ',
+  'hot pot': 'lẩu',
   'pho': 'phở',
   'bun bo': 'bún bò',
   'bun cha': 'bún chả',
@@ -62,6 +78,98 @@ class FoodGuess {
   final String keyword;
 }
 
+const _dishes = [
+  'phở bò',
+  'phở gà',
+  'phở cuốn',
+  'phở xào',
+  'bún bò Huế',
+  'bún riêu',
+  'bún thịt nướng',
+  'bún đậu',
+  'bún mắm',
+  'bún thang',
+  'bún cá',
+  'bún xào',
+  'bánh canh',
+  'bánh xèo',
+  'bánh khọt',
+  'bánh cuốn',
+  'bánh bèo',
+  'bánh bao',
+  'bánh tráng trộn',
+  'bánh tráng nướng',
+  'bánh chưng',
+  'bánh tét',
+  'bánh bột lọc',
+  'mì Quảng',
+  'mì xào',
+  'cao lầu',
+  'miến gà',
+  'miến xào',
+  'miến trộn',
+  'cơm gà',
+  'cơm chiên',
+  'cơm rang',
+  'cơm cháy',
+  'cơm niêu',
+  'cơm gạo lứt',
+  'cháo gà',
+  'cháo lòng',
+  'cháo cá',
+  'xôi gấc',
+  'xôi mặn',
+  'xôi đậu',
+  'nem rán',
+  'nem nướng',
+  'bò kho',
+  'cá kho',
+  'thịt kho',
+  'canh chua',
+  'rau muống',
+  'gỏi gà',
+  'lẩu Thái',
+  'nước mía',
+  'sữa đậu nành',
+  'chè đậu',
+];
+
+String _normalize(String text) =>
+    foldVietnamese(text)
+        .replaceAll(RegExp(r'[\u0300-\u036f]'), '')
+        .replaceAll(RegExp('[^a-z0-9]+'), ' ')
+        .trim();
+
+final _phrases = ({
+  ..._keywords,
+  for (final dish in _dishes) _normalize(dish): dish.toLowerCase(),
+}).entries.toList()..sort((a, b) => b.key.length.compareTo(a.key.length));
+
+FoodGuess? matchFoodText(String text) {
+  final words = ' ${_normalize(text)} ';
+  for (final e in _phrases) {
+    if (words.contains(' ${e.key} ')) return FoodGuess(e.key, e.value);
+  }
+  return null;
+}
+
+FoodGuess? matchFoodLabels(Iterable<String> labels) {
+  final names = labels.map(_normalize).toSet();
+  if (names.contains('noodle') || names.contains('noodles')) {
+    if (names.contains('beef')) {
+      return const FoodGuess('Beef noodles', 'phở bò');
+    }
+    if (names.contains('chicken')) {
+      return const FoodGuess('Chicken noodles', 'phở gà');
+    }
+  }
+  for (final label in names) {
+    final guess = matchFoodText(label);
+    if (guess != null) return guess;
+  }
+  return null;
+}
+
 /// Nhận diện món từ ảnh chụp (kết hợp nhận diện hình ảnh + đọc chữ OCR trên
 /// bao bì/thực đơn ngay trên thiết bị).
 Future<FoodGuess?> guessFoodFromPhoto(String path) async {
@@ -74,22 +182,14 @@ Future<FoodGuess?> guessFoodFromPhoto(String path) async {
     // 1. Thử đọc chữ trên bao bì/nhãn món trước (VD: "Coca Zero", "Pho Bo"...).
     try {
       final ocr = await recognizer.processImage(input);
-      final normalized = ocr.text.toLowerCase();
-      for (final entry in _keywords.entries) {
-        if (normalized.contains(entry.key)) {
-          return FoodGuess(entry.key, entry.value);
-        }
-      }
+      final guess = matchFoodText(ocr.text);
+      if (guess != null) return guess;
     } catch (_) {}
 
     // 2. Nhận diện đối tượng món ăn từ hình ảnh.
     final labels = await labeler.processImage(input);
     labels.sort((a, b) => b.confidence.compareTo(a.confidence));
-    for (final l in labels) {
-      final k = _keywords[l.label.toLowerCase()];
-      if (k != null) return FoodGuess(l.label, k);
-    }
-    return null;
+    return matchFoodLabels(labels.map((l) => l.label));
   } finally {
     await labeler.close();
     await recognizer.close();

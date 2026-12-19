@@ -12,6 +12,7 @@ import '../models/meal_planner_profile.dart';
 import '../models/smart_recipe.dart';
 import '../services/smart_meal_planner_engine.dart';
 import '../services/smart_recipe_source.dart';
+import '../services/grocery_export.dart';
 import '../widgets/recipe_detail_sheet.dart';
 import 'meal_planner_wizard_screen.dart';
 
@@ -41,8 +42,11 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
   Set<String> _checkedKeys = <String>{};
   int? _selectedDayFilter;
 
-  String? get _currentUserId =>
-      context.getInheritedWidgetOfExactType<AuthScope>()?.notifier?.currentUser?.id;
+  String? get _currentUserId => context
+      .getInheritedWidgetOfExactType<AuthScope>()
+      ?.notifier
+      ?.currentUser
+      ?.id;
 
   NutritionRepository? get _nutritionRepo =>
       context.getInheritedWidgetOfExactType<AppScope>()?.notifier?.nutrition;
@@ -84,7 +88,8 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
       return;
     }
 
-    _profile = widget.initialProfile ??
+    _profile =
+        widget.initialProfile ??
         nutrition?.loadMealPlannerProfile(userId: userId);
 
     if (_profile == null) {
@@ -296,8 +301,9 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
                                 const SizedBox(height: 10),
                             itemBuilder: (_, index) {
                               final alt = alternatives[index];
-                              final netCost =
-                                  alt.netShoppingCostForProfile(profile);
+                              final netCost = alt.netShoppingCostForProfile(
+                                profile,
+                              );
                               final pantryMatches = alt.matchedPantryTags(
                                 profile.pantryIngredients,
                               );
@@ -311,12 +317,12 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
                                     setState(() {
                                       _plan =
                                           SmartMealPlannerEngine.replaceMeal(
-                                        plan: _plan!,
-                                        dayOfWeek: slot.dayOfWeek,
-                                        mealType: slot.mealType,
-                                        newRecipe: alt,
-                                        holistic: holistic,
-                                      );
+                                            plan: _plan!,
+                                            dayOfWeek: slot.dayOfWeek,
+                                            mealType: slot.mealType,
+                                            newRecipe: alt,
+                                            holistic: holistic,
+                                          );
                                     });
                                     AudioService().playTap();
                                     _showNotice(
@@ -487,10 +493,7 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
                 icon: const Icon(Icons.tune_rounded, size: 17),
                 label: const Text(
                   'Chỉnh sửa sở thích',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -607,7 +610,7 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Hoàn thành khảo sát 12 bước để hệ thống xếp thực đơn cá nhân hóa và bảng đi chợ tự động.',
+                    'Hoàn thành khảo sát 8 bước để hệ thống xếp thực đơn cá nhân hóa và bảng đi chợ tự động.',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13.5, color: textSecondary),
                   ),
@@ -640,10 +643,7 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 880),
         child: TabBarView(
-          children: [
-            _buildMealPlanTab(plan),
-            _buildGroceryTab(plan),
-          ],
+          children: [_buildMealPlanTab(plan), _buildGroceryTab(plan)],
         ),
       ),
     );
@@ -653,9 +653,10 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
     final profile = plan.profile;
     final availableDays = plan.days.map((d) => d.dayOfWeek).toSet();
     final activeDayFilter =
-        (_selectedDayFilter != null && availableDays.contains(_selectedDayFilter))
-            ? _selectedDayFilter
-            : null;
+        (_selectedDayFilter != null &&
+            availableDays.contains(_selectedDayFilter))
+        ? _selectedDayFilter
+        : null;
     final visibleDays = activeDayFilter == null
         ? plan.days
         : plan.days.where((d) => d.dayOfWeek == activeDayFilter).toList();
@@ -668,6 +669,8 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
           const SizedBox(height: 12),
           _HolisticTailoringBanner(highlights: plan.holisticHighlights),
         ],
+        const SizedBox(height: 12),
+        _SavingsCard(plan: plan),
         if (plan.relaxationNotices.isNotEmpty) ...[
           const SizedBox(height: 12),
           _RelaxationBanner(notices: plan.relaxationNotices),
@@ -692,7 +695,8 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
                           ? Colors.white
                           : AppTheme.textPrimaryOf(context),
                     ),
-                    onSelected: (_) => setState(() => _selectedDayFilter = null),
+                    onSelected: (_) =>
+                        setState(() => _selectedDayFilter = null),
                   ),
                 ),
                 for (final day in plan.days)
@@ -723,7 +727,9 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
           _DayHeaderRow(day: day),
           const SizedBox(height: 8),
           if (day.meals.isEmpty)
-            _EmptyDayNoticeCard(onEditFilters: () => _openEditWizard(initialStep: 4))
+            _EmptyDayNoticeCard(
+              onEditFilters: () => _openEditWizard(initialStep: 4),
+            )
           else
             for (final slot in day.meals)
               _PlannedMealCard(
@@ -761,6 +767,30 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
       children: [
         _GroceryCostBanner(plan: plan),
+        if (plan.toBuyItems.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            children: [
+              for (final asFile in [false, true])
+                Builder(
+                  builder: (ctx) => OutlinedButton.icon(
+                    onPressed: () => GroceryExport(
+                      plan,
+                      _checkedKeys,
+                    ).share(ctx, asFile: asFile),
+                    icon: Icon(
+                      asFile
+                          ? Icons.file_download_outlined
+                          : Icons.share_outlined,
+                    ),
+                    label: Text(asFile ? 'Xuất CSV' : 'Chia sẻ'),
+                  ),
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: 16),
         Row(
           children: [
@@ -942,7 +972,8 @@ class _OverviewSummaryCard extends StatelessWidget {
         ? (plan.totalNetShoppingCostVnd / profile.budgetVnd).clamp(0.0, 1.0)
         : 0.0;
     final overBudget =
-        profile.budgetVnd > 0 && plan.totalNetShoppingCostVnd > profile.budgetVnd;
+        profile.budgetVnd > 0 &&
+        plan.totalNetShoppingCostVnd > profile.budgetVnd;
     final barColor = overBudget ? AppTheme.orange : AppTheme.primary;
 
     return Container(
@@ -1222,15 +1253,9 @@ class _RelaxationBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppTheme.tintOf(
-          context,
-          AppTheme.lightOrange,
-          AppTheme.orange,
-        ),
+        color: AppTheme.tintOf(context, AppTheme.lightOrange, AppTheme.orange),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppTheme.orange.withValues(alpha: 0.45),
-        ),
+        border: Border.all(color: AppTheme.orange.withValues(alpha: 0.45)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1544,8 +1569,8 @@ class _PlannedMealCard extends StatelessWidget {
                       text: recipe.requiredAppliances.isEmpty
                           ? applianceLabel('no_cook')
                           : recipe.requiredAppliances
-                              .map(applianceLabel)
-                              .join(', '),
+                                .map(applianceLabel)
+                                .join(', '),
                       color: textSecondary,
                     ),
                   ],
@@ -1654,11 +1679,7 @@ class _GroceryCostBanner extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF104F35),
-            AppTheme.primaryDark,
-            AppTheme.primary,
-          ],
+          colors: [Color(0xFF104F35), AppTheme.primaryDark, AppTheme.primary],
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
@@ -1908,10 +1929,7 @@ class _PantryUsedTile extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   'Tiết kiệm ${formatVnd(item.grossEstimatedCostVnd)}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 11, color: textSecondary),
                 ),
               ],
             ],
@@ -2005,10 +2023,58 @@ class _MiniTag extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       label,
-      style: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        color: color,
+      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+    );
+  }
+}
+
+class _SavingsCard extends StatelessWidget {
+  const _SavingsCard({required this.plan});
+  final GeneratedMealPlan plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = plan.totalGrossCostVnd == 0
+        ? 0.0
+        : plan.savedByPantryVnd / plan.totalGrossCostVnd;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Icon(Icons.savings_outlined, color: AppTheme.primary),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Hiệu quả tiết kiệm chi phí',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              '${formatVnd(plan.savedByPantryVnd)} · ${(ratio * 100).toStringAsFixed(1)}%',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(
+              value: ratio,
+              minHeight: 7,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              plan.savedByPantryVnd == 0
+                  ? 'Chưa tận dụng nguyên liệu trong tủ lạnh.'
+                  : 'Ước tính khi dùng đủ ${plan.distinctPantryIngredientsUsed} nguyên liệu có sẵn trong tủ lạnh.',
+            ),
+          ],
+        ),
       ),
     );
   }

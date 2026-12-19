@@ -51,6 +51,7 @@ app.*.map.json
 
 # Local API keys (Gemini AI, etc.) - never commit
 .env.local.json
+/backend/.env
 
 # Firebase / Google config (keep local only, never commit to public GitHub)
 android/app/google-services.json
