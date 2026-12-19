@@ -8,11 +8,13 @@ import '../data/exercise_catalog_source.dart';
 import '../data/workout_repository.dart';
 import '../models/workout.dart';
 import '../services/audio_service.dart';
+import '../services/cross_module_intelligence.dart';
 import '../services/workout_reminder_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/workout_calculator.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/calisthenics_hub_sections.dart';
+import '../widgets/workout_readiness_banner.dart';
 import 'active_workout_screen.dart';
 import 'calisthenics_skill_screen.dart';
 import 'custom_workout_screens.dart';
@@ -138,11 +140,23 @@ class WorkoutScreen extends StatelessWidget {
             ),
           ),
           body: ListenableBuilder(
-            listenable: Listenable.merge([app.workout, auth]),
+            listenable: Listenable.merge([
+              app.workout,
+              app.health,
+              app.nutrition,
+              auth,
+            ]),
             builder: (context, _) {
+              final holistic = CrossModuleIntelligenceEngine.fromScope(
+                user: auth.currentUser,
+                appData: app,
+              );
               return TabBarView(
                 children: [
-                  _OverviewTab(workout: app.workout),
+                  _OverviewTab(
+                    workout: app.workout,
+                    readiness: holistic.workoutReadiness,
+                  ),
                   WorkoutReportTab(workout: app.workout),
                 ],
               );
@@ -161,21 +175,29 @@ class _WorkoutBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
     return Stack(
       fit: StackFit.expand,
       children: [
-        const DecoratedBox(
+        DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              stops: [0.0, 0.35, 0.72, 1.0],
-              colors: [
-                Color(0xFFD7EEF8),
-                Color(0xFFE4F6ED),
-                Color(0xFFEBEFF9),
-                Color(0xFFF6F8FC),
-              ],
+              stops: const [0.0, 0.35, 0.72, 1.0],
+              colors: isDark
+                  ? const [
+                      AppTheme.darkBackground,
+                      Color(0xFF0E1814),
+                      Color(0xFF101916),
+                      AppTheme.darkBackground,
+                    ]
+                  : const [
+                      Color(0xFFD7EEF8),
+                      Color(0xFFE4F6ED),
+                      Color(0xFFEBEFF9),
+                      Color(0xFFF6F8FC),
+                    ],
             ),
           ),
         ),
@@ -229,8 +251,12 @@ class _WorkoutBackdrop extends StatelessWidget {
 
 class _OverviewTab extends StatelessWidget {
   final WorkoutRepository workout;
+  final WorkoutReadiness readiness;
 
-  const _OverviewTab({required this.workout});
+  const _OverviewTab({
+    required this.workout,
+    required this.readiness,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -238,16 +264,18 @@ class _OverviewTab extends StatelessWidget {
       key: const ValueKey('workout_overview_scroll'),
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
+        WorkoutReadinessBanner(readiness: readiness),
+        const SizedBox(height: 16),
+        const AiPoseCoachBannerCard(),
+        const SizedBox(height: 18),
         _WeeklyGoalSection(workout: workout),
         const SizedBox(height: 18),
-        const AiPoseCoachBannerCard(),
-        const SizedBox(height: 20),
         CalisthenicsModesStrip(workout: workout),
         const SizedBox(height: 22),
         _MuscleGroupSection(workout: workout),
-        const SizedBox(height: 24),
-        _SkillAndDrillSection(workout: workout),
         const SizedBox(height: 22),
+        _SkillAndDrillSection(workout: workout),
+        const SizedBox(height: 20),
         UnifiedCustomWorkoutCard(workout: workout),
       ],
     );
@@ -264,7 +292,7 @@ Future<WorkoutGoalSettings?> _showWeeklyGoalSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: Colors.white,
+    backgroundColor: AppTheme.surfaceOf(context),
     builder: (_) => _WeeklyGoalSheet(current: current),
   );
 }
@@ -570,13 +598,20 @@ class _WeeklyGoalSection extends StatelessWidget {
     final labels =
         WorkoutCalculator.weekdayShortLabels(settings.firstDayOfWeek);
     final now = DateTime.now();
+    final isDark = AppTheme.isDark(context);
+    final surface = AppTheme.surfaceOf(context);
+    final innerBg = AppTheme.backgroundOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: surface,
         borderRadius: BorderRadius.circular(22),
-        boxShadow: AppTheme.softShadow(opacity: 0.07),
+        border: isDark
+            ? Border.all(color: AppTheme.borderColorOf(context))
+            : null,
+        boxShadow: AppTheme.softShadow(opacity: isDark ? 0.16 : 0.07),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -592,7 +627,7 @@ class _WeeklyGoalSection extends StatelessWidget {
                     Expanded(
                       child: Row(
                         children: [
-                          const Flexible(
+                          Flexible(
                             child: Text(
                               'Mục tiêu hàng tuần',
                               maxLines: 1,
@@ -600,7 +635,7 @@ class _WeeklyGoalSection extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 15.5,
                                 fontWeight: FontWeight.bold,
-                                color: AppTheme.textPrimary,
+                                color: textPrimary,
                               ),
                             ),
                           ),
@@ -733,7 +768,7 @@ class _WeeklyGoalSection extends StatelessWidget {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: AppTheme.background,
+                    color: innerBg,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
@@ -748,10 +783,10 @@ class _WeeklyGoalSection extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             '${workout.caloriesBurnedToday} kcal',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
-                              color: AppTheme.textPrimary,
+                              color: textPrimary,
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -770,10 +805,10 @@ class _WeeklyGoalSection extends StatelessWidget {
                                     '${workout.minutesToday}/${workout.effectiveDailyMinuteGoal} phút hôm nay',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color: AppTheme.textPrimary,
+                                      color: textPrimary,
                                     ),
                                   ),
                                 ),
@@ -810,20 +845,20 @@ class _WeeklyGoalSection extends StatelessWidget {
                   key: const ValueKey('open_pr_board_button'),
                   borderRadius: BorderRadius.circular(10),
                   onTap: () => showCalisthenicsPrBoardSheet(context, workout),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
                       horizontal: 6,
                       vertical: 4,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.emoji_events_rounded,
                           size: 16,
                           color: AppTheme.orange,
                         ),
-                        SizedBox(width: 4),
+                        const SizedBox(width: 4),
                         Flexible(
                           child: Text(
                             'Kỷ lục',
@@ -832,7 +867,7 @@ class _WeeklyGoalSection extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
-                              color: AppTheme.textPrimary,
+                              color: textPrimary,
                             ),
                           ),
                         ),
@@ -953,19 +988,22 @@ class _MuscleGroupSectionState extends State<_MuscleGroupSection> {
       ];
     }
 
+    final surface = AppTheme.surfaceOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+
     return Column(
       key: const ValueKey('workout_muscle_section'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'Nhóm cơ',
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
+                  color: textPrimary,
                 ),
               ),
             ),
@@ -997,35 +1035,42 @@ class _MuscleGroupSectionState extends State<_MuscleGroupSection> {
           child: ListView.separated(
             key: const ValueKey('workout_filter_scroll'),
             scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
             itemCount: _filters.length,
             separatorBuilder: (_, _) => const SizedBox(width: 8),
             itemBuilder: (context, index) {
               final isSelected = index == _selectedIndex;
               final label = _filters[index];
-              return GestureDetector(
-                key: ValueKey('workout_filter_$label'),
-                onTap: () => setState(() => _selectedIndex = index),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color:
-                        isSelected ? const Color(0xFF0284C7) : Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: isSelected
-                          ? const Color(0xFF0284C7)
-                          : Colors.black.withValues(alpha: 0.07),
+              return Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  key: ValueKey('workout_filter_$label'),
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _selectedIndex = index);
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: isSelected ? const Color(0xFF0284C7) : surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: isSelected
+                            ? const Color(0xFF0284C7)
+                            : AppTheme.borderColorOf(context),
+                      ),
                     ),
-                  ),
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.w600,
-                      color: isSelected ? Colors.white : AppTheme.textPrimary,
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.w600,
+                        color: isSelected ? Colors.white : textPrimary,
+                      ),
                     ),
                   ),
                 ),
@@ -1069,6 +1114,8 @@ class _SkillAndDrillSectionState extends State<_SkillAndDrillSection> {
       (key: 'dynamic', label: 'Skill Động', color: Color(0xFF0284C7)),
       (key: 'supp', label: 'Bổ trợ Skill', color: Color(0xFF7C3AED)),
     ];
+    final surface = AppTheme.surfaceOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
 
     return Column(
       key: const ValueKey('workout_skill_section'),
@@ -1076,13 +1123,13 @@ class _SkillAndDrillSectionState extends State<_SkillAndDrillSection> {
       children: [
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'Kỹ năng',
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
+                  color: textPrimary,
                 ),
               ),
             ),
@@ -1109,35 +1156,40 @@ class _SkillAndDrillSectionState extends State<_SkillAndDrillSection> {
             for (var i = 0; i < tabs.length; i++) ...[
               if (i > 0) const SizedBox(width: 8),
               Expanded(
-                child: GestureDetector(
-                  key: ValueKey('skill_subtab_${tabs[i].key}'),
-                  onTap: () => setState(() => _tabIndex = i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 10,
-                    ),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color:
-                          _tabIndex == i ? tabs[i].color : Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: _tabIndex == i
-                            ? tabs[i].color
-                            : Colors.black.withValues(alpha: 0.08),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    key: ValueKey('skill_subtab_${tabs[i].key}'),
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _tabIndex = i);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 10,
                       ),
-                    ),
-                    child: Text(
-                      tabs[i].label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.bold,
-                        color:
-                            _tabIndex == i ? Colors.white : AppTheme.textPrimary,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: _tabIndex == i ? tabs[i].color : surface,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: _tabIndex == i
+                              ? tabs[i].color
+                              : AppTheme.borderColorOf(context),
+                        ),
+                      ),
+                      child: Text(
+                        tabs[i].label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
+                          color: _tabIndex == i ? Colors.white : textPrimary,
+                        ),
                       ),
                     ),
                   ),
@@ -1972,6 +2024,10 @@ class _WorkoutTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
+    final surface = AppTheme.surfaceOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
     final exerciseCount = workout.exerciseCount ??
         (workout.intensity == WorkoutIntensity.light
             ? 4
@@ -1979,113 +2035,133 @@ class _WorkoutTile extends StatelessWidget {
                 ? 5
                 : 6);
 
-    return GestureDetector(
-      onTap: onStart,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: surface,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
           borderRadius: BorderRadius.circular(18),
-          boxShadow: AppTheme.softShadow(opacity: 0.04),
-        ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.asset(
-                workout.imageAsset ??
-                    resolveMuscleLevelImage(
-                      workout.category,
-                      workout.intensity,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onStart();
+          },
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: isDark
+                  ? Border.all(color: AppTheme.borderColorOf(context))
+                  : null,
+              boxShadow: AppTheme.softShadow(opacity: isDark ? 0.14 : 0.04),
+            ),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Image.asset(
+                    workout.imageAsset ??
+                        resolveMuscleLevelImage(
+                          workout.category,
+                          workout.intensity,
+                        ),
+                    width: 66,
+                    height: 66,
+                    cacheWidth: 160,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Container(
+                      width: 66,
+                      height: 66,
+                      color: AppTheme.tintOf(
+                        context,
+                        AppTheme.lightGreen,
+                        AppTheme.primary,
+                      ),
+                      child: const Icon(
+                        Icons.fitness_center_rounded,
+                        color: AppTheme.primary,
+                      ),
                     ),
-                width: 66,
-                height: 66,
-                cacheWidth: 160,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(
-                  width: 66,
-                  height: 66,
-                  color: AppTheme.lightGreen,
-                  child: const Icon(
-                    Icons.fitness_center_rounded,
-                    color: AppTheme.primary,
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Text(
-                          workout.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                      ),
-                      if (completedToday)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppTheme.lightGreen,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Text(
-                            '✓ Đã tập',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.primary,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              workout.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: textPrimary,
+                              ),
                             ),
                           ),
+                          if (completedToday)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.tintOf(
+                                  context,
+                                  AppTheme.lightGreen,
+                                  AppTheme.primary,
+                                ),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Text(
+                                '✓ Đã tập',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.primary,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${workout.durationMinutes} phút · $exerciseCount bài · ~$estimatedKcal kcal',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: textSecondary,
                         ),
+                      ),
+                      const SizedBox(height: 5),
+                      Row(
+                        children: List.generate(
+                          3,
+                          (index) => Icon(
+                            Icons.bolt_rounded,
+                            size: 15,
+                            color: index < workout.intensity.bolts
+                                ? AppTheme.primary
+                                : (isDark ? Colors.white24 : Colors.black12),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${workout.durationMinutes} phút · $exerciseCount bài · ~$estimatedKcal kcal',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Row(
-                    children: List.generate(
-                      3,
-                      (index) => Icon(
-                        Icons.bolt_rounded,
-                        size: 15,
-                        color: index < workout.intensity.bolts
-                            ? AppTheme.primary
-                            : Colors.black12,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 6),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: textSecondary,
+                ),
+              ],
             ),
-            const SizedBox(width: 6),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppTheme.textSecondary,
-            ),
-          ],
+          ),
         ),
       ),
     );

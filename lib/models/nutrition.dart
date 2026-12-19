@@ -349,6 +349,9 @@ class MealEntry {
     };
   }
 
+  /// File locations belong to this device only.
+  Map<String, Object?> toCloudMap() => toMap()..remove('photo_path');
+
   factory MealEntry.fromMap(Map<String, Object?> map) {
     return MealEntry(
       id: map['id'] as String,

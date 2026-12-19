@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 
 import '../../../../theme/app_theme.dart';
+import '../models/pose_metrics.dart';
 
 /// CustomPainter vẽ khung xương chuẩn từng pixel chồng khớp lên `CameraPreview`
 /// (tương thích `BoxFit.cover`, tự động hoán đổi kích thước khi xoay 90°/270° trên Android
@@ -20,6 +21,8 @@ class PosePainter extends CustomPainter {
     required this.elbowAngle,
     required this.bodyLineAngle,
     required this.preferLeftSide,
+    this.kneeAngle = 0.0,
+    this.exerciseType = PoseExerciseType.pushup,
   });
 
   final List<Pose> poses;
@@ -30,6 +33,8 @@ class PosePainter extends CustomPainter {
   final double elbowAngle;
   final double bodyLineAngle;
   final bool preferLeftSide;
+  final double kneeAngle;
+  final PoseExerciseType exerciseType;
 
   static const double highConfidenceThreshold = 0.6;
 
@@ -159,32 +164,32 @@ class PosePainter extends CustomPainter {
     if (poses.isEmpty || imageSize.isEmpty || size.isEmpty) return;
 
     final strongLinePaint = Paint()
-      ..color = const Color(0xFF10B981)
-      ..strokeWidth = 3.4
+      ..color = const Color(0xFF2BB673)
+      ..strokeWidth = 3.0
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
 
     final weakLinePaint = Paint()
-      ..color = const Color(0xFF10B981).withValues(alpha: 0.24)
-      ..strokeWidth = 2.2
+      ..color = const Color(0xFF2BB673).withValues(alpha: 0.24)
+      ..strokeWidth = 2.0
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
 
     final strongFillPaint = Paint()
-      ..color = const Color(0xFF34D399)
+      ..color = const Color(0xFF6EE7B7)
       ..style = PaintingStyle.fill;
 
     final strongBorderPaint = Paint()
-      ..color = Colors.white
-      ..strokeWidth = 1.8
+      ..color = Colors.white.withValues(alpha: 0.92)
+      ..strokeWidth = 1.6
       ..style = PaintingStyle.stroke;
 
     final weakFillPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.25)
+      ..color = Colors.white.withValues(alpha: 0.24)
       ..style = PaintingStyle.fill;
 
     final weakBorderPaint = Paint()
-      ..color = const Color(0xFF10B981).withValues(alpha: 0.30)
+      ..color = const Color(0xFF2BB673).withValues(alpha: 0.30)
       ..strokeWidth = 1.2
       ..style = PaintingStyle.stroke;
 
@@ -225,24 +230,44 @@ class PosePainter extends CustomPainter {
         );
       }
 
-      // 3. Vẽ nhãn số đo góc trực tiếp cạnh khớp khuỷu tay và khớp hông (nếu bật).
+      // 3. Vẽ nhãn số đo góc trực tiếp cạnh khớp khuỷu tay / gối và khớp hông (nếu bật).
       if (showAngles) {
-        final elbowLandmark = pose.landmarks[
-          preferLeftSide
-              ? PoseLandmarkType.leftElbow
-              : PoseLandmarkType.rightElbow
-        ];
-        if (elbowLandmark != null &&
-            elbowLandmark.likelihood >= 0.5 &&
-            elbowAngle > 0.5) {
-          final pos = _mapPoint(elbowLandmark.x, elbowLandmark.y, size);
-          _drawAngleTag(
-            canvas,
-            size,
-            anchor: pos,
-            label: '${elbowAngle.round()}°',
-            accentColor: const Color(0xFF38BDF8),
-          );
+        if (exerciseType == PoseExerciseType.squat) {
+          final kneeLandmark = pose.landmarks[
+            preferLeftSide
+                ? PoseLandmarkType.leftKnee
+                : PoseLandmarkType.rightKnee
+          ];
+          if (kneeLandmark != null &&
+              kneeLandmark.likelihood >= 0.5 &&
+              kneeAngle > 0.5) {
+            final pos = _mapPoint(kneeLandmark.x, kneeLandmark.y, size);
+            _drawAngleTag(
+              canvas,
+              size,
+              anchor: pos,
+              label: '${kneeAngle.round()}°',
+              accentColor: const Color(0xFF38BDF8),
+            );
+          }
+        } else {
+          final elbowLandmark = pose.landmarks[
+            preferLeftSide
+                ? PoseLandmarkType.leftElbow
+                : PoseLandmarkType.rightElbow
+          ];
+          if (elbowLandmark != null &&
+              elbowLandmark.likelihood >= 0.5 &&
+              elbowAngle > 0.5) {
+            final pos = _mapPoint(elbowLandmark.x, elbowLandmark.y, size);
+            _drawAngleTag(
+              canvas,
+              size,
+              anchor: pos,
+              label: '${elbowAngle.round()}°',
+              accentColor: const Color(0xFF38BDF8),
+            );
+          }
         }
 
         final hipLandmark = pose.landmarks[
@@ -257,7 +282,7 @@ class PosePainter extends CustomPainter {
             size,
             anchor: pos,
             label: '${bodyLineAngle.round()}°',
-            accentColor: const Color(0xFFFBBF24),
+            accentColor: const Color(0xFFEAA54B),
           );
         }
       }
@@ -323,6 +348,8 @@ class PosePainter extends CustomPainter {
         oldDelegate.showAngles != showAngles ||
         oldDelegate.elbowAngle != elbowAngle ||
         oldDelegate.bodyLineAngle != bodyLineAngle ||
+        oldDelegate.kneeAngle != kneeAngle ||
+        oldDelegate.exerciseType != exerciseType ||
         oldDelegate.preferLeftSide != preferLeftSide;
   }
 }

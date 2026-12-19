@@ -12,7 +12,7 @@ enum AppPermissionKind {
     color: AppTheme.blue,
     title: 'Cho phép truy cập Thư viện ảnh',
     description:
-        'HealthFlow chỉ sử dụng thư viện ảnh khi bạn chủ động chọn ảnh đại diện hoặc đính kèm hình ảnh cho nhật ký bữa ăn.',
+        'HealthFlow chỉ sử dụng thư viện ảnh khi bạn chủ động chọn ảnh đại diện, nhận diện món ăn hoặc đính kèm ảnh vào nhật ký.',
   ),
   camera(
     key: 'perm_explained_camera',
@@ -20,7 +20,7 @@ enum AppPermissionKind {
     color: AppTheme.primary,
     title: 'Cho phép sử dụng Máy ảnh',
     description:
-        'HealthFlow cần quyền máy ảnh để bạn chụp ảnh đại diện, quét mã vạch sản phẩm hoặc chụp bảng giá trị dinh dưỡng trên bao bì.',
+        'HealthFlow cần quyền máy ảnh để bạn chụp ảnh món ăn, ảnh đại diện, quét mã vạch sản phẩm hoặc chụp bảng giá trị dinh dưỡng trên bao bì.',
   ),
   notifications(
     key: 'perm_explained_notifications',

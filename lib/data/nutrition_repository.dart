@@ -185,7 +185,7 @@ class NutritionRepository extends ChangeNotifier {
   List<Ingredient> get ingredients => _ingredients;
   List<MealEntry> get todayEntries => _todayEntries;
   NutritionSummary get summary => _summary;
-  bool get usdaUsesDemoKey => _usda.usesDemoKey;
+  bool get usdaConfigured => _usda.isConfigured;
 
   List<PortionedFood> get cart => List.unmodifiable(_cart);
   int get cartCount => _cart.length;
@@ -602,6 +602,7 @@ class NutritionRepository extends ChangeNotifier {
     double portion = 1,
     DateTime? eatenAt,
     int? customCalories,
+    String? photoPath,
   }) async {
     final entry = MealEntry.fromFood(
       id: 'meal-${DateTime.now().microsecondsSinceEpoch}',
@@ -611,7 +612,7 @@ class NutritionRepository extends ChangeNotifier {
       portion: portion,
       eatenAt: eatenAt ?? _eatenAtForSelectedDay(),
       caloriesOverride: customCalories,
-    );
+    ).withNote(photoPath:photoPath);
     await _store.insertEntry(entry);
     await _shiftWater(userId, entry.eatenAt, entry.waterMl);
     await loadDay(userId: userId, calorieGoal: calorieGoal);
@@ -1008,44 +1009,18 @@ class NutritionRepository extends ChangeNotifier {
     _mealPlannerProfile = loadMealPlannerProfile(userId: userId);
   }
 
-  /// Đọc hồ sơ Smart Meal Planner đã lưu (ưu tiên theo [userId], fallback khóa chung
-  /// nếu cùng người dùng hoặc chưa gán userId).
+  /// Mỗi tài khoản có hồ sơ riêng, kể cả khi dùng chung thiết bị.
   MealPlannerProfile? loadMealPlannerProfile({String? userId}) {
-    final effectiveUserId =
-        (userId != null && userId.isNotEmpty) ? userId : _userId;
-    final userKey = MealPlannerProfile.storageKeyForUser(effectiveUserId);
-    var raw = _read(userKey);
-    var fromFallback = false;
-    if (raw == null || raw.isEmpty) {
-      if (userKey != MealPlannerProfile.storageKey) {
-        raw = _read(MealPlannerProfile.storageKey);
-        fromFallback = true;
-      }
-    }
-    if (raw == null || raw.isEmpty) {
-      _mealPlannerProfile = null;
-      return null;
-    }
+    final uid = (userId != null && userId.isNotEmpty) ? userId : _userId;
+    final raw = _read(MealPlannerProfile.storageKeyForUser(uid));
+    if (raw == null || raw.isEmpty) return null;
     try {
-      final parsed = MealPlannerProfile.fromJson(raw);
-      if (fromFallback &&
-          effectiveUserId != null &&
-          effectiveUserId.isNotEmpty &&
-          parsed.userId != null &&
-          parsed.userId!.isNotEmpty &&
-          parsed.userId != effectiveUserId) {
-        _mealPlannerProfile = null;
-        return null;
-      }
-      _mealPlannerProfile = parsed;
-      return parsed;
+      return MealPlannerProfile.fromJson(raw);
     } catch (_) {
-      _mealPlannerProfile = null;
       return null;
     }
   }
 
-  /// Lưu hồ sơ Smart Meal Planner vào `nutrition_kv` (khóa chung + khóa theo user để sync cloud).
   Future<void> saveMealPlannerProfile(
     MealPlannerProfile profile, {
     String? userId,
@@ -1063,21 +1038,15 @@ class NutritionRepository extends ChangeNotifier {
     _mealPlannerProfile = saved;
     notifyListeners();
     final encoded = saved.toJson();
-    await _write(MealPlannerProfile.storageKey, encoded);
-    if (uid != null && uid.isNotEmpty) {
-      await _write(MealPlannerProfile.storageKeyForUser(uid), encoded);
-    }
+    await _write(MealPlannerProfile.storageKeyForUser(uid), encoded);
   }
 
   /// Đọc danh sách khóa nguyên liệu đã đánh dấu mua xong trong Smart Meal Planner.
   Set<String> loadMealPlannerGroceryChecked({String? userId}) {
     final uid = (userId != null && userId.isNotEmpty) ? userId : _userId;
-    String? raw = (uid != null && uid.isNotEmpty)
-        ? _read('${_plannerCheckedKeyPrefix}_$uid')
-        : null;
-    if (raw == null || raw.isEmpty) {
-      raw = _read(_plannerCheckedKeyPrefix);
-    }
+    final raw = _read(uid != null && uid.isNotEmpty
+        ? '${_plannerCheckedKeyPrefix}_$uid'
+        : _plannerCheckedKeyPrefix);
     if (raw == null || raw.isEmpty) return <String>{};
     try {
       final decoded = jsonDecode(raw);
@@ -1096,10 +1065,9 @@ class NutritionRepository extends ChangeNotifier {
     final uid = (userId != null && userId.isNotEmpty) ? userId : _userId;
     final sorted = keys.toList()..sort();
     final encoded = jsonEncode(sorted);
-    await _write(_plannerCheckedKeyPrefix, encoded);
-    if (uid != null && uid.isNotEmpty) {
-      await _write('${_plannerCheckedKeyPrefix}_$uid', encoded);
-    }
+    await _write(uid != null && uid.isNotEmpty
+        ? '${_plannerCheckedKeyPrefix}_$uid'
+        : _plannerCheckedKeyPrefix, encoded);
   }
 
   // --- Yêu thích / gần đây ---

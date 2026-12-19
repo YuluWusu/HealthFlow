@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/auth_scope.dart';
 import '../models/health_metric.dart';
 import '../services/health_explanation_service.dart';
 import '../services/health_rag_service.dart';
@@ -10,9 +11,14 @@ import '../utils/health_rule_engine.dart';
 
 /// Đánh giá bản ghi mới nhất; thông tin bổ sung chỉ giữ trong phiên xem.
 class HealthStandardizedScreen extends StatefulWidget {
-  const HealthStandardizedScreen({super.key, required this.metrics});
+  const HealthStandardizedScreen({
+    super.key,
+    required this.metrics,
+    this.initialEngine,
+  });
 
   final List<HealthMetric> metrics;
+  final HealthRuleEngine? initialEngine;
 
   @override
   State<HealthStandardizedScreen> createState() =>
@@ -27,6 +33,8 @@ class _HealthStandardizedScreenState extends State<HealthStandardizedScreen> {
   bool _notPregnant = false;
   String _setting = 'unknown';
   final _explanationService = const HealthExplanationService();
+  int? _profileBirthAge;
+  bool _ageInitialized = false;
   bool _aiBusy = false;
   int _revision = 0;
   String? _aiText;
@@ -41,7 +49,9 @@ class _HealthStandardizedScreenState extends State<HealthStandardizedScreen> {
   @override
   void initState() {
     super.initState();
-    _engine = HealthRuleEngine.load();
+    _engine = widget.initialEngine != null
+        ? Future<HealthRuleEngine>.value(widget.initialEngine!)
+        : HealthRuleEngine.load();
     final sorted = [...widget.metrics]
       ..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
     _latest = {};
@@ -55,6 +65,22 @@ class _HealthStandardizedScreenState extends State<HealthStandardizedScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final user =
+        context.getInheritedWidgetOfExactType<AuthScope>()?.notifier?.currentUser;
+    if (user != null && user.birthDate != null) {
+      _profileBirthAge = user.age;
+      if (!_ageInitialized && _age.text.trim().isEmpty) {
+        _age.text = '${user.age}';
+        _ageInitialized = true;
+      }
+    } else if (!_ageInitialized) {
+      _ageInitialized = true;
+    }
+  }
+
+  @override
   void dispose() {
     _age.dispose();
     super.dispose();
@@ -65,7 +91,7 @@ class _HealthStandardizedScreenState extends State<HealthStandardizedScreen> {
     setState(() {
       _clearAi();
       _selected = type;
-      _age.clear();
+      _age.text = _profileBirthAge != null ? '$_profileBirthAge' : '';
       _notPregnant = false;
       _setting = 'unknown';
     });
@@ -134,15 +160,18 @@ class _HealthStandardizedScreenState extends State<HealthStandardizedScreen> {
   String _date(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
-  Widget _panel(BuildContext context, Widget child) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(
-      color: AppTheme.surfaceOf(context),
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: AppTheme.borderColorOf(context)),
+  Widget _panel(BuildContext context, Widget child) => Material(
+    color: AppTheme.surfaceOf(context),
+    borderRadius: BorderRadius.circular(20),
+    child: Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppTheme.borderColorOf(context)),
+      ),
+      child: child,
     ),
-    child: child,
   );
 
   Widget _heading(BuildContext context, IconData icon, String title) => Row(
@@ -229,6 +258,10 @@ class _HealthStandardizedScreenState extends State<HealthStandardizedScreen> {
         decoration: InputDecoration(
           labelText: 'Tuổi (năm)',
           hintText: 'Ví dụ: 25',
+          helperText: _profileBirthAge != null
+              ? 'Tự động tính từ ngày sinh trong hồ sơ (có thể chỉnh sửa).'
+              : 'Nhập tuổi (chưa cập nhật ngày sinh trong hồ sơ).',
+          helperMaxLines: 2,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           errorText: _age.text.isNotEmpty && _validAge == null ? 'Nhập tuổi hợp lệ từ 1 đến 120' : null,
         ),
@@ -357,25 +390,6 @@ class _HealthStandardizedScreenState extends State<HealthStandardizedScreen> {
     if (_aiBusy || !RemoteCoachService.isConfigured) return;
     final revision = _revision;
     final ruleContext = _ruleContext();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Giải thích bằng AI'),
-        content: const Text(
-          'Chỉ dùng số liệu giả lập để demo. Ứng dụng sẽ gửi chỉ số đang '
-          'chọn, điều kiện liên quan và kết quả đánh giá tới Google Gemini '
-          'qua Internet, không gửi tên, ID hay lịch sử. Không dùng dữ liệu '
-          'sức khỏe thật. Bạn xác nhận đây là số liệu giả lập và đồng ý gửi?',
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Hủy')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Xác nhận và gửi')),
-        ],
-      ),
-    );
-    if (!mounted || confirmed != true || revision != _revision || _aiBusy) return;
     setState(() {
       _aiBusy = true;
       _aiText = null;
@@ -497,7 +511,12 @@ class _HealthStandardizedScreenState extends State<HealthStandardizedScreen> {
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(Icons.info_outline_rounded, size: 18, color: AppTheme.textSecondaryOf(context)),
                 const SizedBox(width: 8),
-                Expanded(child: Text(engine.disclaimer, style: Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.4))),
+                Expanded(
+                  child: Text(
+                    'Kết quả đối chiếu theo tài liệu tham chiếu công khai nhằm mục đích giáo dục sức khỏe, không thay thế chẩn đoán bác sĩ.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.4),
+                  ),
+                ),
               ]),
             ],
           ));

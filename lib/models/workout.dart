@@ -2,6 +2,178 @@ import 'dart:convert';
 
 import '../utils/workout_calculator.dart';
 
+/// Ảnh mặc định dự phòng khi một bài tập tùy chỉnh không khớp tên trong kho ảnh.
+const String kUnifiedWorkoutImage =
+    'assets/images/exercise/workout_unified.png';
+
+/// Ánh xạ mã động tác / kỹ năng sang file ảnh thực tế trong `assets/images/exercise/`.
+String resolveMovementImage(String slug) {
+  final normalized = slug.trim().toLowerCase();
+  if (normalized.isEmpty) return kUnifiedWorkoutImage;
+
+  const available = <String>{
+    'abs_crunch',
+    'archer_pullup',
+    'archer_pushup',
+    'arm_circles',
+    'arm_curls',
+    'assisted_pistol_squat',
+    'australian_pullup',
+    'bird_dog',
+    'bulgarian_split_squat',
+    'burpees',
+    'calf_raises',
+    'chin_up',
+    'clamshell',
+    'commando_pullup',
+    'decline_pushup',
+    'diamond_pushup',
+    'donkey_kicks',
+    'dragon_flag',
+    'explosive_chest_pullup',
+    'explosive_clap_pushup',
+    'freestanding_handstand',
+    'frog_stand',
+    'front_lever_pullup',
+    'front_raises',
+    'full_back_lever',
+    'full_front_lever',
+    'full_planche',
+    'glute_bridge',
+    'good_morning',
+    'handstand_pushup',
+    'hanging_leg_raise',
+    'heel_touches',
+    'high_knees',
+    'hollow_body_hold',
+    'human_flag_hold',
+    'inchworm',
+    'incline_pushups',
+    'iron_cross_hold',
+    'jump_squats',
+    'knee_pushups',
+    'korean_dip',
+    'lateral_raises',
+    'leg_raises',
+    'lsit_hold',
+    'maltese_hold',
+    'mountain_climbers',
+    'opposite_arm_leg_raise',
+    'parallel_bar_dip',
+    'pike_pushups',
+    'pistol_squat',
+    'planche_lean_hold',
+    'plank',
+    'plank_jacks',
+    'pseudo_planche_pushup',
+    'pushups',
+    'reverse_flys',
+    'russian_twist',
+    'shoulder_taps',
+    'shrimp_squat',
+    'single_leg_glute_bridge',
+    'skaters',
+    'skill_front_lever',
+    'skill_handstand',
+    'skill_lsit',
+    'skill_muscle_up',
+    'skill_planche',
+    'skin_the_cat',
+    'squat',
+    'standing_chest_squeeze',
+    'straight_bar_dip',
+    'straight_punches',
+    'strict_pullup',
+    'sumo_squat',
+    'superman',
+    'triceps_dips',
+    'triceps_extensions',
+    'tuck_back_lever',
+    'tuck_front_lever_row',
+    'tuck_planche',
+    'tuck_planche_pushup',
+    'up_down_plank',
+    'victorian_hold',
+    'wall_handstand_hold',
+    'wall_pushups',
+    'wall_pushups_chest',
+    'wall_sit',
+    'wide_pullup',
+    'windshield_wiper',
+    'wrist_curls',
+    'wrist_extensions',
+    'y_raises',
+  };
+
+  const aliases = <String, String>{
+    'arm_scissors': 'arm_circles',
+    'wide_pushups': 'pushups',
+    'lunges': 'bulgarian_split_squat',
+    'jumping_jacks': 'high_knees',
+    'fire_hydrants': 'donkey_kicks',
+    'childs_pose': 'bird_dog',
+    'cobra_stretch': 'superman',
+    'shadow_boxing': 'straight_punches',
+    'plank_shoulder_taps': 'shoulder_taps',
+    'bar_muscle_up': 'skill_muscle_up',
+    'tuck_front_lever': 'skill_front_lever',
+    'front_lever_raise': 'full_front_lever',
+    'front_lever_touch': 'front_lever_pullup',
+    'sat_hold': 'front_lever_pullup',
+    'one_arm_planche_hold': 'full_planche',
+    'planche_airplane_hold': 'maltese_hold',
+    'tap_swing': 'hanging_leg_raise',
+    'swing_180': 'explosive_chest_pullup',
+    'swing_360': 'skill_muscle_up',
+    'cali_ollie': 'straight_bar_dip',
+    'baby_giant': 'skin_the_cat',
+    'giant_circle': 'freestanding_handstand',
+    'geinger_flip': 'skin_the_cat',
+    'tornado_360': 'skill_muscle_up',
+    // Mã cây kỹ năng (Skill Trees)
+    'planche': 'skill_planche',
+    'front_lever': 'skill_front_lever',
+    'back_lever': 'full_back_lever',
+    'handstand': 'skill_handstand',
+    'muscle_up': 'skill_muscle_up',
+    'lsit': 'skill_lsit',
+    'human_flag': 'human_flag_hold',
+    'rings_elite': 'iron_cross_hold',
+    'swing_360_tree': 'skill_muscle_up',
+    'ollie_bar_hop': 'straight_bar_dip',
+    'baby_giant_tree': 'skin_the_cat',
+    'geinger_flip_tree': 'explosive_chest_pullup',
+  };
+
+  final resolved =
+      available.contains(normalized) ? normalized : aliases[normalized];
+  if (resolved == null) {
+    return kUnifiedWorkoutImage;
+  }
+  return 'assets/images/exercise/exercise_$resolved.png';
+}
+
+/// Ánh xạ ảnh nhóm cơ theo cấp độ trong `assets/images/exercise/`.
+String resolveMuscleLevelImage(String muscle, WorkoutIntensity intensity) {
+  final slug = switch (muscle) {
+    'Bụng' || 'Gập bụng (Core)' => 'abs',
+    'Cánh tay' => 'arm',
+    'Cẳng tay' => 'forearm',
+    'Ngực' || 'Hít đất & Dip (Push)' || 'Sức bền' || 'Tăng cơ' => 'chest',
+    'Chân' || 'Tập chân (Legs)' || 'Đốt mỡ' || 'Tim mạch' => 'leg',
+    'Mông' => 'glutes',
+    'Vai & Lưng' || 'Kéo xà (Pull)' || 'Thư giãn' || 'Kỹ năng' =>
+      'shoulders_back',
+    _ => 'abs',
+  };
+  final level = switch (intensity) {
+    WorkoutIntensity.light => 'beginner',
+    WorkoutIntensity.moderate => 'intermediate',
+    WorkoutIntensity.intense => 'advanced',
+  };
+  return 'assets/images/exercise/muscle_${slug}_$level.png';
+}
+
 /// Cường độ buổi tập, dùng cho nhãn trên thẻ bài tập và công thức tính MET.
 enum WorkoutIntensity {
   light('light', 'Nhẹ', 3.8, 1),
@@ -410,8 +582,14 @@ class ExerciseItem {
   }
 
   factory ExerciseItem.fromJson(Map<String, dynamic> json) {
+    final id = json['id'] as String;
+    final rawImg = json['imageAsset'] as String?;
+    final resolvedImg =
+        (rawImg == null || rawImg.isEmpty || rawImg == kUnifiedWorkoutImage)
+            ? resolveMovementImage(id)
+            : rawImg;
     return ExerciseItem(
-      id: json['id'] as String,
+      id: id,
       name: json['name'] as String,
       englishName: json['englishName'] as String? ?? '',
       muscleGroup: json['muscleGroup'] as String? ?? 'Bụng',
@@ -421,8 +599,7 @@ class ExerciseItem {
       met: (json['met'] as num?)?.toDouble() ?? 5.0,
       difficulty: WorkoutIntensity.fromStoreName(json['difficulty'] as String?),
       equipment: json['equipment'] as String? ?? 'Không dụng cụ',
-      imageAsset: json['imageAsset'] as String? ??
-          'assets/images/exercise/workout_unified.png',
+      imageAsset: resolvedImg,
       steps: List<String>.from(json['steps'] as List? ?? const []),
       breathingTip: json['breathingTip'] as String? ?? '',
       commonMistake: json['commonMistake'] as String? ?? '',
@@ -531,13 +708,18 @@ class ConfiguredExercise {
 
   factory ConfiguredExercise.fromExerciseMap(Map<String, dynamic> map) {
     final name = (map['name'] as String?) ?? 'Bài tập';
+    final id = (map['id'] as String?) ??
+        'ex-${name.toLowerCase().replaceAll(' ', '_')}';
+    final rawImg = map['image'] as String?;
+    final resolvedImg =
+        (rawImg == null || rawImg.isEmpty || rawImg == kUnifiedWorkoutImage)
+            ? resolveMovementImage(id)
+            : rawImg;
     return ConfiguredExercise(
-      exerciseId: (map['id'] as String?) ??
-          'ex-${name.toLowerCase().replaceAll(' ', '_')}',
+      exerciseId: id,
       name: name,
       reps: (map['reps'] as String?) ?? 'x12',
-      imageAsset: (map['image'] as String?) ??
-          'assets/images/exercise/workout_unified.png',
+      imageAsset: resolvedImg,
       muscleGroup: (map['muscleGroup'] as String?) ?? 'Tùy chỉnh',
       met: (map['met'] as num?)?.toDouble() ?? 5.5,
       addedWeightKg: (map['addedWeightKg'] as num?)?.toDouble() ??
@@ -560,13 +742,18 @@ class ConfiguredExercise {
 
   factory ConfiguredExercise.fromMap(Map<String, Object?> map) {
     final name = (map['name'] as String?) ?? 'Bài tập';
+    final id = (map['id'] as String?) ??
+        'ex-${name.toLowerCase().replaceAll(' ', '_')}';
+    final rawImg = map['image'] as String?;
+    final resolvedImg =
+        (rawImg == null || rawImg.isEmpty || rawImg == kUnifiedWorkoutImage)
+            ? resolveMovementImage(id)
+            : rawImg;
     return ConfiguredExercise(
-      exerciseId: (map['id'] as String?) ??
-          'ex-${name.toLowerCase().replaceAll(' ', '_')}',
+      exerciseId: id,
       name: name,
       reps: (map['reps'] as String?) ?? 'x12',
-      imageAsset: (map['image'] as String?) ??
-          'assets/images/exercise/workout_unified.png',
+      imageAsset: resolvedImg,
       muscleGroup: (map['muscle_group'] as String?) ??
           (map['muscleGroup'] as String?) ??
           'Tùy chỉnh',

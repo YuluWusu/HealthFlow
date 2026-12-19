@@ -1,3 +1,5 @@
+import 'package:healthcare/features/meal_planner/widgets/recipe_thumbnail.dart';
+import 'package:healthcare/features/meal_planner/services/grocery_export.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -763,6 +765,11 @@ void main() {
           (sum, item) => sum + item.estimatedCostVnd,
         );
         expect(plan.totalNetShoppingCostVnd, sumToBuy);
+        final item = plan.toBuyItems.first;
+        final export = GroceryExport(plan,{item.key});
+        expect(export.text,contains('☑ ${item.name} · ${item.formattedAmount}'));
+        expect(export.csv,contains('Đã mua'));
+        expect(export.csv.split('\r\n'),hasLength(plan.toBuyItems.length+2));
         expect(
           plan.totalGrossCostVnd,
           plan.totalNetShoppingCostVnd + plan.savedByPantryVnd,
@@ -1016,7 +1023,7 @@ void main() {
     });
 
     test(
-      'persists 12-step profile to nutrition_kv + cloud, restores losslessly, swaps meals, and logs meal_entries',
+      'persists 8-step profile to nutrition_kv + cloud, restores losslessly, swaps meals, and logs meal_entries',
       () async {
         final db = await AppDatabase.instance.openCustom(
           factory: databaseFactoryFfi,
@@ -1063,7 +1070,7 @@ void main() {
         final kvMap = {
           for (final row in kvRows) row['k'] as String: row['v'] as String,
         };
-        expect(kvMap.containsKey('hf_meal_planner_profile_v1'), isTrue);
+        expect(kvMap.containsKey('hf_meal_planner_profile_v1'), isFalse);
         expect(
           kvMap.containsKey('hf_meal_planner_profile_v1_u-smart-1'),
           isTrue,
@@ -1169,7 +1176,19 @@ void main() {
     );
   });
 
-  group('6. Widget Smoke Tests (Wizard 12 Steps & Result Screen 2 Tabs)', () {
+  test('Each catalog recipe has its own tile on a bundled sheet', () {
+    final tiles = catalog.map((r) => RecipeThumbnail.tileFor(r.id)).toSet();
+    expect(tiles, isNot(contains(null)));
+    expect(tiles, hasLength(catalog.length));
+    for (final tile in tiles) {
+      expect(
+        File('assets/images/food/recipes_${tile! ~/ 16 + 1}.jpg').existsSync(),
+        isTrue,
+      );
+    }
+  });
+
+  group('6. Widget Smoke Tests (Wizard 8 Steps & Result Screen 2 Tabs)', () {
     setUp(() {
       AuthRepository.simulatedLatency = Duration.zero;
       SharedPreferences.setMockInitialValues({});
@@ -1194,7 +1213,7 @@ void main() {
     }
 
     testWidgets(
-      'MealPlannerWizardScreen renders Bước 1 / 12, Step 5 ApplianceGridCard grid, and Step 12 CTA without overflow',
+      'MealPlannerWizardScreen renders Bước 1 / 8, Step 5 ApplianceGridCard grid, and Step 8 CTA without overflow',
       (tester) async {
         tester.view.physicalSize = const Size(480, 960);
         tester.view.devicePixelRatio = 1.0;
@@ -1220,28 +1239,39 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Bước 1 / 12'), findsOneWidget);
+        expect(find.text('Bước 1 / 8'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
+        await tester.tap(find.text('Tiếp theo'));
+        await tester.pumpAndSettle();
+        expect(find.byType(Ink), findsWidgets);
+        await tester.tap(find.text('Bữa sáng'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Tiếp theo'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Cơm nhà'));
+        await tester.tap(find.text('Tiếp theo'));
+        await tester.pumpAndSettle();
+        expect(find.text('Chế độ ăn của bạn?'), findsOneWidget);
         // Jump to Step 5 via quick step pill and verify all 7 visual ApplianceGridCard widgets.
         await tester.tap(find.byKey(const ValueKey('wizard_step_pill_4')));
         await tester.pumpAndSettle();
 
-        expect(find.text('Bước 5 / 12'), findsOneWidget);
+        expect(find.text('Bước 5 / 8'), findsOneWidget);
         expect(find.byType(ApplianceGridCard), findsNWidgets(7));
         for (final option in kApplianceOptions) {
           expect(find.text(option.label), findsOneWidget);
         }
         expect(tester.takeException(), isNull);
 
-        // Step sequentially from Step 5 to Step 12 via "Tiếp theo".
-        for (var step = 5; step < 12; step++) {
+        // Step sequentially from Step 5 to Step 8 via "Tiếp theo".
+        for (var step = 5; step < 8; step++) {
           await tester.tap(find.text('Tiếp theo'));
           await tester.pumpAndSettle();
         }
 
-        expect(find.text('Bước 12 / 12'), findsOneWidget);
-        expect(find.text('Tạo thực đơn thông minh'), findsOneWidget);
+        expect(find.text('Bước 8 / 8'), findsOneWidget);
+        expect(find.text('Tạo thực đơn'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -1290,9 +1320,16 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Thực đơn đề xuất'), findsOneWidget);
-        expect(find.text('Danh sách đi chợ thông minh'), findsOneWidget);
-        expect(find.text('Chỉnh sửa sở thích'), findsOneWidget);
+        expect(find.byType(RecipeThumbnail), findsWidgets);
+        expect(find.text('Hiệu quả tiết kiệm chi phí'), findsNothing);
+        await tester.tap(find.text('Chi tiết'));
+        await tester.pumpAndSettle();
+        expect(find.text('Hiệu quả tiết kiệm chi phí'), findsOneWidget);
+        Navigator.of(tester.element(find.text('Chi tiết thực đơn'))).pop();
+        await tester.pumpAndSettle();
+        expect(find.text('Thực đơn'), findsOneWidget);
+        expect(find.text('Đi chợ'), findsOneWidget);
+        expect(find.byTooltip('Chỉnh sửa sở thích'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
         final verticalScrollable = find.descendant(
@@ -1302,7 +1339,7 @@ void main() {
           ),
         );
 
-        final firstLogBtn = find.text('Ghi vào nhật ký hôm nay').first;
+        final firstLogBtn = find.text('Ghi nhật ký').first;
         await tester.scrollUntilVisible(
           firstLogBtn,
           200,
@@ -1323,13 +1360,15 @@ void main() {
         expect(tester.takeException(), isNull);
 
         // Switch to Tab 2 ("Danh sách đi chợ thông minh") and verify both sections.
-        await tester.tap(find.text('Danh sách đi chợ thông minh'));
+        await tester.tap(find.text('Đi chợ'));
         await tester.pumpAndSettle();
 
         expect(
           find.text('Cần mua thêm (${plan.toBuyItems.length})'),
           findsOneWidget,
         );
+        expect(find.text('Chia sẻ'), findsOneWidget);
+        expect(find.text('Xuất CSV'), findsOneWidget);
         final pantryHeading = find.textContaining('Đã có trong bếp');
         await tester.scrollUntilVisible(
           pantryHeading,

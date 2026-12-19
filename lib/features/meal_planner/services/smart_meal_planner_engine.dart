@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../../services/cross_module_intelligence.dart';
 import '../models/generated_meal_plan.dart';
 import '../models/meal_planner_constants.dart';
 import '../models/meal_planner_profile.dart';
@@ -73,6 +74,131 @@ class SmartMealPlannerEngine {
 
   static const String _budgetNoticePrefix = 'Tổng chi phí mua sắm dự kiến';
 
+  static const List<String> _lowSodiumKeywords = [
+    'hấp',
+    'luộc',
+    'thanh đạm',
+    'salad',
+    'gỏi',
+    'áp chảo',
+    'ít muối',
+    'nhạt',
+    'canh rau',
+    'cháo',
+  ];
+
+  static const List<String> _highSodiumKeywords = [
+    'chiên',
+    'rán',
+    'kho mặn',
+    'kho tiêu',
+    'mắm',
+    'xào mặn',
+    'lạp xưởng',
+    'xúc xích',
+    'rim',
+    'muối',
+  ];
+
+  static const Set<String> _highSodiumTags = {
+    'shrimp_paste',
+    'sausage',
+    'fish_sauce',
+  };
+
+  static const List<String> _highSugarKeywords = [
+    'chè',
+    'trà sữa',
+    'bánh ngọt',
+    'mật ong',
+    'sữa đặc',
+    'caramel',
+    'sirô',
+    'ngọt',
+  ];
+
+  /// Các nhãn định hướng sức khỏe/tập luyện cho [recipe] dựa trên [holistic].
+  static List<String> holisticTagsFor(
+    SmartRecipe recipe,
+    HolisticProfileSnapshot? holistic,
+  ) {
+    if (holistic == null) return const [];
+    final tags = <String>[];
+    final constraints = holistic.nutritionConstraints;
+    if (constraints.lowSodiumPriority && _isLowSodiumFriendly(recipe)) {
+      tags.add('Tốt cho huyết áp');
+    }
+    if (constraints.lowSugarPriority && _isLowSugarFriendly(recipe)) {
+      tags.add('Kiểm soát đường huyết');
+    }
+    if (holistic.postWorkoutAdvice.proteinBoostGrams > 0 &&
+        _isHighProteinRecovery(recipe)) {
+      tags.add('Giàu đạm phục hồi');
+    }
+    return List<String>.unmodifiable(tags);
+  }
+
+  static bool _isHighSodiumSalty(SmartRecipe recipe) {
+    final text = '${recipe.name} ${recipe.description}'.toLowerCase();
+    if (_highSodiumKeywords.any(text.contains)) return true;
+    return recipe.allIngredientTags.any(_highSodiumTags.contains);
+  }
+
+  static bool _isLowSodiumFriendly(SmartRecipe recipe) {
+    if (_isHighSodiumSalty(recipe)) return false;
+    if (recipe.diets.contains('eat_clean') ||
+        recipe.diets.contains('mediterranean') ||
+        recipe.vibes.contains('fresh')) {
+      return true;
+    }
+    final text = '${recipe.name} ${recipe.description}'.toLowerCase();
+    return _lowSodiumKeywords.any(text.contains);
+  }
+
+  static bool _isHighSugarRisk(SmartRecipe recipe) {
+    final text = '${recipe.name} ${recipe.description}'.toLowerCase();
+    if (_highSugarKeywords.any(text.contains)) return true;
+    return recipe.carbs > 65.0 && recipe.fiber < 3.0;
+  }
+
+  static bool _isLowSugarFriendly(SmartRecipe recipe) {
+    if (_isHighSugarRisk(recipe)) return false;
+    return recipe.fiber >= 4.0 ||
+        recipe.diets.contains('low_carb') ||
+        recipe.diets.contains('keto') ||
+        recipe.diets.contains('eat_clean') ||
+        (recipe.carbs <= 35.0 && recipe.fiber >= 3.0);
+  }
+
+  static bool _isHighProteinRecovery(SmartRecipe recipe) =>
+      recipe.protein >= 24.0 || recipe.vibes.contains('high_protein');
+
+  static List<String> _buildHolisticHighlights(
+    HolisticProfileSnapshot? holistic,
+  ) {
+    if (holistic == null) return const [];
+    final list = <String>[];
+    final post = holistic.postWorkoutAdvice;
+    final constraints = holistic.nutritionConstraints;
+
+    if (post.proteinBoostGrams > 0) {
+      list.add(
+        'Đã ưu tiên món giàu đạm phục hồi sau buổi tập ${post.dominantWorkoutType} hôm nay (+${post.proteinBoostGrams}g đạm).',
+      );
+    }
+    if (constraints.lowSodiumPriority) {
+      list.add(
+        'Đã ưu tiên món thanh đạm, ít muối (tốt cho huyết áp, mục tiêu Natri <= ${constraints.sodiumLimitMg} mg/ngày).',
+      );
+    }
+    if (constraints.lowSugarPriority) {
+      list.add(
+        'Đã ưu tiên món giàu chất xơ, ít đường hỗ trợ kiểm soát đường huyết.',
+      );
+    }
+    return List<String>.unmodifiable(list);
+  }
+
   /// Kiểm tra công thức có thỏa mãn toàn bộ điều kiện cứng (dị ứng, nguyên liệu
   /// không thích, chế độ ăn và thiết bị bếp sẵn có) hay không.
   static bool passesHardFilter(
@@ -136,6 +262,7 @@ class SmartMealPlannerEngine {
     Set<String> previousDayRecipeIds = const {},
     Set<String> sameDayRecipeIds = const {},
     Map<String, int> weeklyUsageCounts = const {},
+    HolisticProfileSnapshot? holistic,
   }) {
     var score = 0.0;
 
@@ -219,6 +346,31 @@ class SmartMealPlannerEngine {
       }
     }
 
+    // Điều chỉnh theo ngữ cảnh liên thông Sức khỏe – Tập luyện.
+    if (holistic != null) {
+      final constraints = holistic.nutritionConstraints;
+      if (constraints.lowSodiumPriority) {
+        if (_isLowSodiumFriendly(recipe)) {
+          score += 28.0;
+        } else if (_isHighSodiumSalty(recipe)) {
+          score -= 32.0;
+        }
+      }
+      if (constraints.lowSugarPriority) {
+        if (_isLowSugarFriendly(recipe)) {
+          score += 26.0;
+        } else if (_isHighSugarRisk(recipe)) {
+          score -= 28.0;
+        }
+      }
+      final postWorkout = holistic.postWorkoutAdvice;
+      if (postWorkout.proteinBoostGrams > 0 && _isHighProteinRecovery(recipe)) {
+        score += (postWorkout.isStrengthOrSkillFocused && recipe.protein >= 28.0)
+            ? 30.0
+            : 24.0;
+      }
+    }
+
     // Phạt mạnh lặp món liên tiếp hoặc nhiều lần trong tuần.
     if (previousDayRecipeIds.contains(recipe.id)) {
       score -= 500.0;
@@ -238,7 +390,9 @@ class SmartMealPlannerEngine {
   static GeneratedMealPlan generate({
     required List<SmartRecipe> catalog,
     required MealPlannerProfile profile,
+    HolisticProfileSnapshot? holistic,
   }) {
+    final holisticHighlights = _buildHolisticHighlights(holistic);
     final daysToPlan = _normalizedDays(profile.selectedDays);
     final mealsToPlan = _normalizedMeals(profile.selectedMeals);
     final hardPool = catalog.where((r) => passesHardFilter(r, profile)).toList();
@@ -256,6 +410,7 @@ class SmartMealPlannerEngine {
         savedByPantryVnd: 0,
         averageDailyCaloriesPerAdult: 0,
         distinctPantryIngredientsUsed: 0,
+        holisticHighlights: holisticHighlights,
         relaxationNotices: const [
           'Không tìm thấy món nào đáp ứng toàn bộ bộ lọc nghiêm ngặt (dị ứng, nguyên liệu loại trừ, chế độ ăn và thiết bị bếp). Hãy thử thêm thiết bị hoặc nới lỏng bớt tùy chọn lọc.',
         ],
@@ -348,6 +503,7 @@ class SmartMealPlannerEngine {
           previousDayRecipeIds: previousDayIds,
           sameDayRecipeIds: sameDayIds,
           weeklyUsageCounts: weeklyUsageCounts,
+          holistic: holistic,
         );
 
         sameDayIds.add(chosen.recipe.id);
@@ -363,6 +519,7 @@ class SmartMealPlannerEngine {
             scaledNetCostVnd: chosen.recipe.netShoppingCostForProfile(profile),
             matchedPantryTags:
                 chosen.recipe.matchedPantryTags(profile.pantryIngredients),
+            holisticTags: holisticTagsFor(chosen.recipe, holistic),
             score: chosen.score,
           ),
         );
@@ -384,6 +541,7 @@ class SmartMealPlannerEngine {
       profile: profile,
       days: plannedDays,
       baseNotices: notices,
+      holisticHighlights: holisticHighlights,
     );
   }
 
@@ -394,6 +552,7 @@ class SmartMealPlannerEngine {
     required int dayOfWeek,
     required String mealType,
     int limit = 8,
+    HolisticProfileSnapshot? holistic,
   }) {
     if (limit <= 0) return const [];
 
@@ -440,6 +599,7 @@ class SmartMealPlannerEngine {
             previousDayRecipeIds: previousDayIds,
             sameDayRecipeIds: sameDayIds,
             weeklyUsageCounts: weeklyUsageCounts,
+            holistic: holistic,
           ),
         ),
     ];
@@ -462,6 +622,7 @@ class SmartMealPlannerEngine {
     required int dayOfWeek,
     required String mealType,
     required SmartRecipe newRecipe,
+    HolisticProfileSnapshot? holistic,
   }) {
     final profile = plan.profile;
     final dayIdx = plan.days.indexWhere((d) => d.dayOfWeek == dayOfWeek);
@@ -492,6 +653,7 @@ class SmartMealPlannerEngine {
       scaledGrossCostVnd: newRecipe.grossCostForProfile(profile),
       scaledNetCostVnd: newRecipe.netShoppingCostForProfile(profile),
       matchedPantryTags: newRecipe.matchedPantryTags(profile.pantryIngredients),
+      holisticTags: holisticTagsFor(newRecipe, holistic),
       score: scoreRecipe(
         recipe: newRecipe,
         profile: profile,
@@ -499,6 +661,7 @@ class SmartMealPlannerEngine {
         previousDayRecipeIds: previousDayIds,
         sameDayRecipeIds: sameDayIds,
         weeklyUsageCounts: weeklyUsageCounts,
+        holistic: holistic,
       ),
     );
 
@@ -537,6 +700,7 @@ class SmartMealPlannerEngine {
       profile: profile,
       days: updatedDays,
       baseNotices: preservedNotices,
+      holisticHighlights: plan.holisticHighlights,
     );
   }
 
@@ -651,6 +815,7 @@ class SmartMealPlannerEngine {
     required MealPlannerProfile profile,
     required List<PlannedDayMeals> days,
     required List<String> baseNotices,
+    List<String> holisticHighlights = const [],
   }) {
     final grocery = buildGroceryLists(days: days, profile: profile);
     final totalCalories =
@@ -683,6 +848,7 @@ class SmartMealPlannerEngine {
       averageDailyCaloriesPerAdult: avgCalories,
       distinctPantryIngredientsUsed: usedPantryTags.length,
       relaxationNotices: List<String>.unmodifiable(notices),
+      holisticHighlights: List<String>.unmodifiable(holisticHighlights),
     );
   }
 
@@ -693,6 +859,7 @@ class SmartMealPlannerEngine {
     required Set<String> previousDayRecipeIds,
     required Set<String> sameDayRecipeIds,
     required Map<String, int> weeklyUsageCounts,
+    HolisticProfileSnapshot? holistic,
   }) {
     var bestRecipe = candidates.first;
     var bestScore = double.negativeInfinity;
@@ -705,6 +872,7 @@ class SmartMealPlannerEngine {
         previousDayRecipeIds: previousDayRecipeIds,
         sameDayRecipeIds: sameDayRecipeIds,
         weeklyUsageCounts: weeklyUsageCounts,
+        holistic: holistic,
       );
       if (score > bestScore ||
           (score == bestScore && candidate.id.compareTo(bestRecipe.id) < 0)) {

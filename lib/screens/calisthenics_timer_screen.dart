@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/auth_scope.dart';
-import '../data/exercise_catalog_source.dart';
 import '../data/workout_repository.dart';
 import '../models/calisthenics_models.dart';
 import '../models/workout.dart';

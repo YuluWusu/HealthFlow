@@ -1,0 +1,8 @@
+# Copy to .dev.vars for local container development only. NEVER commit .dev.vars.
+GEMINI_API_KEY=replace-with-your-gemini-api-key
+USDA_API_KEY=replace-with-your-usda-api-key
+FIREBASE_PROJECT_ID=replace-with-your-firebase-project-id
+ALLOWED_ORIGINS=http://localhost:8080
+GEMINI_DEFAULT_MODEL=gemini-3-flash-preview
+RATE_LIMIT_GEMINI_PER_MIN=15
+RATE_LIMIT_USDA_PER_MIN=30

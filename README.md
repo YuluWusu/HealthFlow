@@ -37,6 +37,8 @@
 - **Đo nhịp tim bằng Camera PPG**, **Đếm bước chân nền**, tính **BMI & Điểm Sinh Lực (0–100)** tự động và **Xuất báo cáo PDF/CSV**.
 
 ### 🍎 Quản lý Dinh dưỡng
+- Smart Meal Planner có 8 bước chọn bằng hình ảnh và biểu tượng, ước tính chi phí từ nguyên liệu có sẵn, chia sẻ danh sách đi chợ hoặc xuất CSV.
+- Tra cứu USDA cần [cấu hình Backend Proxy](backend/README.md).
 - Thư viện món ăn Việt Nam (`assets/data/vn_foods.json`), tích hợp tra cứu **Open Food Facts / USDA**, **Quét mã vạch** và **Nhận diện nhãn/món ăn bằng ML Kit**.
 - Ghi nhật ký bữa ăn (Sáng, Trưa, Chiều, Phụ), tính Macro (*Calories, Protein, Carbs, Fat, Sugar, Sodium, Fiber*), theo dõi nước uống và nhắc giờ ăn/uống nước.
 
@@ -84,11 +86,10 @@ flutter run
 
 ### 3. (Tùy chọn) Cấu hình AI & Firebase riêng trên máy cá nhân
 Nếu muốn bật thêm AI Coach (Gemini) hoặc kết nối dự án Firebase của riêng bạn:
-1. Sao chép file mẫu `.env.example.json` thành `.env.local.json` (file này đã được `.gitignore` chặn đẩy lên Git) và điền khóa của bạn:
+1. Sao chép `.env.example.json` thành `.env.local.json` và điền địa chỉ HTTPS gốc của Worker đã triển khai. Khóa USDA và Gemini chỉ đặt trên máy chủ.
    ```json
    {
-     "GEMINI_API_KEY": "YOUR_GEMINI_API_KEY",
-     "GEMINI_MODEL": "gemini-3-flash-preview",
+     "HEALTHFLOW_API_BASE_URL": "",
      "GOOGLE_WEB_CLIENT_ID": "YOUR_GOOGLE_WEB_CLIENT_ID"
    }
    ```

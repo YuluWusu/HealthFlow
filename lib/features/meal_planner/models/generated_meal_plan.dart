@@ -11,6 +11,7 @@ class PlannedMealSlot {
   final int scaledGrossCostVnd;
   final int scaledNetCostVnd;
   final List<String> matchedPantryTags;
+  final List<String> holisticTags;
   final double score;
 
   const PlannedMealSlot({
@@ -20,6 +21,7 @@ class PlannedMealSlot {
     required this.scaledGrossCostVnd,
     required this.scaledNetCostVnd,
     required this.matchedPantryTags,
+    this.holisticTags = const [],
     this.score = 0,
   });
 
@@ -98,6 +100,7 @@ class GeneratedMealPlan {
   final int averageDailyCaloriesPerAdult;
   final int distinctPantryIngredientsUsed;
   final List<String> relaxationNotices;
+  final List<String> holisticHighlights;
 
   const GeneratedMealPlan({
     required this.profile,
@@ -110,6 +113,7 @@ class GeneratedMealPlan {
     required this.averageDailyCaloriesPerAdult,
     required this.distinctPantryIngredientsUsed,
     this.relaxationNotices = const [],
+    this.holisticHighlights = const [],
   });
 
   int get totalPlannedSlots => days.fold(0, (s, d) => s + d.meals.length);

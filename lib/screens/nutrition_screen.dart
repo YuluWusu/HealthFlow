@@ -5,7 +5,6 @@ import 'dart:io' show File;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:flutter/services.dart'
     show FilteringTextInputFormatter, HapticFeedback, SystemUiOverlayStyle;
 
@@ -14,16 +13,20 @@ import '../data/auth_scope.dart';
 import '../data/nutrition_repository.dart';
 import '../data/usda_food_service.dart';
 import '../data/vietnam_food_source.dart';
-import '../services/food_photo_service.dart';
+import '../services/cross_module_intelligence.dart';
+import '../features/meal_planner/widgets/smart_meal_planner_promo_card.dart';
+import '../services/meal_photo_library.dart';
+import '../features/meal_planner/screens/meal_planner_wizard_screen.dart';
+import 'meal_photo_screen.dart';
 import '../models/ingredient.dart';
 import '../models/meal_combo.dart';
 import '../models/nutrition.dart';
 import '../theme/app_theme.dart';
 import '../theme/food_images.dart';
 import '../utils/nutrition_insights.dart';
-import '../features/meal_planner/widgets/smart_meal_planner_promo_card.dart';
 import 'add_food_screen.dart';
 import 'entry_note_sheet.dart';
+import 'landscape/nutrition_landscape_view.dart';
 import 'meal_reminder_sheet.dart';
 import 'nutrition_cards.dart';
 import 'recipe_builder_screen.dart';
@@ -485,7 +488,9 @@ class _TodayTab extends StatelessWidget {
           child: SeasoningCard(nutrition: nutrition),
         ),
 ];
-      final right = <Widget>[                const SizedBox(height: 10),
+      final right = <Widget>[
+        const SizedBox(height: 10),
+        SmartMealPlannerPromoCard(nutrition: nutrition),
         _StaggerIn(
           index: 4,
           child: _SectionTitle(
@@ -512,14 +517,10 @@ class _TodayTab extends StatelessWidget {
         const SizedBox(height: 10),
         _StaggerIn(
           index: 9,
-          child: SmartMealPlannerPromoCard(nutrition: nutrition),
-        ),
-        _StaggerIn(
-          index: 10,
           child: NutrientBalanceCard(nutrition: nutrition),
         ),
         _StaggerIn(
-          index: 11,
+          index: 10,
           child: MealSuggestionCard(nutrition: nutrition),
         ),
         _StaggerIn(
@@ -531,29 +532,9 @@ class _TodayTab extends StatelessWidget {
     // Màn ngang: 2 cột cuộn độc lập, thanh ngày nằm gọn ở đầu cột trái để không
     // chiếm chiều cao cố định phía trên toàn màn hình.
     if (MediaQuery.orientationOf(context) == Orientation.landscape) {
-      Widget col(List<Widget> kids) => ListView(
-            padding: const EdgeInsets.fromLTRB(10, 6, 10, 88), // chừa chỗ cho nút nổi
-            children: kids,
-          );
-      return Row(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(left: 10),
-              child: col([
-                _DayNavigator(nutrition: nutrition, compact: true),
-                const SizedBox(height: 4),
-                ...left,
-              ]),
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 10),
-              child: col(right),
-            ),
-          ),
-        ],
+      return NutritionColumns(
+        overview: [_DayNavigator(nutrition: nutrition, compact: true), const SizedBox(height: 4), ...left],
+        diary: right,
       );
     }
 
@@ -1493,33 +1474,8 @@ class _MenuTabState extends State<_MenuTab> {
     }
   }
 
-  /// Chụp ảnh món ăn, ML Kit đoán loại món rồi điền vào ô tìm kiếm.
-  Future<void> _searchByPhoto() async {
-    final messenger = ScaffoldMessenger.of(context);
-    String msg;
-    try {
-      final shot = await ImagePicker()
-          .pickImage(source: ImageSource.camera, maxWidth: 1024);
-      if (shot == null || !mounted) return;
-      final guess = await guessFoodFromPhoto(shot.path);
-      if (!mounted) return;
-      if (guess == null) {
-        msg = 'Chưa nhận ra món trong ảnh. Bạn thử tìm bằng tên nhé.';
-      } else {
-        _controller.text = guess.keyword;
-        _controller.selection =
-            TextSelection.collapsed(offset: guess.keyword.length);
-        _onQueryChanged(guess.keyword);
-        msg = 'Nhận diện: ${guess.label} → tìm "${guess.keyword}". '
-            'Chỉ là gợi ý theo loại món, hãy chọn món đúng nhất.';
-      }
-    } catch (_) {
-      msg = 'Không chụp hoặc nhận diện được ảnh.';
-    }
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(msg)));
-  }
+  Future<void> _searchByPhoto() =>
+      _openPhotoMeal(context,widget.nutrition,_slot);
 
   void _setSource(_Source source) {
     setState(() {
@@ -1612,6 +1568,14 @@ class _MenuTabState extends State<_MenuTab> {
       padding: EdgeInsets.fromLTRB(20, 8, 20, hasCart ? 110 : 28),
       children: [
         SmartMealPlannerPromoCard(nutrition: widget.nutrition),
+        Padding(
+          padding: const EdgeInsets.only(bottom:12),
+          child: FilledButton.tonalIcon(
+            onPressed:_searchByPhoto,
+            icon:const Icon(Icons.add_a_photo_outlined),
+            label:const Text('Món ăn từ ảnh'),
+          ),
+        ),
         _SegmentedPills(
           labels: const ['Theo món ăn', 'Theo định lượng (g)'],
           selected: _byGrams ? 1 : 0,
@@ -1763,7 +1727,7 @@ class _MenuTabState extends State<_MenuTab> {
           else if (_query.length < 2 && _source != _Source.drink)
             _WorldHint(
               examples: _worldExamples,
-              demoKey: widget.nutrition.usdaUsesDemoKey,
+              missingProxy: !widget.nutrition.usdaConfigured,
               onPick: (text) {
                 _controller.text = text;
                 _controller.selection =
@@ -2117,7 +2081,7 @@ class _SearchField extends StatelessWidget {
               ? (onCamera == null
                   ? null
                   : IconButton(
-                      tooltip: 'Chụp ảnh món ăn để tìm',
+                      tooltip: 'Món ăn từ ảnh',
                       onPressed: onCamera,
                       icon: const Icon(
                         Icons.photo_camera_outlined,
@@ -2388,12 +2352,12 @@ class _InfoBox extends StatelessWidget {
 class _WorldHint extends StatelessWidget {
   const _WorldHint({
     required this.examples,
-    required this.demoKey,
+    required this.missingProxy,
     required this.onPick,
   });
 
   final List<String> examples;
-  final bool demoKey;
+  final bool missingProxy;
   final ValueChanged<String> onPick;
 
   @override
@@ -2445,10 +2409,10 @@ class _WorldHint extends StatelessWidget {
                 ),
             ],
           ),
-          if (demoKey) ...[
+          if (missingProxy) ...[
             const SizedBox(height: 10),
             const Text(
-              'Đang dùng DEMO_KEY (giới hạn lượt gọi). Chạy app với --dart-define=USDA_API_KEY=... để dùng key riêng.',
+              'Chưa kết nối máy chủ USDA. Bạn vẫn có thể tìm món Việt.',
               style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
             ),
           ],
@@ -2626,11 +2590,13 @@ class _MacroTag extends StatelessWidget {
 class _FoodSheet extends StatefulWidget {
   const _FoodSheet({
     required this.food,
+    this.photoPath,
     required this.initialSlot,
     required this.nutrition,
   });
 
   final FoodItem food;
+  final String? photoPath;
   final MealSlot initialSlot;
   final NutritionRepository nutrition;
 
@@ -2644,6 +2610,7 @@ class _FoodSheetState extends State<_FoodSheet> {
   late MealSlot _slot = widget.initialSlot;
   double _portion = 1;
   bool _saving = false;
+  bool _attachPhoto = true;
 
   /// Calo do người dùng tự nhập (null = tính theo khẩu phần).
   int? _customKcal;
@@ -2734,7 +2701,10 @@ class _FoodSheetState extends State<_FoodSheet> {
                   children: [
                     ClipRRect(
                       borderRadius: BorderRadius.circular(22),
-                      child: FoodThumb(
+                      child: widget.photoPath != null
+                          ? Image.file(File(widget.photoPath!), height:170, fit:BoxFit.cover,
+                              cacheWidth:900,errorBuilder:(_,__,___)=>const Icon(Icons.broken_image_outlined))
+                          : FoodThumb(
                         food: food,
                         size: 170,
                         width: double.infinity,
@@ -2748,6 +2718,12 @@ class _FoodSheetState extends State<_FoodSheet> {
                         ),
                       ),
                     ),
+                    if (widget.photoPath != null)
+                      SwitchListTile.adaptive(
+                        title:const Text('Lưu ảnh trong nhật ký',style:TextStyle(color:AppTheme.textPrimary)),
+                        value:_attachPhoto,
+                        onChanged:_saving?null:(v)=>setState(()=>_attachPhoto=v),
+                      ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
@@ -3197,16 +3173,51 @@ class _FoodSheetState extends State<_FoodSheet> {
     final now = DateTime.now();
     final day = _dayOnly(_day);
     final isToday = day == _dayOnly(now);
-    await widget.nutrition.addFood(
-      userId: user.id,
-      food: food,
-      slot: _slot,
-      calorieGoal: user.dailyCalorieGoal,
-      portion: _portion,
-      customCalories: _customKcal,
-      eatenAt: DateTime(day.year, day.month, day.day, now.hour, now.minute),
-    );
-
+    String? stored;
+    if (widget.photoPath != null && _attachPhoto) {
+      try {
+        stored = await MealPhotoLibrary.persist(widget.photoPath!);
+      } catch (_) {
+        if (!mounted) return;
+        setState(() => _saving = false);
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Không lưu được ảnh. Bạn có thể tắt lưu ảnh và thử lại.',
+            ),
+          ),
+        );
+        return;
+      }
+      if (!mounted || auth.currentUser?.id != user.id) {
+        await MealPhotoLibrary.discard(stored);
+        return;
+      }
+    }
+    try {
+      await widget.nutrition.addFood(
+        photoPath: stored,
+        userId: user.id,
+        food: food,
+        slot: _slot,
+        calorieGoal: user.dailyCalorieGoal,
+        portion: _portion,
+        customCalories: _customKcal,
+        eatenAt: DateTime(day.year, day.month, day.day, now.hour, now.minute),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Không thể hoàn tất. Hãy kiểm tra nhật ký trước khi thử lại.',
+          ),
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
     navigator.pop();
     messenger
       ..hideCurrentSnackBar()
@@ -4329,35 +4340,88 @@ class _MacroPiePainter extends CustomPainter {
   }
 }
 
+Future<void> _openPhotoMeal(
+  BuildContext context,
+  NutritionRepository nutrition,
+  MealSlot slot,
+) async {
+  final auth = AuthScope.of(context, listen: false);
+  final uid = auth.currentUser?.id;
+  if (uid == null) return;
+  final choice = await Navigator.of(context).push<PhotoChoice>(
+    MaterialPageRoute(
+      builder: (_) => MealPhotoScreen(nutrition: nutrition, userId: uid),
+    ),
+  );
+  if (!context.mounted || choice == null || auth.currentUser?.id != uid) return;
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => _FoodSheet(
+      food: choice.food,
+      photoPath: choice.path,
+      initialSlot: slot,
+      nutrition: nutrition,
+    ),
+  );
+}
+
+enum _AddMode { catalog, recipe, photo }
+
 /// Nút "Thêm món ăn": chọn tự nấu hay món cụ thể.
-Future<void> _chooseAddFood(BuildContext context, NutritionRepository nutrition, {MealSlot? slot}) async {
-  final pick = await showModalBottomSheet<bool>(
+Future<void> _chooseAddFood(
+  BuildContext context,
+  NutritionRepository nutrition, {
+  MealSlot? slot,
+}) async {
+  final pick = await showModalBottomSheet<_AddMode>(
     context: context,
     showDragHandle: true,
     builder: (ctx) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.restaurant_menu_rounded, color: AppTheme.primary),
-            title: const Text('Thêm món cụ thể'),
-            subtitle: const Text('Tìm trong danh sách hoặc tạo món mới'),
-            onTap: () => Navigator.pop(ctx, false),
-          ),
-          ListTile(
-            leading: const Icon(Icons.soup_kitchen_rounded, color: AppTheme.orange),
-            title: const Text('Thêm món tự nấu'),
-            subtitle: const Text('Ghép nguyên liệu thành công thức'),
-            onTap: () => Navigator.pop(ctx, true),
-          ),
-        ],
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(
+                Icons.add_a_photo_outlined,
+                color: AppTheme.primary,
+              ),
+              title: const Text('Món ăn từ ảnh'),
+              onTap: () => Navigator.pop(ctx, _AddMode.photo),
+            ),
+            ListTile(
+              leading: const Icon(
+                Icons.restaurant_menu_rounded,
+                color: AppTheme.primary,
+              ),
+              title: const Text('Thêm món cụ thể'),
+              subtitle: const Text('Tìm trong danh sách hoặc tạo món mới'),
+              onTap: () => Navigator.pop(ctx, _AddMode.catalog),
+            ),
+            ListTile(
+              leading: const Icon(
+                Icons.soup_kitchen_rounded,
+                color: AppTheme.orange,
+              ),
+              title: const Text('Thêm món tự nấu'),
+              subtitle: const Text('Ghép nguyên liệu thành công thức'),
+              onTap: () => Navigator.pop(ctx, _AddMode.recipe),
+            ),
+          ],
+        ),
       ),
     ),
   );
   if (pick == null || !context.mounted) return;
-  if (pick) {
+  if (pick == _AddMode.photo) {
+    await _openPhotoMeal(context, nutrition, slot ?? _slotForNow());
+  } else if (pick == _AddMode.recipe) {
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => RecipeBuilderScreen(nutrition: nutrition)),
+      MaterialPageRoute<void>(
+        builder: (_) => RecipeBuilderScreen(nutrition: nutrition),
+      ),
     );
   } else {
     await _openAddFood(context, slot: slot);
@@ -4557,7 +4621,15 @@ class _WaterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = AuthScope.of(context, listen: false).currentUser;
-    final goal = NutritionRepository.waterGoalFor(user?.weightKg ?? 55);
+    final appData = context.getInheritedWidgetOfExactType<AppScope>()?.notifier;
+    final baseGoal = NutritionRepository.waterGoalFor(user?.weightKg ?? 55);
+    final extraWorkoutMl = (appData != null && nutrition.isToday)
+        ? CrossModuleIntelligenceEngine.fromScope(
+            user: user,
+            appData: appData,
+          ).postWorkoutAdvice.extraWaterMl
+        : 0;
+    final goal = baseGoal + extraWorkoutMl;
     final ml = nutrition.waterMl;
     final progress = (ml / goal).clamp(0.0, 1.0).toDouble();
     final done = ml >= goal;
@@ -4604,6 +4676,17 @@ class _WaterCard extends StatelessWidget {
                       color: AppTheme.textSecondary,
                     ),
                   ),
+                  if (extraWorkoutMl > 0) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      'Nền ${_liters(baseGoal)} L + bù tập +$extraWorkoutMl ml',
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.blue,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 8),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(20),
@@ -4658,7 +4741,15 @@ class _WaterDayStatsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = AuthScope.of(context, listen: false).currentUser;
-    final goal = NutritionRepository.waterGoalFor(user?.weightKg ?? 55);
+    final appData = context.getInheritedWidgetOfExactType<AppScope>()?.notifier;
+    final baseGoal = NutritionRepository.waterGoalFor(user?.weightKg ?? 55);
+    final extraWorkoutMl = (appData != null && nutrition.isToday)
+        ? CrossModuleIntelligenceEngine.fromScope(
+            user: user,
+            appData: appData,
+          ).postWorkoutAdvice.extraWaterMl
+        : 0;
+    final goal = baseGoal + extraWorkoutMl;
     final ml = nutrition.waterMl;
     final progress = (ml / goal).clamp(0.0, 1.0).toDouble();
     final percent = (ml * 100 / goal).round();
@@ -5276,6 +5367,22 @@ class _SwipeEntryRow extends StatelessWidget {
                                 ),
                               ),
                             ),
+                          ),
+                        if (entry.photoPath != null)
+                          TextButton.icon(
+                            icon:const Icon(Icons.kitchen_outlined,size:18),
+                            label:const Text('Tủ lạnh'),
+                            onPressed:(){
+                              final tags=pantrySuggestions(nutrition.foodFromEntry(entry));
+                              Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder:(_)=>MealPlannerWizardScreen(
+                                  initialStep:6,
+                                  initialProfile:nutrition.mealPlannerProfile,
+                                  suggestedPantry:tags,
+                                  sourceDish:entry.foodName,
+                                ),
+                              ));
+                            },
                           ),
                         if (entry.photoPath != null && entry.hasNote)
                           const SizedBox(width: 8),

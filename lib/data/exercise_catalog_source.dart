@@ -6,6 +6,9 @@ import 'package:http/http.dart' as http;
 import '../models/workout.dart';
 import '../utils/workout_calculator.dart';
 
+export '../models/workout.dart'
+    show kUnifiedWorkoutImage, resolveMovementImage, resolveMuscleLevelImage;
+
 /// Ngoại lệ có thông báo tiếng Việt khi tra cứu bài tập trực tuyến thất bại.
 class ExerciseApiException implements Exception {
   const ExerciseApiException(this.message);
@@ -14,17 +17,6 @@ class ExerciseApiException implements Exception {
   @override
   String toString() => message;
 }
-
-/// Hình minh họa tượng trưng đồng bộ duy nhất cho toàn bộ bài tập trong module.
-const String kUnifiedWorkoutImage =
-    'assets/images/exercise/workout_unified.png';
-
-/// Ánh xạ tên ảnh động tác sang hình tượng trưng đồng bộ duy nhất.
-String resolveMovementImage(String slug) => kUnifiedWorkoutImage;
-
-/// Ánh xạ ảnh nhóm cơ sang hình tượng trưng đồng bộ duy nhất.
-String resolveMuscleLevelImage(String muscle, WorkoutIntensity intensity) =>
-    kUnifiedWorkoutImage;
 
 /// Kho từ điển 52 động tác chuẩn tại nhà, phân theo 8 nhóm cơ / vận động,
 /// kèm hướng dẫn từng bước, cách hít thở và lỗi thường gặp.
@@ -1121,7 +1113,7 @@ class ExerciseCatalogSource {
       defaultReps: 'x8',
       met: 5.5,
       difficulty: WorkoutIntensity.light,
-      imageAsset: resolveMovementImage('plank'),
+      imageAsset: resolveMovementImage('inchworm'),
       steps: [
         'Đứng thẳng, gập người chạm hai bàn tay xuống sàn trước mũi chân.',
         'Đi bộ từng bàn tay về phía trước cho tới khi vào tư thế Plank cao chuẩn.',
@@ -1139,7 +1131,7 @@ class ExerciseCatalogSource {
       defaultReps: '00:30',
       met: 7.8,
       difficulty: WorkoutIntensity.intense,
-      imageAsset: resolveMovementImage('mountain_climbers'),
+      imageAsset: resolveMovementImage('plank_jacks'),
       steps: [
         'Vào tư thế Plank cao với hai bàn chân khép sát nhau.',
         'Bật tách hai mũi chân rộng sang hai bên rồi bật khép lại ngay trong khi giữ lưng phẳng.',
@@ -1158,7 +1150,7 @@ class ExerciseCatalogSource {
       defaultReps: 'x15',
       met: 8.0,
       difficulty: WorkoutIntensity.moderate,
-      imageAsset: resolveMovementImage('triceps_dips'),
+      imageAsset: resolveMovementImage('diamond_pushup'),
       steps: [
         'Đặt hai bàn tay sát nhau dưới ngực sao cho ngón cái và ngón trỏ chạm nhau tạo hình viên kim cương.',
         'Khép hai khuỷu tay dọc sát mạng sườn, hạ ngực chạm nhẹ mu bàn tay.',
@@ -1176,7 +1168,7 @@ class ExerciseCatalogSource {
       defaultReps: 'x12',
       met: 8.4,
       difficulty: WorkoutIntensity.intense,
-      imageAsset: resolveMovementImage('knee_pushups'),
+      imageAsset: resolveMovementImage('archer_pushup'),
       steps: [
         'Đặt hai tay rộng gấp 1.6 lần vai, các ngón tay xoay nhẹ hướng ra ngoài.',
         'Dồn trọng tâm hạ ngực về sát bàn tay phải trong khi cánh tay trái duỗi thẳng hoàn toàn làm tay đỡ.',
@@ -1194,7 +1186,7 @@ class ExerciseCatalogSource {
       defaultReps: 'x10',
       met: 8.8,
       difficulty: WorkoutIntensity.intense,
-      imageAsset: resolveMovementImage('skill_planche'),
+      imageAsset: resolveMovementImage('pseudo_planche_pushup'),
       steps: [
         'Xoay bàn tay hướng sang hai bên hoặc chếch về phía hông, chồm mạnh hai vai vượt xa qua cổ tay.',
         'Giữ nguyên độ chồm vai phía trước suốt lúc hạ ngực sát sàn và lúc đẩy lên.',
@@ -1212,7 +1204,7 @@ class ExerciseCatalogSource {
       defaultReps: 'x10',
       met: 8.8,
       difficulty: WorkoutIntensity.intense,
-      imageAsset: resolveMovementImage('knee_pushups'),
+      imageAsset: resolveMovementImage('explosive_clap_pushup'),
       steps: [
         'Hạ ngực sâu tích lực đàn hồi, phát lực bùng nổ đẩy thân trên bay khỏi mặt sàn.',
         'Vỗ nhanh hai bàn tay dưới ngực rồi tiếp đất êm bằng lòng bàn tay kèm chùng nhẹ khuỷu giảm chấn.',
@@ -1229,7 +1221,7 @@ class ExerciseCatalogSource {
       defaultReps: 'x15',
       met: 7.6,
       difficulty: WorkoutIntensity.moderate,
-      imageAsset: resolveMovementImage('wall_pushups'),
+      imageAsset: resolveMovementImage('decline_pushup'),
       steps: [
         'Đặt hai mũi chân lên ghế/bục cao khoảng 35–45 cm, hai tay chống dưới sàn rộng bằng vai.',
         'Siết chặt bụng giữ thân người thẳng tắp, hạ ngực trên xuống sát sàn rồi đẩy lên.',
@@ -1247,7 +1239,7 @@ class ExerciseCatalogSource {
       met: 8.2,
       difficulty: WorkoutIntensity.moderate,
       equipment: 'Xà kép / Ghế đôi',
-      imageAsset: resolveMovementImage('triceps_dips'),
+      imageAsset: resolveMovementImage('parallel_bar_dip'),
       steps: [
         'Chống thẳng hai tay trên thanh xà kép, ấn vai xa tai (Scapula Depression).',
         'Hơi đổ nhẹ thân trên về trước 15°, hạ người cho đến khi khuỷu tay đạt góc vuông 90°.',
@@ -1266,7 +1258,7 @@ class ExerciseCatalogSource {
       met: 8.3,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn',
-      imageAsset: resolveMovementImage('skill_muscle_up'),
+      imageAsset: resolveMovementImage('straight_bar_dip'),
       steps: [
         'Chống thẳng tay phía trên một thanh xà đơn ngang hông, hai chân đưa nhẹ về phía trước thanh xà.',
         'Gập khuỷu tay chồm vai về trước hạ xương ức chạm nhẹ thanh xà rồi đẩy thẳng lên.',
@@ -1284,7 +1276,7 @@ class ExerciseCatalogSource {
       met: 6.0,
       difficulty: WorkoutIntensity.light,
       equipment: 'Xà thấp / Cạnh bàn chắc',
-      imageAsset: resolveMovementImage('reverse_flys'),
+      imageAsset: resolveMovementImage('australian_pullup'),
       steps: [
         'Nằm ngửa dưới thanh xà thấp, hai tay nắm rộng hơn vai, gót chân chạm đất, thân người thẳng băng.',
         'Khép hai xương bả vai và kéo lồng ngực chạm sát thanh xà, giữ 1 giây rồi hạ chậm.',
@@ -1302,7 +1294,7 @@ class ExerciseCatalogSource {
       met: 8.2,
       difficulty: WorkoutIntensity.moderate,
       equipment: 'Xà đơn',
-      imageAsset: resolveMovementImage('skill_muscle_up'),
+      imageAsset: resolveMovementImage('strict_pullup'),
       steps: [
         'Treo người thẳng hết tay (Dead Hang) với lòng bàn tay hướng về trước rộng hơn vai một chút.',
         'Ghì bả vai xuống trước rồi kéo mạnh khuỷu tay về phía hông đưa cằm vượt hẳn lên trên thanh xà.',
@@ -1321,7 +1313,7 @@ class ExerciseCatalogSource {
       met: 8.0,
       difficulty: WorkoutIntensity.moderate,
       equipment: 'Xà đơn',
-      imageAsset: resolveMovementImage('arm_curls'),
+      imageAsset: resolveMovementImage('chin_up'),
       steps: [
         'Nắm thanh xà lòng bàn tay quay vào mặt, khoảng cách rộng bằng vai.',
         'Siết cơ bụng không đung đưa, kéo ngực trên chạm thanh xà rồi hạ hết biên độ.',
@@ -1339,7 +1331,7 @@ class ExerciseCatalogSource {
       met: 8.8,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn',
-      imageAsset: resolveMovementImage('skill_front_lever'),
+      imageAsset: resolveMovementImage('archer_pullup'),
       steps: [
         'Nắm xà rộng tay, kéo toàn bộ cơ thể lệch sang sát bàn tay phải trong khi tay trái duỗi thẳng trên xà.',
         'Hạ xuống hết cỡ rồi kéo đổi sang bên tay trái.',
@@ -1357,7 +1349,7 @@ class ExerciseCatalogSource {
       met: 9.0,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn',
-      imageAsset: resolveMovementImage('skill_muscle_up'),
+      imageAsset: resolveMovementImage('explosive_chest_pullup'),
       steps: [
         'Bắt đầu từ vị trí Hollow nhẹ phía trước mặt phẳng thanh xà.',
         'Phát lực ấn thanh xà xuống hông theo quỹ đạo vòng cung đưa xà xuống ngang xương ức hoặc rốn.',
@@ -1375,7 +1367,7 @@ class ExerciseCatalogSource {
       met: 9.5,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn cao',
-      imageAsset: resolveMovementImage('skill_muscle_up'),
+      imageAsset: resolveMovementImage('bar_muscle_up'),
       steps: [
         'Phát lực kéo xà bùng nổ theo đường vòng chữ C đưa thanh xà xuống ngang bụng trên.',
         'Xoay nhanh cổ tay chồm vai qua trên thanh xà và thực hiện Straight Bar Dip đẩy khóa thẳng hai tay.',
@@ -1392,7 +1384,7 @@ class ExerciseCatalogSource {
       defaultReps: '00:30',
       met: 5.8,
       difficulty: WorkoutIntensity.light,
-      imageAsset: resolveMovementImage('skill_planche'),
+      imageAsset: resolveMovementImage('frog_stand'),
       steps: [
         'Ngồi xổm chống hai bàn tay rộng bằng vai, tựa mặt trong hai đầu gối lên phía sau bắp tay.',
         'Chồm vai về trước và nhấc nhẹ hai bàn chân rời khỏi sàn, dùng các đầu ngón tay giữ thăng bằng.',
@@ -1410,7 +1402,7 @@ class ExerciseCatalogSource {
       met: 8.2,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Sàn / Parallettes',
-      imageAsset: resolveMovementImage('skill_planche'),
+      imageAsset: resolveMovementImage('tuck_planche'),
       steps: [
         'Khóa thẳng tuyệt đối hai khuỷu tay, đẩy mở vòm hai bả vai (Scapula Protraction).',
         'Chồm vai vượt trước cổ tay, rút gọn hai gối sát ngực và nâng hông cao ngang bằng vai.',
@@ -1428,7 +1420,7 @@ class ExerciseCatalogSource {
       met: 9.6,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Sàn / Parallettes',
-      imageAsset: resolveMovementImage('skill_planche'),
+      imageAsset: resolveMovementImage('full_planche'),
       steps: [
         'Từ thế chồm vai tay thẳng, nâng toàn bộ cơ thể duỗi thẳng song song mặt đất.',
         'Khóa khuỷu tay 100%, cuộn xương cụt (PPT) và khép sát hai mũi chân.',
@@ -1446,7 +1438,7 @@ class ExerciseCatalogSource {
       met: 7.8,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn',
-      imageAsset: resolveMovementImage('skill_front_lever'),
+      imageAsset: resolveMovementImage('tuck_front_lever'),
       steps: [
         'Treo trên xà với hai cánh tay khóa thẳng tuyệt đối, ấn mạnh thanh xà về phía đùi.',
         'Co hai đầu gối về phía ngực và nâng lưng nằm ngang song song mặt sàn.',
@@ -1464,7 +1456,7 @@ class ExerciseCatalogSource {
       met: 9.4,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn',
-      imageAsset: resolveMovementImage('skill_front_lever'),
+      imageAsset: resolveMovementImage('full_front_lever'),
       steps: [
         'Khóa thẳng khuỷu tay, siết cứng cơ xô, bụng và mông để giữ toàn bộ cơ thể nằm ngang dưới thanh xà.',
         'Vai, hông, đầu gối và cổ chân nằm trên một đường thẳng song song mặt đất.',
@@ -1481,7 +1473,7 @@ class ExerciseCatalogSource {
       defaultReps: '00:30',
       met: 7.5,
       difficulty: WorkoutIntensity.intense,
-      imageAsset: resolveMovementImage('skill_handstand'),
+      imageAsset: resolveMovementImage('freestanding_handstand'),
       steps: [
         'Chống hai tay rộng bằng vai, xòe rộng các ngón tay bấu chặt sàn.',
         'Đá nhẹ chân lên trục thẳng đứng, đẩy cao bả vai che kín tai và cuộn xương cụt tránh võng lưng.',
@@ -1498,7 +1490,7 @@ class ExerciseCatalogSource {
       defaultReps: 'x6',
       met: 9.2,
       difficulty: WorkoutIntensity.intense,
-      imageAsset: resolveMovementImage('skill_handstand'),
+      imageAsset: resolveMovementImage('handstand_pushup'),
       steps: [
         'Từ thế trồng chuối dựa tường hoặc tự do, hạ đầu chéo nhẹ về phía trước hai bàn tay tạo đỉnh tam giác.',
         'Đẩy mạnh sàn đưa toàn bộ cơ thể thẳng đứng trở lại và mở hết khớp vai ở đỉnh.',
@@ -1515,7 +1507,7 @@ class ExerciseCatalogSource {
       defaultReps: '00:40',
       met: 5.5,
       difficulty: WorkoutIntensity.light,
-      imageAsset: resolveMovementImage('plank'),
+      imageAsset: resolveMovementImage('hollow_body_hold'),
       steps: [
         'Nằm ngửa, ép chặt 100% thắt lưng xuống sàn không để lọt khe hở nào.',
         'Nhấc hai bả vai rời sàn, duỗi hai chân và hai tay qua đầu tạo đường cong hình chiếc thuyền vững chắc.',
@@ -1533,7 +1525,7 @@ class ExerciseCatalogSource {
       met: 7.4,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Sàn / Parallettes',
-      imageAsset: resolveMovementImage('skill_lsit'),
+      imageAsset: resolveMovementImage('lsit_hold'),
       steps: [
         'Chống thẳng hai tay cạnh đùi, ấn mạnh bả vai xuống xa tai nhấc toàn bộ mông khỏi sàn.',
         'Duỗi thẳng cứng cả hai đầu gối và nâng hai chân tạo góc vuông 90° song song mặt đất.',
@@ -1551,7 +1543,7 @@ class ExerciseCatalogSource {
       met: 8.8,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Chân cột / Ghế cố định',
-      imageAsset: resolveMovementImage('leg_raises'),
+      imageAsset: resolveMovementImage('dragon_flag'),
       steps: [
         'Nằm ngửa hai tay nắm chặt cột/mép ghế phía sau đầu, chỉ để phần bả vai trên tựa sàn.',
         'Nâng thẳng toàn bộ cơ thể từ vai tới mũi chân lên cao rồi hạ chậm thành một đường thẳng xuống gần sàn.',
@@ -1568,7 +1560,7 @@ class ExerciseCatalogSource {
       defaultReps: 'x8 mỗi bên',
       met: 7.8,
       difficulty: WorkoutIntensity.intense,
-      imageAsset: resolveMovementImage('leg_raises'),
+      imageAsset: resolveMovementImage('pistol_squat'),
       steps: [
         'Đứng trụ trên một chân, chân còn lại duỗi thẳng ra phía trước song song mặt đất, hai tay vươn trước giữ thăng bằng.',
         'Hạ chậm 3 giây xuống hết biên độ (đùi sau chạm bắp chân) mà gót chân trụ không nhấc khỏi sàn, sau đó đạp đứng thẳng lên.',
@@ -1586,7 +1578,7 @@ class ExerciseCatalogSource {
       met: 7.4,
       difficulty: WorkoutIntensity.moderate,
       equipment: 'Xà đơn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('wide_pullup'),
       steps: [
         'Nắm xà rộng hơn vai 1.5 lần, lòng bàn tay hướng ra ngoài.',
         'Hạ bả vai xuống, kéo ngực trên tiến sát thanh xà rồi hạ chậm.',
@@ -1604,7 +1596,7 @@ class ExerciseCatalogSource {
       met: 7.8,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('commando_pullup'),
       steps: [
         'Đứng dọc theo thanh xà, hai tay nắm nối tiếp trước sau sát nhau.',
         'Kéo vai chạm lần lượt bên trái rồi bên phải thanh xà.',
@@ -1622,7 +1614,7 @@ class ExerciseCatalogSource {
       met: 7.5,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn thấp',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('korean_dip'),
       steps: [
         'Ngồi tựa lên thanh xà với hai tay nắm phía sau mông, lòng bàn tay hướng trước hoặc sau.',
         'Nhấc hông ra trước xà, hạ sâu người rồi đẩy thẳng khuỷu tay.',
@@ -1640,7 +1632,7 @@ class ExerciseCatalogSource {
       met: 6.6,
       difficulty: WorkoutIntensity.moderate,
       equipment: 'Sàn / Parallettes',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('planche_lean_hold'),
       steps: [
         'Vào tư thế chống đẩy tay thẳng, xoay nhẹ bàn tay ra 45°.',
         'Khóa cứng khuỷu tay, đẩy gù nhẹ bả vai (protraction) và chồm vai vượt quá cổ tay.',
@@ -1658,7 +1650,7 @@ class ExerciseCatalogSource {
       met: 8.6,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Parallettes / Sàn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('tuck_planche_pushup'),
       steps: [
         'Giữ thăng bằng ở tư thế Tuck Planche trên parallettes.',
         'Chồm nhẹ vai ra trước khi gập khuỷu tay hạ vai xuống rồi đẩy thẳng tay lên lại.',
@@ -1676,7 +1668,7 @@ class ExerciseCatalogSource {
       met: 6.8,
       difficulty: WorkoutIntensity.moderate,
       equipment: 'Xà đơn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('hanging_leg_raise'),
       steps: [
         'Treo thẳng người trên xà đơn, khóa bả vai ổn định.',
         'Duỗi thẳng gối và cuộn hông nâng mũi chân chạm thanh xà.',
@@ -1694,7 +1686,7 @@ class ExerciseCatalogSource {
       met: 7.6,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('windshield_wiper'),
       steps: [
         'Treo xà nâng hai chân vuông góc lên gần thanh xà.',
         'Quét đều hai chân sang trái và sang phải như cần gạt nước.',
@@ -1712,7 +1704,7 @@ class ExerciseCatalogSource {
       met: 6.6,
       difficulty: WorkoutIntensity.moderate,
       equipment: 'Ghế / Bục',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('bulgarian_split_squat'),
       steps: [
         'Đặt mu bàn chân sau lên ghế thấp, chân trước bước rộng.',
         'Hạ thẳng hông xuống cho tới khi đùi trước song song sàn rồi đạp lên.',
@@ -1730,7 +1722,7 @@ class ExerciseCatalogSource {
       met: 6.8,
       difficulty: WorkoutIntensity.moderate,
       equipment: 'Cột / Dây kháng lực',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('assisted_pistol_squat'),
       steps: [
         'Tay giữ nhẹ cột để hỗ trợ thăng bằng, duỗi thẳng chân không trụ.',
         'Ngồi sâu hết cỡ trên chân trụ rồi đạp thẳng đứng dậy.',
@@ -1747,7 +1739,7 @@ class ExerciseCatalogSource {
       defaultReps: 'x6 mỗi bên',
       met: 8.2,
       difficulty: WorkoutIntensity.intense,
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('shrimp_squat'),
       steps: [
         'Đứng một chân, một tay giữ cổ chân sau gập về phía mông.',
         'Hạ người kiểm soát cho đầu gối chân sau chạm nhẹ sàn rồi đẩy lên.',
@@ -1765,7 +1757,7 @@ class ExerciseCatalogSource {
       met: 8.2,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('front_lever_raise'),
       steps: [
         'Treo thẳng tay trên xà đơn, khóa chặt khuỷu tay.',
         'Kéo thẳng toàn thân hoặc tư thế Tuck từ dưới lên ngang xà rồi hạ chậm.',
@@ -1783,7 +1775,7 @@ class ExerciseCatalogSource {
       met: 8.3,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn / Vòng treo',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('tuck_front_lever_row'),
       steps: [
         'Vào tư thế giữ Tuck Front Lever nằm ngang song song sàn.',
         'Giữ hông cố định ngang vai, kéo thanh xà chạm gần hông rồi duỗi thẳng tay lại.',
@@ -1801,7 +1793,7 @@ class ExerciseCatalogSource {
       met: 9.6,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('front_lever_pullup'),
       steps: [
         'Giữ vững Full hoặc Straddle Front Lever nằm ngang.',
         'Kéo thẳng thân người lên chạm xà và hạ xuống vẫn giữ thẳng trục ngang.',
@@ -1819,7 +1811,7 @@ class ExerciseCatalogSource {
       met: 9.8,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('front_lever_touch'),
       steps: [
         'Treo ở tư thế Front Lever và kéo thân cao lên cho bụng chạm sát thanh xà.',
         'Giữ tĩnh tư thế chạm xà trong 3–5 giây với thân nằm ngang.',
@@ -1837,7 +1829,7 @@ class ExerciseCatalogSource {
       met: 9.8,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('sat_hold'),
       steps: [
         'Cầm xà ngửa lòng bàn tay (Supinated) và kéo bụng chạm xà giữ thẳng thân.',
         'Khóa cứng vai và tay trước, giữ thân nằm ngang ổn định.',
@@ -1855,7 +1847,7 @@ class ExerciseCatalogSource {
       met: 6.2,
       difficulty: WorkoutIntensity.light,
       equipment: 'Xà đơn / Vòng treo',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('skin_the_cat'),
       steps: [
         'Treo thẳng tay, đưa hai chân luồn qua giữa hai tay lộn ra phía sau.',
         'Dừng 3 giây ở German Hang rồi kéo ngược người trở về vị trí ban đầu.',
@@ -1873,7 +1865,7 @@ class ExerciseCatalogSource {
       met: 7.0,
       difficulty: WorkoutIntensity.moderate,
       equipment: 'Vòng treo / Xà đơn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('tuck_back_lever'),
       steps: [
         'Lộn người từ tư thế German Hang, khóa thẳng khuỷu tay.',
         'Thu gọn gối giữ lưng nằm ngang song song mặt sàn.',
@@ -1891,7 +1883,7 @@ class ExerciseCatalogSource {
       met: 8.8,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Vòng treo / Xà đơn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('full_back_lever'),
       steps: [
         'Duỗi thẳng khép hai chân nằm ngang song song sàn, khóa thẳng khuỷu tay.',
         'Siết chặt mông và đùi để thân thẳng tuyệt đối.',
@@ -1909,7 +1901,7 @@ class ExerciseCatalogSource {
       met: 6.8,
       difficulty: WorkoutIntensity.moderate,
       equipment: 'Tường',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('wall_handstand_hold'),
       steps: [
         'Đi chân lùi lên tường cho bụng hướng vào tường, tay cách tường 15cm.',
         'Đẩy hết vai lên cao, siết bụng tránh ưỡn lưng.',
@@ -1927,7 +1919,7 @@ class ExerciseCatalogSource {
       met: 9.2,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Cột dọc / Thang xà',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('human_flag_hold'),
       steps: [
         'Tay trên nắm kéo, tay dưới đẩy thẳng khóa khuỷu trên cột dọc.',
         'Nâng thẳng toàn thân nằm ngang sang một bên song song mặt sàn.',
@@ -1945,7 +1937,7 @@ class ExerciseCatalogSource {
       met: 9.6,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Vòng treo Gymnastic',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('iron_cross_hold'),
       steps: [
         'Từ vòng treo, mở thẳng hai tay dang ngang vai tạo hình chữ thập.',
         'Ấn mạnh hai vòng xuống dưới giữ cổ tay trung tính.',
@@ -1963,7 +1955,7 @@ class ExerciseCatalogSource {
       met: 9.8,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Vòng treo / Xà kép',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('victorian_hold'),
       steps: [
         'Nằm ngửa trên không gian giữa hai vòng treo, ấn thẳng tay ngang thân dưới vai.',
         'Giữ toàn thân thẳng tắp nằm ngang cùng chiều với hai vòng.',
@@ -1981,7 +1973,7 @@ class ExerciseCatalogSource {
       met: 9.8,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Vòng treo / Sàn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('maltese_hold'),
       steps: [
         'Đặt tay rộng ngang hông trên vòng hoặc sàn, khóa thẳng khuỷu tay.',
         'Giữ toàn thân nằm ngang thấp gần sát mặt vòng.',
@@ -1999,7 +1991,7 @@ class ExerciseCatalogSource {
       met: 9.8,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Sàn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('one_arm_planche_hold'),
       steps: [
         'Chống một tay xoay ngón tay chéo ra ngoài, tay còn lại giữ thăng bằng.',
         'Dồn trọng tâm chuẩn qua tâm bàn tay trụ và nâng thân ngang sàn.',
@@ -2017,7 +2009,7 @@ class ExerciseCatalogSource {
       met: 9.8,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Vòng treo / Sàn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('planche_airplane_hold'),
       steps: [
         'Từ thế Planche mở góc tay rộng hơn vai giống đôi cánh máy bay.',
         'Khóa thẳng tay và giữ thân người nằm ngang.',
@@ -2035,7 +2027,7 @@ class ExerciseCatalogSource {
       met: 6.5,
       difficulty: WorkoutIntensity.light,
       equipment: 'Xà đơn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('tap_swing'),
       steps: [
         'Treo xà thẳng tay, vung chân nhẹ về sau ở tư thế arch rồi bật hông thành hollow về trước.',
         'Giữ lực kẹp xà chắc và vai linh hoạt suốt chu kỳ văng.',
@@ -2053,7 +2045,7 @@ class ExerciseCatalogSource {
       met: 7.8,
       difficulty: WorkoutIntensity.moderate,
       equipment: 'Xà đơn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('swing_180'),
       steps: [
         'Thực hiện Tap Swing mạnh tạo đỉnh không trọng lực ở cuối pha văng trước.',
         'Nhấc hông, xoay vai 180° theo một bên và bắt lại thanh xà gọn gàng.',
@@ -2071,7 +2063,7 @@ class ExerciseCatalogSource {
       met: 9.0,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('swing_360'),
       steps: [
         'Tap Swing sâu tạo lực văng lên đỉnh cao ngang hoặc trên thanh xà.',
         'Nhấc người thẳng trục, thu tay sát thân xoay trọn 360° và bắt xà bằng hai tay.',
@@ -2089,7 +2081,7 @@ class ExerciseCatalogSource {
       met: 8.2,
       difficulty: WorkoutIntensity.moderate,
       equipment: 'Xà đơn / Xà kép',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('cali_ollie'),
       steps: [
         'Từ thế chống thẳng tay trên xà, đẩy hông bùng nổ bật người lên không.',
         'Thả nhanh cả hai tay khỏi thanh xà trong tích tắc rồi tiếp xà êm.',
@@ -2107,7 +2099,7 @@ class ExerciseCatalogSource {
       met: 8.4,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('baby_giant'),
       steps: [
         'Từ tư thế chống thẳng tay trên xà, đẩy thân đổ sau vào vòng quay dưới xà.',
         'Tăng tốc quét chân qua đáy và kéo hông bật ngược lên đỉnh xà.',
@@ -2125,7 +2117,7 @@ class ExerciseCatalogSource {
       met: 9.2,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn (Straps an toàn)',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('giant_circle'),
       steps: [
         'Đổ thân từ tư thế Handstand trên xà thành cung tròn thẳng tay.',
         'Tap mạnh ở đáy rồi giữ thẳng thân quay tròn 360° qua đỉnh xà.',
@@ -2143,7 +2135,7 @@ class ExerciseCatalogSource {
       met: 9.5,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn (Có nệm an toàn)',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('geinger_flip'),
       steps: [
         'Tap Swing tốc độ cao, quét chân vượt tầm thanh xà trước khi buông tay.',
         'Thực hiện nửa vòng salto xoay 180° quay mặt lại và bắt chặt thanh xà.',
@@ -2161,7 +2153,7 @@ class ExerciseCatalogSource {
       met: 9.3,
       difficulty: WorkoutIntensity.intense,
       equipment: 'Xà đơn Freestyle',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('tornado_360'),
       steps: [
         'Kết hợp đà Swing chéo thân với góc vai mở tạo xoắn liên hoàn trên không.',
         'Bắt lại xà ở thế thuận sau khi hoàn thành vòng xoay dứt khoát.',

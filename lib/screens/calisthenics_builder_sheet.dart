@@ -46,19 +46,19 @@ class _CalisthenicsBuilderSheetState extends State<_CalisthenicsBuilderSheet> {
   int _filterIndex = 0;
   int _restSeconds = 45;
   final List<ConfiguredExercise> _selected = [
-    const ConfiguredExercise(
+    ConfiguredExercise(
       exerciseId: 'pushups',
       name: 'Hít đất cơ bản',
       reps: 'x20',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('pushups'),
       muscleGroup: 'Ngực',
       met: 7.5,
     ),
-    const ConfiguredExercise(
+    ConfiguredExercise(
       exerciseId: 'diamond_pushup',
       name: 'Hít đất Kim cương',
       reps: 'x15',
-      imageAsset: kUnifiedWorkoutImage,
+      imageAsset: resolveMovementImage('diamond_pushup'),
       muscleGroup: 'Cánh tay',
       met: 8.0,
     ),
@@ -178,7 +178,7 @@ class _CalisthenicsBuilderSheetState extends State<_CalisthenicsBuilderSheet> {
           exerciseId: ex.id,
           name: ex.name,
           reps: ex.defaultReps,
-          imageAsset: kUnifiedWorkoutImage,
+          imageAsset: ex.imageAsset,
           muscleGroup: ex.muscleGroup,
           met: ex.met,
         ),
