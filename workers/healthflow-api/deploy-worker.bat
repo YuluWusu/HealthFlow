@@ -86,58 +86,18 @@ if not !errorlevel!==0 (
     goto :fail
 )
 
-rem --- 3. Xac thuc Cloudflare (luon hien menu 3 lua chon) ---
+rem --- 3. Xac thuc Cloudflare (uu tien trinh duyet Web, hoac API Token) ---
 echo.
-echo [3/4] Xac thuc Cloudflare...
+echo [3/4] Kiem tra dang nhap Cloudflare...
 
-:auth_menu
-set "HAS_SAVED_AUTH=0"
-if defined CLOUDFLARE_API_TOKEN (
-    echo [TRANG THAI] Phat hien bien moi truong CLOUDFLARE_API_TOKEN trong phien hien tai.
-    set "HAS_SAVED_AUTH=1"
-) else (
-    "%CONTAINER_CMD%" run --rm ^
-        -v "%AUTH_VOL%:/cf-home" ^
-        -e HOME=/cf-home ^
-        -e XDG_CONFIG_HOME=/cf-home/.config ^
-        "%IMAGE_NAME%" node -e "const {spawnSync}=require('node:child_process');const r=spawnSync('cf',['auth','whoami'],{encoding:'utf8'});let ok=false;try{ok=JSON.parse(r.stdout||'{}').authenticated===true;}catch{}process.exit(ok?0:1);" >nul 2>&1
-    if !errorlevel!==0 (
-        echo [TRANG THAI] Da co phien dang nhap OAuth luu tu lan truoc.
-        set "HAS_SAVED_AUTH=1"
-    ) else (
-        echo [TRANG THAI] Chua co phien dang nhap nao duoc luu.
-    )
-)
-
-echo.
-echo Chon thao tac xac thuc Cloudflare:
-echo   [1] Tiep tuc voi auth hien tai
-echo   [2] Nhap CLOUDFLARE_API_TOKEN ^(va Account ID^)
-echo   [3] Auth moi qua trinh duyet Web ^(cf auth login^)
-set "AUTH_CHOICE="
-if "!HAS_SAVED_AUTH!"=="1" (
-    set /p "AUTH_CHOICE=Nhap lua chon [1/2/3, mac dinh 1]: "
-    if not defined AUTH_CHOICE set "AUTH_CHOICE=1"
-) else (
-    set /p "AUTH_CHOICE=Nhap lua chon [1/2/3, mac dinh 3]: "
-    if not defined AUTH_CHOICE set "AUTH_CHOICE=3"
-)
-
-if "!AUTH_CHOICE!"=="1" goto :verify_current_auth
-if "!AUTH_CHOICE!"=="2" goto :prompt_api_token
-if "!AUTH_CHOICE!"=="3" goto :new_oauth_login
-
-echo [SAI] Chi nhap 1, 2 hoac 3. Vui long chon lai.
-goto :auth_menu
-
-:verify_current_auth
+:auth_check
 if defined CLOUDFLARE_API_TOKEN (
     echo [INFO] Dang kiem tra CLOUDFLARE_API_TOKEN voi Cloudflare API...
     "%CONTAINER_CMD%" run --rm ^
         -e CLOUDFLARE_API_TOKEN ^
         -e CLOUDFLARE_ACCOUNT_ID ^
         "%IMAGE_NAME%" node -e "const {spawnSync}=require('node:child_process');const cmd=process.env.CLOUDFLARE_ACCOUNT_ID?['workers','list']:['accounts','list'];const r=spawnSync('cf',cmd,{encoding:'utf8'});let ok=r.status===0;try{const j=JSON.parse(r.stdout||'{}');if(j.error)ok=false;}catch{}if(!ok){console.error(r.stderr||r.stdout||'Token verification failed');process.exit(1);}process.exit(0);"
-    if not !errorlevel!==0 (
+    if !errorlevel!==0 (
         echo [SAI] CLOUDFLARE_API_TOKEN khong hop le, het han, hoac thieu quyen Workers!
         echo       Quyen can thiet: template "Edit Cloudflare Workers" ^(Account: Workers Scripts: Edit + Account Settings: Read^).
         set "CLOUDFLARE_API_TOKEN="
@@ -153,57 +113,61 @@ if defined CLOUDFLARE_API_TOKEN (
     -e HOME=/cf-home ^
     -e XDG_CONFIG_HOME=/cf-home/.config ^
     "%IMAGE_NAME%" node -e "const {spawnSync}=require('node:child_process');const r=spawnSync('cf',['auth','whoami'],{encoding:'utf8'});let ok=false;try{ok=JSON.parse(r.stdout||'{}').authenticated===true;}catch{}process.exit(ok?0:1);" >nul 2>&1
-if not !errorlevel!==0 (
-    echo [SAI] Chua co phien auth nao hop le. Hay chon [2] nhap API Token hoac [3] Auth moi.
-    goto :auth_menu
+if !errorlevel!==0 (
+    echo [OK] Da dang nhap Cloudflare trong phien truoc.
+    goto :run_wizard
 )
-echo [OK] Tiep tuc voi phien OAuth hien tai.
-goto :run_wizard
 
-:prompt_api_token
-set "CF_TOKEN_INPUT="
-set /p "CF_TOKEN_INPUT=Nhap CLOUDFLARE_API_TOKEN: "
-if not defined CF_TOKEN_INPUT (
-    echo [SAI] CLOUDFLARE_API_TOKEN khong duoc de trong!
-    goto :auth_menu
-)
-set "CF_TOKEN_INPUT=!CF_TOKEN_INPUT: =!"
-if "!CF_TOKEN_INPUT!"=="" (
-    echo [SAI] CLOUDFLARE_API_TOKEN khong duoc de trong!
-    goto :auth_menu
-)
-set "CLOUDFLARE_API_TOKEN=!CF_TOKEN_INPUT!"
-set "CF_ACC_INPUT="
-set /p "CF_ACC_INPUT=Nhap CLOUDFLARE_ACCOUNT_ID (Enter de bo qua neu chi co 1 account): "
-if defined CF_ACC_INPUT (
-    set "CF_ACC_INPUT=!CF_ACC_INPUT: =!"
-    if not "!CF_ACC_INPUT!"=="" (
-        set "CLOUDFLARE_ACCOUNT_ID=!CF_ACC_INPUT!"
-    ) else (
-        set "CLOUDFLARE_ACCOUNT_ID="
-    )
-) else (
-    set "CLOUDFLARE_ACCOUNT_ID="
-)
-goto :verify_current_auth
-
-:new_oauth_login
-set "CLOUDFLARE_API_TOKEN="
-set "CLOUDFLARE_ACCOUNT_ID="
+:auth_menu
 echo.
-echo Dang mo trinh duyet toi: https://dash.cloudflare.com/oauth2/device/verify
-echo Hay nhap ma xac nhan hien ben duoi vao trang web va bam Allow.
-start "" "https://dash.cloudflare.com/oauth2/device/verify"
-"%CONTAINER_CMD%" run --rm -it ^
-    -v "%AUTH_VOL%:/cf-home" ^
-    -e HOME=/cf-home ^
-    -e XDG_CONFIG_HOME=/cf-home/.config ^
-    "%IMAGE_NAME%" cf auth login --force --no-browser --no-use-keyring
-if not !errorlevel!==0 (
-    echo [SAI] Dang nhap OAuth chua thanh cong. Thu lai...
-    goto :auth_menu
+echo Chua dang nhap Cloudflare. Chon phuong thuc xac thuc:
+echo   [1] Mo trinh duyet Web ^& in link xac nhan OAuth ^(Uu tien^)
+echo   [2] Nhap CLOUDFLARE_API_TOKEN ^(va Account ID^)
+set "AUTH_CHOICE="
+set /p "AUTH_CHOICE=Nhap lua chon [1/2, mac dinh 1]: "
+if not defined AUTH_CHOICE set "AUTH_CHOICE=1"
+
+if "%AUTH_CHOICE%"=="1" (
+    echo.
+    echo Dang mo trinh duyet toi: https://dash.cloudflare.com/oauth2/device/verify
+    echo Hay nhap ma xac nhan hien ben duoi vao trang web va bam Allow.
+    start "" "https://dash.cloudflare.com/oauth2/device/verify"
+    "%CONTAINER_CMD%" run --rm -it ^
+        -v "%AUTH_VOL%:/cf-home" ^
+        -e HOME=/cf-home ^
+        -e XDG_CONFIG_HOME=/cf-home/.config ^
+        "%IMAGE_NAME%" cf auth login --no-browser --no-use-keyring
+    if not !errorlevel!==0 (
+        echo [SAI] Dang nhap OAuth chua thanh cong. Thu lai...
+        goto :auth_menu
+    )
+    goto :auth_check
 )
-goto :verify_current_auth
+
+if "%AUTH_CHOICE%"=="2" (
+    set "CF_TOKEN_INPUT="
+    set /p "CF_TOKEN_INPUT=Nhap CLOUDFLARE_API_TOKEN: "
+    if not defined CF_TOKEN_INPUT (
+        echo [SAI] CLOUDFLARE_API_TOKEN khong duoc de trong!
+        goto :auth_menu
+    )
+    set "CF_TOKEN_INPUT=!CF_TOKEN_INPUT: =!"
+    if "!CF_TOKEN_INPUT!"=="" (
+        echo [SAI] CLOUDFLARE_API_TOKEN khong duoc de trong!
+        goto :auth_menu
+    )
+    set "CLOUDFLARE_API_TOKEN=!CF_TOKEN_INPUT!"
+    set "CF_ACC_INPUT="
+    set /p "CF_ACC_INPUT=Nhap CLOUDFLARE_ACCOUNT_ID ^(Enter de bo qua neu chi co 1 account^): "
+    if defined CF_ACC_INPUT (
+        set "CF_ACC_INPUT=!CF_ACC_INPUT: =!"
+        if not "!CF_ACC_INPUT!"=="" set "CLOUDFLARE_ACCOUNT_ID=!CF_ACC_INPUT!"
+    )
+    goto :auth_check
+)
+
+echo [SAI] Chi nhap 1 hoac 2. Vui long chon lai.
+goto :auth_menu
 
 rem --- 4. Chay wizard cau hinh FIREBASE_PROJECT_ID, secrets, deploy & test live ---
 :run_wizard
@@ -222,6 +186,16 @@ if not !errorlevel!==0 (
     echo [LOI] Qua trinh cau hinh hoac deploy chua hoan tat. Xem thong bao loi ben tren.
     goto :fail
 )
+
+echo.
+echo [INFO] Dang don dep container va image tam (%IMAGE_NAME%)...
+for /f "delims=" %%C in ('"%CONTAINER_CMD%" ps -aq --filter "ancestor=%IMAGE_NAME%" 2^>nul') do "%CONTAINER_CMD%" rm -f "%%C" >nul 2>&1
+for /f "delims=" %%C in ('"%CONTAINER_CMD%" ps -aq --filter "ancestor=localhost/%IMAGE_NAME%" 2^>nul') do "%CONTAINER_CMD%" rm -f "%%C" >nul 2>&1
+"%CONTAINER_CMD%" rmi -f "%IMAGE_NAME%" >nul 2>&1
+"%CONTAINER_CMD%" rmi -f "localhost/%IMAGE_NAME%" >nul 2>&1
+"%CONTAINER_CMD%" image prune -f >nul 2>&1
+"%CONTAINER_CMD%" rmi node:22-slim >nul 2>&1
+echo [OK] Da don sach container va image tam cua healthflow-api.
 
 echo.
 echo [THANH CONG] Da hoan tat!
