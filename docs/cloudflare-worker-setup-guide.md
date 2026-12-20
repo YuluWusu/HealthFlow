@@ -43,11 +43,11 @@ Kiểm tra cài đặt:
 cf --version
 ```
 
-> **Không muốn cài lên máy thật?** Dùng container `node:22-alpine` đã dựng sẵn từ `workers/healthflow-api/Dockerfile`:
+> **Không muốn cài lên máy thật?** Dùng script tự động **[workers/healthflow-api/deploy-worker.bat](../workers/healthflow-api/deploy-worker.bat)** (tự động ưu tiên **Docker**, fallback sang **Podman** nếu máy chưa cài Docker; chạy tốt cả khi click đúp hoặc gọi `.\workers\healthflow-api\deploy-worker.bat` từ PowerShell/CMD). Hoặc tự build thủ công từ `workers/healthflow-api/Dockerfile` (`node:22-slim` + `ca-certificates` + `cf`):
 > ```powershell
 > podman build -t localhost/healthflow-api:latest workers/healthflow-api
 > ```
-> Khi chạy lệnh `cf ...` bên trong container, thêm `podman run --rm -it ... localhost/healthflow-api:latest cf ...` (xem mục 8).
+> *(Lưu ý: `workerd` yêu cầu glibc nên `Dockerfile` dùng `node:22-slim` kèm `ca-certificates`, không dùng Alpine musl.)*
 
 ---
 
@@ -120,17 +120,19 @@ export default defineConfig({
 
 ### Bước 4.4: Cấu hình `package.json`, `tsconfig.json` và sinh type bằng `cf`
 
-1. Đảm bảo `package.json` có `"type": "module"`, `"engines": { "node": ">=22.6.0" }`, devDependencies (`@cloudflare/workers-types`, `@types/node`, `typescript`) và các scripts:
+1. Đảm bảo `package.json` có `"type": "module"`, `"engines": { "node": ">=22.19.0" }`, devDependencies (`@cloudflare/workers-types`, `@types/node`, `cf`, `typescript`, `wrangler`) và các scripts:
    ```json
    "scripts": {
      "dev": "cf dev",
+     "types": "cf workers types",
      "test": "node --experimental-strip-types --test test/worker.test.ts",
-     "typecheck": "tsc --noEmit",
+     "typecheck": "cf workers types && tsc --noEmit",
      "check": "npm run typecheck && npm test",
      "deploy:dry-run": "cf deploy --dry-run",
      "deploy": "cf deploy"
    }
    ```
+   *(Lưu ý: `cf@^1.2.0` gọi dev-server/bundler từ `package.json` — dùng `wrangler` cho Worker thuần TypeScript hoặc `@cloudflare/vite-plugin` + `vite` nếu dùng Vite — và `cloudflare.config.ts` import `"cf/config"` nên cần có `cf` và `wrangler` trong `devDependencies`.)*
 2. Đảm bảo `tsconfig.json` bật `"allowImportingTsExtensions": true`, `"noEmit": true`, và include cả `.cloudflare/types/**/*.d.ts`:
    ```json
    {
@@ -165,8 +167,6 @@ export default defineConfig({
 ---
 
 ## 5. Cách B — Triển khai trực tiếp từ repo `workers/healthflow-api/` (Nhanh nhất)
-
-> **Tự động hóa trên Windows:** Bạn có thể click đúp vào [workers/healthflow-api/setup-worker.bat](../workers/healthflow-api/setup-worker.bat) (chạy được cả trong CMD lẫn PowerShell) để script tự kiểm tra Node/`cf`/tests, hướng dẫn điền `FIREBASE_PROJECT_ID`, chạy `cf deploy` hoặc `cf dev`, nạp secrets và ghi `.env.local.json`. Nếu muốn làm thủ công từng bước, làm theo hướng dẫn dưới đây.
 
 ### Bước 5.1: Cài đặt dependencies & chạy kiểm tra offline
 
@@ -269,14 +269,19 @@ https://healthflow-api.<your-subdomain>.workers.dev
 
 ### Bước 6.4: Nạp 2 Secrets bắt buộc lên Cloudflare
 
-Chạy lần lượt cho `GEMINI_API_KEY` và `USDA_API_KEY` (CLI sẽ hỏi nhập giá trị ẩn, không lưu vào Git):
+Chạy lần lượt hoặc gộp chung lúc deploy bằng `--secrets-file`:
 
 ```bash
+# Cách 1 (khuyên dùng): Nạp cả 2 secret cùng lúc với cf deploy
+# (tạo file tạm chỉ chứa GEMINI_API_KEY=... và USDA_API_KEY=..., sau đó xóa ngay)
+cf deploy --secrets-file .secrets.env
+
+# Cách 2: Cập nhật từng secret sau khi deploy
 cf workers secrets update GEMINI_API_KEY --worker healthflow-api
 cf workers secrets update USDA_API_KEY --worker healthflow-api
 ```
 
-> **Cảnh báo quan trọng với `cf` CLI beta:** Một số phiên bản beta của `cf workers secrets update` có thể **ghi đè** các secret đã lưu trước đó khi cập nhật lẻ từng key. Ngay sau bước này, hãy kiểm tra lại trong **Cloudflare Dashboard → Workers & Pages → `healthflow-api` → Settings → Variables and Secrets** để chắc chắn **cả hai** secret `GEMINI_API_KEY` và `USDA_API_KEY` đều tồn tại cùng lúc (hoặc dùng bulk secret update nếu bản `cf` hỗ trợ / `npx wrangler secret bulk`).
+> **Lưu ý:** Có thể dùng `cf workers secrets list --worker healthflow-api` hoặc vào **Cloudflare Dashboard → Workers & Pages → `healthflow-api` → Settings → Variables and Secrets** để xác nhận **cả hai** secret `GEMINI_API_KEY` và `USDA_API_KEY` đều tồn tại cùng lúc. Nếu cần đổi hàng loạt, dùng `cf workers secrets bulk-edit --worker healthflow-api`.
 
 ### Bước 6.5: Kiểm tra Worker sau khi deploy lên Cloudflare
 
@@ -326,32 +331,43 @@ Tại thư mục gốc của repo Flutter:
 
 ---
 
-## 8. Chạy & Deploy bằng Podman Container (Không cần cài Node/`cf` lên Windows)
+## 8. Chạy & Deploy bằng Docker / Podman Container (Không cần cài Node/`cf` lên Windows)
 
-Từ thư mục gốc của repo:
+### Cách nhanh nhất (1-click / PowerShell / CMD):
+Click đúp vào **[workers/healthflow-api/deploy-worker.bat](../workers/healthflow-api/deploy-worker.bat)** (hoặc chạy `.\workers\healthflow-api\deploy-worker.bat` trong PowerShell/CMD). Script sẽ tự động:
+1. Ưu tiên dùng **Docker** (`docker info`); nếu chưa có Docker sẽ tự fallback sang **Podman** (tự khởi động machine nếu đang tắt).
+2. Build image và chạy kiểm tra offline (`cf workers types && tsc --noEmit && node --test`).
+3. Xác thực Cloudflare (ưu tiên mở link OAuth trên trình duyệt web với `cf auth login --no-browser --no-use-keyring`, hoặc cho phép nhập `CLOUDFLARE_API_TOKEN`).
+4. Kiểm tra và bắt nhập đúng định dạng `FIREBASE_PROJECT_ID`, `ALLOWED_ORIGINS`, `GEMINI_API_KEY`, `USDA_API_KEY`.
+5. Chạy `cf deploy --dry-run` → `cf deploy --secrets-file ...`, kiểm tra live 3 endpoint (`/health`, `/api/v1/usda/foods/search`, `/api/v1/gemini/generate`), và tạo/cập nhật `.env.local.json` cho Flutter.
+
+### Hoặc chạy thủ công từ thư mục gốc repo (thay `docker` bằng `podman` nếu dùng Podman):
 
 ```powershell
-# 1. Build image gọn nhẹ (node:22-alpine + cf@latest)
-podman build -t localhost/healthflow-api:latest workers/healthflow-api
+# 1. Build image gọn nhẹ (node:22-slim + ca-certificates + cf)
+docker build -t healthflow-api:latest workers/healthflow-api
 
 # 2. Chạy typecheck + unit tests
-podman run --rm localhost/healthflow-api:latest
+docker run --rm healthflow-api:latest
 
 # 3. Chạy dev server cục bộ tại http://127.0.0.1:8787
-podman run --rm -it -p 8787:8787 `
+docker run --rm -it -p 8787:8787 `
   -v "${PWD}/workers/healthflow-api/.dev.vars:/app/.dev.vars:ro" `
-  localhost/healthflow-api:latest cf dev --ip 0.0.0.0
+  healthflow-api:latest cf dev --ip 0.0.0.0
 
-# 4. Dry-run & Deploy lên Cloudflare
-podman run --rm -it `
-  -e CLOUDFLARE_API_TOKEN="$env:CLOUDFLARE_API_TOKEN" `
-  -e CLOUDFLARE_ACCOUNT_ID="$env:CLOUDFLARE_ACCOUNT_ID" `
-  localhost/healthflow-api:latest cf deploy --dry-run
+# 4. Đăng nhập OAuth (in link + mở trình duyệt, lưu vào volume healthflow-cf-auth)
+docker run --rm -it `
+  -v healthflow-cf-auth:/cf-home -e HOME=/cf-home -e XDG_CONFIG_HOME=/cf-home/.config `
+  healthflow-api:latest cf auth login --no-browser --no-use-keyring
 
-podman run --rm -it `
-  -e CLOUDFLARE_API_TOKEN="$env:CLOUDFLARE_API_TOKEN" `
-  -e CLOUDFLARE_ACCOUNT_ID="$env:CLOUDFLARE_ACCOUNT_ID" `
-  localhost/healthflow-api:latest cf deploy
+# 5. Dry-run & Deploy lên Cloudflare
+docker run --rm -it `
+  -v healthflow-cf-auth:/cf-home -e HOME=/cf-home -e XDG_CONFIG_HOME=/cf-home/.config `
+  healthflow-api:latest cf deploy --dry-run
+
+docker run --rm -it `
+  -v healthflow-cf-auth:/cf-home -e HOME=/cf-home -e XDG_CONFIG_HOME=/cf-home/.config `
+  healthflow-api:latest cf deploy
 ```
 
 ---
