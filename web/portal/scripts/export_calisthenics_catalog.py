@@ -253,12 +253,12 @@ def main() -> None:
     cal_text = CATALOG_SOURCE.read_text(encoding="utf-8")
     static_sec = slice_section(
         cal_text,
-        "static const List<CalisthenicsSkillTree> staticSkillTrees",
-        "static const List<CalisthenicsSkillTree> dynamicSkillTrees",
+        "static final List<CalisthenicsSkillTree> staticSkillTrees",
+        "static final List<CalisthenicsSkillTree> dynamicSkillTrees",
     )
     dynamic_sec = slice_section(
         cal_text,
-        "static const List<CalisthenicsSkillTree> dynamicSkillTrees",
+        "static final List<CalisthenicsSkillTree> dynamicSkillTrees",
         "static List<CalisthenicsPresetWorkout> get basicWorkouts",
     )
     basic_sec = slice_section(

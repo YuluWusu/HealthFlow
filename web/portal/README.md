@@ -35,7 +35,7 @@ Exports:
 - **109** unique exercises across 8 muscle groups
 - **7** static skill trees + **4** dynamic skill trees (**66** progression steps)
 - **4** basic workout presets + **5** supplementary workout presets
-- **18** existing UI image assets (`exercise_*.png` + `workout_unified.png`)
+- **92** existing UI image assets (`exercise_*.png` + `workout_unified.png`; **86** specific exercise images + fallback)
 
 ## Local Preview
 

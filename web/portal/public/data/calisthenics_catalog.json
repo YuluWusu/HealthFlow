@@ -9,7 +9,7 @@
     "totalProgressionSteps": 66,
     "basicWorkoutCount": 4,
     "supplementaryWorkoutCount": 5,
-    "specificImageCount": 17,
+    "specificImageCount": 86,
     "muscleGroupCounts": {
       "Bụng": 11,
       "Chân": 10,
@@ -460,8 +460,8 @@
       "met": 6.5,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_pushups.png",
+      "hasSpecificImage": true,
       "steps": [
         "Chống hai bàn tay rộng hơn vai một chút, thân người thẳng từ gót chân tới đầu.",
         "Hạ ngực xuống gần chạm sàn, khuỷu tay tạo góc 45 độ với thân người.",
@@ -506,8 +506,8 @@
       "met": 3.8,
       "difficulty": "beginner",
       "difficultyLabel": "Cơ bản",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_wall_pushups_chest.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đặt hai bàn tay lên tường rộng hơn vai, đứng lùi chân ra sau khoảng 70 cm.",
         "Hạ chậm ngực tiến sát tường trong 2 giây để kích hoạt cơ ngực.",
@@ -529,8 +529,8 @@
       "met": 3.8,
       "difficulty": "beginner",
       "difficultyLabel": "Cơ bản",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_standing_chest_squeeze.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đứng thẳng, chắp hai lòng bàn tay vào nhau trước giữa ngực, khuỷu tay nâng ngang.",
         "Ép mạnh hai lòng bàn tay vào nhau hết sức để cơ ngực gồng cứng.",
@@ -552,8 +552,8 @@
       "met": 5.2,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_incline_pushups.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đặt hai bàn tay lên mép ghế hoặc giường chắc chắn, chân duỗi thẳng ra sau.",
         "Hạ ngực chạm gần mép ghế trong khi giữ lưng phẳng.",
@@ -576,8 +576,8 @@
       "met": 7.2,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_up_down_plank.png",
+      "hasSpecificImage": true,
       "steps": [
         "Bắt đầu từ tư thế Plank thấp trên hai cẳng tay.",
         "Chống bàn tay phải xuống sàn đẩy lên, tiếp theo chống bàn tay trái lên Plank cao.",
@@ -600,8 +600,8 @@
       "met": 5.5,
       "difficulty": "beginner",
       "difficultyLabel": "Cơ bản",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_squat.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đứng hai chân rộng bằng vai, mũi chân xoay nhẹ ra ngoài khoảng 15 độ.",
         "Đẩy hông ra sau và gập gối hạ người xuống như ngồi vào ghế cho tới khi đùi song song sàn.",
@@ -671,8 +671,8 @@
       "met": 3.8,
       "difficulty": "beginner",
       "difficultyLabel": "Cơ bản",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_calf_raises.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đứng thẳng, hai bàn chân song song rộng bằng hông (có thể vịn nhẹ tường).",
         "Kiễng cao hết mức lên mũi bàn chân, siết chặt cơ bắp chuối trong 1 giây.",
@@ -695,8 +695,8 @@
       "met": 5.0,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_wall_sit.png",
+      "hasSpecificImage": true,
       "steps": [
         "Áp sát toàn bộ lưng vào tường, bước hai chân ra trước khoảng 50 cm.",
         "Trượt lưng xuống tường cho đến khi đùi song song sàn và gối vuông góc 90 độ.",
@@ -719,8 +719,8 @@
       "met": 8.8,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_jump_squats.png",
+      "hasSpecificImage": true,
       "steps": [
         "Hạ người xuống tư thế Squat chuẩn với đùi song song mặt sàn.",
         "Đánh tay và bật nhảy thẳng lên cao hết sức.",
@@ -743,8 +743,8 @@
       "met": 4.5,
       "difficulty": "beginner",
       "difficultyLabel": "Cơ bản",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_glute_bridge.png",
+      "hasSpecificImage": true,
       "steps": [
         "Nằm ngửa, co hai gối, gót chân cách mông khoảng một gang tay.",
         "Ấn mạnh hai gót chân xuống thảm, đẩy hông lên cao cho tới khi vai – hông – gối thẳng hàng.",
@@ -766,8 +766,8 @@
       "met": 4.8,
       "difficulty": "beginner",
       "difficultyLabel": "Cơ bản",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_donkey_kicks.png",
+      "hasSpecificImage": true,
       "steps": [
         "Chống hai bàn tay và hai đầu gối vuông góc trên thảm (tư thế cái bàn).",
         "Giữ gối phải gập 90 độ, đạp lòng bàn chân phải hướng thẳng lên trần nhà.",
@@ -789,8 +789,8 @@
       "met": 3.8,
       "difficulty": "beginner",
       "difficultyLabel": "Cơ bản",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_clamshell.png",
+      "hasSpecificImage": true,
       "steps": [
         "Nằm nghiêng một bên, co hai gối góc 45 độ xếp chồng lên nhau, hai bàn chân chạm nhau.",
         "Giữ hai bàn chân dính nhau, mở cao đầu gối phía trên lên như vỏ sò hé mở.",
@@ -812,8 +812,8 @@
       "met": 6.0,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_single_leg_glute_bridge.png",
+      "hasSpecificImage": true,
       "steps": [
         "Nằm ngửa như tư thế Cầu mông, duỗi thẳng một chân hướng chéo lên cao.",
         "Dồn lực vào gót chân trụ, đẩy hông thẳng lên cao giữ hai bên xương chậu cân bằng.",
@@ -858,8 +858,8 @@
       "met": 5.8,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_sumo_squat.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đứng hai chân mở rộng gấp 1,5 lần vai, mũi bàn chân xoay hướng ra ngoài góc 45 độ.",
         "Giữ lưng thẳng đứng, hạ hông xuống sâu hướng đầu gối đi đúng theo hướng mũi chân.",
@@ -882,8 +882,8 @@
       "met": 6.5,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_pike_pushups.png",
+      "hasSpecificImage": true,
       "steps": [
         "Chống tay và chân trên sàn, đẩy cao hông lên tạo hình chữ V ngược.",
         "Gập khuỷu tay hạ đỉnh đầu hướng xuống sàn ở phía trước hai bàn tay một chút.",
@@ -906,8 +906,8 @@
       "met": 4.5,
       "difficulty": "beginner",
       "difficultyLabel": "Cơ bản",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_superman.png",
+      "hasSpecificImage": true,
       "steps": [
         "Nằm sấp trên thảm, duỗi thẳng hai tay qua đầu và hai chân ra sau.",
         "Đồng thời nâng ngực, hai cánh tay và hai đùi rời khỏi thảm, mắt nhìn xuống sàn.",
@@ -929,8 +929,8 @@
       "met": 4.0,
       "difficulty": "beginner",
       "difficultyLabel": "Cơ bản",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_lateral_raises.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đứng thẳng, hai tay hơi cong nhẹ ở khuỷu đặt hai bên đùi.",
         "Nâng hai cánh tay mở sang ngang lên ngang tầm vai, cổ tay thẳng.",
@@ -953,8 +953,8 @@
       "met": 4.0,
       "difficulty": "beginner",
       "difficultyLabel": "Cơ bản",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_bird_dog.png",
+      "hasSpecificImage": true,
       "steps": [
         "Quỳ chống hai bàn tay dưới vai và hai gối dưới hông.",
         "Duỗi thẳng tay phải ra trước đồng thời duỗi thẳng chân trái ra sau ngang hông.",
@@ -1000,8 +1000,8 @@
       "met": 4.3,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_y_raises.png",
+      "hasSpecificImage": true,
       "steps": [
         "Gập nhẹ hông 45 độ giữ lưng thẳng, hai ngón cái hướng lên trên.",
         "Nâng hai cánh tay thẳng chếch góc 45 độ qua đầu tạo thành hình chữ Y.",
@@ -1046,8 +1046,8 @@
       "met": 4.0,
       "difficulty": "beginner",
       "difficultyLabel": "Cơ bản",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_front_raises.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đứng thẳng, hai tay nắm hờ đặt trước đùi.",
         "Gồng cơ vai nâng thẳng hai cánh tay ra trước lên ngang tầm mắt.",
@@ -1070,8 +1070,8 @@
       "met": 4.5,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_good_morning.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đứng hai chân rộng bằng hông, đặt nhẹ các đầu ngón tay sau gáy mở ngực.",
         "Hơi mở nhẹ khớp gối, đẩy mông ra sau và gập thân trên song song mặt sàn giữ lưng phẳng.",
@@ -1094,8 +1094,8 @@
       "met": 4.6,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_opposite_arm_leg_raise.png",
+      "hasSpecificImage": true,
       "steps": [
         "Nằm sấp vươn thẳng hai tay qua đầu.",
         "Nâng tay phải và chân trái rời khỏi thảm, giữ 1 giây rồi đổi sang tay trái – chân phải.",
@@ -1119,8 +1119,8 @@
       "met": 9.5,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_burpees.png",
+      "hasSpecificImage": true,
       "steps": [
         "Từ tư thế đứng, hạ người chống hai bàn tay xuống sàn trước mũi chân.",
         "Bật hai chân ra sau về tư thế Plank cao giữ bụng siết chặt.",
@@ -1143,8 +1143,8 @@
       "met": 8.5,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_high_knees.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đứng thẳng, chạy nhanh tại chỗ đồng thời nâng đầu gối cao ngang thắt lưng.",
         "Đánh tay mạnh theo nhịp chạy và tiếp đất nhẹ bằng nửa trước bàn chân."
@@ -1166,8 +1166,8 @@
       "met": 7.5,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_skaters.png",
+      "hasSpecificImage": true,
       "steps": [
         "Bật nhảy sang bên phải tiếp đất bằng chân phải, đưa chân trái chéo nhẹ ra sau.",
         "Đánh tay giữ thăng bằng rồi bật ngay sang trái tiếp đất bằng chân trái."
@@ -1213,8 +1213,8 @@
       "met": 5.5,
       "difficulty": "beginner",
       "difficultyLabel": "Cơ bản",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_inchworm.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đứng thẳng, gập người chạm hai bàn tay xuống sàn trước mũi chân.",
         "Đi bộ từng bàn tay về phía trước cho tới khi vào tư thế Plank cao chuẩn.",
@@ -1237,8 +1237,8 @@
       "met": 7.8,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_plank_jacks.png",
+      "hasSpecificImage": true,
       "steps": [
         "Vào tư thế Plank cao với hai bàn chân khép sát nhau.",
         "Bật tách hai mũi chân rộng sang hai bên rồi bật khép lại ngay trong khi giữ lưng phẳng."
@@ -1260,8 +1260,8 @@
       "met": 8.0,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_diamond_pushup.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đặt hai bàn tay sát nhau dưới ngực sao cho ngón cái và ngón trỏ chạm nhau tạo hình viên kim cương.",
         "Khép hai khuỷu tay dọc sát mạng sườn, hạ ngực chạm nhẹ mu bàn tay.",
@@ -1284,8 +1284,8 @@
       "met": 8.4,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_archer_pushup.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đặt hai tay rộng gấp 1.6 lần vai, các ngón tay xoay nhẹ hướng ra ngoài.",
         "Dồn trọng tâm hạ ngực về sát bàn tay phải trong khi cánh tay trái duỗi thẳng hoàn toàn làm tay đỡ.",
@@ -1308,8 +1308,8 @@
       "met": 8.8,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_pseudo_planche_pushup.png",
+      "hasSpecificImage": true,
       "steps": [
         "Xoay bàn tay hướng sang hai bên hoặc chếch về phía hông, chồm mạnh hai vai vượt xa qua cổ tay.",
         "Giữ nguyên độ chồm vai phía trước suốt lúc hạ ngực sát sàn và lúc đẩy lên.",
@@ -1331,8 +1331,8 @@
       "met": 8.8,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_explosive_clap_pushup.png",
+      "hasSpecificImage": true,
       "steps": [
         "Hạ ngực sâu tích lực đàn hồi, phát lực bùng nổ đẩy thân trên bay khỏi mặt sàn.",
         "Vỗ nhanh hai bàn tay dưới ngực rồi tiếp đất êm bằng lòng bàn tay kèm chùng nhẹ khuỷu giảm chấn."
@@ -1354,8 +1354,8 @@
       "met": 7.6,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_decline_pushup.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đặt hai mũi chân lên ghế/bục cao khoảng 35–45 cm, hai tay chống dưới sàn rộng bằng vai.",
         "Siết chặt bụng giữ thân người thẳng tắp, hạ ngực trên xuống sát sàn rồi đẩy lên."
@@ -1376,8 +1376,8 @@
       "met": 8.2,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_parallel_bar_dip.png",
+      "hasSpecificImage": true,
       "steps": [
         "Chống thẳng hai tay trên thanh xà kép, ấn vai xa tai (Scapula Depression).",
         "Hơi đổ nhẹ thân trên về trước 15°, hạ người cho đến khi khuỷu tay đạt góc vuông 90°.",
@@ -1400,8 +1400,8 @@
       "met": 8.3,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_straight_bar_dip.png",
+      "hasSpecificImage": true,
       "steps": [
         "Chống thẳng tay phía trên một thanh xà đơn ngang hông, hai chân đưa nhẹ về phía trước thanh xà.",
         "Gập khuỷu tay chồm vai về trước hạ xương ức chạm nhẹ thanh xà rồi đẩy thẳng lên."
@@ -1423,8 +1423,8 @@
       "met": 6.0,
       "difficulty": "beginner",
       "difficultyLabel": "Cơ bản",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_australian_pullup.png",
+      "hasSpecificImage": true,
       "steps": [
         "Nằm ngửa dưới thanh xà thấp, hai tay nắm rộng hơn vai, gót chân chạm đất, thân người thẳng băng.",
         "Khép hai xương bả vai và kéo lồng ngực chạm sát thanh xà, giữ 1 giây rồi hạ chậm."
@@ -1446,8 +1446,8 @@
       "met": 8.2,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_strict_pullup.png",
+      "hasSpecificImage": true,
       "steps": [
         "Treo người thẳng hết tay (Dead Hang) với lòng bàn tay hướng về trước rộng hơn vai một chút.",
         "Ghì bả vai xuống trước rồi kéo mạnh khuỷu tay về phía hông đưa cằm vượt hẳn lên trên thanh xà.",
@@ -1469,8 +1469,8 @@
       "met": 8.0,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_chin_up.png",
+      "hasSpecificImage": true,
       "steps": [
         "Nắm thanh xà lòng bàn tay quay vào mặt, khoảng cách rộng bằng vai.",
         "Siết cơ bụng không đung đưa, kéo ngực trên chạm thanh xà rồi hạ hết biên độ."
@@ -1492,8 +1492,8 @@
       "met": 8.8,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_archer_pullup.png",
+      "hasSpecificImage": true,
       "steps": [
         "Nắm xà rộng tay, kéo toàn bộ cơ thể lệch sang sát bàn tay phải trong khi tay trái duỗi thẳng trên xà.",
         "Hạ xuống hết cỡ rồi kéo đổi sang bên tay trái."
@@ -1515,8 +1515,8 @@
       "met": 9.0,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_explosive_chest_pullup.png",
+      "hasSpecificImage": true,
       "steps": [
         "Bắt đầu từ vị trí Hollow nhẹ phía trước mặt phẳng thanh xà.",
         "Phát lực ấn thanh xà xuống hông theo quỹ đạo vòng cung đưa xà xuống ngang xương ức hoặc rốn."
@@ -1562,8 +1562,8 @@
       "met": 5.8,
       "difficulty": "beginner",
       "difficultyLabel": "Cơ bản",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_frog_stand.png",
+      "hasSpecificImage": true,
       "steps": [
         "Ngồi xổm chống hai bàn tay rộng bằng vai, tựa mặt trong hai đầu gối lên phía sau bắp tay.",
         "Chồm vai về trước và nhấc nhẹ hai bàn chân rời khỏi sàn, dùng các đầu ngón tay giữ thăng bằng."
@@ -1585,8 +1585,8 @@
       "met": 8.2,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_tuck_planche.png",
+      "hasSpecificImage": true,
       "steps": [
         "Khóa thẳng tuyệt đối hai khuỷu tay, đẩy mở vòm hai bả vai (Scapula Protraction).",
         "Chồm vai vượt trước cổ tay, rút gọn hai gối sát ngực và nâng hông cao ngang bằng vai."
@@ -1609,8 +1609,8 @@
       "met": 9.6,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_full_planche.png",
+      "hasSpecificImage": true,
       "steps": [
         "Từ thế chồm vai tay thẳng, nâng toàn bộ cơ thể duỗi thẳng song song mặt đất.",
         "Khóa khuỷu tay 100%, cuộn xương cụt (PPT) và khép sát hai mũi chân."
@@ -1656,8 +1656,8 @@
       "met": 9.4,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_full_front_lever.png",
+      "hasSpecificImage": true,
       "steps": [
         "Khóa thẳng khuỷu tay, siết cứng cơ xô, bụng và mông để giữ toàn bộ cơ thể nằm ngang dưới thanh xà.",
         "Vai, hông, đầu gối và cổ chân nằm trên một đường thẳng song song mặt đất."
@@ -1679,8 +1679,8 @@
       "met": 7.5,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_freestanding_handstand.png",
+      "hasSpecificImage": true,
       "steps": [
         "Chống hai tay rộng bằng vai, xòe rộng các ngón tay bấu chặt sàn.",
         "Đá nhẹ chân lên trục thẳng đứng, đẩy cao bả vai che kín tai và cuộn xương cụt tránh võng lưng."
@@ -1703,8 +1703,8 @@
       "met": 9.2,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_handstand_pushup.png",
+      "hasSpecificImage": true,
       "steps": [
         "Từ thế trồng chuối dựa tường hoặc tự do, hạ đầu chéo nhẹ về phía trước hai bàn tay tạo đỉnh tam giác.",
         "Đẩy mạnh sàn đưa toàn bộ cơ thể thẳng đứng trở lại và mở hết khớp vai ở đỉnh."
@@ -1725,8 +1725,8 @@
       "met": 5.5,
       "difficulty": "beginner",
       "difficultyLabel": "Cơ bản",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_hollow_body_hold.png",
+      "hasSpecificImage": true,
       "steps": [
         "Nằm ngửa, ép chặt 100% thắt lưng xuống sàn không để lọt khe hở nào.",
         "Nhấc hai bả vai rời sàn, duỗi hai chân và hai tay qua đầu tạo đường cong hình chiếc thuyền vững chắc."
@@ -1748,8 +1748,8 @@
       "met": 7.4,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_lsit_hold.png",
+      "hasSpecificImage": true,
       "steps": [
         "Chống thẳng hai tay cạnh đùi, ấn mạnh bả vai xuống xa tai nhấc toàn bộ mông khỏi sàn.",
         "Duỗi thẳng cứng cả hai đầu gối và nâng hai chân tạo góc vuông 90° song song mặt đất."
@@ -1772,8 +1772,8 @@
       "met": 8.8,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_dragon_flag.png",
+      "hasSpecificImage": true,
       "steps": [
         "Nằm ngửa hai tay nắm chặt cột/mép ghế phía sau đầu, chỉ để phần bả vai trên tựa sàn.",
         "Nâng thẳng toàn bộ cơ thể từ vai tới mũi chân lên cao rồi hạ chậm thành một đường thẳng xuống gần sàn."
@@ -1796,8 +1796,8 @@
       "met": 7.8,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_pistol_squat.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đứng trụ trên một chân, chân còn lại duỗi thẳng ra phía trước song song mặt đất, hai tay vươn trước giữ thăng bằng.",
         "Hạ chậm 3 giây xuống hết biên độ (đùi sau chạm bắp chân) mà gót chân trụ không nhấc khỏi sàn, sau đó đạp đứng thẳng lên."
@@ -1819,8 +1819,8 @@
       "met": 7.4,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_wide_pullup.png",
+      "hasSpecificImage": true,
       "steps": [
         "Nắm xà rộng hơn vai 1.5 lần, lòng bàn tay hướng ra ngoài.",
         "Hạ bả vai xuống, kéo ngực trên tiến sát thanh xà rồi hạ chậm."
@@ -1842,8 +1842,8 @@
       "met": 7.8,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_commando_pullup.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đứng dọc theo thanh xà, hai tay nắm nối tiếp trước sau sát nhau.",
         "Kéo vai chạm lần lượt bên trái rồi bên phải thanh xà."
@@ -1865,8 +1865,8 @@
       "met": 7.5,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_korean_dip.png",
+      "hasSpecificImage": true,
       "steps": [
         "Ngồi tựa lên thanh xà với hai tay nắm phía sau mông, lòng bàn tay hướng trước hoặc sau.",
         "Nhấc hông ra trước xà, hạ sâu người rồi đẩy thẳng khuỷu tay."
@@ -1888,8 +1888,8 @@
       "met": 6.6,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_planche_lean_hold.png",
+      "hasSpecificImage": true,
       "steps": [
         "Vào tư thế chống đẩy tay thẳng, xoay nhẹ bàn tay ra 45°.",
         "Khóa cứng khuỷu tay, đẩy gù nhẹ bả vai (protraction) và chồm vai vượt quá cổ tay."
@@ -1911,8 +1911,8 @@
       "met": 8.6,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_tuck_planche_pushup.png",
+      "hasSpecificImage": true,
       "steps": [
         "Giữ thăng bằng ở tư thế Tuck Planche trên parallettes.",
         "Chồm nhẹ vai ra trước khi gập khuỷu tay hạ vai xuống rồi đẩy thẳng tay lên lại."
@@ -1934,8 +1934,8 @@
       "met": 6.8,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_hanging_leg_raise.png",
+      "hasSpecificImage": true,
       "steps": [
         "Treo thẳng người trên xà đơn, khóa bả vai ổn định.",
         "Duỗi thẳng gối và cuộn hông nâng mũi chân chạm thanh xà."
@@ -1957,8 +1957,8 @@
       "met": 7.6,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_windshield_wiper.png",
+      "hasSpecificImage": true,
       "steps": [
         "Treo xà nâng hai chân vuông góc lên gần thanh xà.",
         "Quét đều hai chân sang trái và sang phải như cần gạt nước."
@@ -1980,8 +1980,8 @@
       "met": 6.6,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_bulgarian_split_squat.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đặt mu bàn chân sau lên ghế thấp, chân trước bước rộng.",
         "Hạ thẳng hông xuống cho tới khi đùi trước song song sàn rồi đạp lên."
@@ -2003,8 +2003,8 @@
       "met": 6.8,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_assisted_pistol_squat.png",
+      "hasSpecificImage": true,
       "steps": [
         "Tay giữ nhẹ cột để hỗ trợ thăng bằng, duỗi thẳng chân không trụ.",
         "Ngồi sâu hết cỡ trên chân trụ rồi đạp thẳng đứng dậy."
@@ -2026,8 +2026,8 @@
       "met": 8.2,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_shrimp_squat.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đứng một chân, một tay giữ cổ chân sau gập về phía mông.",
         "Hạ người kiểm soát cho đầu gối chân sau chạm nhẹ sàn rồi đẩy lên."
@@ -2072,8 +2072,8 @@
       "met": 8.3,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_tuck_front_lever_row.png",
+      "hasSpecificImage": true,
       "steps": [
         "Vào tư thế giữ Tuck Front Lever nằm ngang song song sàn.",
         "Giữ hông cố định ngang vai, kéo thanh xà chạm gần hông rồi duỗi thẳng tay lại."
@@ -2095,8 +2095,8 @@
       "met": 9.6,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_front_lever_pullup.png",
+      "hasSpecificImage": true,
       "steps": [
         "Giữ vững Full hoặc Straddle Front Lever nằm ngang.",
         "Kéo thẳng thân người lên chạm xà và hạ xuống vẫn giữ thẳng trục ngang."
@@ -2164,8 +2164,8 @@
       "met": 6.2,
       "difficulty": "beginner",
       "difficultyLabel": "Cơ bản",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_skin_the_cat.png",
+      "hasSpecificImage": true,
       "steps": [
         "Treo thẳng tay, đưa hai chân luồn qua giữa hai tay lộn ra phía sau.",
         "Dừng 3 giây ở German Hang rồi kéo ngược người trở về vị trí ban đầu."
@@ -2187,8 +2187,8 @@
       "met": 7.0,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_tuck_back_lever.png",
+      "hasSpecificImage": true,
       "steps": [
         "Lộn người từ tư thế German Hang, khóa thẳng khuỷu tay.",
         "Thu gọn gối giữ lưng nằm ngang song song mặt sàn."
@@ -2210,8 +2210,8 @@
       "met": 8.8,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_full_back_lever.png",
+      "hasSpecificImage": true,
       "steps": [
         "Duỗi thẳng khép hai chân nằm ngang song song sàn, khóa thẳng khuỷu tay.",
         "Siết chặt mông và đùi để thân thẳng tuyệt đối."
@@ -2233,8 +2233,8 @@
       "met": 6.8,
       "difficulty": "intermediate",
       "difficultyLabel": "Trung cấp",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_wall_handstand_hold.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đi chân lùi lên tường cho bụng hướng vào tường, tay cách tường 15cm.",
         "Đẩy hết vai lên cao, siết bụng tránh ưỡn lưng."
@@ -2256,8 +2256,8 @@
       "met": 9.2,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_human_flag_hold.png",
+      "hasSpecificImage": true,
       "steps": [
         "Tay trên nắm kéo, tay dưới đẩy thẳng khóa khuỷu trên cột dọc.",
         "Nâng thẳng toàn thân nằm ngang sang một bên song song mặt sàn."
@@ -2279,8 +2279,8 @@
       "met": 9.6,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_iron_cross_hold.png",
+      "hasSpecificImage": true,
       "steps": [
         "Từ vòng treo, mở thẳng hai tay dang ngang vai tạo hình chữ thập.",
         "Ấn mạnh hai vòng xuống dưới giữ cổ tay trung tính."
@@ -2302,8 +2302,8 @@
       "met": 9.8,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_victorian_hold.png",
+      "hasSpecificImage": true,
       "steps": [
         "Nằm ngửa trên không gian giữa hai vòng treo, ấn thẳng tay ngang thân dưới vai.",
         "Giữ toàn thân thẳng tắp nằm ngang cùng chiều với hai vòng."
@@ -2325,8 +2325,8 @@
       "met": 9.8,
       "difficulty": "advanced",
       "difficultyLabel": "Nâng cao",
-      "image": "images/exercise/workout_unified.png",
-      "hasSpecificImage": false,
+      "image": "images/exercise/exercise_maltese_hold.png",
+      "hasSpecificImage": true,
       "steps": [
         "Đặt tay rộng ngang hông trên vòng hoặc sàn, khóa thẳng khuỷu tay.",
         "Giữ toàn thân nằm ngang thấp gần sát mặt vòng."
