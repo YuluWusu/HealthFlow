@@ -91,7 +91,7 @@ if defined CLOUDFLARE_API_TOKEN (
     "%CONTAINER_CMD%" run --rm ^
         -e CLOUDFLARE_API_TOKEN ^
         -e CLOUDFLARE_ACCOUNT_ID ^
-        "%IMAGE_NAME%" cf auth whoami >nul 2>&1
+        "%IMAGE_NAME%" node -e "const {spawnSync}=require('node:child_process');const r=spawnSync('cf',['auth','whoami'],{encoding:'utf8'});let ok=false;try{ok=JSON.parse(r.stdout||'{}').authenticated===true;}catch{}process.exit(ok?0:1);" >nul 2>&1
     if !errorlevel!==0 (
         echo [OK] Da xac thuc bang CLOUDFLARE_API_TOKEN.
         goto :run_wizard
@@ -104,7 +104,7 @@ if defined CLOUDFLARE_API_TOKEN (
     -v "%AUTH_VOL%:/cf-home" ^
     -e HOME=/cf-home ^
     -e XDG_CONFIG_HOME=/cf-home/.config ^
-    "%IMAGE_NAME%" cf auth whoami >nul 2>&1
+    "%IMAGE_NAME%" node -e "const {spawnSync}=require('node:child_process');const r=spawnSync('cf',['auth','whoami'],{encoding:'utf8'});let ok=false;try{ok=JSON.parse(r.stdout||'{}').authenticated===true;}catch{}process.exit(ok?0:1);" >nul 2>&1
 if %errorlevel%==0 (
     echo [OK] Da dang nhap Cloudflare trong phien truoc.
     goto :run_wizard
