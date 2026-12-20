@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthFlow — Sức khỏe, Calisthenics &amp; Dinh dưỡng Việt</title>
+  <meta name="description" content="Trợ lý chăm sóc sức khỏe toàn diện: theo dõi chỉ số cơ thể, lộ trình 11 kỹ năng Calisthenics cùng AI Camera, và thực đơn món Việt hoạt động mượt offline." />
+  <link rel="icon" type="image/png" href="./images/brand/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg sticky-top hf-navbar">
+    <div class="container">
+      <a class="navbar-brand hf-brand d-flex align-items-center gap-2" href="#top">
+        <img src="./images/brand/logo.png" alt="Logo HealthFlow" class="hf-logo" width="38" height="38" />
+        <span>HealthFlow</span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu điều hướng">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+          <li class="nav-item"><a class="nav-link" href="#features">Tính năng</a></li>
+          <li class="nav-item"><a class="nav-link" href="#catalog">Bài tập</a></li>
+          <li class="nav-item"><a class="nav-link" href="#progressions">Lộ trình Skill</a></li>
+          <li class="nav-item"><a class="nav-link" href="#tech">Công nghệ</a></li>
+          <li class="nav-item"><a class="nav-link" href="#download">Tải ứng dụng</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          <button id="themeToggle" class="btn btn-sm hf-btn-ghost" type="button" aria-label="Đổi giao diện sáng hoặc tối">
+            Giao diện tối
+          </button>
+          <a class="btn btn-sm hf-btn-primary px-3" href="#download">Tải APK</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header id="top" class="hf-hero">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <span class="hf-pill mb-3">Sức khỏe · Calisthenics · Dinh dưỡng Việt</span>
+          <h1 class="hf-hero-title mb-3">
+            Sống khỏe chủ động,<br />
+            <span class="hf-accent-text">gọn trong túi bạn.</span>
+          </h1>
+          <p class="hf-hero-lead mb-4">
+            Theo dõi chỉ số cơ thể mỗi ngày, chinh phục lộ trình Calisthenics cùng AI Camera trên thiết bị,
+            và lên thực đơn món Việt khoa học chỉ với vài cú chạm — mượt mà ngay cả khi không có mạng.
+          </p>
+          <div class="d-flex flex-wrap gap-3 mb-4">
+            <a class="btn hf-btn-primary btn-lg px-4" href="#download">Tải ứng dụng miễn phí</a>
+            <a class="btn hf-btn-soft btn-lg px-4" href="#features">Khám phá tính năng</a>
+          </div>
+          <div class="hf-hero-meta d-flex flex-wrap gap-3 small">
+            <span>Phiên bản <strong id="heroVersion">2.2.0+8</strong></span>
+            <span>·</span>
+            <span>Hoạt động Offline</span>
+            <span>·</span>
+            <span>Xử lý AI trên thiết bị</span>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="hf-collage" aria-label="Hình ảnh minh họa 3 trụ cột tính năng của HealthFlow">
+            <figure class="hf-collage-main mb-0">
+              <img src="./images/brand/hero_workout.jpg" alt="Tập luyện Calisthenics cùng HealthFlow" />
+              <figcaption class="hf-float-tag hf-tag-workout">
+                <span class="hf-dot hf-dot-blue"></span>
+                <span>AI Camera đếm rep &amp; sửa form</span>
+              </figcaption>
+            </figure>
+            <figure class="hf-collage-sub hf-collage-health mb-0">
+              <img src="./images/brand/hero_health.jpg" alt="Theo dõi chỉ số sức khỏe hằng ngày" />
+              <figcaption class="hf-float-tag hf-tag-health">
+                <span class="hf-dot hf-dot-green"></span>
+                <span>Đo nhịp tim &amp; HRV</span>
+              </figcaption>
+            </figure>
+            <figure class="hf-collage-sub hf-collage-food mb-0">
+              <img src="./images/brand/hero_food.jpg" alt="Quản lý thực đơn dinh dưỡng khoa học" />
+              <figcaption class="hf-float-tag hf-tag-food">
+                <span class="hf-dot hf-dot-orange"></span>
+                <span>1.000+ món Việt</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <div class="hf-stats-strip mt-5">
+        <div class="row g-3 text-center">
+          <div class="col-6 col-md-3 hf-stat-item">
+            <div class="hf-stat-value" id="statExercises">109</div>
+            <div class="hf-stat-label">Bài tập Calisthenics</div>
+          </div>
+          <div class="col-6 col-md-3 hf-stat-item">
+            <div class="hf-stat-value" id="statSkillTrees">11</div>
+            <div class="hf-stat-label">Cây kỹ năng</div>
+          </div>
+          <div class="col-6 col-md-3 hf-stat-item">
+            <div class="hf-stat-value">1.000+</div>
+            <div class="hf-stat-label">Món Việt offline</div>
+          </div>
+          <div class="col-6 col-md-3 hf-stat-item">
+            <div class="hf-stat-value">63</div>
+            <div class="hf-stat-label">Công thức Smart Meal</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 3 Pillars -->
+    <section id="features" class="hf-section">
+      <div class="container">
+        <div class="hf-section-head text-center mx-auto mb-5">
+          <span class="hf-kicker">Ba trụ cột trong một ứng dụng</span>
+          <h2 class="hf-section-title mt-2">Tất cả những gì bạn cần để khỏe hơn mỗi ngày</h2>
+          <p class="hf-section-sub mb-0">
+            Mọi chỉ số sức khỏe, buổi tập và bữa ăn được kết nối liền mạch để gợi ý đúng điều cơ thể bạn đang cần.
+          </p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-4">
+            <article class="hf-pillar hf-pillar-green h-100">
+              <div class="hf-pillar-icon">01</div>
+              <h3 class="h4 fw-bold mb-2">Thấu Hiểu Cơ Thể</h3>
+              <p class="hf-muted mb-3">
+                Theo dõi huyết áp, đường huyết, BMI châu Á, cân nặng, giấc ngủ và đo nhịp tim · HRV ngay bằng camera điện thoại.
+              </p>
+              <ul class="hf-check-list mb-0">
+                <li>Cảnh báo an toàn tức thì ngay cả khi offline</li>
+                <li>Biểu đồ xu hướng &amp; báo cáo sức khỏe PDF A4</li>
+                <li>46 mục tham chiếu Bộ Y tế, WHO, ADA, AHA, CDC</li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="col-md-4">
+            <article class="hf-pillar hf-pillar-blue h-100">
+              <div class="hf-pillar-icon">02</div>
+              <h3 class="h4 fw-bold mb-2">Bứt Phá Giới Hạn</h3>
+              <p class="hf-muted mb-3">
+                Chinh phục Calisthenics từ nền tảng đến Planche, Front Lever, Muscle-Up, Handstand và Human Flag theo từng bậc rõ ràng.
+              </p>
+              <ul class="hf-check-list mb-0">
+                <li>AI Camera đếm rep Push-up, Squat, Pull-up</li>
+                <li>Kiểm tra form Plank &amp; Front Lever thời gian thực</li>
+                <li>Huấn luyện viên giọng nói (Voice Coach) đồng hành</li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="col-md-4">
+            <article class="hf-pillar hf-pillar-orange h-100">
+              <div class="hf-pillar-icon">03</div>
+              <h3 class="h4 fw-bold mb-2">Quản Lý Ăn Uống</h3>
+              <p class="hf-muted mb-3">
+                Thiết kế thực đơn khoa học hợp khẩu vị Việt chỉ với vài cú chạm — không còn đau đầu tính calo mỗi bữa.
+              </p>
+              <ul class="hf-check-list mb-0">
+                <li>Smart Meal Planner với 63 công thức dễ nấu</li>
+                <li>Danh sách đi chợ thông minh &amp; theo dõi nước uống</li>
+                <li>Nhận diện món ăn qua ảnh &amp; tra cứu quốc tế USDA</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exercise Explorer -->
+    <section id="catalog" class="hf-section hf-section-alt">
+      <div class="container">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+          <div>
+            <span class="hf-kicker">Thư viện động tác</span>
+            <h2 class="hf-section-title mt-2 mb-1">Khám phá bài tập Calisthenics</h2>
+            <p class="hf-section-sub mb-0">
+              Lọc theo nhóm cơ và cấp độ, chạm vào từng thẻ để xem hướng dẫn thực hiện, cách hít thở và lỗi cần tránh.
+            </p>
+          </div>
+          <div class="small hf-muted" id="catalogCount">Đang tải thư viện bài tập...</div>
+        </div>
+
+        <div class="hf-card hf-filter-bar mb-4">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+              <label class="form-label small fw-semibold" for="searchInput">Tìm bài tập</label>
+              <input id="searchInput" type="search" class="form-control hf-input" placeholder="Push-up, Planche, tay sau, chân..." />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold" for="muscleFilter">Nhóm cơ</label>
+              <select id="muscleFilter" class="form-select hf-input">
+                <option value="all">Tất cả nhóm cơ</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold" for="difficultyFilter">Cấp độ</label>
+              <select id="difficultyFilter" class="form-select hf-input">
+                <option value="all">Tất cả cấp độ</option>
+                <option value="beginner">Cơ bản</option>
+                <option value="intermediate">Trung cấp</option>
+                <option value="advanced">Nâng cao</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-3 text-end">
+            <button id="resetFiltersBtn" type="button" class="btn btn-link btn-sm p-0 hf-link-accent">Đặt lại bộ lọc</button>
+          </div>
+        </div>
+
+        <div class="row g-3" id="exerciseGrid"></div>
+        <div class="text-center mt-4" id="catalogMoreWrap" hidden>
+          <button id="showMoreBtn" type="button" class="btn hf-btn-soft px-4">Xem thêm bài tập</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skill Trees & Workouts -->
+    <section id="progressions" class="hf-section">
+      <div class="container">
+        <div class="hf-section-head mb-4">
+          <span class="hf-kicker">Lộ trình rõ ràng</span>
+          <h2 class="hf-section-title mt-2 mb-1">Từ bài tập đầu tiên đến kỹ năng nâng cao</h2>
+          <p class="hf-section-sub mb-0">
+            <strong id="statSteps">66</strong> bậc tiến triển trải đều trên 7 kỹ năng giữ tĩnh, 4 kỹ năng động và
+            <strong id="statPresets">9</strong> giáo án soạn sẵn để bạn bắt đầu tập ngay.
+          </p>
+        </div>
+
+        <ul class="nav nav-pills hf-pills mb-4 gap-2" id="progressionTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-static-btn" data-bs-toggle="pill" data-bs-target="#tab-static" type="button" role="tab">Kỹ năng tĩnh</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-dynamic-btn" data-bs-toggle="pill" data-bs-target="#tab-dynamic" type="button" role="tab">Kỹ năng động</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-basic-btn" data-bs-toggle="pill" data-bs-target="#tab-basic" type="button" role="tab">Giáo án cơ bản</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-supp-btn" data-bs-toggle="pill" data-bs-target="#tab-supp" type="button" role="tab">Bài tập bổ trợ</button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="tab-static" role="tabpanel">
+            <div class="accordion hf-accordion" id="staticSkillsAccordion"></div>
+          </div>
+          <div class="tab-pane fade" id="tab-dynamic" role="tabpanel">
+            <div class="accordion hf-accordion" id="dynamicSkillsAccordion"></div>
+          </div>
+          <div class="tab-pane fade" id="tab-basic" role="tabpanel">
+            <div class="row g-3" id="basicWorkoutsGrid"></div>
+          </div>
+          <div class="tab-pane fade" id="tab-supp" role="tabpanel">
+            <div class="row g-3" id="suppWorkoutsGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technology & Trust -->
+    <section id="tech" class="hf-section hf-section-alt">
+      <div class="container">
+        <div class="hf-section-head text-center mx-auto mb-5">
+          <span class="hf-kicker">Công nghệ đằng sau trải nghiệm</span>
+          <h2 class="hf-section-title mt-2">Riêng tư, nhanh chóng và có cơ sở rõ ràng</h2>
+          <p class="hf-section-sub mb-0">
+            AI xử lý ngay trên điện thoại để phản hồi tức thì và giữ dữ liệu cá nhân luôn nằm trong tay bạn.
+          </p>
+        </div>
+
+        <div class="row g-4 mb-4">
+          <div class="col-md-4">
+            <div class="hf-card p-4 h-100">
+              <div class="hf-mini-badge hf-badge-purple mb-3">On-device AI</div>
+              <h3 class="h5 fw-bold mb-2">Huấn luyện viên thị giác tức thì</h3>
+              <p class="hf-muted small mb-0">
+                Kết hợp Google ML Kit Pose Detection với mô hình TFLite 14 KB để nhận diện góc khớp và đánh giá form Front Lever ngay trên máy — không gửi video lên máy chủ.
+              </p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="hf-card p-4 h-100">
+              <div class="hf-mini-badge hf-badge-pink mb-3">Camera PPG</div>
+              <h3 class="h5 fw-bold mb-2">Đo nhịp tim &amp; HRV dễ dàng</h3>
+              <p class="hf-muted small mb-0">
+                Lọc nhiễu tín hiệu quang học và tự động kiểm tra độ ổn định trước khi trả kết quả, giúp bạn theo dõi nhịp nghỉ thuận tiện mỗi ngày.
+              </p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="hf-card p-4 h-100">
+              <div class="hf-mini-badge hf-badge-green mb-3">Offline-first</div>
+              <h3 class="h5 fw-bold mb-2">Đánh giá trải nghiệm thực tế</h3>
+              <div id="susSummary" class="hf-muted small mb-0">
+                Đang tổng hợp khảo sát người dùng thực tế (SUS) cho bản ra mắt.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details class="hf-card hf-details">
+          <summary class="hf-details-summary">
+            <span>Thông số kỹ thuật &amp; kiểm thử hồi quy (dành cho nhà phát triển và ban giám khảo)</span>
+            <span class="hf-details-hint">Mở chi tiết</span>
+          </summary>
+          <div class="p-4 pt-2 border-top hf-border-subtle">
+            <div class="row g-4">
+              <div class="col-lg-5">
+                <h4 class="h6 fw-bold mb-3">Đặc tả Pose &amp; Front Lever TFLite</h4>
+                <div id="poseSpecContainer" class="small hf-muted">Đang tải thông số...</div>
+              </div>
+              <div class="col-lg-7">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                  <h4 class="h6 fw-bold mb-0">Kiểm thử hồi quy thuật toán PPG</h4>
+                  <span class="hf-mini-badge hf-badge-orange" id="ppgLabel">Kịch bản tín hiệu giả lập</span>
+                </div>
+                <p class="small hf-muted mb-3">
+                  Biểu đồ thể hiện biên sai số cho phép trong bộ unit test của thuật toán PPG (không phải kết quả đo camera trên người thật).
+                </p>
+                <div id="ppgChart" class="hf-svg-chart mb-3" aria-label="Biểu đồ biên sai số unit test PPG"></div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle mb-0 hf-table">
+                    <thead>
+                      <tr>
+                        <th>Kịch bản</th>
+                        <th>BPM</th>
+                        <th>Sai số tối đa</th>
+                        <th>Thời lượng</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ppgTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Download Banner -->
+    <section id="download" class="hf-section">
+      <div class="container">
+        <div class="hf-download-banner">
+          <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+              <span class="hf-banner-badge mb-3" id="apkStatusBadge">Sắp phát hành</span>
+              <h2 class="display-6 fw-bold text-white mb-3">Sẵn sàng bắt đầu hành trình khỏe hơn?</h2>
+              <p class="hf-banner-text mb-4">
+                Tải HealthFlow phiên bản <strong id="apkVersion">2.2.0+8</strong> dành cho Android.
+                Mỗi khi có bản phát hành mới trên GitHub Releases, nút tải và mã QR bên cạnh sẽ tự động cập nhật.
+              </p>
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                <a id="apkDownloadBtn" class="btn hf-btn-white btn-lg px-4 disabled" aria-disabled="true" tabindex="-1" href="#">
+                  Đang chuẩn bị bản APK
+                </a>
+                <a id="repoLink" class="btn hf-btn-outline-white btn-lg px-4" href="https://github.com/YuluWusu/HealthFlow" target="_blank" rel="noopener noreferrer">
+                  Xem trên GitHub
+                </a>
+              </div>
+              <div class="small hf-banner-hash mt-3" id="apkChecksumWrap" hidden>
+                SHA-256: <code id="apkChecksum"></code>
+              </div>
+            </div>
+            <div class="col-lg-5 text-center">
+              <div class="hf-qr-card mx-auto">
+                <div id="qrBox" class="hf-qr-placeholder mx-auto">
+                  <span class="small hf-muted px-3">
+                    Mã QR sẽ tự động hiển thị sau khi trang web được phát hành trực tuyến.
+                  </span>
+                </div>
+                <div class="small fw-semibold mt-2 text-dark" id="qrCaption">Quét mã để mở trên điện thoại</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hf-footer">
+    <div class="container">
+      <div class="row g-4 align-items-center">
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-3">
+            <img src="./images/brand/logo.png" alt="Logo HealthFlow" width="40" height="40" class="hf-logo" />
+            <div>
+              <div class="fw-bold">HealthFlow</div>
+              <div class="small hf-muted">Đồng hành cùng CLB HUIT Calisthenics · SSIIC 2026</div>
+            </div>
+            <img src="./images/brand/huit_logo.png" alt="Logo HUIT Calisthenics Club" width="38" height="38" class="hf-club-logo ms-2" />
+          </div>
+        </div>
+        <div class="col-md-6 text-md-end small hf-muted">
+          Thông tin sức khỏe trong ứng dụng mang tính tham khảo giáo dục, không thay thế tư vấn bác sĩ.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Exercise Detail Modal -->
+  <div class="modal fade" id="exerciseModal" tabindex="-1" aria-labelledby="exerciseModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content hf-modal">
+        <div class="modal-header border-0 pb-0">
+          <div>
+            <h5 class="modal-title fw-bold" id="exerciseModalTitle">Chi tiết bài tập</h5>
+            <div class="small hf-muted" id="exerciseModalSubtitle"></div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body pt-3" id="exerciseModalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

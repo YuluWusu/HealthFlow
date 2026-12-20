@@ -69,7 +69,7 @@ lib/firebase_options.dart
 firebase.json
 
 # Temp folder and file
-data/
+/data/
 outputs
 specs/
 tasks/

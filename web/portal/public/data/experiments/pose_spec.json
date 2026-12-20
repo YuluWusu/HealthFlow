@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "1.0",
+  "experimentId": "EXP-POSE-SPEC-01",
+  "evidenceClass": "UNIT_TEST",
+  "commitSha": "071679d",
+  "sourceFiles": [
+    "lib/features/pose_vision/services/pose_analyzer.dart",
+    "lib/features/pose_vision/services/form_evaluator.dart",
+    "lib/features/pose_vision/services/pose_voice_coach.dart",
+    "assets/models/front_lever_form.tflite",
+    "test/pose_analyzer_test.dart"
+  ],
+  "posePipeline": {
+    "detector": "Google ML Kit Pose Detection (on-device)",
+    "minLandmarkLikelihood": 0.5,
+    "emaAlpha": 0.4,
+    "sideSelection": "Automatically selects left or right body side with higher aggregate landmark confidence",
+    "pushupHysteresis": {
+      "downThresholdDeg": 85.0,
+      "requiredDownFrames": 2,
+      "upThresholdDeg": 155.0
+    },
+    "squatHysteresis": {
+      "downThresholdDeg": 95.0,
+      "requiredDownFrames": 2,
+      "upThresholdDeg": 160.0,
+      "attemptDeg": 140.0
+    },
+    "pullupHysteresis": {
+      "upThresholdDeg": 75.0,
+      "requiredUpFrames": 2,
+      "downThresholdDeg": 155.0
+    },
+    "plankThresholds": {
+      "minBodyLineDeg": 155.0,
+      "maxHorizonTiltDeg": 28.0
+    },
+    "frontLeverThresholds": {
+      "minElbowDeg": 155.0,
+      "minBodyLineDeg": 155.0,
+      "maxHorizonTiltDeg": 15.0,
+      "minGoodConfidence": 0.55
+    }
+  },
+  "frontLeverModel": {
+    "assetPath": "assets/models/front_lever_form.tflite",
+    "fileSizeBytes": 14424,
+    "inputShape": [1, 12],
+    "inputType": "float32",
+    "featureLayout": [
+      "elbowL (normalized 0..1)",
+      "elbowR (normalized 0..1)",
+      "shoulderL (normalized 0..1)",
+      "shoulderR (normalized 0..1)",
+      "hipL (shoulder-hip-ankle, 0..1)",
+      "hipR (shoulder-hip-ankle, 0..1)",
+      "kneeL (normalized 0..1)",
+      "kneeR (normalized 0..1)",
+      "torso_tilt_sin (-1..1)",
+      "leg_tilt_sin (-1..1)",
+      "body_tilt_sin (-1..1)",
+      "hip_sag_ratio (-1..1)"
+    ],
+    "outputShape": [1, 5],
+    "probabilityNormalization": "Probabilities or logits normalized via Softmax",
+    "smoothingWindowFrames": 5,
+    "classes": [
+      { "id": 0, "key": "correct", "labelVi": "Chuẩn form" },
+      { "id": 1, "key": "legs_too_high", "labelVi": "Chân cao" },
+      { "id": 2, "key": "legs_too_low", "labelVi": "Chân thấp" },
+      { "id": 3, "key": "bent_arms", "labelVi": "Cong tay" },
+      { "id": 4, "key": "hip_sag", "labelVi": "Không gồng bụng" }
+    ],
+    "fallbackBehavior": "Safe fallback when native TFLite C/JNI runtime is unavailable (e.g., host unit tests)."
+  },
+  "unavailableMetrics": {
+    "trainingDatasetSize": null,
+    "trainValTestSplit": null,
+    "trainingEpochs": null,
+    "accuracy": null,
+    "precision": null,
+    "recall": null,
+    "f1Score": null,
+    "confusionMatrix": null,
+    "inferenceFps": null,
+    "note": "Model training and real-world benchmark evaluation artifacts are not present on branch ssiic-2026 and are intentionally omitted rather than fabricated."
+  }
+}
