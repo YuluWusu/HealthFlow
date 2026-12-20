@@ -2,6 +2,8 @@
 
 Cloudflare Worker proxy protecting `GEMINI_API_KEY` and `USDA_API_KEY` so the Flutter app never ships provider API keys inside distributed binaries.
 
+> **Step-by-step replication guide (Vietnamese, using Cloudflare CLI `cf`):** See [docs/cloudflare-worker-setup-guide.md](../../docs/cloudflare-worker-setup-guide.md).
+
 ## Endpoints
 
 | Method | Path | Auth | Purpose |
