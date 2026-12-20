@@ -36,6 +36,14 @@ void main() {
 
     final ids = chunks.map((c) => c['id'] as String).toList();
     expect(ids.toSet().length, ids.length, reason: 'Duplicate chunk IDs found');
+
+    final normalizedTexts =
+        chunks.map((c) => (c['text'] as String).trim().toLowerCase()).toList();
+    expect(
+      normalizedTexts.toSet().length,
+      normalizedTexts.length,
+      reason: 'Duplicate chunk text found',
+    );
   });
 
   test('every chunk has complete citation metadata and resolves to registry and rules', () {
@@ -105,6 +113,13 @@ void main() {
     );
 
     final ruleSources = rules['sources'] as Map<String, dynamic>;
+    final registryList = (sourcesRegistry['sources'] as List).cast<Map<String, dynamic>>();
+    expect(registryList.length, ruleSources.length);
+    final chunksBySource = <String, Set<String>>{};
+    for (final c in (knowledge['chunks'] as List).cast<Map<String, dynamic>>()) {
+      chunksBySource.putIfAbsent(c['source_id'] as String, () => <String>{}).add(c['id'] as String);
+    }
+    final rulesBySource = <String, Set<String>>{};
     var ruleCount = 0;
     for (final rawMetric in (rules['metrics'] as Map<String, dynamic>).values) {
       for (final r in ((rawMetric as Map<String, dynamic>)['rules'] as List).cast<Map<String, dynamic>>()) {
@@ -113,8 +128,30 @@ void main() {
         expect(sids, isNotEmpty, reason: 'Rule ${r['id']} has no source attribution');
         for (final sid in sids) {
           expect(ruleSources.containsKey(sid), isTrue, reason: 'Rule ${r['id']} cites unknown $sid');
+          rulesBySource.putIfAbsent(sid, () => <String>{}).add(r['id'] as String);
         }
       }
+    }
+    for (final s in registryList) {
+      final sid = s['source_id'] as String;
+      expect(ruleSources.containsKey(sid), isTrue, reason: 'Registry source $sid missing in health_rules.json');
+      expect(
+        s['source_url'],
+        equals((ruleSources[sid] as Map<String, dynamic>)['url']),
+        reason: 'Registry source_url mismatch for $sid',
+      );
+      final sections = (s['sections_used'] as List).cast<String>();
+      expect(sections.toSet().length, sections.length, reason: 'Duplicate sections_used for $sid');
+      expect(
+        (s['associated_chunk_ids'] as List).cast<String>().toSet(),
+        equals(chunksBySource[sid] ?? const <String>{}),
+        reason: 'associated_chunk_ids drift for $sid',
+      );
+      expect(
+        (s['associated_rule_ids'] as List).cast<String>().toSet(),
+        equals(rulesBySource[sid] ?? const <String>{}),
+        reason: 'associated_rule_ids drift for $sid',
+      );
     }
     expect(ruleCount, 32);
     expect((rules['evaluation'] as Map<String, dynamic>)['strategy'], 'first_match');
