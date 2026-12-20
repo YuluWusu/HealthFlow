@@ -15,7 +15,7 @@
       "source_url": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-1983-QD-BYT-2026-Huong-dan-kiem-soat-nguoi-mac-benh-khong-lay-nhiem-tai-cong-dong-713082.aspx",
       "source_type": "official_ministerial_decision_secondary_copy",
       "sections_used": [
-        "Phần 1, mục kiểm soát cân nặng; Phụ lục 1, Bước 6; Phụ lục 2, bảng vận động",
+        "Phần 1, mục kiểm soát cân nặng",
         "Phụ lục 1, Bước 6",
         "Phụ lục 2, bảng vận động"
       ],
@@ -128,7 +128,7 @@
       "source_url": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
       "source_type": "official_fact_sheet",
       "sections_used": [
-        "Overview; Symptoms",
+        "Overview",
         "Symptoms"
       ],
       "pages": null,
@@ -369,9 +369,10 @@
       "source_url": "https://www.who.int/news-room/fact-sheets/detail/diabetes",
       "source_type": "official_fact_sheet",
       "sections_used": [
-        "Overview; Symptoms; Prevention; Diagnosis and treatment",
+        "Overview",
+        "Symptoms",
         "Prevention",
-        "Symptoms"
+        "Diagnosis and treatment"
       ],
       "pages": null,
       "accessed_at": "2026-12-19",
@@ -453,8 +454,7 @@
       "source_type": "official_public_health_guidance",
       "sections_used": [
         "Measuring intensity",
-        "Recommended weekly physical activity",
-        "Recommended weekly physical activity; Measuring intensity"
+        "Recommended weekly physical activity"
       ],
       "pages": null,
       "accessed_at": "2026-12-19",
@@ -475,9 +475,9 @@
       "source_url": "https://www.cdc.gov/healthy-weight-growth/assessing/index.html",
       "source_type": "official_public_health_guidance",
       "sections_used": [
-        "Body Mass Index; Waist circumference; Healthy weight loss benefits",
-        "Healthy weight loss benefits",
-        "Waist circumference"
+        "Body Mass Index",
+        "Waist circumference",
+        "Healthy weight loss benefits"
       ],
       "pages": null,
       "accessed_at": "2026-12-19",
@@ -498,8 +498,9 @@
       "source_url": "https://www.cdc.gov/diabetes/diabetes-testing/index.html",
       "source_type": "official_public_health_guidance",
       "sections_used": [
-        "A1C test; Fasting blood sugar test; Who should get tested",
-        "Who should get tested; A1C test"
+        "A1C test",
+        "Fasting blood sugar test",
+        "Who should get tested"
       ],
       "pages": null,
       "accessed_at": "2026-12-19",

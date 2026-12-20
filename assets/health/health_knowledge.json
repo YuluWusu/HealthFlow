@@ -344,6 +344,7 @@
       "section": "Blood Pressure Categories; Severe Hypertension",
       "url": "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings",
       "rule_ids": [
+        "BP-04",
         "BP-05",
         "BP-06",
         "BP-11"
