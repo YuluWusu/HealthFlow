@@ -1,0 +1,164 @@
+rules_version = '2';
+
+// HealthFlow Cloud Firestore Security Rules
+//
+// Supported paths (owner-only via Firebase Auth UID):
+//   - users/{uid}
+//   - users/{uid}/health_metrics/{id}
+//   - users/{uid}/workout_logs/{id}
+//   - users/{uid}/custom_workout_plans/{id}
+//   - users/{uid}/workout_kv/{id}
+//   - users/{uid}/food_items/{id}
+//   - users/{uid}/meal_entries/{id}
+//   - users/{uid}/meal_combos/{id}
+//   - users/{uid}/water_logs/{id}
+//   - users/{uid}/nutrition_kv/{id}
+//   - users/{uid}/meta/settings
+//
+// Notes:
+//   - All unspecified paths are denied by default (including legacy
+//     unauthenticated `users.where('email')` lookup in auth_repository.dart
+//     and direct `support_feedback` writes in help_support_screen.dart).
+//   - Client documents must never store password hashes, raw passwords,
+//     API keys, or authentication tokens.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function hasNoForbiddenAuthFields(data) {
+      return !data.keys().hasAny([
+        'password_hash',
+        'password',
+        'raw_password',
+        'api_key',
+        'gemini_api_key',
+        'usda_api_key',
+        'client_secret',
+        'refresh_token',
+        'access_token',
+        'id_token'
+      ]);
+    }
+
+    function isOptionalString(data, field) {
+      return !(field in data) || data[field] == null || data[field] is string;
+    }
+
+    function isOptionalNumber(data, field) {
+      return !(field in data) || data[field] == null || data[field] is number;
+    }
+
+    function isValidUserProfile(data) {
+      return hasNoForbiddenAuthFields(data)
+        && data.keys().size() <= 30
+        && data.id is string && data.id.size() > 0 && data.id.size() <= 128
+        && data.full_name is string && data.full_name.size() > 0 && data.full_name.size() <= 200
+        && isOptionalString(data, 'display_name')
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 320
+        && data.height_cm is number && data.height_cm >= 0 && data.height_cm <= 350
+        && data.weight_kg is number && data.weight_kg >= 0 && data.weight_kg <= 700
+        && data.age is number && data.age >= 0 && data.age <= 150
+        && isOptionalNumber(data, 'birth_date')
+        && isOptionalString(data, 'activity_level')
+        && data.daily_calorie_goal is number && data.daily_calorie_goal >= 0 && data.daily_calorie_goal <= 20000
+        && isOptionalString(data, 'health_goal')
+        && isOptionalString(data, 'gender')
+        && isOptionalNumber(data, 'target_weight_kg')
+        && isOptionalString(data, 'avatar_base64')
+        && data.onboarding_done is bool
+        && isOptionalString(data, 'auth_provider')
+        && data.created_at is number
+        && data.updated_at is number;
+    }
+
+    function isValidOwnedRecord(data) {
+      return hasNoForbiddenAuthFields(data)
+        && data.keys().size() <= 60
+        && (!('updated_at' in data) || data.updated_at is number);
+    }
+
+    function isValidKvRecord(data) {
+      return hasNoForbiddenAuthFields(data)
+        && data.keys().size() <= 10
+        && (!('v' in data) || data.v is string)
+        && (!('value' in data) || data.value is string || data.value is number || data.value is bool)
+        && (!('updated_at' in data) || data.updated_at is number);
+    }
+
+    function isValidMetaSettings(data) {
+      return hasNoForbiddenAuthFields(data)
+        && data.keys().hasOnly(['values', 'updated_at'])
+        && data.values is map
+        && data.values.size() <= 100
+        && data.updated_at is number;
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidUserProfile(request.resource.data);
+      allow delete: if isOwner(uid);
+
+      match /health_metrics/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidOwnedRecord(request.resource.data);
+      }
+
+      match /workout_logs/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidOwnedRecord(request.resource.data);
+      }
+
+      match /custom_workout_plans/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidOwnedRecord(request.resource.data);
+      }
+
+      match /workout_kv/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidKvRecord(request.resource.data);
+      }
+
+      match /food_items/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidOwnedRecord(request.resource.data);
+      }
+
+      match /meal_entries/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidOwnedRecord(request.resource.data);
+      }
+
+      match /meal_combos/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidOwnedRecord(request.resource.data);
+      }
+
+      match /water_logs/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidOwnedRecord(request.resource.data);
+      }
+
+      match /nutrition_kv/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidKvRecord(request.resource.data);
+      }
+
+      match /meta/settings {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidMetaSettings(request.resource.data);
+      }
+    }
+
+    // Default deny every unspecified collection and document path.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
