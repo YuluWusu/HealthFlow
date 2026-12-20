@@ -52,15 +52,17 @@ Open `http://localhost:8000` (uses relative `./data/...` and `./images/...` path
    - Note: Publishing via GitHub Actions replaces the GitHub Pages root artifact without modifying `docs/index.html` or Flutter's `web/index.html` in Git.
 3. **Status:** Not yet deployed in this session — no live URL has been verified.
 
-## Enabling APK Download & Slide QR Code
+## Enabling APK Download & Slide QR Code (Automatic on Release)
 
-1. Publish a verified Android APK release asset (e.g., GitHub Releases).
-2. Update `apkDownloadUrl` (and optional `apkSha256`) in `web/portal/public/config.js`.
-3. Once the live portal URL is verified, generate the slide QR code:
+The workflow `.github/workflows/deploy-web-portal.yml` automatically triggers on `push` to `ssiic-2026`, `release` (`published`, `edited`, `deleted`), and manual `workflow_dispatch`:
+1. Generates `web/portal/public/images/portal-qr.svg` from `steps.pages.outputs.base_url` via `generate_qr.py`.
+2. Runs `web/portal/scripts/generate_release_config.py` to query the latest published GitHub Release, extract the `.apk` asset URL, version tag, and `sha256` digest (if present), and write `web/portal/public/config.js` into the deployed artifact (no bot commits back to Git).
+
+When no GitHub Release APK exists yet, `apkDownloadUrl` stays `null` and the download button stays disabled.
+
+For manual local QR generation:
 
 ```bash
 pip install qrcode
 python web/portal/scripts/generate_qr.py --url https://<user>.github.io/<repo>/ --out web/portal/public/images/portal-qr.svg
 ```
-
-Then set `portalUrl` and `qrImagePath: "./images/portal-qr.svg"` in `web/portal/public/config.js`.

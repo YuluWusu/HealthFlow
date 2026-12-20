@@ -7,6 +7,8 @@ on:
     paths:
       - "web/portal/**"
       - ".github/workflows/deploy-web-portal.yml"
+  release:
+    types: [published, edited, deleted]
   workflow_dispatch:
 
 permissions:
@@ -25,8 +27,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout ssiic-2026 portal
         uses: actions/checkout@v4
+        with:
+          ref: ssiic-2026
 
       - name: Validate JSON assets
         run: |
@@ -44,7 +48,25 @@ jobs:
           PY
 
       - name: Setup GitHub Pages
+        id: pages
         uses: actions/configure-pages@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate QR code and release config
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PORTAL_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          python3 -m pip install --quiet qrcode
+          python3 web/portal/scripts/generate_qr.py \
+            --url "${PORTAL_URL%/}/" \
+            --out web/portal/public/images/portal-qr.svg
+          python3 web/portal/scripts/generate_release_config.py
 
       - name: Upload static portal artifact
         uses: actions/upload-pages-artifact@v3
