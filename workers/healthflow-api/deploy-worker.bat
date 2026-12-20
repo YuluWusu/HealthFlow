@@ -24,52 +24,56 @@ echo.
 
 rem --- 1. Chon container runtime: uu tien Docker, fallback Podman ---
 where docker >nul 2>&1
-if %errorlevel%==0 (
+if !errorlevel!==0 (
     docker info >nul 2>&1
     if !errorlevel!==0 (
         set "CONTAINER_CMD=docker"
-    ) else (
-        echo [CANH BAO] Tim thay Docker nhung Docker Desktop chua chay.
+        goto :runtime_ready
     )
+    echo [CANH BAO] Tim thay Docker nhung Docker Desktop chua chay.
 )
 
-if not defined CONTAINER_CMD (
-    where podman >nul 2>&1
-    if %errorlevel%==0 (
-        podman info >nul 2>&1
-        if !errorlevel!==0 (
-            set "CONTAINER_CMD=podman"
-        ) else (
-            echo [INFO] Dang thu khoi dong Podman machine...
-            podman machine start >nul 2>&1
-            if not !errorlevel!==0 (
-                podman machine start podman-dev >nul 2>&1
-            )
-            podman info >nul 2>&1
-            if !errorlevel!==0 (
-                set "CONTAINER_CMD=podman"
-            ) else (
-                echo [CANH BAO] Tim thay Podman nhung chua khoi dong duoc Podman machine.
-            )
-        )
+set "PODMAN_BIN="
+where podman >nul 2>&1
+if !errorlevel!==0 (
+    set "PODMAN_BIN=podman"
+) else if exist "%LOCALAPPDATA%\Programs\Podman\podman.exe" (
+    set "PODMAN_BIN=%LOCALAPPDATA%\Programs\Podman\podman.exe"
+)
+
+if defined PODMAN_BIN (
+    "%PODMAN_BIN%" info >nul 2>&1
+    if !errorlevel!==0 (
+        set "CONTAINER_CMD=%PODMAN_BIN%"
+        goto :runtime_ready
     )
+    echo [INFO] Dang thu khoi dong Podman machine...
+    "%PODMAN_BIN%" machine start >nul 2>&1
+    if not !errorlevel!==0 (
+        "%PODMAN_BIN%" machine start podman-dev >nul 2>&1
+    )
+    "%PODMAN_BIN%" info >nul 2>&1
+    if !errorlevel!==0 (
+        set "CONTAINER_CMD=%PODMAN_BIN%"
+        goto :runtime_ready
+    )
+    echo [CANH BAO] Tim thay Podman nhung chua khoi dong duoc Podman machine.
 )
 
-if not defined CONTAINER_CMD (
-    echo.
-    echo [LOI] Khong tim thay Docker hoac Podman dang hoat dong!
-    echo  - Nguoi dung Windows pho thong: cai va mo Docker Desktop roi chay lai file nay.
-    echo  - Hoac cai Podman va chay: podman machine start
-    goto :fail
-)
+echo.
+echo [LOI] Khong tim thay Docker hoac Podman dang hoat dong!
+echo  - Nguoi dung Windows pho thong: cai va mo Docker Desktop roi chay lai file nay.
+echo  - Hoac cai Podman va chay: podman machine start
+goto :fail
 
+:runtime_ready
 echo [OK] Dang dung container runtime: %CONTAINER_CMD%
 echo.
 
 rem --- 2. Build image & chay typecheck + unit test ---
 echo [1/4] Build container image (%IMAGE_NAME%)...
 "%CONTAINER_CMD%" build -t "%IMAGE_NAME%" "%SCRIPT_DIR%"
-if not %errorlevel%==0 (
+if not !errorlevel!==0 (
     echo [LOI] Build container image that bai.
     goto :fail
 )
@@ -77,7 +81,7 @@ if not %errorlevel%==0 (
 echo.
 echo [2/4] Chay kiem tra offline (cf workers types, tsc --noEmit, node --test)...
 "%CONTAINER_CMD%" run --rm "%IMAGE_NAME%"
-if not %errorlevel%==0 (
+if not !errorlevel!==0 (
     echo [LOI] Kiem tra typecheck hoac unit tests that bai. Hay sua loi truoc khi deploy.
     goto :fail
 )
@@ -109,7 +113,7 @@ if defined CLOUDFLARE_API_TOKEN (
     -e HOME=/cf-home ^
     -e XDG_CONFIG_HOME=/cf-home/.config ^
     "%IMAGE_NAME%" node -e "const {spawnSync}=require('node:child_process');const r=spawnSync('cf',['auth','whoami'],{encoding:'utf8'});let ok=false;try{ok=JSON.parse(r.stdout||'{}').authenticated===true;}catch{}process.exit(ok?0:1);" >nul 2>&1
-if %errorlevel%==0 (
+if !errorlevel!==0 (
     echo [OK] Da dang nhap Cloudflare trong phien truoc.
     goto :run_wizard
 )
@@ -177,7 +181,7 @@ echo [4/4] Khoi chay wizard cau hinh ^& deploy Cloudflare Worker...
     -e CLOUDFLARE_API_TOKEN ^
     -e CLOUDFLARE_ACCOUNT_ID ^
     "%IMAGE_NAME%" node /app/scripts/deploy-wizard.mjs
-if not %errorlevel%==0 (
+if not !errorlevel!==0 (
     echo.
     echo [LOI] Qua trinh cau hinh hoac deploy chua hoan tat. Xem thong bao loi ben tren.
     goto :fail
