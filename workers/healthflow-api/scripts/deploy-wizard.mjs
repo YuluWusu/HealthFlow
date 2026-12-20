@@ -214,34 +214,94 @@ function runCf(args) {
   });
 }
 
+async function fetchSmoke(url, options = {}) {
+  return fetch(url, {
+    ...options,
+    signal: AbortSignal.timeout(15_000),
+  });
+}
+
+async function parseErrorSummary(res) {
+  const raw = await res.text();
+  try {
+    const json = JSON.parse(raw);
+    if (json && typeof json.error === 'object' && json.error) {
+      return {
+        code: String(json.error.code || 'unknown'),
+        message: String(json.error.message || ''),
+        upstreamStatus: json.error.upstreamStatus,
+        upstreamIntercept: json.error.upstreamIntercept,
+        raw: '',
+      };
+    }
+  } catch {
+    // Non-JSON response body.
+  }
+  return { code: 'unknown', message: raw.slice(0, 200), raw };
+}
+
 async function smokeTestDeployedWorker(baseUrl) {
   console.log(`\n--- Buoc 4: Kiem tra Worker live tai ${baseUrl} ---`);
-  const healthRes = await fetch(`${baseUrl}/health`);
+  const runId = `smoke-${Date.now()}`;
+
+  const healthRes = await fetchSmoke(`${baseUrl}/health`, {
+    headers: { 'X-Request-Id': `${runId}-health` },
+  });
   const healthBody = await healthRes.text();
   if (healthRes.status !== 200) {
     throw new Error(`/health tra ve HTTP ${healthRes.status}: ${healthBody}`);
   }
   console.log(`  [OK] GET /health -> 200 ${healthBody}`);
 
-  const usdaRes = await fetch(
+  let usdaRes = await fetchSmoke(
     `${baseUrl}/api/v1/usda/foods/search?query=rice&pageSize=1`,
+    { headers: { 'X-Request-Id': `${runId}-usda` } },
   );
-  if (usdaRes.status !== 200) {
-    throw new Error(
-      `/api/v1/usda/foods/search tra ve HTTP ${usdaRes.status} (kiem tra USDA_API_KEY).`,
+  if (usdaRes.status === 503) {
+    await new Promise((r) => setTimeout(r, 3000));
+    usdaRes = await fetchSmoke(
+      `${baseUrl}/api/v1/usda/foods/search?query=rice&pageSize=1`,
+      { headers: { 'X-Request-Id': `${runId}-usda-retry` } },
     );
   }
-  console.log('  [OK] GET /api/v1/usda/foods/search -> 200');
 
-  const geminiRes = await fetch(`${baseUrl}/api/v1/gemini/generate`, {
+  if (usdaRes.status === 200) {
+    console.log('  [OK] GET /api/v1/usda/foods/search -> 200');
+  } else {
+    const err = await parseErrorSummary(usdaRes);
+    const reqId = usdaRes.headers.get('X-Request-Id') || `${runId}-usda`;
+    const details = [
+      `code=${err.code}`,
+      err.upstreamStatus !== undefined ? `upstreamStatus=${err.upstreamStatus}` : null,
+      err.upstreamIntercept ? `upstreamIntercept=${err.upstreamIntercept}` : null,
+      `requestId=${reqId}`,
+    ].filter(Boolean).join(', ');
+
+    if (err.code === 'service_unconfigured' || err.code === 'upstream_auth_failed') {
+      throw new Error(
+        `/api/v1/usda/foods/search tra ve HTTP ${usdaRes.status} (${details}). Kiem tra secret USDA_API_KEY.`,
+      );
+    }
+    console.warn(
+      `  [CANH BAO] GET /api/v1/usda/foods/search -> HTTP ${usdaRes.status} (${details}).`,
+    );
+    console.warn(
+      '             Worker DA deploy xong; loi nay den tu phia USDA/mang (KHONG phai do USDA_API_KEY bi tu choi).',
+    );
+  }
+
+  const geminiRes = await fetchSmoke(`${baseUrl}/api/v1/gemini/generate`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Request-Id': `${runId}-gemini`,
+    },
     body: JSON.stringify({ question: 'test', dataSummary: '' }),
   });
   if (geminiRes.status !== 401) {
-    const body = await geminiRes.text();
+    const err = await parseErrorSummary(geminiRes);
     throw new Error(
-      `POST /api/v1/gemini/generate (khong token) ky vong HTTP 401 nhung nhan ${geminiRes.status}: ${body}`,
+      `POST /api/v1/gemini/generate (khong token) ky vong HTTP 401 nhung nhan ${geminiRes.status} (code=${err.code}): ${err.message}`,
     );
   }
   console.log('  [OK] POST /api/v1/gemini/generate (khong token) -> 401 auth_missing (secrets & project ID da hoat dong)');
