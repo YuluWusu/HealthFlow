@@ -339,7 +339,7 @@ Click đúp vào **[workers/healthflow-api/deploy-worker.bat](../workers/healthf
 2. Build image và chạy kiểm tra offline (`cf workers types && tsc --noEmit && node --test`).
 3. Xác thực Cloudflare (ưu tiên mở link OAuth trên trình duyệt web với `cf auth login --no-browser --no-use-keyring`, hoặc cho phép nhập `CLOUDFLARE_API_TOKEN`).
 4. Kiểm tra và bắt nhập đúng định dạng `FIREBASE_PROJECT_ID`, `ALLOWED_ORIGINS`, `GEMINI_API_KEY`, `USDA_API_KEY`.
-5. Chạy `cf deploy --dry-run` → `cf deploy --secrets-file ...`, kiểm tra live 3 endpoint (`/health`, `/api/v1/usda/foods/search`, `/api/v1/gemini/generate`), tạo/cập nhật `.env.local.json` cho Flutter, và tự dọn sạch container/image tạm (`healthflow-api:latest`, `node:22-slim` nếu không dùng chung) sau khi deploy thành công.
+5. Chạy `cf deploy --dry-run` → `cf deploy --secrets-file ...`, kiểm tra live 3 endpoint (`/health`, `/api/v1/usda/foods/search`, `/api/v1/gemini/generate`), và tạo/cập nhật `.env.local.json` cho Flutter.
 
 ### Hoặc chạy thủ công từ thư mục gốc repo (thay `docker` bằng `podman` nếu dùng Podman):
 
