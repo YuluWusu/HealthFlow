@@ -20,7 +20,7 @@ function jsonBase64Url(value: unknown): string {
 }
 
 async function createTestKeyPair() {
-  const pair = await crypto.subtle.generateKey(
+  const pair = (await crypto.subtle.generateKey(
     {
       name: 'RSASSA-PKCS1-v1_5',
       modulusLength: 2048,
@@ -29,7 +29,7 @@ async function createTestKeyPair() {
     },
     true,
     ['sign', 'verify'],
-  );
+  )) as CryptoKeyPair;
   const publicJwk = await crypto.subtle.exportKey('jwk', pair.publicKey);
   return {
     privateKey: pair.privateKey,
