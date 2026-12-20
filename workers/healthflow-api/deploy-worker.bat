@@ -88,16 +88,20 @@ echo [3/4] Kiem tra dang nhap Cloudflare...
 
 :auth_check
 if defined CLOUDFLARE_API_TOKEN (
+    echo [INFO] Dang kiem tra CLOUDFLARE_API_TOKEN voi Cloudflare API...
     "%CONTAINER_CMD%" run --rm ^
         -e CLOUDFLARE_API_TOKEN ^
         -e CLOUDFLARE_ACCOUNT_ID ^
-        "%IMAGE_NAME%" node -e "const {spawnSync}=require('node:child_process');const r=spawnSync('cf',['auth','whoami'],{encoding:'utf8'});let ok=false;try{ok=JSON.parse(r.stdout||'{}').authenticated===true;}catch{}process.exit(ok?0:1);" >nul 2>&1
+        "%IMAGE_NAME%" node -e "const {spawnSync}=require('node:child_process');const cmd=process.env.CLOUDFLARE_ACCOUNT_ID?['workers','list']:['accounts','list'];const r=spawnSync('cf',cmd,{encoding:'utf8'});let ok=r.status===0;try{const j=JSON.parse(r.stdout||'{}');if(j.error)ok=false;}catch{}if(!ok){console.error(r.stderr||r.stdout||'Token verification failed');process.exit(1);}process.exit(0);"
     if !errorlevel!==0 (
-        echo [OK] Da xac thuc bang CLOUDFLARE_API_TOKEN.
-        goto :run_wizard
+        echo [SAI] CLOUDFLARE_API_TOKEN khong hop le, het han, hoac thieu quyen Workers!
+        echo       Quyen can thiet: template "Edit Cloudflare Workers" ^(Account: Workers Scripts: Edit + Account Settings: Read^).
+        set "CLOUDFLARE_API_TOKEN="
+        set "CLOUDFLARE_ACCOUNT_ID="
+        goto :auth_menu
     )
-    echo [SAI] CLOUDFLARE_API_TOKEN khong hop le hoac het han.
-    set "CLOUDFLARE_API_TOKEN="
+    echo [OK] Da xac thuc thanh cong bang CLOUDFLARE_API_TOKEN.
+    goto :run_wizard
 )
 
 "%CONTAINER_CMD%" run --rm ^
@@ -113,8 +117,8 @@ if %errorlevel%==0 (
 :auth_menu
 echo.
 echo Chua dang nhap Cloudflare. Chon phuong thuc xac thuc:
-echo   [1] Mo trinh duyet Web & in link xac nhan OAuth (Uu tien)
-echo   [2] Nhap CLOUDFLARE_API_TOKEN (va Account ID)
+echo   [1] Mo trinh duyet Web ^& in link xac nhan OAuth ^(Uu tien^)
+echo   [2] Nhap CLOUDFLARE_API_TOKEN ^(va Account ID^)
 set "AUTH_CHOICE="
 set /p "AUTH_CHOICE=Nhap lua chon [1/2, mac dinh 1]: "
 if not defined AUTH_CHOICE set "AUTH_CHOICE=1"
@@ -143,10 +147,18 @@ if "%AUTH_CHOICE%"=="2" (
         echo [SAI] CLOUDFLARE_API_TOKEN khong duoc de trong!
         goto :auth_menu
     )
+    set "CF_TOKEN_INPUT=!CF_TOKEN_INPUT: =!"
+    if "!CF_TOKEN_INPUT!"=="" (
+        echo [SAI] CLOUDFLARE_API_TOKEN khong duoc de trong!
+        goto :auth_menu
+    )
     set "CLOUDFLARE_API_TOKEN=!CF_TOKEN_INPUT!"
     set "CF_ACC_INPUT="
-    set /p "CF_ACC_INPUT=Nhap CLOUDFLARE_ACCOUNT_ID (Enter de bo qua neu chi co 1 account): "
-    if defined CF_ACC_INPUT set "CLOUDFLARE_ACCOUNT_ID=!CF_ACC_INPUT!"
+    set /p "CF_ACC_INPUT=Nhap CLOUDFLARE_ACCOUNT_ID ^(Enter de bo qua neu chi co 1 account^): "
+    if defined CF_ACC_INPUT (
+        set "CF_ACC_INPUT=!CF_ACC_INPUT: =!"
+        if not "!CF_ACC_INPUT!"=="" set "CLOUDFLARE_ACCOUNT_ID=!CF_ACC_INPUT!"
+    )
     goto :auth_check
 )
 
