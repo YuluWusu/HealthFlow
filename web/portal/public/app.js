@@ -1,8 +1,12 @@
 (() => {
   "use strict";
 
+  const PAGE_SIZE = 12;
+  const THEME_STORAGE_KEY = "healthflow_portal_theme";
   const config = window.HEALTHFLOW_PORTAL_CONFIG || {};
+
   let allExercises = [];
+  let visibleCount = PAGE_SIZE;
 
   function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
@@ -33,140 +37,164 @@
     return node;
   }
 
+  function setText(id, value) {
+    const node = document.getElementById(id);
+    if (node) node.textContent = String(value);
+  }
+
   function initThemeToggle() {
     const btn = document.getElementById("themeToggle");
     const root = document.documentElement;
     if (!btn) return;
+
+    const applyTheme = (mode) => {
+      root.setAttribute("data-bs-theme", mode);
+      btn.textContent = mode === "dark" ? "Giao diện sáng" : "Giao diện tối";
+    };
+
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === "dark" || saved === "light") applyTheme(saved);
+    } catch (_) {
+      // Ignore storage access errors in private browsing contexts.
+    }
+
     btn.addEventListener("click", () => {
       const next = root.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
-      root.setAttribute("data-bs-theme", next);
-      btn.textContent = next === "dark" ? "Sáng" : "Tối";
+      applyTheme(next);
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch (_) {
+        // Ignore storage errors.
+      }
     });
   }
 
   function initDownloadAndQr() {
-    const version = config.appVersion || "N/A";
-    document.getElementById("heroVersion").textContent = version;
-    document.getElementById("apkVersion").textContent = version;
+    const version = config.appVersion || "2.2.0+8";
+    setText("heroVersion", version);
+    setText("apkVersion", version);
 
     const repoLink = document.getElementById("repoLink");
-    if (config.repositoryUrl && repoLink) {
-      repoLink.href = config.repositoryUrl;
-    }
+    if (config.repositoryUrl && repoLink) repoLink.href = config.repositoryUrl;
 
     const apkBtn = document.getElementById("apkDownloadBtn");
     const apkBadge = document.getElementById("apkStatusBadge");
     const checksumWrap = document.getElementById("apkChecksumWrap");
-    const checksumEl = document.getElementById("apkChecksum");
 
     if (typeof config.apkDownloadUrl === "string" && config.apkDownloadUrl.startsWith("https://")) {
       apkBtn.href = config.apkDownloadUrl;
       apkBtn.classList.remove("disabled");
       apkBtn.removeAttribute("aria-disabled");
       apkBtn.removeAttribute("tabindex");
-      apkBtn.textContent = `Tải HealthFlow APK v${version}`;
-      apkBadge.className = "badge text-bg-success mb-2";
-      apkBadge.textContent = "Đã xác minh bản phát hành";
+      apkBtn.textContent = `Tải HealthFlow v${version}`;
+      apkBadge.textContent = "Đã sẵn sàng tải về";
       if (config.apkSha256) {
-        checksumEl.textContent = config.apkSha256;
+        setText("apkChecksum", config.apkSha256);
         checksumWrap.hidden = false;
       }
     }
 
     const qrBox = document.getElementById("qrBox");
     if (config.qrImagePath && config.portalUrl && config.portalUrl.startsWith("https://")) {
-      qrBox.className = "my-3";
+      qrBox.className = "my-1";
       qrBox.replaceChildren(
         el("img", {
           src: config.qrImagePath,
-          alt: `QR code tới ${config.portalUrl}`,
+          alt: `Mã QR mở HealthFlow tại ${config.portalUrl}`,
           class: "hf-qr-image",
         }),
-        el("div", { class: "small mt-2", text: config.portalUrl }),
       );
+      setText("qrCaption", config.portalUrl.replace(/^https:\/\//, "").replace(/\/$/, ""));
     }
   }
 
   function difficultyBadgeClass(diff) {
-    if (diff === "beginner") return "text-bg-success-subtle text-success-emphasis border border-success-subtle";
-    if (diff === "advanced") return "text-bg-danger-subtle text-danger-emphasis border border-danger-subtle";
-    return "text-bg-warning-subtle text-warning-emphasis border border-warning-subtle";
+    if (diff === "beginner") return "hf-mini-badge hf-badge-green";
+    if (diff === "advanced") return "hf-mini-badge hf-badge-pink";
+    return "hf-mini-badge hf-badge-orange";
   }
 
   function openExerciseModal(exercise) {
-    const title = document.getElementById("exerciseModalTitle");
-    const subtitle = document.getElementById("exerciseModalSubtitle");
-    const body = document.getElementById("exerciseModalBody");
-    title.textContent = exercise.name;
-    subtitle.textContent = `${exercise.englishName || ""} · ${exercise.muscleGroup} · ${exercise.difficultyLabel}`.replace(/^\s*·\s*/, "");
+    setText("exerciseModalTitle", exercise.name);
+    setText(
+      "exerciseModalSubtitle",
+      `${exercise.englishName || ""} · ${exercise.muscleGroup} · ${exercise.difficultyLabel}`.replace(/^\s*·\s*/, ""),
+    );
 
-    const content = [
+    const details = [
       el("div", { class: "row g-3 mb-3 align-items-center" }, [
         el("div", { class: "col-sm-4 text-center" }, [
           el("img", {
             src: `./${exercise.image}`,
             alt: exercise.name,
-            class: "img-fluid rounded border p-2 bg-body-tertiary",
-            style: "max-height:160px;object-fit:contain;",
+            class: "img-fluid rounded-4 p-2",
+            style: "max-height:168px;object-fit:contain;background:var(--hf-bg);",
           }),
         ]),
-        el("div", { class: "col-sm-8" }, [
-          el("p", { class: "mb-1" }, [el("strong", { text: "Số lần / thời lượng gợi ý: " }), exercise.defaultReps || "—"]),
-          el("p", { class: "mb-1" }, [el("strong", { text: "MET ước tính: " }), String(exercise.met || "—")]),
-          el("p", { class: "mb-1" }, [
-            el("strong", { text: "Nhóm cơ phụ: " }),
-            (exercise.secondaryMuscles || []).join(", ") || "—",
-          ]),
-          el("p", { class: "mb-0" }, [el("strong", { text: "Hít thở: " }), exercise.breathingTip || "—"]),
+        el("div", { class: "col-sm-8 small" }, [
+          el("p", { class: "mb-2" }, [el("strong", { text: "Gợi ý tập: " }), exercise.defaultReps || "—"]),
+          el("p", { class: "mb-2" }, [el("strong", { text: "Cường độ (MET): " }), String(exercise.met || "—")]),
+          el("p", { class: "mb-2" }, [el("strong", { text: "Cơ phối hợp: " }), (exercise.secondaryMuscles || []).join(", ") || "—"]),
+          el("p", { class: "mb-0" }, [el("strong", { text: "Nhịp thở: " }), exercise.breathingTip || "—"]),
         ]),
       ]),
     ];
 
     if ((exercise.steps || []).length > 0) {
-      content.push(el("h6", { class: "fw-bold mt-3", text: "Các bước thực hiện" }));
-      content.push(
-        el(
-          "ol",
-          { class: "mb-3" },
-          exercise.steps.map((step) => el("li", { class: "mb-1", text: step })),
-        ),
-      );
+      details.push(el("h6", { class: "fw-bold mb-2", text: "Cách thực hiện" }));
+      details.push(el("ol", { class: "small mb-3 ps-3" }, exercise.steps.map((s) => el("li", { class: "mb-1", text: s }))));
     }
 
     if (exercise.commonMistake) {
-      content.push(
-        el("div", { class: "alert alert-warning-subtle border border-warning-subtle small mb-0" }, [
-          el("strong", { text: "Lỗi thường gặp: " }),
+      details.push(
+        el("div", { class: "p-3 rounded-4 small", style: "background:var(--hf-orange-tint);" }, [
+          el("strong", { text: "Lưu ý kỹ thuật: " }),
           exercise.commonMistake,
         ]),
       );
     }
 
-    body.replaceChildren(...content);
-    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById("exerciseModal"));
-    modal.show();
+    document.getElementById("exerciseModalBody").replaceChildren(...details);
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("exerciseModal")).show();
   }
 
-  function renderExercises(list) {
-    const grid = document.getElementById("exerciseGrid");
-    const count = document.getElementById("catalogCount");
-    count.textContent = `Hiển thị ${list.length} / ${allExercises.length} bài tập`;
+  function getFilteredExercises() {
+    const query = document.getElementById("searchInput").value.trim().toLowerCase();
+    const muscle = document.getElementById("muscleFilter").value;
+    const diff = document.getElementById("difficultyFilter").value;
 
-    if (list.length === 0) {
+    return allExercises.filter((ex) => {
+      if (muscle !== "all" && ex.muscleGroup !== muscle) return false;
+      if (diff !== "all" && ex.difficulty !== diff) return false;
+      if (!query) return true;
+      return `${ex.name} ${ex.englishName} ${ex.muscleGroup}`.toLowerCase().includes(query);
+    });
+  }
+
+  function renderExerciseGrid() {
+    const grid = document.getElementById("exerciseGrid");
+    const moreWrap = document.getElementById("catalogMoreWrap");
+    const filtered = getFilteredExercises();
+
+    setText("catalogCount", `Hiển thị ${Math.min(visibleCount, filtered.length)} / ${filtered.length} bài tập`);
+
+    if (filtered.length === 0) {
+      moreWrap.hidden = true;
       grid.replaceChildren(
         el("div", { class: "col-12" }, [
-          el("div", { class: "hf-empty-state text-center text-body-secondary", text: "Không tìm thấy bài tập khớp bộ lọc hiện tại." }),
+          el("div", { class: "hf-card p-5 text-center hf-muted", text: "Chưa tìm thấy bài tập phù hợp. Thử đổi từ khóa hoặc đặt lại bộ lọc nhé." }),
         ]),
       );
       return;
     }
 
-    const cards = list.map((ex) =>
-      el("div", { class: "col-sm-6 col-lg-4 col-xl-3" }, [
-        el(
-          "article",
-          {
-            class: "card h-100 border-0 shadow-sm hf-exercise-card",
+    const slice = filtered.slice(0, visibleCount);
+    grid.replaceChildren(
+      ...slice.map((ex) =>
+        el("div", { class: "col-12 col-sm-6 col-lg-4 col-xl-3" }, [
+          el("article", {
+            class: "hf-exercise-card h-100 d-flex flex-column",
             role: "button",
             tabindex: "0",
             onclick: () => openExerciseModal(ex),
@@ -176,154 +204,112 @@
                 openExerciseModal(ex);
               }
             },
-          },
-          [
-            el("img", {
-              src: `./${ex.image}`,
-              alt: ex.name,
-              class: "card-img-top hf-exercise-thumb",
-              loading: "lazy",
-            }),
-            el("div", { class: "card-body d-flex flex-column" }, [
-              el("div", { class: "d-flex justify-content-between align-items-start gap-2 mb-2" }, [
-                el("span", { class: "badge text-bg-light border text-body-secondary", text: ex.muscleGroup }),
-                el("span", { class: `badge ${difficultyBadgeClass(ex.difficulty)}`, text: ex.difficultyLabel }),
+          }, [
+            el("img", { src: `./${ex.image}`, alt: ex.name, class: "card-img-top hf-exercise-thumb", loading: "lazy" }),
+            el("div", { class: "p-3 d-flex flex-column flex-grow-1" }, [
+              el("div", { class: "d-flex justify-content-between align-items-center gap-2 mb-2" }, [
+                el("span", { class: "hf-mini-badge hf-badge-blue", text: ex.muscleGroup }),
+                el("span", { class: difficultyBadgeClass(ex.difficulty), text: ex.difficultyLabel }),
               ]),
               el("h3", { class: "h6 fw-bold mb-1", text: ex.name }),
-              el("div", { class: "small text-body-secondary mb-2", text: ex.englishName || "" }),
-              el("div", { class: "mt-auto d-flex justify-content-between small text-body-secondary pt-2 border-top" }, [
-                el("span", { text: ex.defaultReps || "—" }),
-                el("span", { text: ex.met ? `MET ${ex.met}` : "" }),
-              ]),
-            ]),
-          ],
-        ),
-      ]),
-    );
-    grid.replaceChildren(...cards);
-  }
-
-  function applyFilters() {
-    const q = document.getElementById("searchInput").value.trim().toLowerCase();
-    const muscle = document.getElementById("muscleFilter").value;
-    const diff = document.getElementById("difficultyFilter").value;
-
-    const filtered = allExercises.filter((ex) => {
-      if (muscle !== "all" && ex.muscleGroup !== muscle) return false;
-      if (diff !== "all" && ex.difficulty !== diff) return false;
-      if (!q) return true;
-      const haystack = `${ex.name} ${ex.englishName} ${ex.muscleGroup} ${(ex.secondaryMuscles || []).join(" ")}`.toLowerCase();
-      return haystack.includes(q);
-    });
-    renderExercises(filtered);
-  }
-
-  function renderSkillAccordion(containerId, trees) {
-    const container = document.getElementById(containerId);
-    const items = trees.map((tree, idx) => {
-      const headingId = `${containerId}-h-${idx}`;
-      const collapseId = `${containerId}-c-${idx}`;
-      const stepsList = el(
-        "ol",
-        { class: "list-group list-group-numbered list-group-flush" },
-        (tree.steps || []).map((step) =>
-          el("li", { class: "list-group-item d-flex flex-column flex-md-row justify-content-between gap-2 px-0" }, [
-            el("div", {}, [
-              el("div", { class: "fw-semibold", text: step.name }),
-              el("div", { class: "small text-body-secondary", text: `${step.englishName} · Chuẩn: ${step.targetStandard}` }),
-              step.commonMistake ? el("div", { class: "small text-warning-emphasis mt-1", text: `Lưu ý lỗi: ${step.commonMistake}` }) : null,
-            ]),
-            el("div", { class: "d-flex flex-wrap gap-1 align-items-start" }, [
-              el("span", { class: "badge text-bg-light border text-body", text: `Lv ${step.level}` }),
-              step.isHold ? el("span", { class: "badge text-bg-info-subtle text-info-emphasis", text: "Hold" }) : el("span", { class: "badge text-bg-primary-subtle text-primary-emphasis", text: "Reps" }),
-              step.isMasterUpgrade ? el("span", { class: "badge text-bg-dark", text: "Master" }) : null,
+              el("div", { class: "small hf-muted mb-2", text: ex.englishName || "" }),
+              el("div", { class: "small fw-semibold mt-auto", style: "color:var(--hf-primary);", text: ex.defaultReps || "" }),
             ]),
           ]),
-        ),
-      );
+        ]),
+      ),
+    );
 
-      return el("div", { class: "accordion-item" }, [
-        el("h2", { class: "accordion-header", id: headingId }, [
-          el(
-            "button",
-            {
+    const remaining = filtered.length - slice.length;
+    moreWrap.hidden = remaining <= 0;
+    if (remaining > 0) {
+      setText("showMoreBtn", `Xem thêm ${Math.min(PAGE_SIZE, remaining)} bài tập (còn ${remaining})`);
+    }
+  }
+
+  function renderSkillTrees(containerId, trees) {
+    const acc = document.getElementById(containerId);
+    acc.replaceChildren(
+      ...trees.map((tree, idx) => {
+        const headingId = `${containerId}-head-${idx}`;
+        const collapseId = `${containerId}-col-${idx}`;
+        return el("div", { class: "accordion-item" }, [
+          el("h3", { class: "accordion-header", id: headingId }, [
+            el("button", {
               class: `accordion-button ${idx === 0 ? "" : "collapsed"}`,
               type: "button",
               "data-bs-toggle": "collapse",
               "data-bs-target": `#${collapseId}`,
               "aria-expanded": idx === 0 ? "true" : "false",
               "aria-controls": collapseId,
-            },
-            [
-              el("div", { class: "d-flex flex-wrap align-items-center gap-2 me-2" }, [
-                el("span", { class: "fw-bold", text: tree.title }),
-                el("span", { class: "text-body-secondary small", text: `— ${tree.vietnameseTitle}` }),
-                el("span", { class: "badge text-bg-primary-subtle text-primary-emphasis", text: `${tree.stepCount} bậc` }),
+            }, [
+              el("div", { class: "d-flex flex-wrap align-items-center gap-2 w-100 pe-2" }, [
+                el("span", { class: "fw-bold", text: tree.title || tree.id }),
+                tree.vietnameseTitle ? el("span", { class: "small hf-muted", text: `· ${tree.vietnameseTitle}` }) : null,
+                el("span", { class: "hf-mini-badge hf-badge-green ms-auto", text: `${tree.stepCount} bậc` }),
               ]),
-            ],
-          ),
-        ]),
-        el("div", { id: collapseId, class: `accordion-collapse collapse ${idx === 0 ? "show" : ""}`, "aria-labelledby": headingId, "data-bs-parent": `#${containerId}` }, [
-          el("div", { class: "accordion-body" }, [
-            el("p", { class: "small text-body-secondary mb-3", text: tree.subtitle }),
-            stepsList,
-          ]),
-        ]),
-      ]);
-    });
-    container.replaceChildren(...items);
-  }
-
-  function renderPresetGrid(containerId, presets) {
-    const container = document.getElementById(containerId);
-    const cards = presets.map((preset) =>
-      el("div", { class: "col-md-6" }, [
-        el("div", { class: "card h-100 border-0 shadow-sm" }, [
-          el("div", { class: "card-body" }, [
-            el("div", { class: "d-flex justify-content-between gap-2 mb-1" }, [
-              el("h3", { class: "h6 fw-bold mb-0", text: preset.title }),
-              el("span", { class: "badge text-bg-light border text-body-secondary", text: `Nghỉ ${preset.restSeconds}s` }),
             ]),
-            el("p", { class: "small text-body-secondary mb-3", text: preset.subtitle }),
-            el(
-              "ul",
-              { class: "list-unstyled small mb-0" },
-              (preset.drills || []).map((d) =>
-                el("li", { class: "d-flex justify-content-between py-1 border-top" }, [
-                  el("span", { text: d.name }),
-                  el("span", { class: "text-body-secondary fw-semibold ms-2", text: d.reps }),
-                ]),
-              ),
-            ),
           ]),
-        ]),
-      ]),
+          el("div", {
+            id: collapseId,
+            class: `accordion-collapse collapse ${idx === 0 ? "show" : ""}`,
+            "aria-labelledby": headingId,
+            "data-bs-parent": `#${containerId}`,
+          }, [
+            el("div", { class: "accordion-body" }, [
+              tree.subtitle ? el("p", { class: "small hf-muted mb-3", text: tree.subtitle }) : null,
+              el("div", { class: "row g-2" }, tree.steps.map((step) =>
+                el("div", { class: "col-md-6" }, [
+                  el("div", { class: "p-3 rounded-4 h-100", style: "background:var(--hf-bg);border:1px solid var(--hf-border);" }, [
+                    el("div", { class: "d-flex justify-content-between align-items-center mb-1" }, [
+                      el("span", { class: "hf-mini-badge hf-badge-green", text: `Bậc ${step.level}` }),
+                      el("span", { class: "small fw-semibold", style: "color:var(--hf-primary);", text: step.targetStandard || "" }),
+                    ]),
+                    el("div", { class: "fw-bold small", text: step.name }),
+                    step.englishName ? el("div", { class: "small hf-muted", text: step.englishName }) : null,
+                  ]),
+                ]),
+              )),
+            ]),
+          ]),
+        ]);
+      }),
     );
-    container.replaceChildren(...cards);
   }
 
-  function renderSus(sus) {
-    const container = document.getElementById("susContainer");
-    const badge = document.getElementById("susBadge");
-    badge.textContent = sus.evidenceClass || "NOT_AVAILABLE";
-
-    if (sus.status !== "published" || sus.overallScore === null || !sus.participantCount) {
-      container.replaceChildren(
-        el("div", { class: "hf-empty-state text-center" }, [
-          el("div", { class: "fw-bold mb-2", text: sus.message || "Experimental data not yet published." }),
-          el("p", { class: "small text-body-secondary mb-2", text: sus.limitations || "" }),
-          el("div", { class: "small text-body-secondary", text: sus.methodology || "" }),
+  function renderWorkouts(containerId, workouts, badgeClass) {
+    const grid = document.getElementById(containerId);
+    grid.replaceChildren(
+      ...workouts.map((w) =>
+        el("div", { class: "col-md-6" }, [
+          el("div", { class: "hf-card p-4 h-100" }, [
+            el("div", { class: "d-flex justify-content-between align-items-start gap-2 mb-2" }, [
+              el("h3", { class: "h6 fw-bold mb-0", text: w.title }),
+              el("span", { class: `hf-mini-badge ${badgeClass}`, text: `${w.drillCount} bài` }),
+            ]),
+            w.subtitle ? el("p", { class: "small hf-muted mb-3", text: w.subtitle }) : null,
+            el("ul", { class: "small list-unstyled mb-0" }, w.drills.map((d) =>
+              el("li", { class: "d-flex justify-content-between gap-2 py-1 border-top hf-border-subtle" }, [
+                el("span", { text: d.name }),
+                el("span", { class: "hf-muted text-nowrap", text: d.target || "" }),
+              ]),
+            )),
+          ]),
         ]),
+      ),
+    );
+  }
+
+  function renderSusSummary(sus) {
+    const elSus = document.getElementById("susSummary");
+    if (sus && sus.status === "published" && typeof sus.overallScore === "number") {
+      elSus.replaceChildren(
+        el("p", { class: "mb-1" }, [el("strong", { text: `Điểm SUS: ${sus.overallScore.toFixed(1)} / 100` })]),
+        el("p", { class: "mb-0", text: `Tổng hợp từ ${sus.participantCount} người dùng thực tế.` }),
       );
       return;
     }
-
-    container.replaceChildren(
-      el("div", { class: "text-center mb-3" }, [
-        el("div", { class: "display-4 fw-bold text-primary", text: String(sus.overallScore) }),
-        el("div", { class: "small text-body-secondary", text: `Điểm SUS trung bình (n = ${sus.participantCount})` }),
-      ]),
-    );
+    elSus.textContent = "Đang tổng hợp khảo sát người dùng thực tế (SUS) để cập nhật trong đợt phát hành tiếp theo.";
   }
 
   function renderPoseSpec(spec) {
@@ -331,97 +317,75 @@
     const fl = spec.frontLeverModel;
     const pipe = spec.posePipeline;
     container.replaceChildren(
-      el("ul", { class: "list-unstyled small mb-3" }, [
-        el("li", { class: "mb-1" }, [el("strong", { text: "Mô hình: " }), `${fl.assetPath} (${fl.fileSizeBytes.toLocaleString("en-US")} bytes)`]),
-        el("li", { class: "mb-1" }, [el("strong", { text: "Input / Output: " }), `[${fl.inputShape.join(", ")}] ${fl.inputType} → [${fl.outputShape.join(", ")}] Softmax`]),
-        el("li", { class: "mb-1" }, [el("strong", { text: "EMA / Confidence: " }), `alpha = ${pipe.emaAlpha}, minLikelihood = ${pipe.minLandmarkLikelihood}, smoothingWindow = ${fl.smoothingWindowFrames} frame`]),
-        el("li", { class: "mb-1" }, [el("strong", { text: "Push-up hysteresis: " }), `< ${pipe.pushupHysteresis.downThresholdDeg}° (${pipe.pushupHysteresis.requiredDownFrames} frame) → > ${pipe.pushupHysteresis.upThresholdDeg}°`]),
-        el("li", { class: "mb-1" }, [el("strong", { text: "Squat hysteresis: " }), `< ${pipe.squatHysteresis.downThresholdDeg}° (${pipe.squatHysteresis.requiredDownFrames} frame) → > ${pipe.squatHysteresis.upThresholdDeg}°`]),
-        el("li", { class: "mb-1" }, [el("strong", { text: "Pull-up hysteresis: " }), `< ${pipe.pullupHysteresis.upThresholdDeg}° (${pipe.pullupHysteresis.requiredUpFrames} frame) → > ${pipe.pullupHysteresis.downThresholdDeg}°`]),
-        el("li", { class: "mb-1" }, [el("strong", { text: "Plank thresholds: " }), `body >= ${pipe.plankThresholds.minBodyLineDeg}°, tilt <= ${pipe.plankThresholds.maxHorizonTiltDeg}°`]),
-        el("li", { class: "mb-0" }, [el("strong", { text: "Ngưỡng tin cậy Front Lever: " }), `>= ${pipe.frontLeverThresholds.minGoodConfidence}`]),
+      el("ul", { class: "list-unstyled mb-3" }, [
+        el("li", { class: "mb-1" }, [el("strong", { text: "Detector: " }), pipe.detector]),
+        el("li", { class: "mb-1" }, [el("strong", { text: "Model Front Lever: " }), `${(fl.fileSizeBytes / 1024).toFixed(1)} KB, input [${fl.inputShape.join(", ")}] → output [${fl.outputShape.join(", ")}]`]),
+        el("li", { class: "mb-1" }, [el("strong", { text: "Làm mượt EMA: " }), `alpha = ${pipe.emaAlpha}, minLikelihood = ${pipe.minLandmarkLikelihood}`]),
+        el("li", { class: "mb-1" }, [el("strong", { text: "Push-up: " }), `< ${pipe.pushupHysteresis.downThresholdDeg}° (${pipe.pushupHysteresis.requiredDownFrames} frame) → > ${pipe.pushupHysteresis.upThresholdDeg}°`]),
+        el("li", { class: "mb-1" }, [el("strong", { text: "Squat: " }), `< ${pipe.squatHysteresis.downThresholdDeg}° (${pipe.squatHysteresis.requiredDownFrames} frame) → > ${pipe.squatHysteresis.upThresholdDeg}°`]),
+        el("li", { class: "mb-1" }, [el("strong", { text: "Pull-up: " }), `< ${pipe.pullupHysteresis.upThresholdDeg}° (${pipe.pullupHysteresis.requiredUpFrames} frame) → > ${pipe.pullupHysteresis.downThresholdDeg}°`]),
+        el("li", { class: "mb-0" }, [el("strong", { text: "Plank: " }), `body ≥ ${pipe.plankThresholds.minBodyLineDeg}°, tilt ≤ ${pipe.plankThresholds.maxHorizonTiltDeg}°`]),
       ]),
-      el("div", { class: "mb-3 d-flex flex-wrap gap-1" }, fl.classes.map((c) => el("span", { class: "badge text-bg-light border text-body", text: `${c.id}: ${c.labelVi} (${c.key})` }))),
-      el("div", { class: "alert alert-secondary small mb-0", text: spec.unavailableMetrics.note }),
+      el("div", { class: "d-flex flex-wrap gap-1" }, fl.classes.map((c) => el("span", { class: "hf-mini-badge hf-badge-green", text: c.labelVi }))),
     );
   }
 
-  function renderPpg(ppg) {
-    document.getElementById("ppgLabel").textContent = ppg.label;
-    const tbody = document.getElementById("ppgTableBody");
-    tbody.replaceChildren(
-      ...ppg.scenarios.map((s) =>
-        el("tr", {}, [
-          el("td", { text: s.scenario }),
-          el("td", { text: s.expectedBpm !== null ? `${s.expectedBpm} BPM` : "—" }),
-          el("td", { text: s.maxAllowedErrorBpm !== null ? `±${s.maxAllowedErrorBpm}` : "—" }),
-          el("td", { text: `${s.durationSeconds}s` }),
-          el("td", {}, [el("code", { text: s.expectedReliability })]),
-        ]),
-      ),
-    );
-
-    const chartScenarios = ppg.scenarios.filter((s) => s.expectedBpm !== null && s.maxAllowedErrorBpm !== null);
-    const width = 760;
-    const height = 220;
-    const pad = { top: 20, right: 20, bottom: 42, left: 48 };
+  function renderPpgChart(scenarios) {
+    const chartWrap = document.getElementById("ppgChart");
+    const width = 620;
+    const height = 210;
+    const pad = { top: 20, right: 16, bottom: 40, left: 42 };
     const innerW = width - pad.left - pad.right;
     const innerH = height - pad.top - pad.bottom;
-    const maxBpm = 170;
+    const maxBpm = Math.max(160, ...scenarios.map((s) => s.expectedBpm + (s.maxAllowedErrorBpm || 0)));
 
     const svg = svgEl("svg", { viewBox: `0 0 ${width} ${height}`, role: "img" });
-    for (const tick of [0, 50, 100, 150]) {
+    [0, 40, 80, 120, 160].forEach((tick) => {
       const y = pad.top + innerH - (tick / maxBpm) * innerH;
-      svg.appendChild(svgEl("line", { x1: pad.left, y1: y, x2: width - pad.right, y2: y, stroke: "rgba(148,163,184,0.35)", "stroke-dasharray": "4 4" }));
+      svg.appendChild(svgEl("line", { x1: pad.left, y1: y, x2: width - pad.right, y2: y, stroke: "rgba(102,117,109,0.22)", "stroke-dasharray": "4 4" }));
       const label = svgEl("text", { x: pad.left - 8, y: y + 4, "text-anchor": "end", fill: "currentColor", "font-size": 11 });
       label.textContent = String(tick);
       svg.appendChild(label);
-    }
-
-    const barSpace = innerW / Math.max(1, chartScenarios.length);
-    chartScenarios.forEach((s, i) => {
-      const barW = Math.min(44, barSpace * 0.62);
-      const x = pad.left + i * barSpace + (barSpace - barW) / 2;
-      const barH = (s.expectedBpm / maxBpm) * innerH;
-      const y = pad.top + innerH - barH;
-      const isNoisy = s.noiseStd >= 1.0;
-
-      svg.appendChild(
-        svgEl("rect", {
-          x,
-          y,
-          width: barW,
-          height: barH,
-          rx: 6,
-          fill: isNoisy ? "#f59e0b" : "#0ea5e9",
-        }),
-      );
-
-      // Tolerance whisker
-      const tolTop = pad.top + innerH - ((s.expectedBpm + s.maxAllowedErrorBpm) / maxBpm) * innerH;
-      const tolBot = pad.top + innerH - ((s.expectedBpm - s.maxAllowedErrorBpm) / maxBpm) * innerH;
-      const cx = x + barW / 2;
-      svg.appendChild(svgEl("line", { x1: cx, y1: tolTop, x2: cx, y2: tolBot, stroke: "#0f172a", "stroke-width": 2 }));
-
-      const valText = svgEl("text", { x: cx, y: Math.max(12, y - 6), "text-anchor": "middle", fill: "currentColor", "font-size": 11, "font-weight": 600 });
-      valText.textContent = `${s.expectedBpm}±${s.maxAllowedErrorBpm}`;
-      svg.appendChild(valText);
-
-      const xText = svgEl("text", { x: cx, y: height - 16, "text-anchor": "middle", fill: "currentColor", "font-size": 10 });
-      xText.textContent = isNoisy ? "75 (noisy)" : `${s.expectedBpm}`;
-      svg.appendChild(xText);
     });
 
-    document.getElementById("ppgChart").replaceChildren(svg);
+    const barGap = innerW / scenarios.length;
+    const barW = Math.min(34, barGap * 0.56);
+    scenarios.forEach((s, i) => {
+      const cx = pad.left + i * barGap + barGap / 2;
+      const barH = (s.expectedBpm / maxBpm) * innerH;
+      const y = pad.top + innerH - barH;
+      svg.appendChild(svgEl("rect", { x: cx - barW / 2, y, width: barW, height: barH, rx: 6, fill: s.noiseStd > 0.2 ? "#EAA54B" : "#23865B", opacity: "0.9" }));
+      const lbl = svgEl("text", { x: cx, y: height - 16, "text-anchor": "middle", fill: "currentColor", "font-size": 10 });
+      lbl.textContent = `${s.expectedBpm}`;
+      svg.appendChild(lbl);
+    });
+    chartWrap.replaceChildren(svg);
+  }
+
+  function renderPpgSection(ppg) {
+    setText("ppgLabel", "Kịch bản kiểm thử tín hiệu giả lập");
+    const bpmScenarios = ppg.scenarios.filter((s) => typeof s.expectedBpm === "number");
+    renderPpgChart(bpmScenarios);
+
+    document.getElementById("ppgTableBody").replaceChildren(
+      ...ppg.scenarios.map((s) =>
+        el("tr", {}, [
+          el("td", { text: s.scenario }),
+          el("td", { text: s.expectedBpm === null ? "—" : `${s.expectedBpm}` }),
+          el("td", { text: s.maxAllowedErrorBpm === null ? "—" : `±${s.maxAllowedErrorBpm}` }),
+          el("td", { text: `${s.durationSeconds}s` }),
+        ]),
+      ),
+    );
   }
 
   async function loadJson(path) {
     const res = await fetch(path);
-    if (!res.ok) throw new Error(`HTTP ${res.status} loading ${path}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${path}`);
     return res.json();
   }
 
-  async function bootstrap() {
+  async function init() {
     initThemeToggle();
     initDownloadAndQr();
 
@@ -434,39 +398,48 @@
       ]);
 
       const s = catalog.summary;
-      document.getElementById("statExercises").textContent = String(s.totalExercises);
-      document.getElementById("statSkillTrees").textContent = String(s.staticSkillCount + s.dynamicSkillCount);
-      document.getElementById("statSteps").textContent = String(s.totalProgressionSteps);
-      document.getElementById("statPresets").textContent = String(s.basicWorkoutCount + s.supplementaryWorkoutCount);
+      setText("statExercises", s.totalExercises);
+      setText("statSkillTrees", s.staticSkillCount + s.dynamicSkillCount);
+      setText("statSteps", s.totalProgressionSteps);
+      setText("statPresets", s.basicWorkoutCount + s.supplementaryWorkoutCount);
 
-      allExercises = catalog.exercises || [];
-      const muscleSelect = document.getElementById("muscleFilter");
-      for (const muscle of Object.keys(s.muscleGroupCounts || {})) {
-        muscleSelect.appendChild(el("option", { value: muscle, text: `${muscle} (${s.muscleGroupCounts[muscle]})` }));
-      }
-
-      document.getElementById("searchInput").addEventListener("input", applyFilters);
-      muscleSelect.addEventListener("change", applyFilters);
-      document.getElementById("difficultyFilter").addEventListener("change", applyFilters);
-      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
-        document.getElementById("searchInput").value = "";
-        muscleSelect.value = "all";
-        document.getElementById("difficultyFilter").value = "all";
-        applyFilters();
+      allExercises = catalog.exercises;
+      const muscleFilter = document.getElementById("muscleFilter");
+      Object.keys(s.muscleGroupCounts).forEach((group) => {
+        muscleFilter.appendChild(el("option", { value: group, text: `${group} (${s.muscleGroupCounts[group]})` }));
       });
 
-      renderExercises(allExercises);
-      renderSkillAccordion("staticSkillsAccordion", catalog.staticSkillTrees || []);
-      renderSkillAccordion("dynamicSkillsAccordion", catalog.dynamicSkillTrees || []);
-      renderPresetGrid("basicWorkoutsGrid", catalog.basicWorkouts || []);
-      renderPresetGrid("suppWorkoutsGrid", catalog.supplementaryWorkouts || []);
-      renderSus(sus);
+      const resetAndRender = () => {
+        visibleCount = PAGE_SIZE;
+        renderExerciseGrid();
+      };
+      document.getElementById("searchInput").addEventListener("input", resetAndRender);
+      muscleFilter.addEventListener("change", resetAndRender);
+      document.getElementById("difficultyFilter").addEventListener("change", resetAndRender);
+      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+        document.getElementById("searchInput").value = "";
+        muscleFilter.value = "all";
+        document.getElementById("difficultyFilter").value = "all";
+        resetAndRender();
+      });
+      document.getElementById("showMoreBtn").addEventListener("click", () => {
+        visibleCount += PAGE_SIZE;
+        renderExerciseGrid();
+      });
+
+      renderExerciseGrid();
+      renderSkillTrees("staticSkillsAccordion", catalog.staticSkillTrees);
+      renderSkillTrees("dynamicSkillsAccordion", catalog.dynamicSkillTrees);
+      renderWorkouts("basicWorkoutsGrid", catalog.basicWorkouts, "hf-badge-green");
+      renderWorkouts("suppWorkoutsGrid", catalog.supplementaryWorkouts, "hf-badge-blue");
+      renderSusSummary(sus);
       renderPoseSpec(poseSpec);
-      renderPpg(ppg);
+      renderPpgSection(ppg);
     } catch (err) {
-      document.getElementById("catalogCount").textContent = `Không tải được dữ liệu: ${err.message}`;
+      console.error("Failed to load HealthFlow portal data:", err);
+      setText("catalogCount", "Chưa tải được dữ liệu bài tập. Vui lòng tải lại trang.");
     }
   }
 
-  document.addEventListener("DOMContentLoaded", bootstrap);
+  document.addEventListener("DOMContentLoaded", init);
 })();
