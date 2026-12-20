@@ -2,10 +2,11 @@
   "schemaVersion": "1.0",
   "experimentId": "EXP-POSE-SPEC-01",
   "evidenceClass": "UNIT_TEST",
-  "commitSha": "5039d2b",
+  "commitSha": "071679d",
   "sourceFiles": [
     "lib/features/pose_vision/services/pose_analyzer.dart",
     "lib/features/pose_vision/services/form_evaluator.dart",
+    "lib/features/pose_vision/services/pose_voice_coach.dart",
     "assets/models/front_lever_form.tflite",
     "test/pose_analyzer_test.dart"
   ],
@@ -18,6 +19,21 @@
       "downThresholdDeg": 85.0,
       "requiredDownFrames": 2,
       "upThresholdDeg": 155.0
+    },
+    "squatHysteresis": {
+      "downThresholdDeg": 95.0,
+      "requiredDownFrames": 2,
+      "upThresholdDeg": 160.0,
+      "attemptDeg": 140.0
+    },
+    "pullupHysteresis": {
+      "upThresholdDeg": 75.0,
+      "requiredUpFrames": 2,
+      "downThresholdDeg": 155.0
+    },
+    "plankThresholds": {
+      "minBodyLineDeg": 155.0,
+      "maxHorizonTiltDeg": 28.0
     },
     "frontLeverThresholds": {
       "minElbowDeg": 155.0,
