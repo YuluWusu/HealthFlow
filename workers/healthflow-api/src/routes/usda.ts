@@ -175,6 +175,8 @@ export async function handleUsdaSearch(
   upstreamUrl.searchParams.set('pageSize', String(pageSize));
   upstreamUrl.searchParams.set('dataType', USDA_DATA_TYPES);
 
+  const requestId = headers.get('X-Request-Id') ?? 'unknown';
+  const startedAtMs = Date.now();
   const fetcher = deps.fetcher ?? fetch;
   try {
     const upstreamRes = await fetchWithTimeout(
@@ -183,20 +185,33 @@ export async function handleUsdaSearch(
       USDA_TIMEOUT_MS,
       fetcher,
     );
+    const durationMs = Date.now() - startedAtMs;
+    const upstreamIntercept = upstreamRes.headers.get('X-Nginx-Intercept') ?? undefined;
 
     if (upstreamRes.status === 429) {
+      console.warn(
+        JSON.stringify({
+          event: 'usda_upstream_rate_limited',
+          requestId,
+          status: 429,
+          durationMs,
+        }),
+      );
       return errorResponse(
         'upstream_rate_limited',
         'USDA search quota reached. Please try again later.',
         429,
         headers,
+        { upstreamStatus: 429 },
       );
     }
     if (upstreamRes.status === 401 || upstreamRes.status === 403) {
       console.error(
         JSON.stringify({
           event: 'usda_upstream_auth_failed',
+          requestId,
           status: upstreamRes.status,
+          durationMs,
         }),
       );
       return errorResponse(
@@ -204,19 +219,42 @@ export async function handleUsdaSearch(
         'Food search service credentials were rejected by upstream provider.',
         502,
         headers,
+        { upstreamStatus: upstreamRes.status },
       );
     }
     if (!upstreamRes.ok) {
+      console.error(
+        JSON.stringify({
+          event: 'usda_upstream_error',
+          requestId,
+          status: upstreamRes.status,
+          durationMs,
+          ...(upstreamIntercept ? { upstreamIntercept } : {}),
+        }),
+      );
       return errorResponse(
         'upstream_error',
         'Food search provider returned an error.',
         502,
         headers,
+        {
+          upstreamStatus: upstreamRes.status,
+          ...(upstreamIntercept ? { upstreamIntercept } : {}),
+        },
       );
     }
 
     const raw = (await upstreamRes.json()) as { foods?: unknown };
     const foods = sanitizeUsdaFoods(raw.foods);
+    console.info(
+      JSON.stringify({
+        event: 'usda_search_ok',
+        requestId,
+        status: 200,
+        durationMs,
+        resultCount: foods.length,
+      }),
+    );
     const cacheHeaders = new Headers(headers);
     cacheHeaders.set('Cache-Control', `public, max-age=${USDA_CACHE_TTL_SECONDS}`);
     cacheHeaders.set('X-Cache', 'MISS');
@@ -227,7 +265,15 @@ export async function handleUsdaSearch(
     }
     return response;
   } catch (err) {
+    const durationMs = Date.now() - startedAtMs;
     if (err instanceof Error && err.name === 'AbortError') {
+      console.warn(
+        JSON.stringify({
+          event: 'usda_upstream_timeout',
+          requestId,
+          durationMs,
+        }),
+      );
       return errorResponse(
         'upstream_timeout',
         'Food search provider timed out.',
@@ -238,6 +284,8 @@ export async function handleUsdaSearch(
     console.warn(
       JSON.stringify({
         event: 'usda_upstream_exception',
+        requestId,
+        durationMs,
         errorName: err instanceof Error ? err.name : 'UnknownError',
       }),
     );

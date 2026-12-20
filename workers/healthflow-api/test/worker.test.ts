@@ -341,6 +341,37 @@ test('usda endpoint validates bounds, rejects extra params, and enforces rate li
   assert.ok(r2.headers.get('Retry-After'));
 });
 
+test('usda upstream 400 propagates structured status and request id without leaking key', async () => {
+  const mockFetch: typeof fetch = async () =>
+    new Response('{"error":"Bad Request"}', {
+      status: 400,
+      headers: { 'X-Nginx-Intercept': 'portal-foods-search' },
+    });
+
+  const worker = createWorkerHandler({
+    fetcher: mockFetch,
+    rateLimiter: new IsolateRateLimiter(),
+    usdaCache: null,
+  });
+
+  const res = await worker.fetch(
+    new Request('https://api.test/api/v1/usda/foods/search?query=rice&pageSize=1', {
+      headers: { 'X-Request-Id': 'smoke-test-1' },
+    }),
+    baseEnv(),
+  );
+  assert.equal(res.status, 502);
+  assert.equal(res.headers.get('X-Request-Id'), 'smoke-test-1');
+  const text = await res.text();
+  assert.equal(text.includes('test-usda-secret-never-leak'), false);
+  const body = JSON.parse(text) as {
+    error: { code: string; upstreamStatus: number; upstreamIntercept: string };
+  };
+  assert.equal(body.error.code, 'upstream_error');
+  assert.equal(body.error.upstreamStatus, 400);
+  assert.equal(body.error.upstreamIntercept, 'portal-foods-search');
+});
+
 test('gemini upstream auth error never leaks provider secret or raw body', async () => {
   const { privateKey, publicJwk } = await createTestKeyPair();
   const token = await signJwt(privateKey, validPayload());

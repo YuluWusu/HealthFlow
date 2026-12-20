@@ -31,6 +31,12 @@ export function createWorkerHandler(deps: WorkerDeps = {}) {
         request.headers.get('Origin'),
         allowedOrigins,
       );
+      const incomingId = request.headers.get('X-Request-Id')?.trim();
+      const requestId =
+        incomingId && /^[A-Za-z0-9._-]{1,64}$/.test(incomingId)
+          ? incomingId
+          : crypto.randomUUID();
+      headers.set('X-Request-Id', requestId);
 
       if (request.method === 'OPTIONS') {
         return new Response(null, { status: 204, headers });
