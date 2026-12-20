@@ -166,6 +166,8 @@ export default defineConfig({
 
 ## 5. Cách B — Triển khai trực tiếp từ repo `workers/healthflow-api/` (Nhanh nhất)
 
+> **Tự động hóa trên Windows:** Bạn có thể click đúp vào [workers/healthflow-api/setup-worker.bat](../workers/healthflow-api/setup-worker.bat) (chạy được cả trong CMD lẫn PowerShell) để script tự kiểm tra Node/`cf`/tests, hướng dẫn điền `FIREBASE_PROJECT_ID`, chạy `cf deploy` hoặc `cf dev`, nạp secrets và ghi `.env.local.json`. Nếu muốn làm thủ công từng bước, làm theo hướng dẫn dưới đây.
+
 ### Bước 5.1: Cài đặt dependencies & chạy kiểm tra offline
 
 ```bash
