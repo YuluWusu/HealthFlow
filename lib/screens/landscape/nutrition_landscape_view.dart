@@ -33,7 +33,7 @@ class NutritionColumns extends StatelessWidget {
     return Row(
       children: [
         pane('nutrition-overview', overview),
-        const VerticalDivider(width: 1),
+        const VerticalDivider(width: 1, thickness: 1, color: Color(0xFFE2EFE9)),
         pane('nutrition-diary', diary),
       ],
     );
