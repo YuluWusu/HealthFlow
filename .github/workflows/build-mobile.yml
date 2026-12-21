@@ -201,3 +201,41 @@ jobs:
       - name: Remove temporary GoogleService-Info.plist
         if: always()
         run: rm -f ios/Runner/GoogleService-Info.plist
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs:
+      - build-android
+      - build-ios
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download built mobile artifacts
+        uses: actions/download-artifact@v7
+        with:
+          path: dist-artifacts
+          merge-multiple: true
+
+      - name: Create or update Draft GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          shopt -s nullglob
+          ASSETS=(dist-artifacts/*.apk dist-artifacts/*.ipa dist-artifacts/*.sha256)
+          if [ ${#ASSETS[@]} -eq 0 ]; then
+            echo "No release assets found in dist-artifacts/" >&2
+            exit 1
+          fi
+          ls -lh "${ASSETS[@]}"
+
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
+              --draft \
+              --generate-notes \
+              --title "HealthFlow $RELEASE_TAG"
+          fi
