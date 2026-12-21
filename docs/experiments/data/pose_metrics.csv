@@ -1,0 +1,3 @@
+model_id,asset_path,magic,file_size_bytes,sha256,input_shape,output_shape,num_classes,evidence_class,documented_top1_pct,documented_top3_pct,dataset,f1_score,confusion_matrix_present,source_file,commit_sha
+front_lever_form_v1,assets/models/front_lever_form.tflite,TFL3,14424,d280fe64f7da677f65fdbc9d81ef0bdd5a4f386db45a7c7c19296c093f3c75b0,[1 12],[1 5],5,configuration_and_artifact,,,missing,,no,lib/features/pose_vision/services/form_evaluator.dart,ce5a96c
+vn_food_lite0_v1,assets/models/vn_food_lite0_v1.tflite,TFL3,13601901,491aaa6e0b280ba348571d3071b848e40c34aa733a928d5323a55a5f0cb83b9a,[1 224 224 3],[1 30],30,model_evaluation_documented_not_reproduced,73.64,89.65,30vn-food-clean,,no,tools/food_model/README.md,5cab370
