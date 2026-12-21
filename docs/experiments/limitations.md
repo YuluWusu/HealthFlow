@@ -1,9 +1,0 @@
-# Limitations & Evidence Gaps (`ssiic-2026`)
-
-1. **No real-world camera PPG validation:** `test/ppg_analyzer_test.dart` uses synthetic pulse waveforms with artificial noise/jitter. Real smartphone camera optical artifacts (motion, cold hands, ambient light leakage, skin tone, flash thermal drift, frame drops) are **not** evaluated.
-2. **No Front Lever ML training or evaluation metadata:** `assets/models/front_lever_form.tflite` (`14,424` bytes) is checked in without its training dataset, train/val/test split, epochs, accuracy, precision, recall, F1-score, confusion matrix, or measured device FPS.
-3. **No SUS usability survey data:** Zero anonymized participant responses exist on `ssiic-2026`. Usability claims cannot be made until real survey collection completes.
-4. **Medical knowledge requires qualified review:** All 32 deterministic rules and 46 expanded chunks (on Task 02 branch) carry `clinical_review_required = true` and are educational only. Three Bộ Y tế references (`BYT-01`, `BYT-02`, `BYT-06`) link to secondary republications (`thuvienphapluat.vn`), and printed PDF page numbers could not be verified.
-5. **Unverified runtime tests in current host environment:** `flutter`, `dart`, `node`, `npm`, `cf`, and `firebase` are absent on the Windows host, and `localhost/ssiic_flutter` is not present in `podman-dev`. Flutter/Worker/Emulator test suites must be executed inside their respective containers before claiming runtime pass status.
-6. **In-memory Worker rate limiter:** `IsolateRateLimiter` on `workers/healthflow-api` is per-isolate only; global abuse protection requires Cloudflare WAF Rate Limiting Rules (or Durable Objects).
-7. **No verified Android APK release URL or live portal URL yet:** Portal download button and slide QR code intentionally remain disabled/pending until real published URLs are verified.
