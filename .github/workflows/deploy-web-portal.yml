@@ -64,7 +64,7 @@ jobs:
         run: |
           python3 -m pip install --quiet qrcode
           python3 web/portal/scripts/generate_qr.py \
-            --url "${PORTAL_URL%/}/" \
+            --url "${PORTAL_URL%/}/download.html" \
             --out web/portal/public/images/portal-qr.svg
           python3 web/portal/scripts/generate_release_config.py
 

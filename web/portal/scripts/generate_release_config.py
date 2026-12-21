@@ -41,22 +41,41 @@ def normalize_portal_url(raw: str) -> str | None:
     return url if url.endswith("/") else f"{url}/"
 
 
-def extract_release_apk(release: dict | None, fallback_version: str) -> tuple[str, str | None, str | None]:
+def extract_release_assets(release: dict | None, fallback_version: str) -> dict:
+    empty = {
+        "version": fallback_version,
+        "apkDownloadUrl": None,
+        "apkSha256": None,
+        "ipaDownloadUrl": None,
+        "ipaSha256": None,
+    }
     if not isinstance(release, dict) or release.get("draft") or release.get("prerelease"):
-        return fallback_version, None, None
+        return empty
 
     tag = str(release.get("tag_name") or "").strip().lstrip("vV")
-    version = tag or fallback_version
+    result = {**empty, "version": tag or fallback_version}
 
     for asset in release.get("assets") or []:
-        name = str(asset.get("name") or "")
+        name = str(asset.get("name") or "").lower()
         url = str(asset.get("browser_download_url") or "")
-        if name.lower().endswith(".apk") and url.startswith("https://"):
-            digest = str(asset.get("digest") or "").strip()
-            sha256 = digest.removeprefix("sha256:") if digest.startswith("sha256:") else None
-            return version, url, sha256 or None
+        if not url.startswith("https://"):
+            continue
+        digest = str(asset.get("digest") or "").strip()
+        sha256 = digest.removeprefix("sha256:") if digest.startswith("sha256:") else None
 
-    return version, None, None
+        if name.endswith(".apk") and result["apkDownloadUrl"] is None:
+            result["apkDownloadUrl"] = url
+            result["apkSha256"] = sha256 or None
+        elif name.endswith(".ipa") and result["ipaDownloadUrl"] is None:
+            result["ipaDownloadUrl"] = url
+            result["ipaSha256"] = sha256 or None
+
+    return result
+
+
+def extract_release_apk(release: dict | None, fallback_version: str) -> tuple[str, str | None, str | None]:
+    assets = extract_release_assets(release, fallback_version)
+    return assets["version"], assets["apkDownloadUrl"], assets["apkSha256"]
 
 
 def fetch_latest_release(repo: str, token: str | None) -> dict | None:
@@ -101,23 +120,30 @@ def main() -> int:
 
     fallback_version = read_pubspec_version()
     release = fetch_latest_release(repo, token)
-    version, apk_url, apk_sha256 = extract_release_apk(release, fallback_version)
+    assets = extract_release_assets(release, fallback_version)
 
     qr_file = ROOT / "web" / "portal" / "public" / qr_path.removeprefix("./")
     has_qr = bool(portal_url) and qr_file.is_file()
+    download_page_url = f"{portal_url}download.html" if portal_url else None
 
     config = {
         "appName": "HealthFlow",
-        "appVersion": version,
+        "appVersion": assets["version"],
         "eventLabel": "SSIIC 2026 Final",
         "repositoryUrl": f"https://github.com/{repo}",
-        "apkDownloadUrl": apk_url,
-        "apkSha256": apk_sha256,
+        "apkDownloadUrl": assets["apkDownloadUrl"],
+        "apkSha256": assets["apkSha256"],
+        "ipaDownloadUrl": assets["ipaDownloadUrl"],
+        "ipaSha256": assets["ipaSha256"],
         "portalUrl": portal_url,
+        "downloadPageUrl": download_page_url,
         "qrImagePath": qr_path if has_qr else None,
     }
     CONFIG_OUT.write_text(render_config_js(config), encoding="utf-8")
-    print(f"Wrote {CONFIG_OUT}: version={version}, apk={bool(apk_url)}, qr={has_qr}")
+    print(
+        f"Wrote {CONFIG_OUT}: version={assets['version']}, "
+        f"apk={bool(assets['apkDownloadUrl'])}, ipa={bool(assets['ipaDownloadUrl'])}, qr={has_qr}"
+    )
     return 0
 
 
