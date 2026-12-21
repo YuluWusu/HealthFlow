@@ -8,13 +8,11 @@ import '../data/exercise_catalog_source.dart';
 import '../data/workout_repository.dart';
 import '../models/workout.dart';
 import '../services/audio_service.dart';
-import '../services/cross_module_intelligence.dart';
 import '../services/workout_reminder_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/workout_calculator.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/calisthenics_hub_sections.dart';
-import '../widgets/workout_readiness_banner.dart';
 import 'active_workout_screen.dart';
 import 'calisthenics_skill_screen.dart';
 import 'custom_workout_screens.dart';
@@ -28,7 +26,6 @@ class WorkoutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    final auth = AuthScope.of(context);
 
     return DefaultTabController(
       length: 2,
@@ -63,7 +60,7 @@ class WorkoutScreen extends StatelessWidget {
                     showCalisthenicsPrBoardSheet(context, app.workout),
               ),
               IconButton(
-                tooltip: 'Từ điển 52+ bài tập & Tra cứu WGER',
+                tooltip: 'Thư viện động tác',
                 icon: const Icon(Icons.search_rounded, color: Colors.white),
                 onPressed: () =>
                     showExerciseEncyclopediaSheet(context, app.workout),
@@ -140,23 +137,11 @@ class WorkoutScreen extends StatelessWidget {
             ),
           ),
           body: ListenableBuilder(
-            listenable: Listenable.merge([
-              app.workout,
-              app.health,
-              app.nutrition,
-              auth,
-            ]),
+            listenable: app.workout,
             builder: (context, _) {
-              final holistic = CrossModuleIntelligenceEngine.fromScope(
-                user: auth.currentUser,
-                appData: app,
-              );
               return TabBarView(
                 children: [
-                  _OverviewTab(
-                    workout: app.workout,
-                    readiness: holistic.workoutReadiness,
-                  ),
+                  _OverviewTab(workout: app.workout),
                   WorkoutReportTab(workout: app.workout),
                 ],
               );
@@ -251,11 +236,9 @@ class _WorkoutBackdrop extends StatelessWidget {
 
 class _OverviewTab extends StatelessWidget {
   final WorkoutRepository workout;
-  final WorkoutReadiness readiness;
 
   const _OverviewTab({
     required this.workout,
-    required this.readiness,
   });
 
   @override
@@ -264,10 +247,6 @@ class _OverviewTab extends StatelessWidget {
       key: const ValueKey('workout_overview_scroll'),
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
-        WorkoutReadinessBanner(readiness: readiness),
-        const SizedBox(height: 16),
-        const AiPoseCoachBannerCard(),
-        const SizedBox(height: 18),
         _WeeklyGoalSection(workout: workout),
         const SizedBox(height: 18),
         CalisthenicsModesStrip(workout: workout),
@@ -995,34 +974,13 @@ class _MuscleGroupSectionState extends State<_MuscleGroupSection> {
       key: const ValueKey('workout_muscle_section'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Nhóm cơ',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  color: textPrimary,
-                ),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0284C7).withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Text(
-                'Basic & Tạ',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF0284C7),
-                ),
-              ),
-            ),
-          ],
+        Text(
+          'Nhóm cơ',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.bold,
+            color: textPrimary,
+          ),
         ),
         const SizedBox(height: 10),
         StreetLiftingWeightCard(
@@ -1121,35 +1079,16 @@ class _SkillAndDrillSectionState extends State<_SkillAndDrillSection> {
       key: const ValueKey('workout_skill_section'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Kỹ năng',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  color: textPrimary,
-                ),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFF4F46E5).withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Text(
-                'Tĩnh · Động · Bổ trợ',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF4F46E5),
-                ),
-              ),
-            ),
-          ],
+        Text(
+          'Kỹ năng',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.bold,
+            color: textPrimary,
+          ),
         ),
+        const SizedBox(height: 10),
+        const AiPoseCoachBannerCard(),
         const SizedBox(height: 10),
         Row(
           children: [

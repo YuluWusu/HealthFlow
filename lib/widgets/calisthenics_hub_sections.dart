@@ -245,7 +245,7 @@ class StreetLiftingWeightCard extends StatelessWidget {
                             ),
                             Text(
                               addedWeightKg > 0
-                                  ? 'Đang đeo thêm +${addedWeightKg.round()}kg · Tự động tăng Calo ACSM'
+                                  ? 'Đang đeo thêm +${addedWeightKg.round()}kg'
                                   : 'Chọn tạ đeo thêm cho Kéo xà, Dip, Squat',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -886,29 +886,6 @@ class AiPoseCoachBannerCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: accentTint,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              'Camera hỗ trợ · Nhắc giọng Offline',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
-                                color: isDark
-                                    ? const Color(0xFF6EE7B7)
-                                    : AppTheme.primaryDark,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 5),
                           Text(
                             'Camera tập luyện & Đếm nhịp',
                             maxLines: 1,

@@ -16,6 +16,7 @@ import '../../widgets/health_insight_card.dart';
 import '../../widgets/health_smart_tools.dart';
 import '../../widgets/health_visuals.dart';
 import '../../widgets/screen_backdrop.dart';
+import '../../widgets/smart_health_checkin_card.dart';
 import '../../widgets/steps_card.dart';
 import '../health_report_sheet.dart';
 import '../health_screen.dart';
@@ -141,6 +142,8 @@ class _SummaryPane extends StatelessWidget {
             HealthHeroItem('Giấc ngủ', _levelOf(HealthMetricType.sleep)),
           ],
         ),
+        const SizedBox(height: 14),
+        const SmartHealthCheckinCard(),
         const SizedBox(height: 14),
         StepsCard(tracker: steps, health: health, user: user),
         const SizedBox(height: 16),

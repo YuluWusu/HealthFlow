@@ -395,16 +395,39 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                GestureDetector(
-                  onTap: _fillDemoAccount,
-                  child: const Text(
-                    'Điền sẵn tài khoản này',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primary,
+                Wrap(
+                  spacing: 14,
+                  runSpacing: 6,
+                  children: [
+                    GestureDetector(
+                      onTap: _fillDemoAccount,
+                      child: const Text(
+                        'Điền sẵn tài khoản',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.primary,
+                        ),
+                      ),
                     ),
-                  ),
+                    GestureDetector(
+                      key: const ValueKey('demo_quick_login_btn'),
+                      onTap: _isSubmitting
+                          ? null
+                          : () {
+                              _fillDemoAccount();
+                              _submit();
+                            },
+                      child: const Text(
+                        'Đăng nhập ngay →',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.primaryDark,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

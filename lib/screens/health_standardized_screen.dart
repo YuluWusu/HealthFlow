@@ -428,7 +428,7 @@ class _HealthStandardizedScreenState extends State<HealthStandardizedScreen> {
     final hint = HealthExplanationService.needsImmediateLocalHandling(result)
         ? 'Ưu tiên nội dung cảnh báo ở trên, không chờ AI.'
         : !eligible ? 'Cần đủ điều kiện đánh giá trước khi giải thích.'
-        : !configured ? 'Chưa cấu hình Gemini API.' : null;
+        : !configured ? 'Chưa kết nối dịch vụ AI trực tuyến.' : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

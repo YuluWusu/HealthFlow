@@ -6,6 +6,8 @@ import '../data/auth_scope.dart';
 import '../services/health_report_pdf.dart';
 import '../theme/app_theme.dart';
 import '../utils/health_report.dart';
+import '../utils/monthly_overview.dart';
+import '../utils/recorded_data.dart';
 
 /// Mở bảng chọn tháng để xuất báo cáo PDF gửi bác sĩ.
 Future<void> showHealthReportSheet(BuildContext context) {
@@ -50,12 +52,13 @@ class _HealthReportSheetState extends State<_HealthReportSheet> {
   MonthlyHealthReport? _buildReport() {
     final user = AuthScope.of(context, listen: false).currentUser;
     if (user == null) return null;
+    final now = DateTime.now();
     return MonthlyHealthReport.build(
-      metrics: AppScope.of(context).health.metrics,
+      metrics: RecordedData(user.id, now).metrics(AppScope.of(context).health.metrics),
       patient: ReportPatient.fromUser(user),
       year: _month.year,
       month: _month.month,
-      generatedAt: DateTime.now(),
+      generatedAt: now,
     );
   }
 
@@ -67,7 +70,24 @@ class _HealthReportSheetState extends State<_HealthReportSheet> {
     final navigator = Navigator.of(context);
     setState(() => _busy = true);
     try {
-      final bytes = await HealthReportPdf.buildWithAssetFonts(report);
+      final app = AppScope.of(context);
+      final user = AuthScope.of(context, listen: false).currentUser!;
+      final end = _isCurrentMonth
+          ? report.generatedAt
+          : DateTime(report.year, report.month + 1, 0);
+      final records = RecordedData(user.id, report.generatedAt, from: _month);
+      final logs = records.workouts(app.workout.allLogs);
+      final meals = await app.nutrition.entriesInRange(user.id, _month, end);
+      final overview = monthlyOverview(report, logs, records.calories(meals).values.toList());
+      final bytes = await HealthReportPdf.buildWithAssetFonts(
+        report,
+        overview: overview,
+      );
+      if (!mounted) return;
+      if (AuthScope.of(context, listen: false).currentUser?.id != user.id) {
+        navigator.pop();
+        return;
+      }
       final mm = _month.month.toString().padLeft(2, '0');
       await Printing.sharePdf(
         bytes: bytes,
@@ -104,8 +124,8 @@ class _HealthReportSheetState extends State<_HealthReportSheet> {
             ),
             const SizedBox(height: 4),
             const Text(
-              'Tóm tắt thấp nhất, trung bình, cao nhất, xu hướng và cảnh báo '
-              'của một tháng, xuất thành tệp PDF.',
+              'PDF A4 tổng hợp sức khỏe, dinh dưỡng và tập luyện theo tháng. '
+              'Chỉ tính dữ liệu bạn đã ghi.',
               style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 16),

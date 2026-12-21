@@ -49,9 +49,17 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Local API keys (Gemini AI, etc.) - never commit
+# Local API / Worker secrets (never commit)
 .env.local.json
 /backend/.env
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+workers/*/node_modules/
+workers/*/.cloudflare/
+workers/*/.wrangler/
+workers/*/dist/
+tests/firestore-rules/node_modules/
 
 # Firebase / Google config (keep local only, never commit to public GitHub)
 android/app/google-services.json
@@ -59,3 +67,10 @@ ios/Runner/GoogleService-Info.plist
 macos/Runner/GoogleService-Info.plist
 lib/firebase_options.dart
 firebase.json
+
+# Temp folder and file
+/data/
+outputs
+specs/
+tasks/
+temp-docs/

@@ -65,4 +65,25 @@ class AudioService extends ChangeNotifier {
       await _player.play(AssetSource('sounds/ding-notification.mp3'), volume: 0.5);
     } catch (_) {}
   }
+
+  Future<void> playWater() async {
+    if (!_soundEnabled) return;
+    try {
+      await _player.play(AssetSource('sounds/water-drop.wav'), volume: 0.6);
+    } catch (_) {}
+  }
+
+  Future<void> playSwitch() async {
+    if (!_soundEnabled) return;
+    try {
+      await _player.play(AssetSource('sounds/soft-switch.wav'), volume: 0.5);
+    } catch (_) {}
+  }
+
+  Future<void> playCheckIn() async {
+    if (!_soundEnabled) return;
+    try {
+      await _player.play(AssetSource('sounds/checkin-chime.wav'), volume: 0.55);
+    } catch (_) {}
+  }
 }

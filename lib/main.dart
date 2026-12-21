@@ -31,6 +31,7 @@ import 'services/firebase_bootstrap.dart';
 import 'services/interactive_tour_service.dart';
 import 'services/meal_reminder_service.dart';
 import 'services/open_food_facts_service.dart';
+import 'services/smart_health_cadence_service.dart';
 import 'services/step_counter_service.dart';
 import 'services/theme_service.dart';
 import 'services/workout_reminder_service.dart';
@@ -55,6 +56,7 @@ Future<void> main() async {
   await AudioService().init();
   await ThemeService.instance.init();
   final prefs = await SharedPreferences.getInstance();
+  await SmartHealthCadenceService.instance.init(prefs);
   // Khôi phục cài đặt & đặt lại lịch nhắc ăn/uống, tập luyện theo múi giờ hiện tại.
   MealReminderService().rescheduleAll().catchError((Object _) {});
   await WorkoutReminderService.instance.load();
@@ -150,7 +152,13 @@ class _HealthFlowAppState extends State<HealthFlowApp>
   /// sức khỏe còn chưa lên cloud.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      unawaited(SmartHealthCadenceService.instance.recordAppBackgrounded());
+      return;
+    }
     if (state != AppLifecycleState.resumed) return;
+    unawaited(SmartHealthCadenceService.instance.recordAppResumed());
     final user = _auth.currentUser;
     if (user == null) return;
     unawaited(_data.health.retrySync(user.id, heightCm: user.heightCm));
@@ -183,14 +191,18 @@ class _HealthFlowAppState extends State<HealthFlowApp>
       repository: _auth,
       child: AppScope(
         data: _data,
-        child: MaterialApp(
-          title: 'HealthFlow',
-          debugShowCheckedModeBanner: false,
-          // Giữ lightTheme ở gốc MaterialApp để 3 module Sức khỏe, Tập luyện,
-          // Dinh dưỡng (và mọi màn hình/hộp thoại con của chúng) luôn hiển thị
-          // giao diện Sáng chuẩn, không bao giờ bị xung đột nền đen - chữ đen.
-          theme: AppTheme.lightTheme,
-          home: const AuthGate(),
+        child: ListenableBuilder(
+          listenable: ThemeService.instance,
+          builder: (context, _) {
+            return MaterialApp(
+              title: 'HealthFlow',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: ThemeService.instance.mode,
+              home: const AuthGate(),
+            );
+          },
         ),
       ),
     );

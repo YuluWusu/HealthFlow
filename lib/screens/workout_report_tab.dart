@@ -74,7 +74,6 @@ class _WorkoutReportTabState extends State<WorkoutReportTab> {
     final (from, to) = _period.span(now, widget.workout);
     final summary = widget.workout.summarizePeriod(from: from, to: to);
     final streak = widget.workout.streakInfo;
-    final achievements = widget.workout.achievements;
 
     final children = <Widget>[
       // 1. Thanh chọn kỳ hạn + Xuất báo cáo PDF/CSV
@@ -176,11 +175,7 @@ class _WorkoutReportTabState extends State<WorkoutReportTab> {
       _MuscleAndInsightsCard(summary: summary),
       const SizedBox(height: 18),
 
-      // 6. Huy hiệu thành tích tập luyện
-      _AchievementsCard(achievements: achievements),
-      const SizedBox(height: 18),
-
-      // 7. Theo dõi cân nặng thật liên thông với HealthRepository & Hồ sơ
+      // 6. Theo dõi cân nặng thật liên thông với HealthRepository & Hồ sơ
       const _RealWeightSection(),
     ];
 
@@ -217,7 +212,7 @@ class _WorkoutReportTabState extends State<WorkoutReportTab> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppTheme.softShadow(opacity: 0.05),
       ),
@@ -226,20 +221,20 @@ class _WorkoutReportTabState extends State<WorkoutReportTab> {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Biểu đồ vận động',
                   style: TextStyle(
                     fontSize: 16.5,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
+                    color: AppTheme.textPrimaryOf(context),
                   ),
                 ),
               ),
               Container(
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: AppTheme.background,
+                  color: AppTheme.elevatedSurfaceOf(context),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
@@ -309,7 +304,7 @@ class _WorkoutReportTabState extends State<WorkoutReportTab> {
                           margin: const EdgeInsets.symmetric(horizontal: 3),
                           decoration: BoxDecoration(
                             color: val == 0
-                                ? AppTheme.background
+                                ? AppTheme.borderColorOf(context)
                                 : (isSel
                                     ? AppTheme.primary
                                     : AppTheme.primary.withValues(alpha: 0.45)),
@@ -352,7 +347,7 @@ class _WorkoutReportTabState extends State<WorkoutReportTab> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: active ? Colors.white : Colors.transparent,
+          color: active ? AppTheme.surfaceOf(context) : Colors.transparent,
           borderRadius: BorderRadius.circular(11),
         ),
         child: Text(
@@ -360,7 +355,7 @@ class _WorkoutReportTabState extends State<WorkoutReportTab> {
           style: TextStyle(
             fontSize: 11.5,
             fontWeight: FontWeight.bold,
-            color: active ? AppTheme.primary : AppTheme.textSecondary,
+            color: active ? AppTheme.primary : AppTheme.textSecondaryOf(context),
           ),
         ),
       ),
@@ -378,31 +373,35 @@ class _QuickStatsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppTheme.softShadow(opacity: 0.05),
       ),
       child: Row(
         children: [
           _kpiItem(
+            context,
             Icons.fitness_center_rounded,
             AppTheme.primary,
             '${summary.totalSessions}',
             'Buổi tập',
           ),
           _kpiItem(
+            context,
             Icons.local_fire_department_rounded,
             AppTheme.orange,
             '${summary.totalCalories}',
             'Kcal đốt',
           ),
           _kpiItem(
+            context,
             Icons.schedule_rounded,
             AppTheme.blue,
             '${summary.totalMinutes}',
             'Phút tập',
           ),
           _kpiItem(
+            context,
             Icons.event_available_rounded,
             AppTheme.primary,
             '${summary.activeDays}',
@@ -413,7 +412,13 @@ class _QuickStatsCard extends StatelessWidget {
     );
   }
 
-  Widget _kpiItem(IconData icon, Color color, String value, String label) {
+  Widget _kpiItem(
+    BuildContext context,
+    IconData icon,
+    Color color,
+    String value,
+    String label,
+  ) {
     return Expanded(
       child: Column(
         children: [
@@ -421,16 +426,19 @@ class _QuickStatsCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
-              color: AppTheme.textPrimary,
+              color: AppTheme.textPrimaryOf(context),
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
+            style: TextStyle(
+              fontSize: 11.5,
+              color: AppTheme.textSecondaryOf(context),
+            ),
           ),
         ],
       ),
@@ -458,7 +466,7 @@ class _HistoryAndStreakSection extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppTheme.softShadow(opacity: 0.05),
       ),
@@ -467,7 +475,7 @@ class _HistoryAndStreakSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Lịch sử & Chuỗi ngày tập',
                   maxLines: 1,
@@ -475,7 +483,7 @@ class _HistoryAndStreakSection extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
+                    color: AppTheme.textPrimaryOf(context),
                   ),
                 ),
               ),
@@ -604,20 +612,20 @@ class _HistoryAndStreakSection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Ngày liên tiếp hiện tại',
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '🔥 ${streak.currentStreak} ngày',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                     ),
                   ],
@@ -627,20 +635,20 @@ class _HistoryAndStreakSection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const Text(
+                    Text(
                       'Kỷ lục cá nhân',
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '🏆 ${streak.bestStreak} ngày',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                     ),
                   ],
@@ -736,26 +744,29 @@ class _MuscleAndInsightsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppTheme.softShadow(opacity: 0.05),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Phân bổ nhóm cơ & Huấn luyện viên gợi ý',
             style: TextStyle(
               fontSize: 16.5,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
+              color: AppTheme.textPrimaryOf(context),
             ),
           ),
           const SizedBox(height: 14),
           if (summary.muscleBreakdown.isEmpty)
-            const Text(
+            Text(
               'Hoàn thành buổi tập đầu tiên để xem tỷ trọng phát triển từng nhóm cơ.',
-              style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+              style: TextStyle(
+                fontSize: 13,
+                color: AppTheme.textSecondaryOf(context),
+              ),
             )
           else
             for (final m in summary.muscleBreakdown.take(5))
@@ -770,10 +781,10 @@ class _MuscleAndInsightsCard extends StatelessWidget {
                             m.category,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
-                              color: AppTheme.textPrimary,
+                              color: AppTheme.textPrimaryOf(context),
                             ),
                           ),
                         ),
@@ -783,9 +794,9 @@ class _MuscleAndInsightsCard extends StatelessWidget {
                             '${m.sessions} buổi · ${m.minutes} phút (${(m.ratio * 100).round()}%)',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppTheme.textSecondary,
+                              color: AppTheme.textSecondaryOf(context),
                             ),
                           ),
                         ),
@@ -797,7 +808,7 @@ class _MuscleAndInsightsCard extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: m.ratio,
                         minHeight: 7,
-                        backgroundColor: AppTheme.background,
+                        backgroundColor: AppTheme.elevatedSurfaceOf(context),
                         valueColor:
                             const AlwaysStoppedAnimation(AppTheme.primary),
                       ),
@@ -813,10 +824,11 @@ class _MuscleAndInsightsCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: switch (insight.tone) {
                   WorkoutInsightTone.positive =>
-                    AppTheme.primary.withValues(alpha: 0.08),
+                    AppTheme.primary.withValues(alpha: 0.10),
                   WorkoutInsightTone.warning =>
-                    AppTheme.orange.withValues(alpha: 0.10),
-                  WorkoutInsightTone.info => AppTheme.background,
+                    AppTheme.orange.withValues(alpha: 0.12),
+                  WorkoutInsightTone.info =>
+                    AppTheme.elevatedSurfaceOf(context),
                 },
                 borderRadius: BorderRadius.circular(14),
               ),
@@ -843,19 +855,19 @@ class _MuscleAndInsightsCard extends StatelessWidget {
                       children: [
                         Text(
                           insight.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.textPrimary,
+                            color: AppTheme.textPrimaryOf(context),
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           insight.message,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12.5,
                             height: 1.38,
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.textSecondaryOf(context),
                           ),
                         ),
                       ],
@@ -864,127 +876,6 @@ class _MuscleAndInsightsCard extends StatelessWidget {
                 ],
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AchievementsCard extends StatelessWidget {
-  const _AchievementsCard({required this.achievements});
-
-  final WorkoutAchievements achievements;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: AppTheme.softShadow(opacity: 0.05),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Huy hiệu thành tích',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppTheme.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Text(
-                  '${achievements.unlockedCount}/${achievements.badges.length} đã mở',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.primary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 116,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: achievements.badges.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (_, idx) {
-                final b = achievements.badges[idx];
-                return Container(
-                  width: 126,
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: b.unlocked
-                        ? AppTheme.primary.withValues(alpha: 0.09)
-                        : AppTheme.background,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: b.unlocked
-                          ? AppTheme.primary.withValues(alpha: 0.4)
-                          : Colors.transparent,
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Opacity(
-                        opacity: b.unlocked ? 1.0 : 0.4,
-                        child: Text(
-                          b.emoji,
-                          style: const TextStyle(fontSize: 26),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        b.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: b.unlocked
-                              ? AppTheme.textPrimary
-                              : AppTheme.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: b.progress,
-                          minHeight: 4,
-                          backgroundColor: Colors.black12,
-                          valueColor: AlwaysStoppedAnimation(
-                            b.unlocked ? AppTheme.primary : AppTheme.orange,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
         ],
       ),
     );
@@ -1010,7 +901,7 @@ class _RealWeightSection extends StatelessWidget {
     final nextWeight = await showDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: AppTheme.surfaceOf(ctx),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: const Text(
           'Ghi nhận cân nặng mới',
@@ -1024,7 +915,7 @@ class _RealWeightSection extends StatelessWidget {
             labelText: 'Cân nặng (kg)',
             suffixText: 'kg',
             filled: true,
-            fillColor: AppTheme.background,
+            fillColor: AppTheme.elevatedSurfaceOf(ctx),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: BorderSide.none,
@@ -1034,9 +925,9 @@ class _RealWeightSection extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(
+            child: Text(
               'Hủy',
-              style: TextStyle(color: AppTheme.textSecondary),
+              style: TextStyle(color: AppTheme.textSecondaryOf(ctx)),
             ),
           ),
           ElevatedButton(
@@ -1114,7 +1005,7 @@ class _RealWeightSection extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppTheme.surfaceOf(context),
             borderRadius: BorderRadius.circular(20),
             boxShadow: AppTheme.softShadow(opacity: 0.05),
           ),
@@ -1123,7 +1014,7 @@ class _RealWeightSection extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Theo dõi cân nặng',
                       maxLines: 1,
@@ -1131,7 +1022,7 @@ class _RealWeightSection extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16.5,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                     ),
                   ),
@@ -1167,11 +1058,11 @@ class _RealWeightSection extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Hiện tại',
                           style: TextStyle(
                             fontSize: 12,
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.textSecondaryOf(context),
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -1181,10 +1072,10 @@ class _RealWeightSection extends StatelessWidget {
                               : '-- kg',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w800,
-                            color: AppTheme.textPrimary,
+                            color: AppTheme.textPrimaryOf(context),
                           ),
                         ),
                         if (user != null && user.bmi > 0)
@@ -1210,9 +1101,9 @@ class _RealWeightSection extends StatelessWidget {
                           'Cao nhất: ${maxWeight > 0 ? maxWeight.toStringAsFixed(1) : '--'} kg',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.textSecondaryOf(context),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -1220,9 +1111,9 @@ class _RealWeightSection extends StatelessWidget {
                           'Thấp nhất: ${minWeight > 0 ? minWeight.toStringAsFixed(1) : '--'} kg',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.textSecondaryOf(context),
                           ),
                         ),
                       ],

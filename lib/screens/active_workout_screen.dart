@@ -3,19 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
 import '../data/exercise_catalog_source.dart';
 import '../data/workout_repository.dart';
 import '../models/workout.dart';
 import '../services/audio_service.dart';
-import '../services/cross_module_intelligence.dart';
 import '../services/workout_reminder_service.dart';
 import '../services/workout_report_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/workout_calculator.dart';
 import '../widgets/adaptive_layout.dart';
-import '../widgets/workout_readiness_banner.dart';
 import 'exercise_detail_sheet.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -695,22 +692,9 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   // ═════════════════════════════════════════════════════════════════════════════
   //  1. CHUẨN BỊ
   // ═════════════════════════════════════════════════════════════════════════════
-  WorkoutReadiness? _resolveReadiness(BuildContext context) {
-    final appData =
-        context.getInheritedWidgetOfExactType<AppScope>()?.notifier;
-    if (appData == null) return null;
-    final user =
-        context.getInheritedWidgetOfExactType<AuthScope>()?.notifier?.currentUser;
-    return CrossModuleIntelligenceEngine.fromScope(
-      user: user,
-      appData: appData,
-    ).workoutReadiness;
-  }
-
   Widget _buildPreparation() {
     final ex = _safeExercises[_currentIndex];
     final isLandscape = AdaptiveLayout.isLandscape(context);
-    final readiness = _resolveReadiness(context);
 
     Widget countdownRing({double size = 100, double fontSize = 38}) {
       return Row(
@@ -822,14 +806,6 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                           ),
                           const SizedBox(height: 16),
                           countdownRing(size: 82, fontSize: 30),
-                          if (readiness != null &&
-                              readiness.level != ReadinessLevel.high) ...[
-                            const SizedBox(height: 12),
-                            WorkoutReadinessBanner(
-                              readiness: readiness,
-                              compact: true,
-                            ),
-                          ],
                         ],
                       ),
                     ),
@@ -892,16 +868,6 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                   ),
                   const SizedBox(height: 32),
                   countdownRing(),
-                  if (readiness != null) ...[
-                    const SizedBox(height: 20),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: WorkoutReadinessBanner(
-                        readiness: readiness,
-                        compact: true,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),

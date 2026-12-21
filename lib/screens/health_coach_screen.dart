@@ -29,7 +29,7 @@ class _Message {
     this.viaCloud = false,
     this.fallbackTriggered = false,
     this.sources = const [],
-    this.engineLabel = 'Offline AI Engine',
+    this.engineLabel = 'Offline',
   });
 
   final bool fromUser;
@@ -201,7 +201,7 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
           const SnackBar(
             behavior: SnackBarBehavior.floating,
             content: Text(
-              'Chưa cấu hình khóa Gemini API: trợ lý đang vận hành 100% bằng Offline AI Engine.',
+              'Chưa có kết nối trực tuyến: trợ lý đang trả lời Offline.',
             ),
           ),
         );
@@ -290,9 +290,7 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
   Widget build(BuildContext context) {
     final cloudAvailable = _orchestrator.cloudEnhancer?.isAvailable ?? false;
     final usingCloud = !_forceOffline && cloudAvailable;
-    final modeLabel = usingCloud
-        ? 'Mở rộng diễn đạt Cloud (Tùy chọn)'
-        : 'Chế độ Tự chủ Cục bộ (Offline AI Engine)';
+    final modeLabel = usingCloud ? 'Online' : 'Offline';
 
     final last = _messages.isEmpty ? null : _messages.last;
     final quickChips = (last != null && !last.fromUser && last.suggestions.isNotEmpty)
@@ -341,7 +339,7 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    usingCloud ? '✨ Cloud' : '🔒 Offline AI',
+                    usingCloud ? 'Online' : 'Offline',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -386,7 +384,7 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
                       ),
                       const SizedBox(width: 5),
                       Text(
-                        usingCloud ? 'Cloud' : '100% Offline',
+                        usingCloud ? 'Online' : 'Offline',
                         style: const TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
@@ -408,7 +406,7 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  '${usingCloud ? '✨' : '🔒'} $modeLabel',
+                  modeLabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -563,9 +561,7 @@ class _Bubble extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      message.viaCloud
-                          ? '✨ Cloud Enhancer'
-                          : '🔒 ${message.engineLabel}',
+                      message.viaCloud ? 'Online' : 'Offline',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,

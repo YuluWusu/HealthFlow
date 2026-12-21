@@ -12,6 +12,7 @@ import '../models/workout.dart';
 import '../utils/health_assessor.dart';
 import '../utils/health_score.dart';
 import '../utils/weight_forecast.dart';
+import 'adaptive_goal_engine.dart';
 
 /// Ba module cốt lõi tham gia vòng tuần hoàn suy luận liên thông.
 enum HolisticModule {
@@ -205,6 +206,12 @@ class HolisticProfileSnapshot {
     required this.calorieGoal,
     required this.caloriesBurnedToday,
     required this.workoutMinutesToday,
+    this.userGoalLabel = 'Giữ dáng',
+    this.bmiValue,
+    this.bmiLabel = '',
+    this.recommendedBurnKcal = 250,
+    this.recommendedWorkoutMinutes = 30,
+    this.adaptiveExplanation = '',
   }) : insights = List.unmodifiable(insights);
 
   final DateTime generatedAt;
@@ -220,6 +227,12 @@ class HolisticProfileSnapshot {
   final int calorieGoal;
   final int caloriesBurnedToday;
   final int workoutMinutesToday;
+  final String userGoalLabel;
+  final double? bmiValue;
+  final String bmiLabel;
+  final int recommendedBurnKcal;
+  final int recommendedWorkoutMinutes;
+  final String adaptiveExplanation;
 }
 
 /// Tầng suy luận liên thông 100% offline giữa 3 module Sức khỏe – Dinh dưỡng – Tập luyện.
@@ -367,6 +380,15 @@ class CrossModuleIntelligenceEngine {
       weightForecast: weightForecast,
     );
 
+    final adaptivePlan = user != null
+        ? AdaptiveGoalEngine.compute(
+            user,
+            overrideWeightKg: latestWeight?.value,
+            bloodPressureStatus: constraints.bloodPressureStatus,
+            bloodGlucoseStatus: constraints.bloodGlucoseStatus,
+          )
+        : null;
+
     return HolisticProfileSnapshot(
       generatedAt: referenceNow,
       nutritionConstraints: constraints,
@@ -381,6 +403,13 @@ class CrossModuleIntelligenceEngine {
       calorieGoal: effectiveCalorieGoal,
       caloriesBurnedToday: postWorkout.caloriesBurnedToday,
       workoutMinutesToday: postWorkout.workoutMinutesToday,
+      userGoalLabel: adaptivePlan?.userGoal ?? (user?.healthGoal ?? 'Giữ dáng'),
+      bmiValue: effectiveBmi,
+      bmiLabel: adaptivePlan?.bmiLabel ?? constraints.bmiStatus.label,
+      recommendedBurnKcal: adaptivePlan?.recommendedDailyBurnKcal ?? 250,
+      recommendedWorkoutMinutes:
+          adaptivePlan?.recommendedWorkoutMinutesPerDay ?? 30,
+      adaptiveExplanation: adaptivePlan?.adaptiveExplanation ?? '',
     );
   }
 

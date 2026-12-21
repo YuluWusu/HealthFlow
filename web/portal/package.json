@@ -1,0 +1,17 @@
+{
+  "private": true,
+  "name": "healthflow-portal",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/export-nutrition.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.32",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/vie": "1.0.0",
+    "@zxing/library": "0.21.3",
+    "lucide-static": "0.468.0",
+    "tesseract.js": "6.0.1"
+  }
+}

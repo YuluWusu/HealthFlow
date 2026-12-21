@@ -170,7 +170,7 @@ class CloudLlmEnhancer implements HealthCoachStrategy {
   String get id => 'cloud_llm_enhancer';
 
   @override
-  String get displayName => 'Mở rộng diễn đạt Cloud (Tùy chọn)';
+  String get displayName => 'Online';
 
   bool get isAvailable =>
       isConfiguredFn != null ? isConfiguredFn!() : RemoteCoachService.isConfigured;
@@ -221,7 +221,7 @@ class LocalHolisticCoachEngine implements HealthCoachStrategy {
   String get id => 'local_holistic_engine';
 
   @override
-  String get displayName => 'Offline AI Engine';
+  String get displayName => 'Offline';
 
   /// Các câu hỏi gợi ý nhanh giúp kiểm tra ngay suy luận liên thông 3 module.
   static const List<String> quickQuestions = [

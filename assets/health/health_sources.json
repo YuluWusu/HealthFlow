@@ -1,0 +1,514 @@
+{
+  "version": "1.0-draft",
+  "rule_set_version": "1.1-draft",
+  "knowledge_version": "2.0-draft",
+  "generated_on": "2026-12-19",
+  "notes": "Mỗi nguồn ghi trung thực trạng thái xác minh, không gán số trang giả khi chưa mở bản PDF gốc. Ba nguồn BYT (BYT-01, BYT-02, BYT-06) hiện dẫn bản đăng lại thuvienphapluat.vn cần đối chiếu PDF chính thức của Bộ Y tế/kcb.vn trước khi công bố lâm sàng.",
+  "sources": [
+    {
+      "source_id": "BYT-06",
+      "organization": "Bộ Y tế",
+      "document_title": "Quyết định 1983/QĐ-BYT – Hướng dẫn kiểm soát yếu tố nguy cơ, người có yếu tố nguy cơ, người mắc bệnh không lây nhiễm tại cộng đồng",
+      "document_number": "Quyết định 1983/QĐ-BYT",
+      "publication_date": "2026-07-01",
+      "edition_version": "Quyết định 1983/QĐ-BYT",
+      "source_url": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-1983-QD-BYT-2026-Huong-dan-kiem-soat-nguoi-mac-benh-khong-lay-nhiem-tai-cong-dong-713082.aspx",
+      "source_type": "official_ministerial_decision_secondary_copy",
+      "sections_used": [
+        "Phần 1, mục kiểm soát cân nặng",
+        "Phụ lục 1, Bước 6",
+        "Phụ lục 2, bảng vận động"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-08",
+      "verification_status": "verified_secondary_republication_needs_official_pdf",
+      "associated_chunk_ids": [
+        "BP-SEVERE-SAFETY",
+        "STEPS-BYT-COMMUNITY"
+      ],
+      "associated_rule_ids": [
+        "BMI-2",
+        "BMI-3",
+        "BMI-4",
+        "BMI-5",
+        "BP-01",
+        "BP-04",
+        "BP-05",
+        "BP-06",
+        "BP-11",
+        "GLU-03",
+        "GLU-04",
+        "GLU-05"
+      ]
+    },
+    {
+      "source_id": "BYT-01",
+      "organization": "Bộ Y tế",
+      "document_title": "Quyết định 2892/QĐ-BYT – Hướng dẫn chẩn đoán và điều trị bệnh béo phì",
+      "document_number": "Quyết định 2892/QĐ-BYT",
+      "publication_date": "2022-10-22",
+      "edition_version": "Quyết định 2892/QĐ-BYT",
+      "source_url": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-2892-QD-BYT-2022-tai-lieu-Huong-dan-chan-doan-va-dieu-tri-benh-beo-phi-533849.aspx",
+      "source_type": "official_clinical_guideline_secondary_copy",
+      "sections_used": [
+        "Mục 4.1, Bảng 4.1"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-08",
+      "verification_status": "verified_secondary_republication_needs_official_pdf",
+      "associated_chunk_ids": [
+        "BMI-REF"
+      ],
+      "associated_rule_ids": [
+        "BMI-1",
+        "BMI-2",
+        "BMI-3",
+        "BMI-4",
+        "BMI-5"
+      ]
+    },
+    {
+      "source_id": "BYT-02",
+      "organization": "Bộ Y tế",
+      "document_title": "Quyết định 5904/QĐ-BYT – Hướng dẫn chẩn đoán, điều trị và quản lý một số bệnh không lây nhiễm tại trạm y tế xã",
+      "document_number": "Quyết định 5904/QĐ-BYT (2019)",
+      "publication_date": "2019-12-20",
+      "edition_version": "Quyết định 5904/QĐ-BYT (2019)",
+      "source_url": "https://thuvienphapluat.vn/van-ban/the-thao-y-te/Quyet-dinh-5904-QD-BYT-2019-tai-lieu-Huong-dan-chan-doan-benh-khong-lay-nhiem-tai-tram-y-te-xa-433174.aspx",
+      "source_type": "official_clinical_guideline_secondary_copy",
+      "sections_used": [
+        "Bước 3: Phân độ huyết áp"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-08",
+      "verification_status": "verified_secondary_republication_check_superseding_and_same_number_2021",
+      "associated_chunk_ids": [
+        "BP-CLINIC-GRADES"
+      ],
+      "associated_rule_ids": [
+        "BP-01",
+        "BP-04",
+        "BP-05",
+        "BP-06",
+        "BP-07",
+        "BP-08"
+      ]
+    },
+    {
+      "source_id": "BYT-05",
+      "organization": "Bộ Y tế",
+      "document_title": "Quyết định 3192/QĐ-BYT – Hướng dẫn chẩn đoán và điều trị tăng huyết áp",
+      "document_number": "Quyết định 3192/QĐ-BYT",
+      "publication_date": "2010-08-31",
+      "edition_version": "Quyết định 3192/QĐ-BYT",
+      "source_url": "https://kcb.vn/van-ban/huong-dan-chan-doan-va-dieu-tri-tang-huyet-ap.html",
+      "source_type": "official_clinical_guideline",
+      "sections_used": [
+        "Mục 3.1, Bảng 1"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-08",
+      "verification_status": "verified_official_check_superseding_status",
+      "associated_chunk_ids": [
+        "BP-HOME-THRESHOLD"
+      ],
+      "associated_rule_ids": [
+        "BP-09",
+        "BP-10",
+        "BP-12"
+      ]
+    },
+    {
+      "source_id": "WHO-01",
+      "organization": "WHO",
+      "document_title": "Hypertension",
+      "document_number": null,
+      "publication_date": "2025-09-25",
+      "edition_version": "2025-09-25",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
+      "source_type": "official_fact_sheet",
+      "sections_used": [
+        "Overview",
+        "Symptoms"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-08",
+      "verification_status": "verified_official",
+      "associated_chunk_ids": [
+        "BP-GENERAL",
+        "BP-SILENT-SYMPTOMS"
+      ],
+      "associated_rule_ids": [
+        "BP-01",
+        "BP-11"
+      ]
+    },
+    {
+      "source_id": "WHO-03",
+      "organization": "WHO",
+      "document_title": "Obesity and overweight",
+      "document_number": null,
+      "publication_date": "2026-10-07",
+      "edition_version": "2026-10-07",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+      "source_type": "official_fact_sheet",
+      "sections_used": [
+        "Definition of overweight and obesity",
+        "Health consequences of overweight and obesity"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-08",
+      "verification_status": "verified_official",
+      "associated_chunk_ids": [
+        "BMI-LIMIT",
+        "BMI-GLOBAL-VS-ASIAN",
+        "BMI-RISKS",
+        "WEIGHT-BMI"
+      ],
+      "associated_rule_ids": []
+    },
+    {
+      "source_id": "WHO-04",
+      "organization": "WHO",
+      "document_title": "Physical activity",
+      "document_number": null,
+      "publication_date": "2026-11-04",
+      "edition_version": "2026-11-04",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity/",
+      "source_type": "official_fact_sheet",
+      "sections_used": [
+        "Guidelines and recommendations"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-08",
+      "verification_status": "verified_official",
+      "associated_chunk_ids": [
+        "STEPS-SEDENTARY"
+      ],
+      "associated_rule_ids": []
+    },
+    {
+      "source_id": "WHO-02",
+      "organization": "WHO",
+      "document_title": "WHO guidelines on physical activity and sedentary behaviour: at a glance",
+      "document_number": "ISBN 978-92-4-001488-6",
+      "publication_date": "2020-11-25",
+      "edition_version": "ISBN 978-92-4-001488-6",
+      "source_url": "https://www.who.int/publications/i/item/9789240014886",
+      "source_type": "official_guideline_summary",
+      "sections_used": [
+        "Khuyến nghị cho người trưởng thành",
+        "Physical activity for adults aged 18–64 years"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-08",
+      "verification_status": "verified_official",
+      "associated_chunk_ids": [
+        "STEPS-ACTIVITY",
+        "STEPS-VIGOROUS-EQUIV",
+        "STEPS-STRENGTH",
+        "STEPS-NO-10K-RULE"
+      ],
+      "associated_rule_ids": []
+    },
+    {
+      "source_id": "ADA-01",
+      "organization": "American Diabetes Association",
+      "document_title": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes—2026",
+      "document_number": "DOI 10.2337/dc26-s002",
+      "publication_date": "2025-12-08",
+      "edition_version": "DOI 10.2337/dc26-s002",
+      "source_url": "https://doi.org/10.2337/dc26-s002",
+      "source_type": "clinical_practice_standard",
+      "sections_used": [
+        "Table 2.1; random plasma glucose",
+        "Tables 2.1–2.2; 2-h plasma glucose (75-g OGTT)",
+        "Tables 2.1–2.2; A1C criteria",
+        "Tables 2.1–2.2; fasting plasma glucose"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-19",
+      "verification_status": "verified_official_abstract_and_tables_check_full_pdf",
+      "associated_chunk_ids": [
+        "GLU-FASTING",
+        "GLU-A1C-CRITERIA",
+        "GLU-OGTT-2H",
+        "GLU-RANDOM-CRISIS"
+      ],
+      "associated_rule_ids": [
+        "GLU-03",
+        "GLU-04",
+        "GLU-05"
+      ]
+    },
+    {
+      "source_id": "ADA-02",
+      "organization": "American Diabetes Association",
+      "document_title": "6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes—2026",
+      "document_number": "DOI 10.2337/dc26-s006",
+      "publication_date": "2025-12-08",
+      "edition_version": "DOI 10.2337/dc26-s006",
+      "source_url": "https://doi.org/10.2337/dc26-s006",
+      "source_type": "clinical_practice_standard",
+      "sections_used": [
+        "Table 6.4; hypoglycemia"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-19",
+      "verification_status": "verified_official_abstract_and_tables_check_full_pdf",
+      "associated_chunk_ids": [
+        "GLU-LOW",
+        "GLU-LEVEL3-SEVERE"
+      ],
+      "associated_rule_ids": [
+        "GLU-01",
+        "GLU-02",
+        "GLU-03"
+      ]
+    },
+    {
+      "source_id": "AHA-01",
+      "organization": "American Heart Association",
+      "document_title": "All About Heart Rate",
+      "document_number": null,
+      "publication_date": "2024-05-13",
+      "edition_version": "2024-05-13",
+      "source_url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse",
+      "source_type": "official_patient_guidance",
+      "sections_used": [
+        "How do you check if your heart rate is normal?",
+        "Medications and heart rate",
+        "What is a normal resting heart rate?",
+        "When to consult a healthcare professional",
+        "When to seek emergency care"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-08",
+      "verification_status": "verified_official",
+      "associated_chunk_ids": [
+        "HR-REST",
+        "HR-ATHLETES",
+        "HR-MEDICATIONS",
+        "HR-MEASUREMENT-CONTEXT",
+        "HR-TACHY-BRADY-LIMITS",
+        "HR-EMERGENCY-SIGNS"
+      ],
+      "associated_rule_ids": [
+        "HR-1",
+        "HR-2",
+        "HR-3"
+      ]
+    },
+    {
+      "source_id": "AHA-02",
+      "organization": "American Heart Association",
+      "document_title": "Low Blood Pressure – When Blood Pressure Is Too Low",
+      "document_number": null,
+      "publication_date": "2024-05-06",
+      "edition_version": "2024-05-06",
+      "source_url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/low-blood-pressure-when-blood-pressure-is-too-low/",
+      "source_type": "official_patient_guidance",
+      "sections_used": [
+        "How low is too low for blood pressure?"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-08",
+      "verification_status": "verified_official",
+      "associated_chunk_ids": [
+        "BP-LOW"
+      ],
+      "associated_rule_ids": [
+        "BP-02"
+      ]
+    },
+    {
+      "source_id": "CDC-01",
+      "organization": "CDC",
+      "document_title": "About Sleep",
+      "document_number": null,
+      "publication_date": "2024-05-15",
+      "edition_version": "2024-05-15",
+      "source_url": "https://www.cdc.gov/sleep/about/",
+      "source_type": "official_public_health_guidance",
+      "sections_used": [
+        "About sleep quality",
+        "Getting enough sleep",
+        "Health risks of poor sleep",
+        "Tips for better sleep"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-08",
+      "verification_status": "verified_official",
+      "associated_chunk_ids": [
+        "SLEEP-AGE",
+        "SLEEP-CARDIOMETABOLIC",
+        "SLEEP-WEIGHT-MENTAL",
+        "SLEEP-DURATION-QUALITY",
+        "SLEEP-HYGIENE-SCHEDULE",
+        "SLEEP-HYGIENE-HABITS",
+        "SLEEP-EXERCISE-TIMING"
+      ],
+      "associated_rule_ids": [
+        "SLP-A1",
+        "SLP-A2",
+        "SLP-B1",
+        "SLP-B2",
+        "SLP-B3",
+        "SLP-C1",
+        "SLP-C2",
+        "SLP-C3"
+      ]
+    },
+    {
+      "source_id": "WHO-05",
+      "organization": "WHO",
+      "document_title": "Diabetes",
+      "document_number": null,
+      "publication_date": null,
+      "edition_version": "live_web_page",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/diabetes",
+      "source_type": "official_fact_sheet",
+      "sections_used": [
+        "Overview",
+        "Symptoms",
+        "Prevention",
+        "Diagnosis and treatment"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-19",
+      "verification_status": "verified_official_date_not_captured",
+      "associated_chunk_ids": [
+        "GLU-WHO-SYMPTOMS",
+        "GLU-WHO-PREVENTION"
+      ],
+      "associated_rule_ids": []
+    },
+    {
+      "source_id": "AHA-03",
+      "organization": "American Heart Association",
+      "document_title": "Understanding Blood Pressure Readings",
+      "document_number": null,
+      "publication_date": null,
+      "edition_version": "live_web_page",
+      "source_url": "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings",
+      "source_type": "official_patient_guidance",
+      "sections_used": [
+        "Blood Pressure Categories; Severe Hypertension"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-19",
+      "verification_status": "verified_official_date_not_captured",
+      "associated_chunk_ids": [
+        "BP-AHA-DIFF"
+      ],
+      "associated_rule_ids": []
+    },
+    {
+      "source_id": "AHA-04",
+      "organization": "American Heart Association",
+      "document_title": "Monitoring Your Blood Pressure at Home",
+      "document_number": null,
+      "publication_date": null,
+      "edition_version": "live_web_page",
+      "source_url": "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/monitoring-your-blood-pressure-at-home",
+      "source_type": "official_patient_guidance",
+      "sections_used": [
+        "Choosing a monitor; Preparing to measure; Proper positioning"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-19",
+      "verification_status": "verified_official_date_not_captured",
+      "associated_chunk_ids": [
+        "BP-HOME-PREP"
+      ],
+      "associated_rule_ids": []
+    },
+    {
+      "source_id": "CDC-02",
+      "organization": "CDC",
+      "document_title": "Prevent High Blood Pressure",
+      "document_number": null,
+      "publication_date": null,
+      "edition_version": "live_web_page",
+      "source_url": "https://www.cdc.gov/high-blood-pressure/prevention/",
+      "source_type": "official_public_health_guidance",
+      "sections_used": [
+        "Healthy lifestyle habits"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-19",
+      "verification_status": "verified_official_date_not_captured",
+      "associated_chunk_ids": [
+        "BP-PREVENTION"
+      ],
+      "associated_rule_ids": []
+    },
+    {
+      "source_id": "CDC-03",
+      "organization": "CDC",
+      "document_title": "Adult Activity: An Overview",
+      "document_number": null,
+      "publication_date": null,
+      "edition_version": "live_web_page",
+      "source_url": "https://www.cdc.gov/physical-activity-basics/guidelines/adults.html",
+      "source_type": "official_public_health_guidance",
+      "sections_used": [
+        "Measuring intensity",
+        "Recommended weekly physical activity"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-19",
+      "verification_status": "verified_official_date_not_captured",
+      "associated_chunk_ids": [
+        "STEPS-TALK-TEST",
+        "STEPS-WEEKLY-SPREAD"
+      ],
+      "associated_rule_ids": []
+    },
+    {
+      "source_id": "CDC-05",
+      "organization": "CDC",
+      "document_title": "Assessing Your Weight",
+      "document_number": null,
+      "publication_date": null,
+      "edition_version": "live_web_page",
+      "source_url": "https://www.cdc.gov/healthy-weight-growth/assessing/index.html",
+      "source_type": "official_public_health_guidance",
+      "sections_used": [
+        "Body Mass Index",
+        "Waist circumference",
+        "Healthy weight loss benefits"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-19",
+      "verification_status": "verified_official_date_not_captured",
+      "associated_chunk_ids": [
+        "BMI-WAIST",
+        "WEIGHT-MODEST-LOSS"
+      ],
+      "associated_rule_ids": []
+    },
+    {
+      "source_id": "CDC-06",
+      "organization": "CDC",
+      "document_title": "Diabetes Testing",
+      "document_number": null,
+      "publication_date": null,
+      "edition_version": "live_web_page",
+      "source_url": "https://www.cdc.gov/diabetes/diabetes-testing/index.html",
+      "source_type": "official_public_health_guidance",
+      "sections_used": [
+        "A1C test",
+        "Fasting blood sugar test",
+        "Who should get tested"
+      ],
+      "pages": null,
+      "accessed_at": "2026-12-19",
+      "verification_status": "verified_official_date_not_captured",
+      "associated_chunk_ids": [
+        "GLU-SCREENING-RISK"
+      ],
+      "associated_rule_ids": []
+    }
+  ]
+}

@@ -314,14 +314,14 @@ void main() {
         await tester.tap(find.text('Lưu mục tiêu'));
         await pumpFrames(tester);
 
-        // 3. Mở Kho 52+ động tác ở chế độ ngang
+        // 3. Mở Thư viện động tác ở chế độ ngang
         await tester.ensureVisible(
-          find.byTooltip('Kho 52+ động tác & Tra cứu WGER'),
+          find.byTooltip('Thư viện động tác'),
         );
         await pumpFrames(tester, count: 3);
-        await tester.tap(find.byTooltip('Kho 52+ động tác & Tra cứu WGER'));
+        await tester.tap(find.byTooltip('Thư viện động tác'));
         await pumpFrames(tester);
-        expect(find.textContaining('Kho bài tập'), findsOneWidget);
+        expect(find.text('Thư viện động tác'), findsOneWidget);
         await tester.tap(find.byIcon(Icons.close_rounded));
         await pumpFrames(tester);
 

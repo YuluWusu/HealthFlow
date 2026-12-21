@@ -44,6 +44,8 @@ class _HeartRateMeasureScreenState extends State<HeartRateMeasureScreen>
   int? _startMs;
   int _lastFingerMs = 0;
   int _lastPaintMs = 0;
+  double? _signalQuality;
+  int _checkedAt = 0;
   double _progress = 0;
   PpgResult? _result;
   bool _saving = false;
@@ -76,6 +78,8 @@ class _HeartRateMeasureScreenState extends State<HeartRateMeasureScreen>
 
   Future<void> _start() async {
     _samples.clear();
+    _signalQuality = null;
+    _checkedAt = 0;
     _finishing = false;
     _finger = false;
     _startMs = null;
@@ -220,9 +224,11 @@ class _HeartRateMeasureScreenState extends State<HeartRateMeasureScreen>
 
     if (!reading.finger) {
       _finger = false;
+      _signalQuality = null;
       // Mất ngón tay hơn 1,2 giây thì làm lại từ đầu để dữ liệu không bị đứt đoạn.
       if (_startMs != null && nowMs - _lastFingerMs > 1200) {
         _samples.clear();
+        _checkedAt = 0;
         _startMs = null;
         _progress = 0;
       }
@@ -237,6 +243,13 @@ class _HeartRateMeasureScreenState extends State<HeartRateMeasureScreen>
     _samples.add(PpgSample(t, reading.signal));
     _progress = (t / _durationMs).clamp(0.0, 1.0).toDouble();
 
+    if (t >= _warmUpMs + 8100 && t - _checkedAt >= 1000) {
+      _checkedAt = t;
+      final window = _samples
+          .where((s) => s.timeMs >= _warmUpMs && s.timeMs >= t - 10000)
+          .toList();
+      _signalQuality = PpgAnalyzer.analyze(window)?.quality ?? 0;
+    }
     if (_progress >= 1) {
       _finish();
       return;
@@ -427,11 +440,21 @@ class _HeartRateMeasureScreenState extends State<HeartRateMeasureScreen>
     return ValueListenableBuilder<int>(
       valueListenable: _frame,
       builder: (context, _, _) {
+        final quality = _signalQuality;
+        final label = !_finger
+            ? 'Chưa nhận ngón tay'
+            : quality == null
+            ? 'Đang thu tín hiệu'
+            : quality >= .8
+            ? 'Tín hiệu tốt'
+            : quality >= .5
+            ? 'Tín hiệu khá'
+            : 'Tín hiệu yếu · Giữ yên, không ấn mạnh';
         final remaining = ((1 - _progress) * _durationMs / 1000).ceil();
         final hint = !_finger
             ? 'Đặt nhẹ ngón tay che kín camera sau và đèn flash'
             : 'Giữ yên… còn ${remaining}s';
-        return Column(
+        return ListView(
           children: [
             const SizedBox(height: 12),
             SizedBox(
@@ -504,9 +527,25 @@ class _HeartRateMeasureScreenState extends State<HeartRateMeasureScreen>
               ),
             ),
             const SizedBox(height: 8),
-            const Text('Sóng mạch trực tiếp',
-                style: TextStyle(color: Colors.white54, fontSize: 12)),
-            const Spacer(),
+            LinearProgressIndicator(
+              semanticsLabel: label,
+              value: !_finger ? 0 : quality,
+              backgroundColor: Colors.white12,
+              color: (quality ?? 0) >= .8
+                  ? Colors.greenAccent
+                  : (quality ?? 0) >= .5
+                  ? Colors.amber
+                  : Colors.orangeAccent,
+              minHeight: 7,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white),
+            ),
+            const SizedBox(height: 12),
             TextButton(
               onPressed: () async {
                 await _stopCamera();

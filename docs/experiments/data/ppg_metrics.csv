@@ -1,0 +1,13 @@
+experiment_id,evidence_class,scenario,duration_sec,noise_std,expected_bpm,estimated_bpm,max_allowed_error_bpm,expected_reliability,expected_rejection,runtime_status,source_file,commit_sha
+EXP-PPG-SYNTH-01,synthetic_test,synth_48_bpm,30,0.2,48,,2,reliable,,not_executed_in_this_env,test/ppg_analyzer_test.dart,fd7308e
+EXP-PPG-SYNTH-01,synthetic_test,synth_60_bpm,30,0.2,60,,2,reliable,,not_executed_in_this_env,test/ppg_analyzer_test.dart,fd7308e
+EXP-PPG-SYNTH-01,synthetic_test,synth_72_bpm,30,0.2,72,,2,reliable,,not_executed_in_this_env,test/ppg_analyzer_test.dart,fd7308e
+EXP-PPG-SYNTH-01,synthetic_test,synth_85_bpm,30,0.2,85,,2,reliable,,not_executed_in_this_env,test/ppg_analyzer_test.dart,fd7308e
+EXP-PPG-SYNTH-01,synthetic_test,synth_100_bpm,30,0.2,100,,2,reliable,,not_executed_in_this_env,test/ppg_analyzer_test.dart,fd7308e
+EXP-PPG-SYNTH-01,synthetic_test,synth_120_bpm,30,0.2,120,,2,reliable,,not_executed_in_this_env,test/ppg_analyzer_test.dart,fd7308e
+EXP-PPG-SYNTH-01,synthetic_test,synth_150_bpm,30,0.2,150,,2,reliable,,not_executed_in_this_env,test/ppg_analyzer_test.dart,fd7308e
+EXP-PPG-SYNTH-02,synthetic_test,synth_75_bpm_noisy,30,1.2,75,,3,,,not_executed_in_this_env,test/ppg_analyzer_test.dart,fd7308e
+EXP-PPG-SYNTH-03,synthetic_test,hrv_0_vs_60ms_direction,30,0.2,70,,,,rmssd_ratio_gt_2,not_executed_in_this_env,test/ppg_analyzer_test.dart,fd7308e
+EXP-PPG-SYNTH-04,synthetic_test,pure_random_noise,30,,,,,,null_rejected,not_executed_in_this_env,test/ppg_analyzer_test.dart,fd7308e
+EXP-PPG-SYNTH-04,synthetic_test,flat_constant_100,30,0,,,,,null_rejected,not_executed_in_this_env,test/ppg_analyzer_test.dart,fd7308e
+EXP-PPG-SYNTH-04,synthetic_test,short_5s_signal,5,0.2,72,,,,null_rejected,not_executed_in_this_env,test/ppg_analyzer_test.dart,fd7308e

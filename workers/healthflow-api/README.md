@@ -2,6 +2,8 @@
 
 Cloudflare Worker proxy protecting `GEMINI_API_KEY` and `USDA_API_KEY` so the Flutter app never ships provider API keys inside distributed binaries.
 
+> **Step-by-step replication guide (Vietnamese, using Cloudflare CLI `cf`):** See [docs/cloudflare-worker-setup-guide.md](../../docs/cloudflare-worker-setup-guide.md).
+
 ## Endpoints
 
 | Method | Path | Auth | Purpose |
@@ -23,28 +25,30 @@ Cloudflare Worker proxy protecting `GEMINI_API_KEY` and `USDA_API_KEY` so the Fl
   - `FIREBASE_PROJECT_ID` — must match the Firebase project issuing client ID tokens (`aud` and `iss` checks).
   - `ALLOWED_ORIGINS` — optional comma-separated list of allowed browser origins (never `*`).
 
-## Run & Deploy via Podman Container (zero host Node install)
+## Run & Deploy via Docker / Podman Container (zero host Node install)
+
+**Guided 1-click setup & deploy (Windows CMD / PowerShell):** run [`deploy-worker.bat`](./deploy-worker.bat) (uses Docker if running, automatically falls back to Podman; supports browser OAuth link or `CLOUDFLARE_API_TOKEN`).
 
 ```powershell
-# 1. Build lightweight node:22-alpine image
-podman build -t localhost/healthflow-api:latest workers/healthflow-api
+# 1. Build container image (node:22-slim + ca-certificates + cf)
+docker build -t healthflow-api:latest workers/healthflow-api
 
 # 2. Typecheck + unit tests (no Cloudflare account required)
-podman run --rm localhost/healthflow-api:latest
+docker run --rm healthflow-api:latest
 
 # 3. Local dev server (mount uncommitted .dev.vars)
-podman run --rm -it -p 8787:8787 `
+docker run --rm -it -p 8787:8787 `
   -v "${PWD}/workers/healthflow-api/.dev.vars:/app/.dev.vars:ro" `
-  localhost/healthflow-api:latest cf dev --ip 0.0.0.0
+  healthflow-api:latest cf dev --ip 0.0.0.0
 
 # 4. Dry-run deploy
-podman run --rm localhost/healthflow-api:latest cf deploy --dry-run
+docker run --rm healthflow-api:latest cf deploy --dry-run
 
-# 5. Deploy & provision secrets (requires account owner Cloudflare login or CLOUDFLARE_API_TOKEN)
-podman run --rm -it `
+# 5. Deploy & provision secrets (or use deploy-worker.bat for guided OAuth/secrets)
+docker run --rm -it `
   -e CLOUDFLARE_API_TOKEN="$env:CLOUDFLARE_API_TOKEN" `
   -e CLOUDFLARE_ACCOUNT_ID="$env:CLOUDFLARE_ACCOUNT_ID" `
-  localhost/healthflow-api:latest cf deploy
+  healthflow-api:latest cf deploy
 ```
 
 > **Note on `cf` CLI beta behavior:** Verify exact `cloudflare.config.ts` compatibility with the installed `cf` version during `cf deploy --dry-run`. Some beta releases of `cf workers secrets update` overwrite previously stored secrets when updating a single key — prefer bulk secret updates (`cf workers secrets bulk`) or re-verify both `GEMINI_API_KEY` and `USDA_API_KEY` exist after deploying.

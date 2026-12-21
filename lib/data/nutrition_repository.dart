@@ -11,6 +11,7 @@ import '../models/meal_combo.dart';
 import '../models/nutrition.dart';
 import '../models/nutrition_goals.dart';
 import '../models/recipe.dart';
+import '../models/user.dart';
 import '../utils/achievements.dart';
 import '../utils/meal_suggester.dart';
 import 'ingredient_source.dart';
@@ -1521,6 +1522,29 @@ class NutritionRepository extends ChangeNotifier {
 
   /// Mục tiêu calo hiện tại (dùng cho báo cáo).
   int get calorieGoal => _calorieGoal;
+
+  /// Đồng bộ ngay mục tiêu calo (và chế độ ăn tùy chọn) khi người dùng thay đổi
+  /// hồ sơ, cân nặng, chiều cao hoặc mục tiêu mà không cần mở lại màn Dinh dưỡng.
+  Future<void> syncWithUserProfile(
+    User user, {
+    DietMode? dietModeOverride,
+  }) async {
+    final targetCal = user.dailyCalorieGoal > 0 ? user.dailyCalorieGoal : 2000;
+    var changed = false;
+    if (_calorieGoal != targetCal) {
+      _calorieGoal = targetCal;
+      _summary = _buildSummary(_todayEntries, _calorieGoal);
+      changed = true;
+    }
+    if (dietModeOverride != null && _dietModeOverride != dietModeOverride) {
+      _dietModeOverride = dietModeOverride;
+      if (_userId != null) {
+        await _write(_modeKey(_userId!), dietModeOverride.storeName);
+      }
+      changed = true;
+    }
+    if (changed) notifyListeners();
+  }
 
   void clear() {
     _todayEntries = const [];

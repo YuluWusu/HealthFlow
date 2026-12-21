@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
@@ -39,6 +41,28 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
         builder: (_) => const AboutTeamScreen(openedFromApp: true),
       ),
     );
+  }
+
+  Future<void> _openWebPortal() async {
+    AudioService().playTap();
+    final uri = Uri.parse(kHuitCalisthenicsWebUrl);
+    final customLauncher = AboutTeamScreen.debugUrlLauncher;
+    final launched = customLauncher != null
+        ? await customLauncher(uri)
+        : await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!launched && mounted) {
+      await Clipboard.setData(
+        const ClipboardData(text: kHuitCalisthenicsWebUrl),
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Đã sao chép đường dẫn trang web vào bộ nhớ tạm.'),
+          ),
+        );
+    }
   }
 
   @override
@@ -131,26 +155,66 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Material(
         type: MaterialType.transparency,
-        child: ListTile(
-          key: const ValueKey('about_app_to_team_btn'),
-          leading: const CircleAvatar(
-            backgroundColor: Color(0xFFE0F2FE),
-            child: Icon(Icons.groups_rounded, color: Color(0xFF0284C7)),
-          ),
-          title: Text(
-            'Thông tin nhà sáng lập',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 14.5,
-              color: textPrimary,
+        child: Column(
+          children: [
+            ListTile(
+              key: const ValueKey('about_app_to_team_btn'),
+              leading: CircleAvatar(
+                backgroundColor: AppTheme.tintOf(
+                  context,
+                  const Color(0xFFE0F2FE),
+                  const Color(0xFF0284C7),
+                ),
+                child: const Icon(
+                  Icons.groups_rounded,
+                  color: Color(0xFF0284C7),
+                ),
+              ),
+              title: Text(
+                'Thông tin nhà sáng lập',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14.5,
+                  color: textPrimary,
+                ),
+              ),
+              subtitle: Text(
+                'Đội ngũ sáng lập & CLB HUIT Calisthenics',
+                style: TextStyle(fontSize: 12, color: textSecondary),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: _openFoundersScreen,
             ),
-          ),
-          subtitle: Text(
-            'Đội ngũ sáng lập & CLB HUIT Calisthenics',
-            style: TextStyle(fontSize: 12, color: textSecondary),
-          ),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: _openFoundersScreen,
+            const Divider(height: 1, indent: 64),
+            ListTile(
+              key: const ValueKey('about_app_web_portal_btn'),
+              leading: CircleAvatar(
+                backgroundColor: AppTheme.tintOf(
+                  context,
+                  const Color(0xFFECFDF5),
+                  const Color(0xFF059669),
+                ),
+                child: const Icon(
+                  Icons.public_rounded,
+                  color: Color(0xFF059669),
+                ),
+              ),
+              title: Text(
+                'Trang Web HealthFlow',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14.5,
+                  color: textPrimary,
+                ),
+              ),
+              subtitle: Text(
+                'Giới thiệu dự án & tải phiên bản mới nhất',
+                style: TextStyle(fontSize: 12, color: textSecondary),
+              ),
+              trailing: const Icon(Icons.open_in_new_rounded, size: 19),
+              onTap: _openWebPortal,
+            ),
+          ],
         ),
       ),
     );
@@ -174,12 +238,12 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
                 decoration: BoxDecoration(
                   color: _activeTab == entry.idx
                       ? const Color(0xFF0284C7)
-                      : Colors.white,
+                      : AppTheme.surfaceOf(context),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: _activeTab == entry.idx
                         ? const Color(0xFF0284C7)
-                        : Colors.black.withValues(alpha: 0.08),
+                        : AppTheme.borderColorOf(context),
                   ),
                 ),
                 child: Text(
@@ -234,7 +298,7 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
                 color: Color(0xFFE11D48),
                 title: 'Theo dõi Sức khỏe toàn diện',
                 description:
-                    'Ghi nhận cân nặng, BMI, huyết áp, đường huyết, giấc ngủ; đo nhịp tim trực tiếp qua Camera PPG, đếm bước chân hằng ngày và xuất báo cáo PDF/CSV.',
+                    'Ghi nhận cân nặng, BMI, huyết áp, đường huyết, giấc ngủ; đo nhịp tim bằng camera, đếm bước chân hằng ngày và xuất báo cáo PDF/CSV.',
               ),
               const SizedBox(height: 10),
               const _FeatureInfoCard(
@@ -242,7 +306,7 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
                 color: Color(0xFF0284C7),
                 title: 'Tập luyện Calisthenics & Street-Lifting',
                 description:
-                    'Tách rõ Nhóm cơ (Basic & Tạ +kg) và Kỹ năng (Skill Tĩnh, Skill Động lộ trình 14 ngày/bậc & Bổ trợ), tích hợp 5 chế độ Bấm giờ Arena và công thức Calo khoa học ACSM.',
+                    'Phân chia rõ nhóm cơ và kỹ năng theo lộ trình 14 ngày mỗi bậc, kèm 5 chế độ bấm giờ tập và ước lượng calo tiêu hao theo thể trạng.',
               ),
               const SizedBox(height: 10),
               const _FeatureInfoCard(
@@ -256,9 +320,9 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
               const _FeatureInfoCard(
                 icon: Icons.cloud_done_outlined,
                 color: Color(0xFF4F46E5),
-                title: 'Lưu trữ Offline-first & Đồng bộ an toàn',
+                title: 'Lưu trữ an toàn & Đồng bộ đám mây',
                 description:
-                    'Mọi nhật ký, bài tập tự tạo và tiến độ kỹ năng được lưu tức thì trên thiết bị bằng SQLite và hỗ trợ sao lưu/khôi phục khi đăng nhập đám mây.',
+                    'Mọi nhật ký, bài tập tự tạo và tiến độ kỹ năng được lưu ngay trên thiết bị kể cả khi không có mạng và hỗ trợ sao lưu khi đăng nhập.',
               ),
               const SizedBox(height: 12),
               Container(

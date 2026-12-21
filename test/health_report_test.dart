@@ -4,6 +4,9 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:healthcare/models/health_metric.dart';
+import 'package:healthcare/models/workout.dart';
+import 'package:healthcare/utils/monthly_overview.dart';
+import 'package:healthcare/utils/health_correlations.dart';
 import 'package:healthcare/services/health_report_pdf.dart';
 import 'package:healthcare/utils/health_report.dart';
 
@@ -55,6 +58,74 @@ MetricSummary _summary(MonthlyHealthReport r, HealthMetricType t) =>
     r.summaries.firstWhere((s) => s.type == t);
 
 void main() {
+  test('Dự báo trong PDF cần ba lần cân trải trên ít nhất năm ngày', () {
+    final weights = [
+      _m(HealthMetricType.weight, 56.8, 11),
+      _m(HealthMetricType.weight, 56.5, 18),
+    ];
+    expect(monthlyOverview(_report(weights), [], []).join(' '),
+        contains('cần ít nhất 3 lần cân'));
+    weights.add(_m(HealthMetricType.weight, 56.7, 15));
+    expect(monthlyOverview(_report(weights), [], []).join(' '),
+        contains('sau 6 tuần'));
+  });
+  test('Xuất lại tháng cũ vẫn lấy đúng dự báo của tháng đó', () {
+    final report = MonthlyHealthReport.build(
+      metrics: [
+        for (final day in [1, 10, 15])
+          _m(HealthMetricType.weight, 61 - day * .02, day),
+      ],
+      patient: _patient,
+      year: 2026,
+      month: 10,
+      generatedAt: DateTime(2027, 1, 1),
+    );
+    expect(monthlyOverview(report, [], []).join(' '), contains('sau 6 tuần'));
+  });
+
+  test('Tổng hợp ba nguồn theo tháng và chỉ đọc HRV từ PPG', () {
+    final report = _report([
+      for (int i = 1; i <= 7; i++) ...[
+        _m(HealthMetricType.sleep, i == 1 ? 5 : 8, i),
+        _m(
+          HealthMetricType.heartRate,
+          72,
+          i,
+          note: i == 1 ? 'Đo bằng camera (PPG) · HRV 42 ms' : 'HRV 90 ms',
+        ),
+      ],
+    ]);
+    final result = monthlyOverview(
+      report,
+      [
+        for (final month in [9, 10])
+          WorkoutLog(
+            id: 'w$month',
+            userId: 'u1',
+            workoutId: '1',
+            workoutName: 'Tập',
+            minutes: 30,
+            caloriesBurned: 100,
+            completedAt: DateTime(2026, month, 1),
+          ),
+      ],
+      [1800, 2000],
+    ).join(' ');
+    expect(result, contains('1 buổi, 30 phút'));
+    expect(result, contains('1900 kcal'));
+    expect(result, contains('86/100'));
+    expect(result, contains('42 ms'));
+    expect(
+      monthlyOverview(_report([]), [], []).join(' '),
+      contains('cần ít nhất 7 ngày'),
+    );
+  });
+
+  test('Pearson xử lý dữ liệu trống, hằng và nghịch biến', () {
+    expect(HealthCorrelations.pearson([], []), isNull);
+    expect(HealthCorrelations.pearson([1, 1], [1, 2]), isNull);
+    expect(HealthCorrelations.pearson([1, 2, 3], [3, 2, 1]), -1);
+  });
   group('Thống kê min / trung bình / max', () {
     final report = _report([
       _m(HealthMetricType.weight, 60.0, 1),
@@ -324,7 +395,7 @@ void main() {
         _m(HealthMetricType.bloodGlucose, 103, 16),
       ]);
       final bytes =
-          await HealthReportPdf.build(r, regularFont: regular, boldFont: bold);
+          await HealthReportPdf.build(r, overview: monthlyOverview(r, [], []), regularFont: regular, boldFont: bold);
       expect(isPdf(bytes), isTrue);
       expect(bytes.length, greaterThan(5000));
     });

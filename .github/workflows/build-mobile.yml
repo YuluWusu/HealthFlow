@@ -1,0 +1,241 @@
+name: Build HealthFlow Mobile (Android APK & iOS IPA)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "Platform(s) to build"
+        type: choice
+        default: "both"
+        options:
+          - "both"
+          - "android"
+          - "ios"
+      abi:
+        description: "Android target ABI (arm64-v8a is smallest and fastest)"
+        type: choice
+        default: "arm64-v8a"
+        options:
+          - "arm64-v8a"
+          - "split-per-abi"
+          - "universal"
+      flutter_version:
+        description: "Optional Flutter version override (defaults to latest stable)"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "healthflow-mobile-build-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    if: github.event_name == 'push' || inputs.platform == 'both' || inputs.platform == 'android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "17"
+          cache: "gradle"
+
+      - name: Setup Flutter (stable, cached)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          flutter-version: ${{ inputs.flutter_version }}
+          cache: true
+
+      - name: Accept preinstalled Android SDK licenses
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          SDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null || true
+          fi
+
+      - name: Restore optional google-services.json
+        env:
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_B64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_B64" | base64 --decode > android/app/google-services.json
+            echo "Restored android/app/google-services.json from secret."
+          else
+            echo "No GOOGLE_SERVICES_JSON_B64 secret set; building offline-first without google-services plugin."
+          fi
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Android release APK
+        env:
+          TARGET_ABI: ${{ inputs.abi || 'arm64-v8a' }}
+          HEALTHFLOW_API_BASE_URL: ${{ vars.HEALTHFLOW_API_BASE_URL }}
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          DART_DEFINES=()
+          if [ -n "$HEALTHFLOW_API_BASE_URL" ]; then
+            DART_DEFINES+=("--dart-define=HEALTHFLOW_API_BASE_URL=$HEALTHFLOW_API_BASE_URL")
+          fi
+          if [ -n "$GOOGLE_WEB_CLIENT_ID" ]; then
+            DART_DEFINES+=("--dart-define=GOOGLE_WEB_CLIENT_ID=$GOOGLE_WEB_CLIENT_ID")
+          fi
+
+          case "$TARGET_ABI" in
+            arm64-v8a)
+              ABI_ARGS=(--target-platform android-arm64)
+              ;;
+            split-per-abi)
+              ABI_ARGS=(--split-per-abi)
+              ;;
+            universal)
+              ABI_ARGS=()
+              ;;
+            *)
+              echo "Unsupported ABI option: $TARGET_ABI" >&2
+              exit 1
+              ;;
+          esac
+
+          flutter build apk --release "${ABI_ARGS[@]}" "${DART_DEFINES[@]}"
+
+      - name: Generate SHA-256 checksums
+        working-directory: build/app/outputs/flutter-apk
+        run: |
+          rm -f *.sha256
+          for apk in *.apk; do
+            sha256sum "$apk" > "${apk}.sha256"
+          done
+          ls -lh *.apk *.sha256
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: healthflow-android-${{ inputs.abi || 'arm64-v8a' }}
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            build/app/outputs/flutter-apk/*.apk
+            build/app/outputs/flutter-apk/*.sha256
+
+      - name: Remove temporary google-services.json
+        if: always()
+        run: rm -f android/app/google-services.json
+
+  build-ios:
+    if: github.event_name == 'push' || inputs.platform == 'both' || inputs.platform == 'ios'
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Flutter (stable, cached)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          flutter-version: ${{ inputs.flutter_version }}
+          cache: true
+
+      - name: Restore optional GoogleService-Info.plist
+        env:
+          GOOGLE_SERVICE_INFO_PLIST_B64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICE_INFO_PLIST_B64" ]; then
+            printf '%s' "$GOOGLE_SERVICE_INFO_PLIST_B64" | base64 --decode > ios/Runner/GoogleService-Info.plist
+            echo "Restored ios/Runner/GoogleService-Info.plist from secret."
+          else
+            echo "No GOOGLE_SERVICE_INFO_PLIST_B64 secret set; building offline-first without Firebase iOS plist."
+          fi
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build unsigned iOS release app
+        env:
+          HEALTHFLOW_API_BASE_URL: ${{ vars.HEALTHFLOW_API_BASE_URL }}
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          DART_DEFINES=()
+          if [ -n "$HEALTHFLOW_API_BASE_URL" ]; then
+            DART_DEFINES+=("--dart-define=HEALTHFLOW_API_BASE_URL=$HEALTHFLOW_API_BASE_URL")
+          fi
+          if [ -n "$GOOGLE_WEB_CLIENT_ID" ]; then
+            DART_DEFINES+=("--dart-define=GOOGLE_WEB_CLIENT_ID=$GOOGLE_WEB_CLIENT_ID")
+          fi
+
+          flutter build ios --release --no-codesign "${DART_DEFINES[@]}"
+
+      - name: Package unsigned IPA and SHA-256 checksum
+        run: |
+          rm -rf build/ios/ipa-staging build/ios/ipa
+          mkdir -p build/ios/ipa-staging/Payload build/ios/ipa
+          cp -R build/ios/iphoneos/Runner.app build/ios/ipa-staging/Payload/
+          (cd build/ios/ipa-staging && zip -qry ../ipa/HealthFlow-unsigned.ipa Payload)
+          (cd build/ios/ipa && shasum -a 256 HealthFlow-unsigned.ipa > HealthFlow-unsigned.ipa.sha256)
+          ls -lh build/ios/ipa/
+
+      - name: Upload iOS unsigned IPA artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: healthflow-ios-unsigned-ipa
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            build/ios/ipa/HealthFlow-unsigned.ipa
+            build/ios/ipa/HealthFlow-unsigned.ipa.sha256
+
+      - name: Remove temporary GoogleService-Info.plist
+        if: always()
+        run: rm -f ios/Runner/GoogleService-Info.plist
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs:
+      - build-android
+      - build-ios
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download built mobile artifacts
+        uses: actions/download-artifact@v7
+        with:
+          path: dist-artifacts
+          merge-multiple: true
+
+      - name: Create or update Draft GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          shopt -s nullglob
+          ASSETS=(dist-artifacts/*.apk dist-artifacts/*.ipa dist-artifacts/*.sha256)
+          if [ ${#ASSETS[@]} -eq 0 ]; then
+            echo "No release assets found in dist-artifacts/" >&2
+            exit 1
+          fi
+          ls -lh "${ASSETS[@]}"
+
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
+              --draft \
+              --generate-notes \
+              --title "HealthFlow $RELEASE_TAG"
+          fi
