@@ -1356,9 +1356,9 @@ class SmartToolsBentoStrip extends StatelessWidget {
           children: [
             Expanded(
               child: _SmartShortcutTile(
-                icon: Icons.auto_awesome_rounded,
-                label: 'Trợ lý AI',
-                sub: 'Gemini tư vấn',
+                icon: Icons.chat_bubble_outline_rounded,
+                label: 'Trợ lý sức khỏe',
+                sub: 'Hỏi đáp nhanh',
                 color: AppTheme.primary,
                 onTap: () {
                   AudioService().playTap();

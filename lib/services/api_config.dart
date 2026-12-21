@@ -1,17 +1,31 @@
 import 'package:flutter/foundation.dart';
 
-/// Shared non-secret API proxy configuration for HealthFlow.
+/// Shared API configuration for HealthFlow.
 ///
-/// Configure at build/run time via:
-/// `flutter run --dart-define=HEALTHFLOW_API_BASE_URL=https://healthflow-api.<subdomain>.workers.dev`
-///
-/// Only HTTPS endpoints are accepted in release/production; HTTP is permitted
-/// strictly for `localhost` / `127.0.0.1` / `10.0.2.2` during local container dev.
+/// Supports both:
+/// 1. Cloudflare Worker proxy via `HEALTHFLOW_API_BASE_URL` (recommended for
+///    production / multi-user deployment).
+/// 2. Direct local keys from `.env.local.json` (`GEMINI_API_KEY`, `GEMINI_MODEL`,
+///    `USDA_API_KEY`) passed via `--dart-define-from-file=.env.local.json` when
+///    running locally without deploying a Worker.
 class ApiConfig {
   ApiConfig._();
 
   static const String rawBaseUrl = String.fromEnvironment(
     'HEALTHFLOW_API_BASE_URL',
+  );
+
+  static const String rawGeminiApiKey = String.fromEnvironment(
+    'GEMINI_API_KEY',
+  );
+
+  static const String rawGeminiModel = String.fromEnvironment(
+    'GEMINI_MODEL',
+    defaultValue: 'gemini-3-flash-preview',
+  );
+
+  static const String rawUsdaApiKey = String.fromEnvironment(
+    'USDA_API_KEY',
   );
 
   static String? normalizeBaseUrl(String? raw) {
@@ -42,6 +56,25 @@ class ApiConfig {
   }
 
   static String? get baseUrl => normalizeBaseUrl(rawBaseUrl);
+
+  static String? get geminiApiKey {
+    final trimmed = rawGeminiApiKey.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  static String get geminiModel {
+    final trimmed = rawGeminiModel.trim();
+    return trimmed.isEmpty ? 'gemini-3-flash-preview' : trimmed;
+  }
+
+  static String? get usdaApiKey {
+    final trimmed = rawUsdaApiKey.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  static bool get hasLocalGeminiKey => geminiApiKey != null;
+
+  static bool get hasLocalUsdaKey => usdaApiKey != null;
 
   // Only public food searches may use an implicit development server.
   // Never send Firebase credentials or health summaries without an explicit URL.

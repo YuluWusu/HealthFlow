@@ -59,6 +59,7 @@ class _WaterScreenState extends State<WaterScreen> {
     final user = AuthScope.of(context, listen: false).currentUser;
     if (user == null) return;
     HapticFeedback.selectionClick();
+    AudioService().playWater();
     await nutrition.addWater(userId: user.id, deltaMl: ml);
     if (!mounted) return;
     _showToast(
@@ -183,9 +184,10 @@ class _WaterScreenState extends State<WaterScreen> {
     final nutrition = app.nutrition;
     final user = AuthScope.of(context, listen: false).currentUser;
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      backgroundColor: AppTheme.backgroundOf(context),
+    return LeaderThemeScope(
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        backgroundColor: AppTheme.backgroundOf(context),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -244,30 +246,21 @@ class _WaterScreenState extends State<WaterScreen> {
                   Expanded(
                     child: _QuickButton(
                       label: '+250 ml',
-                      onTap: () {
-                        AudioService().playTap();
-                        _add(nutrition, 250);
-                      },
+                      onTap: () => _add(nutrition, 250),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: _QuickButton(
                       label: '+500 ml',
-                      onTap: () {
-                        AudioService().playTap();
-                        _add(nutrition, 500);
-                      },
+                      onTap: () => _add(nutrition, 500),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: _QuickButton(
                       label: '+1 lít',
-                      onTap: () {
-                        AudioService().playTap();
-                        _add(nutrition, 1000);
-                      },
+                      onTap: () => _add(nutrition, 1000),
                     ),
                   ),
                 ],
@@ -294,7 +287,7 @@ class _WaterScreenState extends State<WaterScreen> {
                     icon: const Icon(Icons.edit_note_rounded, size: 20),
                     label: const Text('Uống nhầm? Chỉnh lại lượng nước'),
                     style: TextButton.styleFrom(
-                      foregroundColor: AppTheme.textSecondary,
+                      foregroundColor: AppTheme.textSecondaryOf(context),
                     ),
                   ),
                 ),
@@ -310,6 +303,7 @@ class _WaterScreenState extends State<WaterScreen> {
             ],
           );
         },
+      ),
       ),
     );
   }
@@ -827,7 +821,7 @@ class _GoalDialogState extends State<_GoalDialog> {
               helperText: 'Từ 500 đến 6000 ml',
               isDense: true,
               filled: true,
-              fillColor: AppTheme.background,
+              fillColor: AppTheme.elevatedSurfaceOf(context),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
                 borderSide: BorderSide.none,
@@ -1045,18 +1039,21 @@ class _RemoveSheetState extends State<_RemoveSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Chỉnh lại lượng nước',
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
+              color: AppTheme.textPrimaryOf(context),
             ),
           ),
           const SizedBox(height: 4),
           Text(
             'Hôm nay đã ghi ${widget.currentMl} ml. Nhập số muốn bớt đi nhé.',
-            style: const TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
+            style: TextStyle(
+              fontSize: 12.5,
+              color: AppTheme.textSecondaryOf(context),
+            ),
           ),
           const SizedBox(height: 14),
           if (widget.canUndo)
@@ -1085,7 +1082,7 @@ class _RemoveSheetState extends State<_RemoveSheet> {
                     suffixText: _liters ? 'lít' : 'ml',
                     isDense: true,
                     filled: true,
-                    fillColor: AppTheme.background,
+                    fillColor: AppTheme.elevatedSurfaceOf(context),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide.none,

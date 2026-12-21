@@ -5,14 +5,15 @@ import '../data/step_tracker.dart';
 import '../models/user.dart';
 import '../screens/health_coach_screen.dart';
 import '../theme/app_theme.dart';
-import '../utils/health_achievements.dart';
 import '../utils/health_correlations.dart';
 import '../utils/recorded_data.dart';
 import '../utils/personal_baseline.dart';
 import 'correlation_view.dart';
 
-BoxDecoration _cardDecoration() =>
-    BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18));
+BoxDecoration _cardDecoration(BuildContext context) => BoxDecoration(
+  color: AppTheme.surfaceOf(context),
+  borderRadius: BorderRadius.circular(18),
+);
 
 /// Cảnh báo "lệch khỏi mức quen thuộc của chính bạn". Ẩn khi không có gì lệch.
 class PersonalAlertsCard extends StatelessWidget {
@@ -33,27 +34,27 @@ class PersonalAlertsCard extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 16),
           child: Container(
             padding: const EdgeInsets.all(16),
-            decoration: _cardDecoration().copyWith(
+            decoration: _cardDecoration(context).copyWith(
               border: Border.all(color: AppTheme.orange.withValues(alpha: 0.6)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.insights_rounded,
                       color: AppTheme.orange,
                       size: 20,
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Lệch khỏi thường lệ của bạn',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
-                          color: AppTheme.textPrimary,
+                          color: AppTheme.textPrimaryOf(context),
                         ),
                       ),
                     ),
@@ -174,328 +175,10 @@ class HealthProgressSection extends StatelessWidget {
       listenable: Listenable.merge([health, tracker]),
       builder: (context, _) {
         final metrics = RecordedData(user?.id ?? '', DateTime.now()).metrics(health.metrics);
-        final progress = HealthAchievements.compute(
-          metrics,
-          todaySteps: tracker.todaySteps,
-          stepGoal: tracker.goal,
-        );
         final insights = HealthCorrelations.find(metrics);
 
-        return Column(
-          children: [
-            _ChallengesCard(progress: progress),
-            const SizedBox(height: 16),
-            _InsightsCard(insights: insights, user: user),
-          ],
-        );
+        return _InsightsCard(insights: insights, user: user);
       },
-    );
-  }
-}
-
-class _ChallengesCard extends StatelessWidget {
-  const _ChallengesCard({required this.progress});
-
-  final HealthProgress progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final inLevel = HealthAchievements.pointsPerLevel - progress.pointsToNext;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: _cardDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Thử thách tuần này',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: AppTheme.lightGreen,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  'Còn ${progress.daysLeftInWeek} ngày',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.primary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Flexible(
-                child: Text(
-                  'Cấp ${progress.level} · ${progress.levelTitle}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  '${progress.points} điểm · 🔥 ${progress.streakDays} ngày',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: inLevel / HealthAchievements.pointsPerLevel,
-              minHeight: 6,
-              color: AppTheme.primary,
-              backgroundColor: AppTheme.lightGreen,
-            ),
-          ),
-          const SizedBox(height: 14),
-          for (final c in progress.challenges) _ChallengeRow(challenge: c),
-          const SizedBox(height: 6),
-          InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => _showBadges(context, progress),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        'Huy hiệu ${progress.unlockedBadges}/${progress.badges.length}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                        ),
-                      ),
-                      const Spacer(),
-                      const Text(
-                        'Xem tất cả',
-                        style: TextStyle(fontSize: 12, color: AppTheme.primary),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    height: 40,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: progress.badges.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
-                      itemBuilder: (context, i) =>
-                          _BadgeDot(badge: progress.badges[i], size: 40),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  static void _showBadges(BuildContext context, HealthProgress progress) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.7,
-        maxChildSize: 0.92,
-        builder: (context, controller) => ListView(
-          controller: controller,
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.black12,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              'Huy hiệu (${progress.unlockedBadges}/${progress.badges.length})',
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 14),
-            for (final b in progress.badges)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: Row(
-                  children: [
-                    _BadgeDot(badge: b, size: 48),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            b.title,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          Text(
-                            b.description,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppTheme.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(
-                              value: b.progress,
-                              minHeight: 5,
-                              color: AppTheme.primary,
-                              backgroundColor: AppTheme.lightGreen,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      b.unlocked ? '✓' : b.progressText,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: b.unlocked
-                            ? AppTheme.primary
-                            : AppTheme.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BadgeDot extends StatelessWidget {
-  const _BadgeDot({required this.badge, required this.size});
-
-  final HealthBadge badge;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: badge.unlocked
-            ? AppTheme.lightGreen
-            : Colors.black.withValues(alpha: 0.05),
-        border: badge.unlocked
-            ? Border.all(color: AppTheme.primary, width: 2)
-            : null,
-      ),
-      child: Opacity(
-        opacity: badge.unlocked ? 1 : 0.3,
-        child: Text(badge.emoji, style: TextStyle(fontSize: size * 0.5)),
-      ),
-    );
-  }
-}
-
-class _ChallengeRow extends StatelessWidget {
-  const _ChallengeRow({required this.challenge});
-
-  final HealthChallenge challenge;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = challenge;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        children: [
-          Text(c.emoji, style: const TextStyle(fontSize: 20)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  c.title,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: c.progress,
-                    minHeight: 6,
-                    color: c.done ? AppTheme.primary : AppTheme.blue,
-                    backgroundColor: Colors.black.withValues(alpha: 0.06),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          c.done
-              ? const Icon(
-                  Icons.check_circle_rounded,
-                  color: AppTheme.primary,
-                  size: 22,
-                )
-              : Text(
-                  '${c.current}/${c.target} ${c.unit}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-        ],
-      ),
     );
   }
 }
@@ -510,25 +193,25 @@ class _InsightsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: _cardDecoration(),
+      decoration: _cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.auto_awesome_rounded,
                 color: AppTheme.primary,
                 size: 20,
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Phát hiện từ dữ liệu của bạn',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
-                    color: AppTheme.textPrimary,
+                    color: AppTheme.textPrimaryOf(context),
                   ),
                 ),
               ),

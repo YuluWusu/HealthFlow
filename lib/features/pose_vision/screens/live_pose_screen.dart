@@ -13,10 +13,8 @@ import '../../../../data/app_scope.dart';
 import '../../../../data/auth_scope.dart';
 import '../../../../models/workout.dart';
 import '../../../../services/audio_service.dart';
-import '../../../../services/cross_module_intelligence.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../../utils/workout_calculator.dart';
-import '../../../../widgets/workout_readiness_banner.dart';
 import '../models/pose_metrics.dart';
 import '../services/form_evaluator.dart';
 import '../services/pose_analyzer.dart';
@@ -577,21 +575,8 @@ class _LivePoseScreenState extends State<LivePoseScreen>
     super.dispose();
   }
 
-  WorkoutReadiness? _resolveReadiness(BuildContext context) {
-    final appData =
-        context.getInheritedWidgetOfExactType<AppScope>()?.notifier;
-    if (appData == null) return null;
-    final user =
-        context.getInheritedWidgetOfExactType<AuthScope>()?.notifier?.currentUser;
-    return CrossModuleIntelligenceEngine.fromScope(
-      user: user,
-      appData: appData,
-    ).workoutReadiness;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final readiness = _resolveReadiness(context);
     return Theme(
       data: AppTheme.darkTheme,
       child: Scaffold(
@@ -622,16 +607,6 @@ class _LivePoseScreenState extends State<LivePoseScreen>
                           Navigator.of(context).pop();
                         },
                       ),
-                      if (readiness != null &&
-                          readiness.level != ReadinessLevel.high)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-                          child: WorkoutReadinessBanner(
-                            readiness: readiness,
-                            compact: true,
-                            darkSurface: true,
-                          ),
-                        ),
                     ],
                   ),
                   if (_bootStatus == _CameraBootStatus.ready ||
@@ -969,73 +944,88 @@ class _TopGlassHud extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Expanded(
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.baseline,
-                                textBaseline: TextBaseline.alphabetic,
-                                children: [
-                                  AnimatedSwitcher(
-                                    duration: const Duration(milliseconds: 180),
-                                    transitionBuilder: (child, anim) =>
-                                        ScaleTransition(
-                                      scale: Tween<double>(
-                                        begin: 0.86,
-                                        end: 1.0,
-                                      ).animate(anim),
-                                      child: FadeTransition(
-                                        opacity: anim,
-                                        child: child,
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.baseline,
+                                    textBaseline: TextBaseline.alphabetic,
+                                    children: [
+                                      AnimatedSwitcher(
+                                        duration:
+                                            const Duration(milliseconds: 180),
+                                        transitionBuilder: (child, anim) =>
+                                            ScaleTransition(
+                                          scale: Tween<double>(
+                                            begin: 0.86,
+                                            end: 1.0,
+                                          ).animate(anim),
+                                          child: FadeTransition(
+                                            opacity: anim,
+                                            child: child,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          exercise.isHoldBased
+                                              ? metrics.formattedHoldTime
+                                              : '${metrics.reps}',
+                                          key: ValueKey<String>(
+                                            exercise.isHoldBased
+                                                ? 'hold_${metrics.formattedHoldTime}'
+                                                : 'rep_${metrics.reps}',
+                                          ),
+                                          maxLines: 1,
+                                          style: TextStyle(
+                                            fontSize:
+                                                exercise.isHoldBased ? 36 : 44,
+                                            fontWeight: FontWeight.w900,
+                                            color: Colors.white,
+                                            height: 1.0,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                    child: Text(
-                                      exercise.isHoldBased
-                                          ? metrics.formattedHoldTime
-                                          : '${metrics.reps}',
-                                      key: ValueKey<String>(
-                                        exercise.isHoldBased
-                                            ? 'hold_${metrics.formattedHoldTime}'
-                                            : 'rep_${metrics.reps}',
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        exercise.isHoldBased ? 'HOLD' : 'REPS',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w800,
+                                          color: Color(0xFF6EE7B7),
+                                          letterSpacing: 0.6,
+                                        ),
                                       ),
-                                      maxLines: 1,
-                                      style: TextStyle(
-                                        fontSize: exercise.isHoldBased ? 36 : 44,
-                                        fontWeight: FontWeight.w900,
-                                        color: Colors.white,
-                                        height: 1.0,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
+                                    ],
                                   ),
-                                  const SizedBox(width: 8),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _StagePill(stage: metrics.stage),
+                                  const SizedBox(height: 4),
                                   Text(
-                                    exercise.isHoldBased ? 'HOLD' : 'REPS',
+                                    '$angleSummary · ${metrics.fps.round()} FPS',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w800,
-                                      color: Color(0xFF6EE7B7),
-                                      letterSpacing: 0.6,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white70,
                                     ),
                                   ),
                                 ],
                               ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                _StagePill(stage: metrics.stage),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '$angleSummary · ${metrics.fps.round()} FPS',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white70,
-                                  ),
-                                ),
-                              ],
                             ),
                           ],
                         ),

@@ -71,7 +71,7 @@ class WorkoutReadinessBanner extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Trạng thái sẵn sàng tập luyện',
+                  'Thể lực hôm nay',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -156,7 +156,7 @@ class WorkoutReadinessBanner extends StatelessWidget {
     if (list.isEmpty) {
       if (readiness.level == ReadinessLevel.high) {
         list.add(
-          'Thể trạng ổn định: sẵn sàng tập đúng giáo án hôm nay hoặc thử thách cùng AI Coach Camera!',
+          'Thể trạng ổn định: sẵn sàng tập đúng giáo án hôm nay hoặc mở camera tập luyện.',
         );
       } else {
         list.add(readiness.recommendation);

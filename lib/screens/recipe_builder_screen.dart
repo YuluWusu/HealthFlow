@@ -156,7 +156,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
     if (user == null) return;
     final slot = await showModalBottomSheet<MealSlot>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.surfaceOf(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -278,7 +278,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
@@ -575,9 +575,9 @@ class _IngredientPickerState extends State<_IngredientPicker> {
       maxChildSize: 0.95,
       expand: false,
       builder: (context, scroll) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        decoration: BoxDecoration(
+          color: AppTheme.surfaceOf(context),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
         ),
         child: Column(
           children: [

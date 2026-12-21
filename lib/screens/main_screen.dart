@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
 import '../services/audio_service.dart';
+import '../services/demo_seed_service.dart';
 import '../services/interactive_tour_service.dart';
 import '../services/step_counter_service.dart';
 import '../theme/app_theme.dart';
@@ -42,6 +43,7 @@ class _MainScreenState extends State<MainScreen> {
 
   /// Đánh dấu userId đã nạp dữ liệu để đổi tài khoản là nạp lại ngay.
   String? _loadedUserId;
+  bool _authListenerAttached = false;
 
   /// Các GlobalKey cho 5 nút điều hướng (tách riêng dọc/ngang tránh trùng key khi xoay máy).
   final List<GlobalKey> _portraitTabKeys =
@@ -52,7 +54,7 @@ class _MainScreenState extends State<MainScreen> {
   late final List<Widget> _portraitScreens = [
     LeaderThemeScope(child: HomeScreen(onNavigate: _navigateTo)),
     const HealthScreen(),
-    const WorkoutScreen(),
+    const LeaderThemeScope(child: WorkoutScreen()),
     const NutritionScreen(),
     const LeaderThemeScope(child: SettingsScreen()),
   ];
@@ -60,7 +62,7 @@ class _MainScreenState extends State<MainScreen> {
   late final List<Widget> _landscapeScreens = [
     LeaderThemeScope(child: HomeScreen(onNavigate: _navigateTo)),
     const HealthLandscapeView(),
-    const WorkoutLandscapeView(),
+    const LeaderThemeScope(child: WorkoutLandscapeView()),
     const NutritionLandscapeView(),
     const LeaderThemeScope(child: SettingsScreen()),
   ];
@@ -92,14 +94,31 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final user = AuthScope.of(context, listen: false).currentUser;
+    final auth = AuthScope.of(context, listen: false);
+    if (!_authListenerAttached) {
+      _authListenerAttached = true;
+      auth.addListener(_onUserProfileChanged);
+    }
+    final user = auth.currentUser;
     if (user != null && _loadedUserId != null && _loadedUserId != user.id) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadData());
     }
   }
 
+  void _onUserProfileChanged() {
+    if (!mounted) return;
+    final user = AuthScope.of(context, listen: false).currentUser;
+    if (user == null) return;
+    final app = AppScope.of(context);
+    app.nutrition.syncWithUserProfile(user).ignore();
+  }
+
   @override
   void dispose() {
+    if (_authListenerAttached) {
+      AuthScope.of(context, listen: false)
+          .removeListener(_onUserProfileChanged);
+    }
     InteractiveTourService.instance.removeListener(_onTourChanged);
     _pageController.dispose();
     super.dispose();
@@ -155,7 +174,15 @@ class _MainScreenState extends State<MainScreen> {
       app.nutrition.loadDay(
         userId: user.id,
         calorieGoal: user.dailyCalorieGoal,
-      );
+      ).then((_) {
+        if (isDemo && mounted) {
+          DemoSeedService.ensureRichDemoData(
+            user: user,
+            appData: app,
+            auth: auth,
+          ).ignore();
+        }
+      });
     });
 
     // Tự động kích hoạt Hướng dẫn tương tác bắt buộc cho tài khoản mới tạo.

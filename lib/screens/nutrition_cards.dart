@@ -955,26 +955,44 @@ class NutritionDrawer extends StatelessWidget {
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     }
 
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+
     Widget item(IconData icon, String label, VoidCallback onTap) => ListTile(
           leading: Icon(icon, color: AppTheme.primary),
-          title: Text(label),
+          title: Text(
+            label,
+            style: TextStyle(color: textPrimary, fontWeight: FontWeight.w500),
+          ),
           onTap: onTap,
         );
     Widget head(String t) => Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-          child: Text(t,
-              style: const TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.w800, color: AppTheme.textSecondary)),
+          child: Text(
+            t,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: textSecondary,
+            ),
+          ),
         );
 
     return Drawer(
+      backgroundColor: AppTheme.surfaceOf(context),
       child: SafeArea(
         child: ListView(
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Text('Chức năng dinh dưỡng',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: Text(
+                'Chức năng dinh dưỡng',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: textPrimary,
+                ),
+              ),
             ),
             head('GHI MÓN'),
             item(

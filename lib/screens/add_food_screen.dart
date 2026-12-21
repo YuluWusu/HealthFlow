@@ -131,8 +131,11 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 ),
               ),
               _byGrams ? _buildGroupChips() : _buildCategoryChips(),
-              if (!_byGrams) _buildMyGroupChips(app.nutrition),
-              const SizedBox(height: 6),
+              if (!_byGrams) ...[
+                const SizedBox(height: 12),
+                _buildMyGroupChips(app.nutrition),
+              ],
+              const SizedBox(height: 12),
               _buildSlotSelector(),
               const SizedBox(height: 8),
           ];
@@ -226,9 +229,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       child: Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.surfaceOf(context),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
+          border: Border.all(color: AppTheme.borderColorOf(context)),
         ),
         child: Row(
           children: [
@@ -500,7 +503,7 @@ class _FoodListTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Material(
@@ -518,18 +521,18 @@ class _FoodListTile extends StatelessWidget {
                     children: [
                       Text(
                         food.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.textPrimary,
+                          color: AppTheme.textPrimaryOf(context),
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '${food.calories} kcal / ${food.servingLabel}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: AppTheme.textSecondary,
+                          color: AppTheme.textSecondaryOf(context),
                         ),
                       ),
                     ],
@@ -578,7 +581,7 @@ class _CartBar extends StatelessWidget {
         10 + MediaQuery.of(context).padding.bottom,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         boxShadow: AppTheme.softShadow(opacity: 0.08, blur: 16),
       ),
       child: Row(
@@ -708,9 +711,9 @@ class _CartSheetState extends State<_CartSheet> {
         return Container(
           constraints: BoxConstraints(maxHeight: media.size.height * 0.8),
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceOf(context),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: SafeArea(
             top: false,
@@ -1287,7 +1290,7 @@ class _PortionOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppTheme.surfaceOf(context),
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
@@ -1299,10 +1302,12 @@ class _PortionOption extends StatelessWidget {
             border: Border.all(
               color: isSelected
                   ? AppTheme.primary
-                  : Colors.black.withValues(alpha: 0.08),
+                  : AppTheme.borderColorOf(context),
               width: isSelected ? 1.5 : 1,
             ),
-            color: isSelected ? AppTheme.lightGreen : Colors.white,
+            color: isSelected
+                ? AppTheme.tintOf(context, AppTheme.lightGreen, AppTheme.primary)
+                : AppTheme.surfaceOf(context),
           ),
           child: Row(
             children: [
@@ -1311,7 +1316,9 @@ class _PortionOption extends StatelessWidget {
                     ? Icons.check_circle_rounded
                     : Icons.radio_button_unchecked_rounded,
                 size: 21,
-                color: isSelected ? AppTheme.primary : AppTheme.textSecondary,
+                color: isSelected
+                    ? AppTheme.primary
+                    : AppTheme.textSecondaryOf(context),
               ),
               const SizedBox(width: 11),
               Text(
@@ -1320,8 +1327,8 @@ class _PortionOption extends StatelessWidget {
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
                   color: isSelected
-                      ? AppTheme.textPrimary
-                      : AppTheme.textSecondary,
+                      ? AppTheme.textPrimaryOf(context)
+                      : AppTheme.textSecondaryOf(context),
                 ),
               ),
             ],
@@ -1349,19 +1356,19 @@ class _QuantityRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+        border: Border.all(color: AppTheme.borderColorOf(context)),
       ),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Text(
               'Số lượng',
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
+                color: AppTheme.textPrimaryOf(context),
               ),
             ),
           ),
@@ -1554,7 +1561,7 @@ class IngredientTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Material(
@@ -1572,10 +1579,10 @@ class IngredientTile extends StatelessWidget {
                     children: [
                       Text(
                         ingredient.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.textPrimary,
+                          color: AppTheme.textPrimaryOf(context),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -1673,9 +1680,9 @@ class GramSheetState extends State<GramSheet> {
       padding: EdgeInsets.only(bottom: bottom),
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        decoration: BoxDecoration(
+          color: AppTheme.surfaceOf(context),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: SafeArea(
           top: false,

@@ -55,7 +55,9 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
       if (!mounted) return;
       final app = AppScope.of(context);
       final user = AuthScope.of(context, listen: false).currentUser;
-      if (user != null && app.steps.status == StepTrackerStatus.idle) {
+      if (user != null &&
+          app.steps.autoSensorEnabled &&
+          app.steps.status == StepTrackerStatus.idle) {
         app.steps.start(userId: user.id, health: app.health).ignore();
       }
       app.steps.flush().ignore();
@@ -226,142 +228,157 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
     final user = AuthScope.of(context).currentUser;
     final isLandscape = AdaptiveLayout.isLandscape(context);
 
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFF0F4C3A),
-            Color(0xFF145A43),
-            Color(0xFFF3F7F5),
-          ],
-          stops: [0.0, 0.32, 0.32],
-        ),
-      ),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          toolbarHeight: isLandscape ? 46 : kToolbarHeight,
-          backgroundColor: Colors.transparent,
-          foregroundColor: Colors.white,
-          surfaceTintColor: Colors.transparent,
-          systemOverlayStyle: SystemUiOverlayStyle.light,
-          iconTheme: const IconThemeData(color: Colors.white),
-          titleTextStyle: const TextStyle(
-            color: Colors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-          elevation: 0,
-          title: const Text(
-            'Đi bộ & Bước chân',
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
+    return LeaderThemeScope(
+      child: Builder(
+        builder: (context) {
+          final isDark = AppTheme.isDark(context);
+          return Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: isDark
+                    ? const [
+                        Color(0xFF0A3327),
+                        Color(0xFF0E4031),
+                        AppTheme.darkBackground,
+                      ]
+                    : const [
+                        Color(0xFF0F4C3A),
+                        Color(0xFF145A43),
+                        Color(0xFFF3F7F5),
+                      ],
+                stops: const [0.0, 0.32, 0.32],
+              ),
             ),
-          ),
-        ),
-        body: SafeArea(
-          top: false,
-          child: ListenableBuilder(
-            listenable: Listenable.merge([
-              tracker,
-              health,
-              StepCounterService.instance,
-            ]),
-            builder: (context, _) {
-              final month = StepsSummary.lastDays(
-                health.metrics,
-                todaySteps: math.max(
-                  tracker.todaySteps,
-                  StepCounterService.instance.todaySteps,
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              appBar: AppBar(
+                toolbarHeight: isLandscape ? 46 : kToolbarHeight,
+                backgroundColor: Colors.transparent,
+                foregroundColor: Colors.white,
+                surfaceTintColor: Colors.transparent,
+                systemOverlayStyle: SystemUiOverlayStyle.light,
+                iconTheme: const IconThemeData(color: Colors.white),
+                titleTextStyle: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
                 ),
-                days: 30,
-              );
-              final week = month.sublist(month.length - 7);
-              final todaySteps = week.last;
-              final goal = tracker.goal;
-              final progress = (todaySteps / goal).clamp(0.0, 1.0).toDouble();
-              final stats = StepStats(
-                heightCm: user?.heightCm ?? 165,
-                weightKg: user?.weightKg ?? 60,
-              );
-              final streak = StepsSummary.streak(month, goal);
-              final best = month.fold<int>(0, math.max);
-              final nonZero = week.where((v) => v > 0).toList();
-              final avg7 = nonZero.isEmpty
-                  ? 0
-                  : (nonZero.reduce((a, b) => a + b) / nonZero.length).round();
-
-              final heroCard = _buildHeroRingCard(
-                tracker: tracker,
-                todaySteps: todaySteps,
-                goal: goal,
-                progress: progress,
-                stats: stats,
-                compact: isLandscape,
-              );
-
-              final walkSessionCard = _buildLiveWalkSessionCard(
-                tracker: tracker,
-                health: health,
-                user: user,
-                stats: stats,
-              );
-
-              final quickAddCard = _buildQuickAddCard(
-                tracker: tracker,
-                health: health,
-                user: user,
-              );
-
-              final analyticsCard = _buildHistoryAndGoalCard(
-                tracker: tracker,
-                week: week,
-                goal: goal,
-                streak: streak,
-                avg7: avg7,
-                best: best,
-              );
-
-              if (isLandscape) {
-                return AdaptiveTwoPane(
-                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
-                  left: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      heroCard,
-                      const SizedBox(height: 14),
-                      quickAddCard,
-                    ],
+                elevation: 0,
+                title: const Text(
+                  'Đi bộ & Bước chân',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
                   ),
-                  right: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      walkSessionCard,
-                      const SizedBox(height: 14),
-                      analyticsCard,
-                    ],
-                  ),
-                );
-              }
+                ),
+              ),
+              body: SafeArea(
+                top: false,
+                child: ListenableBuilder(
+                  listenable: Listenable.merge([
+                    tracker,
+                    health,
+                    StepCounterService.instance,
+                  ]),
+                  builder: (context, _) {
+                    final month = StepsSummary.lastDays(
+                      health.metrics,
+                      todaySteps: math.max(
+                        tracker.todaySteps,
+                        StepCounterService.instance.todaySteps,
+                      ),
+                      days: 30,
+                    );
+                    final week = month.sublist(month.length - 7);
+                    final todaySteps = week.last;
+                    final goal = tracker.goal;
+                    final progress =
+                        (todaySteps / goal).clamp(0.0, 1.0).toDouble();
+                    final stats = StepStats(
+                      heightCm: user?.heightCm ?? 165,
+                      weightKg: user?.weightKg ?? 60,
+                    );
+                    final streak = StepsSummary.streak(month, goal);
+                    final best = month.fold<int>(0, math.max);
+                    final nonZero = week.where((v) => v > 0).toList();
+                    final avg7 = nonZero.isEmpty
+                        ? 0
+                        : (nonZero.reduce((a, b) => a + b) / nonZero.length)
+                            .round();
 
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-                children: [
-                  heroCard,
-                  const SizedBox(height: 16),
-                  walkSessionCard,
-                  const SizedBox(height: 16),
-                  quickAddCard,
-                  const SizedBox(height: 16),
-                  analyticsCard,
-                ],
-              );
-            },
-          ),
-        ),
+                    final heroCard = _buildHeroRingCard(
+                      tracker: tracker,
+                      todaySteps: todaySteps,
+                      goal: goal,
+                      progress: progress,
+                      stats: stats,
+                      compact: isLandscape,
+                    );
+
+                    final walkSessionCard = _buildLiveWalkSessionCard(
+                      tracker: tracker,
+                      health: health,
+                      user: user,
+                      stats: stats,
+                    );
+
+                    final quickAddCard = _buildQuickAddCard(
+                      tracker: tracker,
+                      health: health,
+                      user: user,
+                    );
+
+                    final analyticsCard = _buildHistoryAndGoalCard(
+                      tracker: tracker,
+                      week: week,
+                      goal: goal,
+                      streak: streak,
+                      avg7: avg7,
+                      best: best,
+                    );
+
+                    if (isLandscape) {
+                      return AdaptiveTwoPane(
+                        padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
+                        left: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            heroCard,
+                            const SizedBox(height: 14),
+                            quickAddCard,
+                          ],
+                        ),
+                        right: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            walkSessionCard,
+                            const SizedBox(height: 14),
+                            analyticsCard,
+                          ],
+                        ),
+                      );
+                    }
+
+                    return ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                      children: [
+                        heroCard,
+                        const SizedBox(height: 16),
+                        walkSessionCard,
+                        const SizedBox(height: 16),
+                        quickAddCard,
+                        const SizedBox(height: 16),
+                        analyticsCard,
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -376,42 +393,52 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
   }) {
     final reached = todaySteps >= goal;
     final remaining = math.max(0, goal - todaySteps);
+    final surface = AppTheme.surfaceOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
 
     final (IconData statusIcon, String statusLabel, Color statusColor) =
         switch (tracker.status) {
       StepTrackerStatus.tracking => (
           Icons.sensors_rounded,
-          'Cảm biến tự động đang bật — cầm máy đi lại để đếm bước',
+          'Đếm tự động đang bật',
           AppTheme.primary,
+        ),
+      StepTrackerStatus.pausedByUser => (
+          Icons.pause_circle_outline_rounded,
+          'Đã tắt đếm tự động',
+          textSecondary,
         ),
       StepTrackerStatus.permissionDenied => (
           Icons.privacy_tip_outlined,
-          'Chưa cấp quyền Hoạt động thể chất cho cảm biến đếm bước',
+          'Chưa cấp quyền đếm bước tự động',
           AppTheme.orange,
         ),
       StepTrackerStatus.unsupported => (
           Icons.directions_walk_rounded,
-          'Chế độ bấm giờ đi bộ & cộng bước chủ động',
+          'Chế độ bấm giờ & nhập bước thủ công',
           AppTheme.blue,
         ),
       StepTrackerStatus.starting || StepTrackerStatus.idle => (
           Icons.motion_photos_on_rounded,
-          'Cảm biến bước chân sẵn sàng ghi nhận khi bạn di chuyển',
-          AppTheme.primary,
+          tracker.autoSensorEnabled
+              ? 'Cảm biến sẵn sàng ghi nhận'
+              : 'Đã tắt đếm tự động',
+          tracker.autoSensorEnabled ? AppTheme.primary : textSecondary,
         ),
     };
 
     return Container(
       padding: EdgeInsets.all(compact ? 18 : 22),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: surface,
         borderRadius: BorderRadius.circular(26),
         boxShadow: AppTheme.softShadow(opacity: 0.08),
       ),
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               color: statusColor.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(14),
@@ -421,13 +448,26 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
                 Icon(statusIcon, size: 18, color: statusColor),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    statusLabel,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: statusColor,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        statusLabel,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: statusColor,
+                        ),
+                      ),
+                      if (tracker.status == StepTrackerStatus.pausedByUser)
+                        Text(
+                          'Chỉ ghi nhận khi bấm giờ hoặc cộng tay',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: textSecondary,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 if (tracker.status == StepTrackerStatus.permissionDenied)
@@ -447,6 +487,18 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
                       'Cấp quyền',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
+                  )
+                else
+                  Switch.adaptive(
+                    key: const ValueKey('auto_sensor_switch'),
+                    value: tracker.autoSensorEnabled,
+                    activeTrackColor: AppTheme.primary,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    onChanged: (enabled) async {
+                      HapticFeedback.selectionClick();
+                      AudioService().playTap();
+                      await tracker.setAutoSensorEnabled(enabled);
+                    },
                   ),
               ],
             ),
@@ -481,19 +533,19 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
                         Text(
                           _formatThousandsDot(todaySteps),
                           key: const ValueKey('step_tracker_today_value'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.w800,
-                            color: AppTheme.textPrimary,
+                            color: textPrimary,
                             letterSpacing: -0.5,
                           ),
                         ),
                         Text(
                           '/ ${_formatThousandsDot(goal)} bước',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.textSecondary,
+                            color: textSecondary,
                           ),
                         ),
                       ],
@@ -512,7 +564,7 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: reached ? AppTheme.primary : AppTheme.textSecondary,
+              color: reached ? AppTheme.primary : textSecondary,
             ),
           ),
           const SizedBox(height: 18),
@@ -560,6 +612,9 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
     final sessionSteps = _walkingActive ? _sessionStepsPreview(tracker) : 0;
     final sessionKm = stats.km(sessionSteps);
     final sessionKcal = stats.kcal(sessionSteps).round();
+    final isDark = AppTheme.isDark(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -569,7 +624,9 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
           end: Alignment.bottomRight,
           colors: _walkingActive
               ? const [Color(0xFF134E4A), Color(0xFF0F766E)]
-              : const [Color(0xFFFFFFFF), Color(0xFFF6FBF8)],
+              : (isDark
+                  ? const [AppTheme.darkSurface, AppTheme.darkSurfaceElevated]
+                  : const [Color(0xFFFFFFFF), Color(0xFFF6FBF8)]),
         ),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
@@ -590,7 +647,11 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
                 decoration: BoxDecoration(
                   color: _walkingActive
                       ? Colors.white.withValues(alpha: 0.18)
-                      : AppTheme.lightGreen,
+                      : AppTheme.tintOf(
+                          context,
+                          AppTheme.lightGreen,
+                          AppTheme.primary,
+                        ),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
@@ -609,9 +670,7 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.bold,
-                        color: _walkingActive
-                            ? Colors.white
-                            : AppTheme.textPrimary,
+                        color: _walkingActive ? Colors.white : textPrimary,
                       ),
                     ),
                     Text(
@@ -622,9 +681,7 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
                           : 'Bấm bắt đầu khi bạn ra ngoài đi dạo hoặc đi bộ thể dục',
                       style: TextStyle(
                         fontSize: 12,
-                        color: _walkingActive
-                            ? Colors.white70
-                            : AppTheme.textSecondary,
+                        color: _walkingActive ? Colors.white70 : textSecondary,
                       ),
                     ),
                   ],
@@ -742,27 +799,27 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(24),
         boxShadow: AppTheme.softShadow(opacity: 0.04),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Ghi nhận bước chân thủ công',
             style: TextStyle(
               fontSize: 15.5,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
+              color: AppTheme.textPrimaryOf(context),
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Dùng khi bạn đi bộ trên máy chạy hoặc không mang điện thoại theo người.',
             style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
+              color: AppTheme.textSecondaryOf(context),
             ),
           ),
           const SizedBox(height: 12),
@@ -779,7 +836,11 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
                     color: AppTheme.primary,
                   ),
                   label: Text('+${_formatThousandsDot(preset)} bước'),
-                  backgroundColor: AppTheme.lightGreen,
+                  backgroundColor: AppTheme.tintOf(
+                    context,
+                    AppTheme.lightGreen,
+                    AppTheme.primary,
+                  ),
                   side: BorderSide.none,
                   labelStyle: const TextStyle(
                     fontWeight: FontWeight.w700,
@@ -801,7 +862,11 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
                   color: AppTheme.blue,
                 ),
                 label: const Text('Nhập số khác...'),
-                backgroundColor: AppTheme.lightBlue,
+                backgroundColor: AppTheme.tintOf(
+                  context,
+                  AppTheme.lightBlue,
+                  AppTheme.blue,
+                ),
                 side: BorderSide.none,
                 labelStyle: const TextStyle(
                   fontWeight: FontWeight.w700,
@@ -828,22 +893,25 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
     final today = DateTime.now();
     final peak = math.max(goal, week.fold<int>(0, math.max));
 
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(24),
         boxShadow: AppTheme.softShadow(opacity: 0.04),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Phong độ 7 ngày & Mục tiêu',
             style: TextStyle(
               fontSize: 15.5,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
+              color: textPrimary,
             ),
           ),
           const SizedBox(height: 14),
@@ -883,10 +951,10 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
                           week[i] >= 1000
                               ? '${(week[i] / 1000).toStringAsFixed(1)}k'
                               : '${week[i]}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 9.5,
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.textSecondary,
+                            color: textSecondary,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -916,8 +984,8 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
                                 ? FontWeight.bold
                                 : FontWeight.w500,
                             color: i == week.length - 1
-                                ? AppTheme.textPrimary
-                                : AppTheme.textSecondary,
+                                ? textPrimary
+                                : textSecondary,
                           ),
                         ),
                       ],
@@ -929,12 +997,12 @@ class _StepTrackerScreenState extends State<StepTrackerScreen> {
           const Divider(height: 26),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Mục tiêu bước mỗi ngày',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
+                    color: textPrimary,
                   ),
                 ),
               ),
@@ -1038,19 +1106,19 @@ class _MetricPill extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13.5,
-                color: AppTheme.textPrimary,
+                color: AppTheme.textPrimaryOf(context),
               ),
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10.5,
-              color: AppTheme.textSecondary,
+              color: AppTheme.textSecondaryOf(context),
             ),
           ),
         ],
@@ -1117,7 +1185,11 @@ class _RecordTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 8),
         decoration: BoxDecoration(
-          color: AppTheme.lightGreen,
+          color: AppTheme.tintOf(
+            context,
+            AppTheme.lightGreen,
+            AppTheme.primary,
+          ),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
@@ -1128,10 +1200,10 @@ class _RecordTile extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 14.5,
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
             ),
@@ -1139,9 +1211,9 @@ class _RecordTile extends StatelessWidget {
             Text(
               caption,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10.5,
-                color: AppTheme.textSecondary,
+                color: AppTheme.textSecondaryOf(context),
               ),
             ),
           ],

@@ -9,6 +9,7 @@ import '../data/account_store.dart';
 import '../data/health_store.dart';
 import '../models/health_metric.dart';
 import '../models/user.dart';
+import '../services/adaptive_goal_engine.dart';
 import '../services/firebase_bootstrap.dart';
 import '../services/interactive_tour_service.dart';
 import '../services/sync_service.dart';
@@ -1100,6 +1101,7 @@ class AuthRepository extends ChangeNotifier {
     String? avatarPath,
     String? avatarBase64,
     bool recordWeightMetric = false,
+    bool autoRecalculateCalorieGoal = true,
   }) async {
     final user = _currentUser;
     if (user == null) {
@@ -1128,7 +1130,7 @@ class AuthRepository extends ChangeNotifier {
       throw const AuthException('Cân nặng phải nằm trong khoảng 10 – 300 kg.');
     }
 
-    final updated = user.copyWith(
+    var updated = user.copyWith(
       fullName: name,
       displayName: nick,
       healthGoal: healthGoal,
@@ -1144,6 +1146,21 @@ class AuthRepository extends ChangeNotifier {
       avatarPath: avatarPath,
       avatarBase64: avatarBase64,
     );
+    final bodyOrGoalChanged = heightCm != null ||
+        weightKg != null ||
+        age != null ||
+        birthDate != null ||
+        activityLevel != null ||
+        healthGoal != null ||
+        gender != null;
+    if (dailyCalorieGoal == null &&
+        autoRecalculateCalorieGoal &&
+        bodyOrGoalChanged) {
+      final plan = AdaptiveGoalEngine.compute(updated);
+      updated = updated.copyWith(
+        dailyCalorieGoal: plan.recommendedCalorieGoal,
+      );
+    }
     await _accounts.update(updated);
     _currentUser = updated;
     unawaited(_sync.pushUserProfile(updated));

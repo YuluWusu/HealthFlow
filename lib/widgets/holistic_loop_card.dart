@@ -70,33 +70,13 @@ class HolisticLoopCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Vòng Tuần Hoàn Sức Khỏe Hôm Nay',
-                  maxLines: 2,
+                  'Liên kết hôm nay',
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: textPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppTheme.tintOf(
-                    context,
-                    AppTheme.lightGreen,
-                    AppTheme.primary,
-                  ),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: const Text(
-                  '100% Offline AI',
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.primary,
                   ),
                 ),
               ),
@@ -120,7 +100,7 @@ class HolisticLoopCard extends StatelessWidget {
                       accent: _readinessColor(readiness.level),
                       title: 'Sức khỏe',
                       subtitle:
-                          'Độ sẵn sàng ${readiness.score}/100 · ${readiness.level.label}',
+                          'Thể lực ${readiness.score}/100 · ${readiness.level.label}',
                       background: elevated,
                       textPrimary: textPrimary,
                       textSecondary: textSecondary,

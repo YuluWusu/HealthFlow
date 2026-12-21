@@ -368,7 +368,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Trạng thái sẵn sàng tập luyện'), findsOneWidget);
+      expect(find.text('Thể lực hôm nay'), findsOneWidget);
       expect(find.textContaining('Ưu tiên phục hồi'), findsOneWidget);
       expect(find.textContaining('Street-Lifting'), findsOneWidget);
       expect(find.textContaining('Valsalva'), findsOneWidget);
@@ -417,9 +417,9 @@ void main() {
         ),
       );
 
-      expect(find.text('Trạng thái sẵn sàng tập luyện'), findsOneWidget);
+      expect(find.text('Thể lực hôm nay'), findsOneWidget);
       expect(find.textContaining('Sẵn sàng cao'), findsOneWidget);
-      expect(find.textContaining('AI Coach Camera'), findsOneWidget);
+      expect(find.textContaining('camera tập luyện'), findsOneWidget);
     });
   });
 

@@ -1039,7 +1039,7 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
               onPressed: _addExercises,
               icon: const Icon(Icons.add_rounded, size: 22),
               label: const Text(
-                'Bấm để chọn bài tập từ thư viện 52+ động tác',
+                'Chọn bài tập từ thư viện',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
@@ -1627,7 +1627,7 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
         padding: EdgeInsets.fromLTRB(18, 8, 18, bottomPad),
         children: [
           Text(
-            'Thư viện chuẩn tại nhà (${localItems.length} bài)',
+            'Bài tập gợi ý',
             style: const TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.bold,
@@ -1692,9 +1692,9 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
 
           if (_onlineResults.isNotEmpty) ...[
             const SizedBox(height: 18),
-            Text(
-              '🌐 Mở rộng từ WGER Quốc tế (${_onlineResults.length} bài)',
-              style: const TextStyle(
+            const Text(
+              'Bài tập mở rộng',
+              style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.bold,
                 color: AppTheme.blue,
@@ -1717,7 +1717,7 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
         automaticallyImplyLeading: false,
         title: Text(
           widget.browseOnly
-              ? 'Kho bài tập (${ExerciseCatalogSource.instance.all.length}+ động tác)'
+              ? 'Thư viện động tác'
               : 'Chọn bài tập thêm vào lộ trình',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,

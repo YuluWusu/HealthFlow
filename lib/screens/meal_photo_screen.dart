@@ -343,8 +343,8 @@ class _MealPhotoScreenState extends State<MealPhotoScreen> {
                   if (_busy) const LinearProgressIndicator(),
                   Text(
                     _mobile
-                        ? 'Chụp rõ một món chính. AI nhận diện 30 món Việt ngay trên điện thoại. Bạn chọn món và khẩu phần trước khi lưu.'
-                        : 'Máy tính gợi ý theo tên tệp và ảnh đã lưu trong nhật ký. Bạn cũng có thể tự tìm tên món.',
+                        ? 'Chụp rõ món chính để gợi ý nhanh tên món và khẩu phần trước khi lưu.'
+                        : 'Gợi ý theo ảnh bạn chọn hoặc tự tìm tên món.',
                   ),
                   const SizedBox(height: 20),
                   if (_history.isNotEmpty) ...[

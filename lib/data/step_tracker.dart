@@ -20,6 +20,9 @@ enum StepTrackerStatus {
   /// Đang đếm bước.
   tracking,
 
+  /// Người dùng chủ động tắt đếm bước tự động.
+  pausedByUser,
+
   /// Người dùng từ chối quyền vận động.
   permissionDenied,
 
@@ -40,6 +43,7 @@ class StepTracker extends ChangeNotifier {
   StepTrackerStatus _status = StepTrackerStatus.idle;
   StepAccumulator _acc = StepAccumulator();
   int _goal = defaultGoal;
+  bool _autoSensorEnabled = true;
 
   String? _userId;
   HealthRepository? _health;
@@ -52,6 +56,7 @@ class StepTracker extends ChangeNotifier {
   StepTrackerStatus get status => _status;
   int get todaySteps => _acc.today;
   int get goal => _goal;
+  bool get autoSensorEnabled => _autoSensorEnabled;
   double get progress => (_acc.today / _goal).clamp(0.0, 1.0).toDouble();
 
   String _key(String name) => 'steps_${name}_$_userId';
@@ -61,12 +66,20 @@ class StepTracker extends ChangeNotifier {
     required String userId,
     required HealthRepository health,
   }) async {
-    if (_userId == userId && _sub != null) return;
+    if (_userId == userId &&
+        (_sub != null || (!_autoSensorEnabled && _status == StepTrackerStatus.pausedByUser))) {
+      return;
+    }
     await stop();
     _userId = userId;
     _health = health;
-    _status = StepTrackerStatus.starting;
     _restore();
+    if (!_autoSensorEnabled) {
+      _status = StepTrackerStatus.pausedByUser;
+      _notify();
+      return;
+    }
+    _status = StepTrackerStatus.starting;
     _notify();
 
     try {
@@ -106,6 +119,7 @@ class StepTracker extends ChangeNotifier {
         lastRaw: prefs.getInt(_key('raw')),
       );
       _goal = prefs.getInt(_key('goal')) ?? defaultGoal;
+      _autoSensorEnabled = prefs.getBool(_key('auto_sensor')) ?? true;
     }
     // Sang ngày mới trong lúc app đóng: chốt ngày cũ, bắt đầu ngày mới.
     final nowKey = StepAccumulator.dayKeyOf(DateTime.now());
@@ -215,11 +229,76 @@ class StepTracker extends ChangeNotifier {
     _notify();
   }
 
+  Future<void> setAutoSensorEnabled(bool enabled) async {
+    _autoSensorEnabled = enabled;
+    final prefs = _prefs;
+    if (prefs != null && _userId != null) {
+      await prefs.setBool(_key('auto_sensor'), enabled);
+    }
+    if (!enabled) {
+      await _sub?.cancel();
+      _sub = null;
+      // Xóa mốc raw cảm biến để không cộng dồn ngược các bước đi lúc đang tắt.
+      _acc.lastRaw = null;
+      if (prefs != null && _userId != null) {
+        await prefs.remove(_key('raw'));
+      }
+      _status = StepTrackerStatus.pausedByUser;
+      _notify();
+      return;
+    }
+    // Bật lại: khởi động cảm biến với mốc raw mới = null để đếm từ thời điểm bật.
+    _acc.lastRaw = null;
+    if (prefs != null && _userId != null) {
+      await prefs.remove(_key('raw'));
+    }
+    final userId = _userId;
+    final health = _health;
+    if (userId != null && health != null) {
+      await _sub?.cancel();
+      _sub = null;
+      _status = StepTrackerStatus.starting;
+      _notify();
+      try {
+        final permission = Platform.isAndroid
+            ? Permission.activityRecognition
+            : Permission.sensors;
+        final granted = await permission.request();
+        if (!granted.isGranted) {
+          _status = StepTrackerStatus.permissionDenied;
+          _notify();
+          return;
+        }
+        _sub = Pedometer.stepCountStream.listen(
+          _onStep,
+          onError: (Object e) {
+            debugPrint('StepTracker: không có cảm biến bước chân: $e');
+            _status = StepTrackerStatus.unsupported;
+            _notify();
+          },
+          cancelOnError: false,
+        );
+      } catch (e) {
+        debugPrint('StepTracker.setAutoSensorEnabled lỗi: $e');
+        _status = StepTrackerStatus.unsupported;
+        _notify();
+      }
+    } else {
+      _status = StepTrackerStatus.idle;
+      _notify();
+    }
+  }
+
   /// Thử xin lại quyền (nút trên thẻ khi đã bị từ chối).
   Future<void> retry() async {
     final userId = _userId;
     final health = _health;
     if (userId == null || health == null) return;
+    _autoSensorEnabled = true;
+    final prefs = _prefs;
+    if (prefs != null) {
+      await prefs.setBool(_key('auto_sensor'), true);
+    }
     await stop(keepUser: false);
     await start(userId: userId, health: health);
   }

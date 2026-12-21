@@ -4,7 +4,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/app_scope.dart';
 import '../data/app_settings_store.dart';
@@ -12,6 +14,7 @@ import '../data/auth_repository.dart';
 import '../data/auth_scope.dart';
 import '../models/user.dart';
 import '../services/audio_service.dart';
+import '../services/demo_seed_service.dart';
 import '../services/firebase_bootstrap.dart';
 import '../services/interactive_tour_service.dart';
 import '../services/notification_service.dart';
@@ -156,6 +159,22 @@ class SettingsScreen extends StatelessWidget {
                     builder: (_) => const AboutTeamScreen(),
                   ),
                 ),
+              ),
+              const Divider(height: 1, indent: 64),
+              SettingsTile(
+                icon: Icons.public_rounded,
+                title: 'Trang Web HealthFlow',
+                subtitle: 'Trang giới thiệu dự án & liên kết tải ứng dụng',
+                iconColor: AppTheme.blue,
+                onTap: () => _openWebPortal(context),
+              ),
+              const Divider(height: 1, indent: 64),
+              SettingsTile(
+                icon: Icons.auto_fix_high_rounded,
+                title: 'Nạp dữ liệu mẫu thực tế',
+                subtitle: 'Tạo sẵn lịch sử 3 tuần để trải nghiệm nhanh',
+                iconColor: AppTheme.orange,
+                onTap: () => _seedDemoData(context, user),
               ),
               const Divider(height: 1, indent: 64),
               SettingsTile(
@@ -306,6 +325,52 @@ class SettingsScreen extends StatelessWidget {
         needsPassword: user.passwordHash.isNotEmpty,
       ),
     );
+  }
+
+  Future<void> _seedDemoData(BuildContext context, User user) async {
+    AudioService().playTap();
+    final app = AppScope.of(context);
+    final auth = AuthScope.of(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Đang nạp dữ liệu mẫu thực tế...')),
+    );
+    await DemoSeedService.ensureRichDemoData(
+      user: user,
+      appData: app,
+      auth: auth,
+      force: true,
+    );
+    AudioService().playSuccess();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Đã nạp đầy đủ dữ liệu sức khỏe, bữa ăn và tập luyện!'),
+        ),
+      );
+  }
+
+  Future<void> _openWebPortal(BuildContext context) async {
+    AudioService().playTap();
+    final uri = Uri.parse(kHuitCalisthenicsWebUrl);
+    final customLauncher = AboutTeamScreen.debugUrlLauncher;
+    final launched = customLauncher != null
+        ? await customLauncher(uri)
+        : await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!launched && context.mounted) {
+      await Clipboard.setData(
+        const ClipboardData(text: kHuitCalisthenicsWebUrl),
+      );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Đã sao chép đường dẫn trang web vào bộ nhớ tạm.'),
+          ),
+        );
+    }
   }
 
   Future<void> _confirmLogout(BuildContext context) async {

@@ -102,8 +102,7 @@ void main() {
           ),
         );
 
-        expect(find.text('Vòng Tuần Hoàn Sức Khỏe Hôm Nay'), findsOneWidget);
-        expect(find.text('100% Offline AI'), findsOneWidget);
+        expect(find.text('Liên kết hôm nay'), findsOneWidget);
         expect(find.text('Sức khỏe'), findsOneWidget);
         expect(find.text('Dinh dưỡng'), findsOneWidget);
         expect(find.text('Tập luyện'), findsOneWidget);
@@ -160,7 +159,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 500));
 
-      expect(find.text('Vòng Tuần Hoàn Sức Khỏe Hôm Nay'), findsOneWidget);
+      expect(find.text('Liên kết hôm nay'), findsOneWidget);
       expect(find.text('Đốt 0 kcal · 0p'), findsOneWidget);
 
       // Ghi nhận thêm cân nặng + đo PPG nhịp tim + ghi bữa ăn + ghi buổi tập AI Camera.

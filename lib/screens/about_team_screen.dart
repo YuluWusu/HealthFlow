@@ -47,6 +47,18 @@ const List<ProjectMember> kProjectMembers = [
     name: 'Võ Trí Thức',
     role: 'Thành viên',
   ),
+  ProjectMember(
+    name: 'Tô Hồng Vũ',
+    role: 'Thành viên',
+  ),
+  ProjectMember(
+    name: 'Dương Công Định',
+    role: 'Thành viên',
+  ),
+  ProjectMember(
+    name: 'Nguyễn Phạm Ngọc Tiên',
+    role: 'Thành viên',
+  ),
 ];
 
 /// Màn hình Thông tin nhà sáng lập & CLB HUIT Calisthenics.
@@ -164,7 +176,7 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
           ),
           SizedBox(height: 12),
           Text(
-            'Được sáng lập bởi đội ngũ 4 thành viên HUIT và trực tiếp vận hành, phát triển chuyên môn bởi CLB HUIT Calisthenics.',
+            'Được sáng lập bởi đội ngũ 7 thành viên HUIT và trực tiếp vận hành, phát triển chuyên môn bởi CLB HUIT Calisthenics.',
             style: TextStyle(
               color: Colors.white,
               fontSize: 13,
@@ -181,9 +193,13 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
         type: MaterialType.transparency,
         child: ListTile(
           key: const ValueKey('about_team_to_app_btn'),
-          leading: const CircleAvatar(
-            backgroundColor: Color(0xFFECFDF5),
-            child: Icon(Icons.info_outline_rounded, color: Color(0xFF059669)),
+          leading: CircleAvatar(
+            backgroundColor: AppTheme.tintOf(
+              context,
+              const Color(0xFFECFDF5),
+              const Color(0xFF059669),
+            ),
+            child: const Icon(Icons.info_outline_rounded, color: Color(0xFF059669)),
           ),
           title: Text(
             'Thông tin ứng dụng',
@@ -222,12 +238,12 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
                 decoration: BoxDecoration(
                   color: _activeTab == entry.idx
                       ? const Color(0xFF0284C7)
-                      : Colors.white,
+                      : AppTheme.surfaceOf(context),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: _activeTab == entry.idx
                         ? const Color(0xFF0284C7)
-                        : Colors.black.withValues(alpha: 0.08),
+                        : AppTheme.borderColorOf(context),
                   ),
                 ),
                 child: Text(
@@ -258,13 +274,17 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: member.isLeader
-                      ? const Color(0xFFF0F9FF)
+                      ? AppTheme.tintOf(
+                          context,
+                          const Color(0xFFF0F9FF),
+                          const Color(0xFF0284C7),
+                        )
                       : AppTheme.surfaceOf(context),
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
                     color: member.isLeader
                         ? const Color(0xFF0284C7).withValues(alpha: 0.35)
-                        : Colors.black.withValues(alpha: 0.06),
+                        : AppTheme.borderColorOf(context),
                   ),
                   boxShadow: AppTheme.softShadow(opacity: 0.04),
                 ),
@@ -404,7 +424,24 @@ class _AboutTeamScreenState extends State<AboutTeamScreen> {
                   ),
                 ],
               ),
-              
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  key: const ValueKey('open_web_portal_btn'),
+                  onPressed: () => _openWebUrl(kHuitCalisthenicsWebUrl),
+                  icon: const Icon(Icons.public_rounded, size: 19),
+                  label: const Text('Trang web HealthFlow'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF0284C7),
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(44),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+              ),
               const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,

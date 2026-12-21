@@ -177,14 +177,22 @@ class NutritionScreen extends StatelessWidget {
         body: ListenableBuilder(
           listenable: app.nutrition,
           builder: (context, _) {
-            // Màn ngang: giới hạn bề rộng để thẻ không bị kéo giãn quá mức.
-            return Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1000), child: TabBarView(
-              children: [
-                _TodayTab(nutrition: app.nutrition),
-                _MenuTab(nutrition: app.nutrition),
-                _StatsTab(nutrition: app.nutrition),
-              ],
-            )));
+            // Giữ giao diện chính của 3 tab Dinh dưỡng sáng chuẩn, còn Drawer và các màn phụ theo theme hệ thống.
+            return Theme(
+              data: AppTheme.lightTheme,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1000),
+                  child: TabBarView(
+                    children: [
+                      _TodayTab(nutrition: app.nutrition),
+                      _MenuTab(nutrition: app.nutrition),
+                      _StatsTab(nutrition: app.nutrition),
+                    ],
+                  ),
+                ),
+              ),
+            );
           },
         ),
         ),
@@ -490,7 +498,6 @@ class _TodayTab extends StatelessWidget {
 ];
       final right = <Widget>[
         const SizedBox(height: 10),
-        SmartMealPlannerPromoCard(nutrition: nutrition),
         _StaggerIn(
           index: 4,
           child: _SectionTitle(
@@ -522,10 +529,6 @@ class _TodayTab extends StatelessWidget {
         _StaggerIn(
           index: 10,
           child: MealSuggestionCard(nutrition: nutrition),
-        ),
-        _StaggerIn(
-          index: 11,
-          child: StreakCard(nutrition: nutrition),
         ),
 ];
 

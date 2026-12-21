@@ -24,6 +24,7 @@ import '../widgets/health_insights_cards.dart';
 import '../services/voice_input.dart';
 import '../utils/voice_metric_parser.dart';
 import '../widgets/screen_backdrop.dart';
+import '../widgets/smart_health_checkin_card.dart';
 import '../widgets/steps_card.dart';
 import '../services/audio_service.dart';
 import 'health_report_sheet.dart';
@@ -469,6 +470,15 @@ class _OverviewTab extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         PersonalAlertsCard(health: health),
+        SmartHealthCheckinCard(
+          onLogMetric: (type) => _AddMetricButton.openDialog(
+            context,
+            health: health,
+            user: user,
+            initialType: type,
+          ),
+        ),
+        const SizedBox(height: 16),
         StepsCard(
           tracker: AppScope.of(context).steps,
           health: health,
@@ -618,7 +628,7 @@ class _CalendarTabState extends State<_CalendarTab> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppTheme.surfaceOf(context),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
@@ -629,10 +639,10 @@ class _CalendarTabState extends State<_CalendarTab> {
                 children: [
                   Text(
                     'Tháng ${_focusedMonth.month} ${_focusedMonth.year}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
+                      color: AppTheme.textPrimaryOf(context),
                     ),
                   ),
                   Row(
@@ -1518,6 +1528,35 @@ class _HistoryTab extends StatelessWidget {
                           setDialogState(() => recordedAt = date),
                     ),
                     const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final ctx in const [
+                          'Lúc đói sáng ≥8h',
+                          'Sau ăn 2 giờ',
+                          'Trước ngủ',
+                          'Sáng nghỉ 5p',
+                          'Tối nghỉ ngơi',
+                        ])
+                          ActionChip(
+                            label: Text(
+                              ctx,
+                              style: const TextStyle(fontSize: 11),
+                            ),
+                            visualDensity: VisualDensity.compact,
+                            backgroundColor: AppTheme.background,
+                            side: BorderSide.none,
+                            onPressed: () {
+                              final cur = noteController.text.trim();
+                              noteController.text =
+                                  cur.isEmpty ? ctx : '$cur · $ctx';
+                              setDialogState(() {});
+                            },
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
                     TextField(
                       controller: noteController,
                       decoration: const InputDecoration(labelText: 'Ghi chú'),
@@ -1635,7 +1674,7 @@ class _MetricCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(18),
         border: accent == null ? null : Border.all(color: accent, width: 1.6),
         boxShadow: wide && accent != null
@@ -1825,7 +1864,7 @@ class _HistoryRow extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -1841,9 +1880,10 @@ class _HistoryRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
+                    color: AppTheme.textPrimaryOf(context),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -1902,6 +1942,18 @@ class _AddMetricButton extends StatelessWidget {
 
   const _AddMetricButton({required this.health, required this.user});
 
+  static void openDialog(
+    BuildContext screenContext, {
+    required HealthRepository health,
+    required User? user,
+    HealthMetricType? initialType,
+  }) {
+    _AddMetricButton(health: health, user: user)._showAddMetricDialog(
+      screenContext,
+      initialType: initialType,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -1926,12 +1978,15 @@ class _AddMetricButton extends StatelessWidget {
     );
   }
 
-  void _showAddMetricDialog(BuildContext screenContext) {
+  void _showAddMetricDialog(
+    BuildContext screenContext, {
+    HealthMetricType? initialType,
+  }) {
     final auth = AuthScope.of(screenContext, listen: false);
     final currentUser = user;
     if (currentUser == null) return;
 
-    var selectedType = HealthMetricType.weight;
+    var selectedType = initialType ?? HealthMetricType.weight;
     var recordedAt = DateTime.now();
     final valueController = TextEditingController();
     final secondaryController = TextEditingController();
@@ -2103,6 +2158,35 @@ class _AddMetricButton extends StatelessWidget {
                           setDialogState(() => recordedAt = date),
                     ),
                     const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final ctx in const [
+                          'Lúc đói sáng ≥8h',
+                          'Sau ăn 2 giờ',
+                          'Trước ngủ',
+                          'Sáng nghỉ 5p',
+                          'Tối nghỉ ngơi',
+                        ])
+                          ActionChip(
+                            label: Text(
+                              ctx,
+                              style: const TextStyle(fontSize: 11),
+                            ),
+                            visualDensity: VisualDensity.compact,
+                            backgroundColor: AppTheme.background,
+                            side: BorderSide.none,
+                            onPressed: () {
+                              final cur = noteController.text.trim();
+                              noteController.text =
+                                  cur.isEmpty ? ctx : '$cur · $ctx';
+                              setDialogState(() {});
+                            },
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
                     TextField(
                       controller: noteController,
                       decoration: const InputDecoration(labelText: 'Ghi chú'),

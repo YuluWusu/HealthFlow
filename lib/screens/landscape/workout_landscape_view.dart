@@ -185,7 +185,7 @@ class _LandscapeHeaderBar extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         _GlassActionBtn(
-          tooltip: 'Kho 52+ động tác & Tra cứu WGER',
+          tooltip: 'Thư viện động tác',
           icon: Icons.search_rounded,
           onTap: () => showExerciseEncyclopediaSheet(context, workout),
         ),
@@ -686,7 +686,7 @@ class _LandscapeRecentHistoryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppTheme.softShadow(opacity: 0.05),
       ),
@@ -695,7 +695,7 @@ class _LandscapeRecentHistoryCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Nhật ký & Kỷ lục',
                   maxLines: 1,
@@ -703,7 +703,7 @@ class _LandscapeRecentHistoryCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
+                    color: AppTheme.textPrimaryOf(context),
                   ),
                 ),
               ),
@@ -735,17 +735,17 @@ class _LandscapeRecentHistoryCard extends StatelessWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: AppTheme.background,
+                    color: AppTheme.elevatedSurfaceOf(context),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     '🔥 Chuỗi: ${streak.currentStreak} ngày',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
+                      color: AppTheme.textPrimaryOf(context),
                     ),
                   ),
                 ),
@@ -1017,7 +1017,7 @@ class _LandscapeDiscoverPane extends StatelessWidget {
       ];
     }
 
-    const sectionLabels = ['Nhóm cơ (Basic & Tạ)', 'Kỹ năng'];
+    const sectionLabels = ['Nhóm cơ', 'Kỹ năng'];
     const skillTabs = ['Skill Tĩnh', 'Skill Động', 'Bổ trợ Skill'];
 
     return Column(
@@ -1077,8 +1077,6 @@ class _LandscapeDiscoverPane extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 6),
-        const AiPoseCoachBannerCard(compact: true),
         const SizedBox(height: 12),
         CalisthenicsModesStrip(workout: workout, lightHeader: true),
         const SizedBox(height: 14),
@@ -1203,6 +1201,8 @@ class _LandscapeDiscoverPane extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
+          const AiPoseCoachBannerCard(compact: true),
+          const SizedBox(height: 12),
           if (skillSubTab == 0)
             UnifiedSkillCardsList(workout: workout, isDynamic: false)
           else if (skillSubTab == 1)
@@ -1237,7 +1237,7 @@ class _LandscapeWorkoutLevelCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(11),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.surfaceOf(context),
           borderRadius: BorderRadius.circular(18),
           boxShadow: AppTheme.softShadow(opacity: 0.04),
         ),
