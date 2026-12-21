@@ -96,16 +96,17 @@
     }
 
     const qrBox = document.getElementById("qrBox");
-    if (config.qrImagePath && config.portalUrl && config.portalUrl.startsWith("https://")) {
+    const qrTargetUrl = config.downloadPageUrl || config.portalUrl;
+    if (config.qrImagePath && qrTargetUrl && qrTargetUrl.startsWith("https://")) {
       qrBox.className = "my-1";
       qrBox.replaceChildren(
         el("img", {
           src: config.qrImagePath,
-          alt: `Mã QR mở HealthFlow tại ${config.portalUrl}`,
+          alt: `Mã QR tự động tải HealthFlow (${qrTargetUrl})`,
           class: "hf-qr-image",
         }),
       );
-      setText("qrCaption", config.portalUrl.replace(/^https:\/\//, "").replace(/\/$/, ""));
+      setText("qrCaption", "Quét mã để tự động tải theo thiết bị");
     }
   }
 

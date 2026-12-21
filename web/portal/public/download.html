@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tải HealthFlow</title>
+  <link rel="icon" type="image/png" href="./images/brand/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f8f6;
+      --surface: #ffffff;
+      --text: #1d2b24;
+      --muted: #66756d;
+      --primary: #23865b;
+      --primary-dark: #176b46;
+      --border: rgba(29, 43, 36, 0.1);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b100e;
+        --surface: #151e1a;
+        --text: #f2f7f4;
+        --muted: #a4b5ac;
+        --border: rgba(255, 255, 255, 0.12);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.08);
+    }
+    .logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: #fff;
+      padding: 4px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(35, 134, 91, 0.2);
+    }
+    h1 { font-size: 1.45rem; font-weight: 800; margin-bottom: 8px; }
+    p { font-size: 0.94rem; color: var(--muted); line-height: 1.55; margin-bottom: 20px; }
+    .actions { display: flex; flex-direction: column; gap: 10px; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.94rem;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--bg);
+    }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn.disabled { opacity: 0.5; pointer-events: none; }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 16px; margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img src="./images/brand/logo.png" alt="HealthFlow" class="logo" />
+    <h1 id="title">Đang chuẩn bị tải HealthFlow</h1>
+    <p id="status">Hệ thống đang tự nhận diện thiết bị của bạn…</p>
+    <div class="actions">
+      <a id="androidBtn" class="btn disabled" aria-disabled="true" href="#">Android (.apk) — chưa có bản phát hành</a>
+      <a id="iosBtn" class="btn disabled" aria-disabled="true" href="#">iOS (.ipa) — chưa có bản phát hành</a>
+      <a class="btn" href="./">Xem trang chủ HealthFlow</a>
+    </div>
+    <p class="hint" id="hint">Nếu trình duyệt chưa tự tải, vui lòng chọn trực tiếp nút ở trên.</p>
+  </main>
+
+  <script src="./config.js"></script>
+  <script>
+    (() => {
+      "use strict";
+      const cfg = window.HEALTHFLOW_PORTAL_CONFIG || {};
+      const version = cfg.appVersion || "";
+      const isHttps = (u) => typeof u === "string" && u.startsWith("https://");
+      const apkUrl = isHttps(cfg.apkDownloadUrl) ? cfg.apkDownloadUrl : null;
+      const ipaUrl = isHttps(cfg.ipaDownloadUrl) ? cfg.ipaDownloadUrl : null;
+
+      const androidBtn = document.getElementById("androidBtn");
+      const iosBtn = document.getElementById("iosBtn");
+      const title = document.getElementById("title");
+      const status = document.getElementById("status");
+      const hint = document.getElementById("hint");
+
+      const enableBtn = (btn, url, label, primary) => {
+        btn.href = url;
+        btn.textContent = label;
+        btn.classList.remove("disabled");
+        btn.removeAttribute("aria-disabled");
+        if (primary) btn.classList.add("btn-primary");
+      };
+
+      const ua = navigator.userAgent || "";
+      const isAndroid = /android/i.test(ua);
+      const isIOS =
+        /iphone|ipad|ipod/i.test(ua) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+      const verText = version ? ` v${version}` : "";
+      if (apkUrl) enableBtn(androidBtn, apkUrl, `Tải cho Android (.apk)${verText}`, isAndroid || !isIOS);
+      if (ipaUrl) enableBtn(iosBtn, ipaUrl, `Tải cho iOS (.ipa unsigned)${verText}`, isIOS);
+
+      if (isAndroid && apkUrl) {
+        title.textContent = `Đang tải HealthFlow${verText}`;
+        status.textContent = "Phát hiện thiết bị Android. Bản cài APK đang bắt đầu tải về…";
+        window.location.replace(apkUrl);
+        return;
+      }
+
+      if (isIOS && ipaUrl) {
+        title.textContent = `Đang tải HealthFlow${verText}`;
+        status.textContent = "Phát hiện thiết bị iOS. Bản IPA (unsigned) đang bắt đầu tải về…";
+        hint.textContent = "Cài file IPA unsigned bằng Sideloadly / AltStore hoặc TrollStore.";
+        window.location.replace(ipaUrl);
+        return;
+      }
+
+      if (isAndroid && !apkUrl) {
+        title.textContent = "Bản Android chưa sẵn sàng";
+        status.textContent = "Hiện chưa có file APK phát hành mới nhất.";
+        return;
+      }
+
+      if (isIOS && !ipaUrl) {
+        title.textContent = "Bản iOS chưa sẵn sàng";
+        status.textContent = "Hiện chưa có file IPA phát hành mới nhất.";
+        return;
+      }
+
+      title.textContent = `Tải HealthFlow${verText}`;
+      status.textContent = "Chọn phiên bản phù hợp với điện thoại của bạn.";
+    })();
+  </script>
+</body>
+</html>

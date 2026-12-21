@@ -8,6 +8,9 @@ window.HEALTHFLOW_PORTAL_CONFIG = Object.freeze({
   repositoryUrl: "https://github.com/YuluWusu/HealthFlow",
   apkDownloadUrl: null,
   apkSha256: null,
+  ipaDownloadUrl: null,
+  ipaSha256: null,
   portalUrl: null,
+  downloadPageUrl: null,
   qrImagePath: null,
 });
