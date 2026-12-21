@@ -1,0 +1,4 @@
+node_modules/
+public/nutrition/assets/
+public/nutrition/cache-list.json
+public/nutrition/worker.js

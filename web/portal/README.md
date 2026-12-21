@@ -1,6 +1,6 @@
 # HealthFlow Public Web Portal (SSIIC 2026)
 
-Responsive static website built with **HTML + CSS + vanilla JS + Bootstrap 5.3** (zero heavy build toolchain required). Leaves `docs/index.html` and `web/index.html` completely untouched.
+Responsive static website built with **HTML + CSS + vanilla JS + Bootstrap 5.3**. Nutrition uses Node.js 22 to package shared Flutter assets. Leaves `docs/index.html` and `web/index.html` completely untouched.
 
 ## Structure
 
@@ -40,10 +40,21 @@ Exports:
 ## Local Preview
 
 ```bash
-python -m http.server 8000 --directory web/portal/public
+npm ci --ignore-scripts --prefix web/portal
+npm run build --prefix web/portal
+npm test --prefix web/portal
+python -m http.server 8000 --bind 127.0.0.1 --directory web/portal/public
 ```
 
-Open `http://localhost:8000` (uses relative `./data/...` and `./images/...` paths so it works cleanly under any GitHub Pages repository subpath like `https://<user>.github.io/<repo>/`).
+Run from the repository root. Open [the portal](http://127.0.0.1:8000/) or [Nutrition](http://127.0.0.1:8000/nutrition/). Rebuild after changing nutrition files or Flutter assets to refresh the offline cache. The generated assets and worker are excluded from Git. Publish the built public directory.
+
+### Nutrition
+
+The journal, water, favorites, meal plan and shopping list use localStorage scoped to this browser and origin. There is no mobile account sync. Reminders run while the page is active. Export the journal and shopping list as CSV before clearing browser data. CSV is a report, not a full backup.
+
+On HTTPS or loopback, a service worker caches about 50 MB including the 30-class TFLite model, barcode reader and Vietnamese/English OCR. Photos are processed in the browser. Confirm guesses, serving sizes and label values before logging. Allergy filters rely on recipe metadata. Savings assume the full quantity of each selected ingredient is available.
+
+Product lookup sends a barcode to Open Food Facts. USDA lookup sends search text to the team proxy. Set the optional GitHub Actions variable or build environment variable `HEALTHFLOW_API_BASE_URL` to the HTTPS origin of the Worker, or enter it in Nutrition settings. Allow the portal origin in the Worker's CORS configuration. The Worker serves `GET /api/v1/usda/foods/search`. Keep USDA credentials exclusively on the server.
 
 ## GitHub Pages Deployment
 
