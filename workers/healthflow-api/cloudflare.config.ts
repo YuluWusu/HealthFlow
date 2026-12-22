@@ -8,8 +8,8 @@ export default defineConfig({
     compatibilityDate: "2026-12-08",
     env: {
       // Non-secret runtime configuration (override per environment as needed).
-      FIREBASE_PROJECT_ID: bindings.text("ssiic-2026"),
-      ALLOWED_ORIGINS: bindings.text(""),
+      FIREBASE_PROJECT_ID: bindings.text("healthflow-39393"),
+      ALLOWED_ORIGINS: bindings.text("http://localhost:8080"),
       GEMINI_DEFAULT_MODEL: bindings.text("gemini-3-flash-preview"),
       RATE_LIMIT_GEMINI_PER_MIN: bindings.text("15"),
       RATE_LIMIT_USDA_PER_MIN: bindings.text("30"),

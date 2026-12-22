@@ -214,11 +214,22 @@ function runCf(args) {
   });
 }
 
-async function fetchSmoke(url, options = {}) {
-  return fetch(url, {
-    ...options,
-    signal: AbortSignal.timeout(15_000),
-  });
+async function fetchSmoke(url, options = {}, retries = 1) {
+  let lastErr;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      return await fetch(url, {
+        ...options,
+        signal: AbortSignal.timeout(15_000),
+      });
+    } catch (err) {
+      lastErr = err;
+      if (attempt < retries) {
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+    }
+  }
+  throw lastErr;
 }
 
 async function parseErrorSummary(res) {
