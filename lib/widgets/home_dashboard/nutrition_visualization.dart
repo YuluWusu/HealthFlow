@@ -1,10 +1,8 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
+import '../../design_system/design_system.dart';
 import '../../models/nutrition.dart';
 import '../../models/nutrition_goals.dart';
-import '../../theme/app_theme.dart';
 
 /// Bảng trực quan hóa dinh dưỡng hằng ngày ("Dinh dưỡng hôm nay"):
 /// - Trái: Biểu đồ Donut 3 phân đoạn bo tròn (Đạm xanh lá · Bột cam · Béo xanh dương)
@@ -27,9 +25,9 @@ class NutritionVisualization extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
-    final textPrimary = AppTheme.textPrimaryOf(context);
-    final textSecondary = AppTheme.textSecondaryOf(context);
+    final isDark = HFColors.isDark(context);
+    final textPrimary = HFColors.textPrimaryOf(context);
+    final textSecondary = HFColors.textSecondaryOf(context);
     final safeGoal = calorieGoal > 0 ? calorieGoal : 2000;
     final goalPct = ((summary.calories / safeGoal) * 100).round().clamp(0, 999);
 
@@ -43,204 +41,144 @@ class NutritionVisualization extends StatelessWidget {
         ? (summary.fat / targets.fatG).clamp(0.0, 1.0).toDouble()
         : 0.0;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(26),
-        onTap: onTapCard,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(26),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? const [Color(0xD915221D), Color(0xC9111B17)]
-                  : const [Color(0xECFFFFFF), Color(0xDDEAF7F1)],
-            ),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.10)
-                  : Colors.white.withValues(alpha: 0.90),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF0D9488)
-                    .withValues(alpha: isDark ? 0.14 : 0.08),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return HFGlassCard(
+      radius: HFRadius.lg,
+      padding: HFSpacing.cardPadding,
+      onTap: onTapCard,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          Row(
             children: [
-              // Header
-              Row(
-                children: [
-                  Container(
-                    width: 28,
-                    height: 28,
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: HFColors.proteinTint.withValues(alpha: isDark ? 0.16 : 1.0),
+                ),
+                child: const Icon(
+                  Icons.eco_rounded,
+                  color: HFColors.primary,
+                  size: 16,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Dinh dưỡng hôm nay',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: HFTypography.subheading(context),
+                    ),
+                    Text(
+                      '${summary.calories}/$safeGoal kcal',
+                      style: HFTypography.caption(context),
+                    ),
+                  ],
+                ),
+              ),
+              if (onCustomize != null)
+                InkWell(
+                  borderRadius: HFRadius.full,
+                  onTap: onCustomize,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: const Color(0xFF10B981).withValues(alpha: 0.16),
-                    ),
-                    child: const Icon(
-                      Icons.eco_rounded,
-                      color: Color(0xFF10B981),
-                      size: 16,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Dinh dưỡng hôm nay',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: textPrimary,
-                          ),
-                        ),
-                        Text(
-                          '${summary.calories}/$safeGoal kcal',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (onCustomize != null)
-                    InkWell(
-                      borderRadius: BorderRadius.circular(999),
-                      onTap: onCustomize,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? Colors.white.withValues(alpha: 0.08)
-                              : Colors.white.withValues(alpha: 0.85),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: isDark
-                                ? Colors.white.withValues(alpha: 0.12)
-                                : const Color(0xFF10B981)
-                                    .withValues(alpha: 0.22),
-                          ),
-                        ),
-                        child: Text(
-                          'Tùy chỉnh',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: textPrimary,
-                          ),
-                        ),
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.08)
+                          : Colors.white.withValues(alpha: 0.85),
+                      borderRadius: HFRadius.full,
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.12)
+                            : HFColors.primary.withValues(alpha: 0.22),
                       ),
                     ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  // Donut Chart
-                  TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 0, end: 1),
-                    duration: const Duration(milliseconds: 700),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, anim, _) {
-                      return SizedBox(
-                        width: 92,
-                        height: 92,
-                        child: CustomPaint(
-                          painter: _MacroDonutPainter(
-                            protein: summary.protein * anim,
-                            carbs: summary.carbs * anim,
-                            fat: summary.fat * anim,
-                            isDark: isDark,
-                          ),
-                          child: Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  '$goalPct%',
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w900,
-                                    height: 1.05,
-                                    color: textPrimary,
-                                  ),
-                                ),
-                                Text(
-                                  'Mục tiêu',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
-                                    color: textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 16),
-                  // 3 Macro Columns
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _MacroMetricCol(
-                            label: 'Đạm',
-                            grams: summary.protein.round(),
-                            percent: (pPct * 100).round(),
-                            progress: pPct,
-                            color: const Color(0xFF10B981),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _MacroMetricCol(
-                            label: 'Bột',
-                            grams: summary.carbs.round(),
-                            percent: (cPct * 100).round(),
-                            progress: cPct,
-                            color: const Color(0xFFF59E0B),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _MacroMetricCol(
-                            label: 'Béo',
-                            grams: summary.fat.round(),
-                            percent: (fPct * 100).round(),
-                            progress: fPct,
-                            color: const Color(0xFF3B82F6),
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      'Tùy chỉnh',
+                      style: HFTypography.caption(context, color: textPrimary)
+                          .copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              // Donut Chart dùng chung từ Design System
+              HFDonutChart(
+                size: 92,
+                strokeWidth: 11,
+                segments: [
+                  HFDonutSegment(value: summary.protein, color: HFColors.proteinBright),
+                  HFDonutSegment(value: summary.carbs, color: HFColors.carb),
+                  HFDonutSegment(value: summary.fat, color: HFColors.fat),
                 ],
+                center: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '$goalPct%',
+                      style: HFTypography.numericLarge(context)
+                          .copyWith(fontSize: 20),
+                    ),
+                    Text(
+                      'Mục tiêu',
+                      style: HFTypography.caption(context, color: textSecondary)
+                          .copyWith(fontSize: 10),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              // 3 Macro Columns (Đạm Emerald · Bột Blue · Béo Amber nhất quán toàn app)
+              Expanded(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _MacroMetricCol(
+                        label: 'Đạm',
+                        grams: summary.protein.round(),
+                        percent: (pPct * 100).round(),
+                        progress: pPct,
+                        color: HFColors.proteinBright,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _MacroMetricCol(
+                        label: 'Bột',
+                        grams: summary.carbs.round(),
+                        percent: (cPct * 100).round(),
+                        progress: cPct,
+                        color: HFColors.carb,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _MacroMetricCol(
+                        label: 'Béo',
+                        grams: summary.fat.round(),
+                        percent: (fPct * 100).round(),
+                        progress: fPct,
+                        color: HFColors.fat,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
@@ -263,8 +201,8 @@ class _MacroMetricCol extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textPrimary = AppTheme.textPrimaryOf(context);
-    final isDark = AppTheme.isDark(context);
+    final textPrimary = HFColors.textPrimaryOf(context);
+    final isDark = HFColors.isDark(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -281,11 +219,8 @@ class _MacroMetricCol extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textSecondaryOf(context),
-                ),
+                style: HFTypography.caption(context)
+                    .copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -296,12 +231,8 @@ class _MacroMetricCol extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: Text(
             '${grams}g',
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w900,
-              color: textPrimary,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+            style: HFTypography.numericMedium(context, color: textPrimary)
+                .copyWith(fontSize: 17, fontWeight: FontWeight.w800),
           ),
         ),
         const SizedBox(height: 2),
@@ -315,11 +246,11 @@ class _MacroMetricCol extends StatelessWidget {
         ),
         const SizedBox(height: 5),
         ClipRRect(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: HFRadius.full,
           child: TweenAnimationBuilder<double>(
             tween: Tween<double>(begin: 0, end: progress),
-            duration: const Duration(milliseconds: 650),
-            curve: Curves.easeOutCubic,
+            duration: HFMotion.of(context, HFMotion.chart),
+            curve: HFMotion.standard,
             builder: (context, val, _) {
               return LinearProgressIndicator(
                 value: val,
@@ -333,75 +264,4 @@ class _MacroMetricCol extends StatelessWidget {
       ],
     );
   }
-}
-
-class _MacroDonutPainter extends CustomPainter {
-  const _MacroDonutPainter({
-    required this.protein,
-    required this.carbs,
-    required this.fat,
-    required this.isDark,
-  });
-
-  final double protein;
-  final double carbs;
-  final double fat;
-  final bool isDark;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    const stroke = 11.5;
-    final radius = (math.min(size.width, size.height) - stroke) / 2;
-    final rect = Rect.fromCircle(center: center, radius: radius);
-
-    canvas.drawArc(
-      rect,
-      0,
-      math.pi * 2,
-      false,
-      Paint()
-        ..color = isDark
-            ? Colors.white.withValues(alpha: 0.08)
-            : const Color(0xFF10B981).withValues(alpha: 0.10)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke,
-    );
-
-    final total = protein + carbs + fat;
-    if (total <= 0.1) return;
-
-    final segments = [
-      (protein, const Color(0xFF10B981)),
-      (carbs, const Color(0xFFF59E0B)),
-      (fat, const Color(0xFF3B82F6)),
-    ];
-
-    var angle = -math.pi / 2;
-    const gap = 0.08;
-    for (final (value, color) in segments) {
-      if (value <= 0) continue;
-      final fullSweep = (value / total) * math.pi * 2;
-      final sweep = math.max(0.06, fullSweep - gap);
-      canvas.drawArc(
-        rect,
-        angle + gap / 2,
-        sweep,
-        false,
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = stroke
-          ..strokeCap = StrokeCap.round,
-      );
-      angle += fullSweep;
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _MacroDonutPainter oldDelegate) =>
-      oldDelegate.protein != protein ||
-      oldDelegate.carbs != carbs ||
-      oldDelegate.fat != fat ||
-      oldDelegate.isDark != isDark;
 }

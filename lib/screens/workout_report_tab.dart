@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
 import '../data/workout_repository.dart';
+import '../design_system/design_system.dart';
 import '../models/health_metric.dart';
 import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
@@ -51,6 +52,7 @@ class WorkoutReportTab extends StatefulWidget {
     super.key,
     required this.workout,
     this.shrinkWrapEmbedded = false,
+    this.onDarkBackdrop = false,
   });
 
   final WorkoutRepository workout;
@@ -58,6 +60,9 @@ class WorkoutReportTab extends StatefulWidget {
   /// Khi đặt `true` (nhúng trong cột phải của `WorkoutLandscapeView` vốn đã có
   /// `SingleChildScrollView`), trả về `Column` thay vì `ListView` để cuộn mượt.
   final bool shrinkWrapEmbedded;
+
+  /// Đặt `true` nếu thanh chọn kỳ hạn nằm trên nền tối/ảnh hero.
+  final bool onDarkBackdrop;
 
   @override
   State<WorkoutReportTab> createState() => _WorkoutReportTabState();
@@ -92,16 +97,36 @@ class _WorkoutReportTabState extends State<WorkoutReportTab> {
                           _period = p;
                           _selectedBarIndex = null;
                         }),
-                        child: Container(
+                        child: AnimatedContainer(
+                          duration: HFMotion.of(context, HFMotion.fast),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 13,
                             vertical: 7,
                           ),
                           decoration: BoxDecoration(
                             color: _period == p
-                                ? Colors.white
-                                : Colors.white.withValues(alpha: 0.2),
+                                ? (widget.onDarkBackdrop
+                                    ? Colors.white
+                                    : HFColors.primary)
+                                : (widget.onDarkBackdrop
+                                    ? Colors.white.withValues(alpha: 0.2)
+                                    : HFColors.surfaceOf(context)),
                             borderRadius: BorderRadius.circular(18),
+                            border: (!widget.onDarkBackdrop && _period != p)
+                                ? Border.all(
+                                    color: HFColors.borderOf(context),
+                                  )
+                                : null,
+                            boxShadow: (!widget.onDarkBackdrop && _period == p)
+                                ? [
+                                    BoxShadow(
+                                      color: HFColors.primary
+                                          .withValues(alpha: 0.24),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ]
+                                : null,
                           ),
                           child: Text(
                             p.label,
@@ -109,8 +134,12 @@ class _WorkoutReportTabState extends State<WorkoutReportTab> {
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                               color: _period == p
-                                  ? AppTheme.primary
-                                  : Colors.white,
+                                  ? (widget.onDarkBackdrop
+                                      ? AppTheme.primary
+                                      : Colors.white)
+                                  : (widget.onDarkBackdrop
+                                      ? Colors.white
+                                      : HFColors.textPrimaryOf(context)),
                             ),
                           ),
                         ),
@@ -212,9 +241,10 @@ class _WorkoutReportTabState extends State<WorkoutReportTab> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceOf(context),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: AppTheme.softShadow(opacity: 0.05),
+        color: HFColors.surfaceOf(context),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: HFColors.borderOf(context)),
+        boxShadow: HFShadows.soft(isDark: HFColors.isDark(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,11 +334,26 @@ class _WorkoutReportTabState extends State<WorkoutReportTab> {
                           margin: const EdgeInsets.symmetric(horizontal: 3),
                           decoration: BoxDecoration(
                             color: val == 0
-                                ? AppTheme.borderColorOf(context)
-                                : (isSel
-                                    ? AppTheme.primary
-                                    : AppTheme.primary.withValues(alpha: 0.45)),
-                            borderRadius: BorderRadius.circular(8),
+                                ? HFColors.borderOf(context)
+                                : null,
+                            gradient: val == 0
+                                ? null
+                                : LinearGradient(
+                                    begin: Alignment.bottomCenter,
+                                    end: Alignment.topCenter,
+                                    colors: isSel
+                                        ? const [
+                                            HFColors.deepEmerald,
+                                            HFColors.emeraldBright,
+                                          ]
+                                        : [
+                                            HFColors.primary
+                                                .withValues(alpha: 0.42),
+                                            HFColors.teal
+                                                .withValues(alpha: 0.62),
+                                          ],
+                                  ),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -370,40 +415,52 @@ class _QuickStatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = HFColors.isDark(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceOf(context),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: AppTheme.softShadow(opacity: 0.05),
+        color: HFColors.surfaceOf(context),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: HFColors.borderOf(context)),
+        boxShadow: HFShadows.soft(isDark: isDark),
       ),
       child: Row(
         children: [
           _kpiItem(
             context,
             Icons.fitness_center_rounded,
-            AppTheme.primary,
+            HFColors.primary,
+            isDark ? HFColors.primary.withValues(alpha: 0.18) : HFColors.mint,
             '${summary.totalSessions}',
             'Buổi tập',
           ),
           _kpiItem(
             context,
             Icons.local_fire_department_rounded,
-            AppTheme.orange,
+            HFColors.calorie,
+            isDark
+                ? HFColors.calorie.withValues(alpha: 0.18)
+                : HFColors.calorieTint,
             '${summary.totalCalories}',
             'Kcal đốt',
           ),
           _kpiItem(
             context,
             Icons.schedule_rounded,
-            AppTheme.blue,
+            HFColors.hydrationDeep,
+            isDark
+                ? HFColors.hydration.withValues(alpha: 0.18)
+                : HFColors.hydrationTint,
             '${summary.totalMinutes}',
             'Phút tập',
           ),
           _kpiItem(
             context,
             Icons.event_available_rounded,
-            AppTheme.primary,
+            HFColors.tealDeep,
+            isDark
+                ? HFColors.teal.withValues(alpha: 0.18)
+                : HFColors.activityTint,
             '${summary.activeDays}',
             'Ngày tập',
           ),
@@ -416,29 +473,28 @@ class _QuickStatsCard extends StatelessWidget {
     BuildContext context,
     IconData icon,
     Color color,
+    Color tint,
     String value,
     String label,
   ) {
     return Expanded(
       child: Column(
         children: [
-          Icon(icon, size: 22, color: color),
-          const SizedBox(height: 6),
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
+            child: Icon(icon, size: 20, color: color),
+          ),
+          const SizedBox(height: 8),
           Text(
             value,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: AppTheme.textPrimaryOf(context),
-            ),
+            style: HFTypography.numericLarge(context).copyWith(fontSize: 19),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 11.5,
-              color: AppTheme.textSecondaryOf(context),
-            ),
+            style: HFTypography.caption(context).copyWith(fontSize: 11.5),
           ),
         ],
       ),
@@ -620,13 +676,34 @@ class _HistoryAndStreakSection extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      '🔥 ${streak.currentStreak} ngày',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimaryOf(context),
-                      ),
+                    Row(
+                      children: [
+                        Container(
+                          width: 26,
+                          height: 26,
+                          decoration: const BoxDecoration(
+                            color: HFColors.calorieTint,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.local_fire_department_rounded,
+                            size: 16,
+                            color: HFColors.calorie,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              '${streak.currentStreak} ngày',
+                              maxLines: 1,
+                              style: HFTypography.numericMedium(context),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -643,13 +720,35 @@ class _HistoryAndStreakSection extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      '🏆 ${streak.bestStreak} ngày',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimaryOf(context),
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Container(
+                          width: 26,
+                          height: 26,
+                          decoration: const BoxDecoration(
+                            color: HFColors.warningTint,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.emoji_events_rounded,
+                            size: 15,
+                            color: HFColors.warning,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Text(
+                              '${streak.bestStreak} ngày',
+                              maxLines: 1,
+                              style: HFTypography.numericMedium(context),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -741,81 +840,129 @@ class _MuscleAndInsightsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const chartColors = [
+      HFColors.primary,
+      HFColors.teal,
+      HFColors.calorie,
+      HFColors.hydration,
+      HFColors.relaxation,
+    ];
+    final topMuscles = summary.muscleBreakdown.take(5).toList();
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceOf(context),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: AppTheme.softShadow(opacity: 0.05),
+        color: HFColors.surfaceOf(context),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: HFColors.borderOf(context)),
+        boxShadow: HFShadows.soft(isDark: HFColors.isDark(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Phân bổ nhóm cơ & Huấn luyện viên gợi ý',
-            style: TextStyle(
-              fontSize: 16.5,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimaryOf(context),
-            ),
+            style: HFTypography.subheading(context).copyWith(fontSize: 16),
           ),
           const SizedBox(height: 14),
-          if (summary.muscleBreakdown.isEmpty)
+          if (topMuscles.isEmpty)
             Text(
               'Hoàn thành buổi tập đầu tiên để xem tỷ trọng phát triển từng nhóm cơ.',
-              style: TextStyle(
-                fontSize: 13,
-                color: AppTheme.textSecondaryOf(context),
-              ),
+              style: HFTypography.caption(context).copyWith(fontSize: 13),
             )
           else
-            for (final m in summary.muscleBreakdown.take(5))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            m.category,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.textPrimaryOf(context),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            '${m.sessions} buổi · ${m.minutes} phút (${(m.ratio * 100).round()}%)',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppTheme.textSecondaryOf(context),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(
-                        value: m.ratio,
-                        minHeight: 7,
-                        backgroundColor: AppTheme.elevatedSurfaceOf(context),
-                        valueColor:
-                            const AlwaysStoppedAnimation(AppTheme.primary),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                HFDonutChart(
+                  size: 86,
+                  strokeWidth: 11,
+                  segments: [
+                    for (var i = 0; i < topMuscles.length; i++)
+                      HFDonutSegment(
+                        value: topMuscles[i].minutes.toDouble(),
+                        color: chartColors[i % chartColors.length],
                       ),
-                    ),
                   ],
+                  center: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${topMuscles.length}',
+                        style: HFTypography.numericMedium(context),
+                      ),
+                      Text(
+                        'nhóm cơ',
+                        style: HFTypography.caption(context)
+                            .copyWith(fontSize: 9.5),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < topMuscles.length; i++)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 9),
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: BoxDecoration(
+                                      color: chartColors[i % chartColors.length],
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      topMuscles[i].category,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.bold,
+                                        color: HFColors.textPrimaryOf(context),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    '${(topMuscles[i].ratio * 100).round()}%',
+                                    style: HFTypography.numericSmall(context)
+                                        .copyWith(
+                                      fontSize: 11.5,
+                                      color: chartColors[i % chartColors.length],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              ClipRRect(
+                                borderRadius: HFRadius.full,
+                                child: LinearProgressIndicator(
+                                  value: topMuscles[i].ratio,
+                                  minHeight: 6,
+                                  backgroundColor: chartColors[
+                                          i % chartColors.length]
+                                      .withValues(alpha: 0.14),
+                                  valueColor: AlwaysStoppedAnimation(
+                                    chartColors[i % chartColors.length],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           const SizedBox(height: 10),
           for (final insight in summary.insights)
             Container(

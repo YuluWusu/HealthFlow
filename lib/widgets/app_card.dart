@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../design_system/design_system.dart';
 import '../theme/app_theme.dart';
 
 /// Khung thẻ bo tròn dùng chung cho mọi khối nội dung trong ứng dụng (tự thích ứng Light/Dark Mode).
@@ -21,17 +22,22 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
-    final effectiveColor = color ?? AppTheme.surfaceOf(context);
+    final isDark = HFColors.isDark(context);
+    final effectiveColor = color ?? HFColors.surfaceOf(context);
+    final br = HFRadius.medium;
     final content = Container(
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
         color: effectiveColor,
-        borderRadius: BorderRadius.circular(18),
-        border: isDark
-            ? Border.all(color: Colors.white.withValues(alpha: 0.06))
-            : null,
+        borderRadius: br,
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : HFColors.border,
+          width: 1,
+        ),
+        boxShadow: HFShadows.soft(isDark: isDark),
       ),
       child: child,
     );
@@ -42,7 +48,7 @@ class AppCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: br,
         child: content,
       ),
     );

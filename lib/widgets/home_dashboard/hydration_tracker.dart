@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../design_system/design_system.dart';
 import '../../services/audio_service.dart';
 import '../../theme/app_theme.dart';
 
@@ -55,38 +56,17 @@ class _HydrationTrackerState extends State<HydrationTracker>
     final progress = (widget.waterMl / safeGoal).clamp(0.0, 1.0).toDouble();
     final percent = (progress * 100).round();
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: widget.onTapCard,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? const [Color(0xD913222A), Color(0xC90F1B22)]
-                  : const [Color(0xEEFFFFFF), Color(0xDCEBF7FE)],
-            ),
-            border: Border.all(
-              color: isDark
-                  ? const Color(0xFF38BDF8).withValues(alpha: 0.22)
-                  : Colors.white.withValues(alpha: 0.90),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF0EA5E9)
-                    .withValues(alpha: isDark ? 0.14 : 0.10),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Row(
+    return HFGlassCard(
+      radius: HFRadius.lg,
+      padding: const EdgeInsets.all(14),
+      gradientColors: isDark
+          ? const [Color(0xD913222A), Color(0xC90F1B22)]
+          : const [Color(0xEEFFFFFF), Color(0xDCEBF7FE)],
+      borderColor: isDark
+          ? HFColors.hydration.withValues(alpha: 0.24)
+          : Colors.white.withValues(alpha: 0.90),
+      onTap: widget.onTapCard,
+      child: Row(
             children: [
               // Animated liquid wave circle
               SizedBox(
@@ -205,9 +185,7 @@ class _HydrationTrackerState extends State<HydrationTracker>
               ),
             ],
           ),
-        ),
-      ),
-    );
+        );
   }
 }
 

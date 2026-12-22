@@ -62,6 +62,7 @@ class HealthRepository extends ChangeNotifier {
               type: HealthMetricType.bmi,
               value: m.value / ((heightCm / 100) * (heightCm / 100)),
               recordedAt: m.recordedAt,
+              source: 'derived',
             ));
           }
         }
@@ -189,9 +190,43 @@ class HealthRepository extends ChangeNotifier {
         type: HealthMetricType.bmi,
         value: bmiValue,
         recordedAt: metric.recordedAt,
+        source: 'derived',
       ));
     }
     await load(metric.userId, heightCm: heightCm);
+  }
+
+  /// Tính lại toàn bộ bản ghi BMI dẫn xuất khi người dùng thay đổi chiều cao
+  /// trong hồ sơ (`User.heightCm` là nguồn dữ liệu gốc duy nhất cho chiều cao).
+  Future<void> recalculateAllBmi(
+    String userId, {
+    required double heightCm,
+  }) async {
+    final stored = await _store.byUser(userId);
+    final weights = stored.where((x) => x.type == HealthMetricType.weight);
+    for (final m in weights) {
+      final bmiId = HealthMetric.bmiIdFor(m.id);
+      if (heightCm > 0) {
+        final bmiValue = m.value / ((heightCm / 100) * (heightCm / 100));
+        final bmiMetric = HealthMetric(
+          id: bmiId,
+          userId: m.userId,
+          type: HealthMetricType.bmi,
+          value: bmiValue,
+          recordedAt: m.recordedAt,
+          source: 'derived',
+        );
+        if (stored.any((x) => x.id == bmiId)) {
+          await _store.update(bmiMetric);
+        } else {
+          await _store.insert(bmiMetric);
+        }
+      } else {
+        await _store.delete(bmiId);
+      }
+    }
+    _metrics = await _store.byUser(userId);
+    if (!_disposed) notifyListeners();
   }
 
   Future<void> updateMetric(HealthMetric metric, {double? heightCm}) async {
@@ -208,6 +243,7 @@ class HealthRepository extends ChangeNotifier {
           type: HealthMetricType.bmi,
           value: bmiValue,
           recordedAt: metric.recordedAt,
+          source: 'derived',
         );
         if (hasBmi) {
           await _store.update(bmiMetric);

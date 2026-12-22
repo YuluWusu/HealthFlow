@@ -58,7 +58,7 @@ void main() {
       await tester.tap(find.text('ĐĂNG NHẬP'));
       await pumpFrames(tester);
       expect(find.byType(AdaptiveTwoPane), findsOneWidget);
-      expect(find.text('Điền sẵn tài khoản này'), findsOneWidget);
+      expect(find.text('Điền sẵn tài khoản'), findsOneWidget);
 
       // Mở Quên mật khẩu ở chế độ ngang: không có nút phụ dưới đáy, bấm Xác minh tài khoản không nhảy thẳng sang đổi MK
       await tester.ensureVisible(find.text('Quên mật khẩu?'));
@@ -134,7 +134,7 @@ void main() {
 
       await tester.tap(find.text('ĐĂNG NHẬP'));
       await pumpFrames(tester);
-      await tester.tap(find.text('Điền sẵn tài khoản này'));
+      await tester.tap(find.text('Điền sẵn tài khoản'));
       await pumpFrames(tester, count: 4);
       await tester.ensureVisible(
         find.widgetWithText(PrimaryButton, 'Đăng nhập'),
@@ -201,7 +201,7 @@ void main() {
       await pumpFrames(tester, count: 4);
       await tester.tap(find.text('Trợ giúp & hỗ trợ'));
       await pumpFrames(tester);
-      expect(find.text('Gửi góp ý ngay'), findsOneWidget);
+      expect(find.byKey(const ValueKey('support_phone_row')), findsOneWidget);
 
       final phoneRow = find.byKey(const ValueKey('support_phone_row'));
       await tester.ensureVisible(phoneRow);
@@ -232,7 +232,7 @@ void main() {
 
       await tester.tap(find.text('ĐĂNG NHẬP'));
       await pumpFrames(tester);
-      await tester.tap(find.text('Điền sẵn tài khoản này'));
+      await tester.tap(find.text('Điền sẵn tài khoản'));
       await pumpFrames(tester, count: 4);
       await tester.ensureVisible(
         find.widgetWithText(PrimaryButton, 'Đăng nhập'),
@@ -300,7 +300,7 @@ void main() {
 
       await tester.tap(find.text('ĐĂNG NHẬP'));
       await pumpFrames(tester);
-      await tester.tap(find.text('Điền sẵn tài khoản này'));
+      await tester.tap(find.text('Điền sẵn tài khoản'));
       await pumpFrames(tester, count: 4);
       await tester.ensureVisible(
         find.widgetWithText(PrimaryButton, 'Đăng nhập'),
@@ -319,63 +319,7 @@ void main() {
         findsOneWidget,
       );
 
-      // Hero Header mới có Điểm sinh lực
-      expect(find.text('Điểm sinh lực'), findsOneWidget);
 
-      // Tương tác 1: Chạm mầm cây đồng hành Flowy
-      final plantFinder = find.byKey(const ValueKey('vitality_plant_avatar'));
-      await tester.ensureVisible(plantFinder);
-      await pumpFrames(tester, count: 4);
-      await tester.tap(plantFinder);
-      await pumpFrames(tester, count: 6);
-      expect(
-        find.textContaining('Uống thêm một ngụm nước mát'),
-        findsOneWidget,
-      );
-
-      // Tương tác 1b: Bể sóng sinh khí & chạm nổ bong bóng xả stress
-      final tankFinder = find.byKey(const ValueKey('energy_bubble_tank_canvas'));
-      await tester.ensureVisible(tankFinder);
-      await pumpFrames(tester, count: 4);
-      await tester.tap(tankFinder);
-      await pumpFrames(tester, count: 4);
-      expect(find.text('Combo x1'), findsOneWidget);
-      expect(find.text('Đã nổ: 1 bong bóng'), findsOneWidget);
-
-      await tester.ensureVisible(find.text('Cơn lốc bong bóng'));
-      await pumpFrames(tester, count: 4);
-      await tester.tap(find.text('Cơn lốc bong bóng'));
-      await pumpFrames(tester, count: 4);
-      expect(find.text('Combo x3'), findsOneWidget);
-
-      // Tương tác 2: Chọn cảm xúc trong ngày -> mở gợi ý cá nhân hóa
-      await tester.ensureVisible(find.text('Hứng khởi'));
-      await pumpFrames(tester, count: 4);
-      await tester.tap(find.text('Hứng khởi'));
-      await pumpFrames(tester, count: 4);
-      expect(find.text('Mở Tập luyện'), findsOneWidget);
-
-      // Tương tác 3: Đổi thử thách mini & hoàn thành nhận XP ngay
-      await tester.ensureVisible(find.byTooltip('Đổi thử thách khác'));
-      await pumpFrames(tester, count: 4);
-      await tester.tap(find.byTooltip('Đổi thử thách khác'));
-      await pumpFrames(tester, count: 4);
-      expect(find.text('Quy tắc mắt 20-20-20'), findsOneWidget);
-
-      await tester.ensureVisible(find.text('Xong ngay'));
-      await pumpFrames(tester, count: 4);
-      await tester.tap(find.text('Xong ngay'));
-      await pumpFrames(tester, count: 4);
-      expect(find.text('Thử thách · 10 XP'), findsOneWidget);
-
-      // Tương tác 4: Mở Thở 4-7-8 từ dải Bento ở chế độ ngang (không tràn màn thấp)
-      await tester.ensureVisible(find.text('Thở 4-7-8'));
-      await pumpFrames(tester, count: 4);
-      await tester.tap(find.text('Thở 4-7-8'));
-      await pumpFrames(tester);
-      expect(find.text('Thở thư giãn'), findsOneWidget);
-      await tester.tap(find.byTooltip('Quay lại'));
-      await pumpFrames(tester);
     },
   );
 
@@ -392,7 +336,7 @@ void main() {
 
       await tester.tap(find.text('ĐĂNG NHẬP'));
       await pumpFrames(tester);
-      await tester.tap(find.text('Điền sẵn tài khoản này'));
+      await tester.tap(find.text('Điền sẵn tài khoản'));
       await pumpFrames(tester, count: 4);
       await tester.ensureVisible(
         find.widgetWithText(PrimaryButton, 'Đăng nhập'),

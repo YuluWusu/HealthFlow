@@ -104,8 +104,8 @@ class _ExerciseDetailSheet extends StatelessWidget {
       expand: false,
       builder: (context, scrollController) {
         return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceOf(context),
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: Column(
@@ -128,7 +128,7 @@ class _ExerciseDetailSheet extends StatelessWidget {
                     Container(
                       height: 200,
                       decoration: BoxDecoration(
-                        color: AppTheme.background,
+                        color: AppTheme.backgroundOf(context),
                         borderRadius: BorderRadius.circular(22),
                       ),
                       clipBehavior: Clip.antiAlias,
@@ -162,7 +162,7 @@ class _ExerciseDetailSheet extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
-                                '${exercise.difficulty.label} · MET ${exercise.met.toStringAsFixed(1)}',
+                                exercise.difficulty.label,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 11.5,
@@ -185,7 +185,7 @@ class _ExerciseDetailSheet extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: const Text(
-                                  'WGER Quốc tế',
+                                  'Thư viện mở rộng',
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 11,
@@ -202,19 +202,19 @@ class _ExerciseDetailSheet extends StatelessWidget {
                     // Tên & tên tiếng Anh
                     Text(
                       exercise.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.textPrimary,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                     ),
                     if (exercise.englishName.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
                         exercise.englishName,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.5,
-                          color: AppTheme.textSecondary,
+                          color: AppTheme.textSecondaryOf(context),
                         ),
                       ),
                     ],
@@ -239,7 +239,7 @@ class _ExerciseDetailSheet extends StatelessWidget {
                         _chip(
                           Icons.handyman_outlined,
                           exercise.equipment,
-                          AppTheme.textSecondary,
+                          AppTheme.textSecondaryOf(context),
                         ),
                       ],
                     ),
@@ -249,7 +249,7 @@ class _ExerciseDetailSheet extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppTheme.background,
+                        color: AppTheme.backgroundOf(context),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Column(
@@ -257,10 +257,10 @@ class _ExerciseDetailSheet extends StatelessWidget {
                         children: [
                           Text(
                             'Năng lượng đốt ước tính (cân nặng ${weight.toStringAsFixed(0)} kg)',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
-                              color: AppTheme.textSecondary,
+                              color: AppTheme.textSecondaryOf(context),
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -279,12 +279,12 @@ class _ExerciseDetailSheet extends StatelessWidget {
 
                     // Hướng dẫn các bước
                     if (exercise.steps.isNotEmpty) ...[
-                      const Text(
+                      Text(
                         'Hướng dẫn thực hiện chuẩn',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: AppTheme.textPrimary,
+                          color: AppTheme.textPrimaryOf(context),
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -315,10 +315,10 @@ class _ExerciseDetailSheet extends StatelessWidget {
                               Expanded(
                                 child: Text(
                                   exercise.steps[i],
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     height: 1.45,
-                                    color: AppTheme.textPrimary,
+                                    color: AppTheme.textPrimaryOf(context),
                                   ),
                                 ),
                               ),
@@ -364,10 +364,10 @@ class _ExerciseDetailSheet extends StatelessWidget {
                                   const SizedBox(height: 3),
                                   Text(
                                     exercise.breathingTip,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       height: 1.4,
-                                      color: AppTheme.textPrimary,
+                                      color: AppTheme.textPrimaryOf(context),
                                     ),
                                   ),
                                 ],
@@ -412,10 +412,10 @@ class _ExerciseDetailSheet extends StatelessWidget {
                                   const SizedBox(height: 3),
                                   Text(
                                     exercise.commonMistake,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       height: 1.4,
-                                      color: AppTheme.textPrimary,
+                                      color: AppTheme.textPrimaryOf(context),
                                     ),
                                   ),
                                 ],
@@ -496,7 +496,7 @@ class _ExerciseDetailSheet extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           duration,
-          style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
+          style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
         ),
       ],
     );

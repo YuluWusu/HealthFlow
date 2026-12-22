@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../design_system/design_system.dart';
 import '../../services/audio_service.dart';
-import '../../theme/app_theme.dart';
 
 /// Khu vực nút chức năng nhanh hình tròn phong cách Orb Glassmorphism.
 /// Bảo toàn đầy đủ các khóa test (`home_quick_weight_tile`,
@@ -31,38 +31,30 @@ class QuickActionButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
-    final glassStart = isDark
-        ? const Color(0xD915221D)
-        : const Color(0xE8FFFFFF);
-    final glassEnd = isDark
-        ? const Color(0xC9111B17)
-        : const Color(0xDBF1FBF6);
-
     final row1 = [
       _OrbAction(
         label: 'Nhật ký\nDinh dưỡng',
-        icon: Icons.bar_chart_rounded,
-        colors: const [Color(0xFF34D399), Color(0xFF059669)],
+        icon: HFIcons.mealJournal,
+        colors: const [HFColors.emeraldBright, HFColors.primary],
         onTap: onNutrition,
       ),
       _OrbAction(
         label: 'Tập luyện',
-        icon: Icons.directions_run_rounded,
-        colors: const [Color(0xFFA78BFA), Color(0xFF6366F1)],
+        icon: HFIcons.activity,
+        colors: const [HFColors.teal, HFColors.deepEmerald],
         onTap: onWorkout,
       ),
       _OrbAction(
         label: 'Theo dõi\nCơ thể',
-        icon: Icons.water_drop_rounded,
-        colors: const [Color(0xFF38BDF8), Color(0xFF0284C7)],
+        icon: HFIcons.hydration,
+        colors: const [Color(0xFF38BDF8), HFColors.hydrationDeep],
         onTap: onBody,
       ),
       _OrbAction(
         orbKey: const ValueKey('home_quick_weight_tile'),
         label: 'Cân nhanh',
-        icon: Icons.monitor_weight_rounded,
-        colors: const [Color(0xFFFDBA74), Color(0xFFEA580C)],
+        icon: HFIcons.weight,
+        colors: const [HFColors.calorieLight, HFColors.calorie],
         onTap: onQuickWeight ?? onBody,
       ),
     ];
@@ -71,54 +63,34 @@ class QuickActionButtons extends StatelessWidget {
       _OrbAction(
         orbKey: const ValueKey('home_hero_heart_rate_card'),
         label: 'Đo nhịp tim',
-        icon: Icons.favorite_rounded,
-        colors: const [Color(0xFFFB7185), Color(0xFFE11D48)],
+        icon: HFIcons.heartRate,
+        colors: const [Color(0xFFFB7185), HFColors.heart],
         onTap: onHeartRate,
       ),
       _OrbAction(
         orbKey: const ValueKey('home_hero_step_tracker_card'),
         label: 'Đi bộ &\nBước chân',
-        icon: Icons.directions_walk_rounded,
-        colors: const [Color(0xFF2DD4BF), Color(0xFF0D9488)],
+        icon: HFIcons.steps,
+        colors: const [Color(0xFF2DD4BF), HFColors.tealDeep],
         onTap: onSteps,
       ),
       _OrbAction(
         label: 'Trợ lý\nSức khỏe',
-        icon: Icons.chat_bubble_rounded,
-        colors: const [Color(0xFF4ADE80), Color(0xFF10B981)],
+        icon: HFIcons.coach,
+        colors: const [HFColors.emeraldDarkAccent, HFColors.primary],
         onTap: onCoach,
       ),
       _OrbAction(
         label: 'Thở &\nThư giãn',
-        icon: Icons.self_improvement_rounded,
-        colors: const [Color(0xFF60A5FA), Color(0xFF2563EB)],
+        icon: HFIcons.relaxation,
+        colors: const [Color(0xFFA78BFA), HFColors.relaxation],
         onTap: onBreathing,
       ),
     ];
 
-    return Container(
+    return HFGlassCard(
+      radius: HFRadius.lg,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [glassStart, glassEnd],
-        ),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.10)
-              : Colors.white.withValues(alpha: 0.90),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0D9488).withValues(alpha: isDark ? 0.14 : 0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
       child: Column(
         children: [
           Row(
@@ -179,7 +151,7 @@ class _CircularOrbButtonState extends State<_CircularOrbButton> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
+    final isDark = HFColors.isDark(context);
     final accent = widget.action.colors.last;
     final scale = _pressed ? 0.90 : (_hovered ? 1.06 : 1.0);
 
@@ -248,7 +220,7 @@ class _CircularOrbButtonState extends State<_CircularOrbButton> {
                   fontSize: 10.5,
                   height: 1.2,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimaryOf(context),
+                  color: HFColors.textPrimaryOf(context),
                 ),
               ),
             ],

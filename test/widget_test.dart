@@ -85,14 +85,14 @@ void main() {
     expect(find.text('Tiếp tục hành trình sống khỏe của bạn'), findsOneWidget);
 
     // Điền sẵn tài khoản dùng thử rồi đăng nhập.
-    await scrollAndTap(tester, find.text('Điền sẵn tài khoản này'));
+    await scrollAndTap(tester, find.text('Điền sẵn tài khoản'));
     await scrollAndTap(tester, find.widgetWithText(PrimaryButton, 'Đăng nhập'));
 
     // Sau khi đăng nhập phải thấy lời chào kèm tên hiển thị và 5 tab.
     expect(find.textContaining('Minh Anh'), findsOneWidget);
     expect(find.text('Trang chủ'), findsOneWidget);
     expect(find.text('Sức khỏe'), findsWidgets);
-    expect(find.text('Tập luyện'), findsOneWidget);
+    expect(find.text('Tập luyện'), findsWidgets);
     expect(find.text('Dinh dưỡng'), findsWidgets);
     expect(find.text('Cài đặt'), findsOneWidget);
   });
@@ -217,7 +217,7 @@ void main() {
 
     // Đăng nhập bằng tài khoản mẫu.
     await scrollAndTap(tester, find.widgetWithText(TextButton, 'ĐĂNG NHẬP'));
-    await scrollAndTap(tester, find.text('Điền sẵn tài khoản này'));
+    await scrollAndTap(tester, find.text('Điền sẵn tài khoản'));
     await scrollAndTap(tester, find.widgetWithText(PrimaryButton, 'Đăng nhập'));
 
     // Mở tab Cài đặt.
@@ -248,7 +248,7 @@ void main() {
 
     // Đăng nhập bằng tài khoản mẫu.
     await scrollAndTap(tester, find.widgetWithText(TextButton, 'ĐĂNG NHẬP'));
-    await scrollAndTap(tester, find.text('Điền sẵn tài khoản này'));
+    await scrollAndTap(tester, find.text('Điền sẵn tài khoản'));
     await scrollAndTap(tester, find.widgetWithText(PrimaryButton, 'Đăng nhập'));
 
     // Vào tab Sức khỏe (mục trên thanh điều hướng dưới cùng).

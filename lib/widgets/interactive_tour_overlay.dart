@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../design_system/design_system.dart';
 import '../services/interactive_tour_service.dart';
-import '../theme/app_theme.dart';
 
 /// Lớp phủ hướng dẫn tương tác dạng Spotlight (khoét sáng đúng nút đích):
 /// - Khóa mọi thao tác bên ngoài vùng sáng để dẫn dắt người dùng làm đúng bước.
@@ -32,13 +32,29 @@ class InteractiveTourOverlay extends StatefulWidget {
   State<InteractiveTourOverlay> createState() => _InteractiveTourOverlayState();
 }
 
-class _InteractiveTourOverlayState extends State<InteractiveTourOverlay> {
+class _InteractiveTourOverlayState extends State<InteractiveTourOverlay>
+    with SingleTickerProviderStateMixin {
   Rect? _holeRect;
+  late final AnimationController _pulseCtrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
 
   @override
   void initState() {
     super.initState();
     _scheduleMeasure();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !MediaQuery.disableAnimationsOf(context)) {
+        _pulseCtrl.repeat(reverse: true);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _pulseCtrl.dispose();
+    super.dispose();
   }
 
   @override
@@ -91,6 +107,12 @@ class _InteractiveTourOverlayState extends State<InteractiveTourOverlay> {
     final media = MediaQuery.of(context);
     final size = media.size;
     final isLandscape = size.width > size.height;
+    final isCompactHeight = size.height < 430;
+    final isDark = HFColors.isDark(context);
+    final surface = HFColors.surfaceOf(context);
+    final textPrimary = HFColors.textPrimaryOf(context);
+    final textSecondary = HFColors.textSecondaryOf(context);
+    final accent = HFColors.primaryOf(context);
     final hole = isLast ? null : _holeRect;
 
     // Tính vị trí đặt hộp thoại hướng dẫn sao cho KHÔNG che khuất vùng khoét sáng.
@@ -130,12 +152,18 @@ class _InteractiveTourOverlayState extends State<InteractiveTourOverlay> {
         // Lớp màn tối khoét lỗ: khóa chạm ngoài vùng sáng, cho chạm xuyên qua đúng lỗ sáng.
         _HoleHitTestBlocker(
           holeRect: hole,
-          child: CustomPaint(
-            painter: _SpotlightScrimPainter(holeRect: hole),
-            child: const SizedBox.expand(),
+          child: AnimatedBuilder(
+            animation: _pulseCtrl,
+            builder: (_, _) => CustomPaint(
+              painter: _SpotlightScrimPainter(
+                holeRect: hole,
+                pulse: _pulseCtrl.value,
+              ),
+              child: const SizedBox.expand(),
+            ),
           ),
         ),
-        // Thẻ hướng dẫn nổi
+        // Thẻ hướng dẫn nổi phong cách Emerald Glassmorphism
         SafeArea(
           child: Align(
             alignment: cardAlignment,
@@ -150,11 +178,19 @@ class _InteractiveTourOverlayState extends State<InteractiveTourOverlay> {
                       .clamp(200.0, 580.0),
                 ),
                 child: Material(
-                  color: Colors.white,
-                  elevation: 14,
-                  borderRadius: BorderRadius.circular(22),
+                  color: surface,
+                  elevation: 18,
+                  shadowColor: Colors.black.withValues(alpha: isDark ? 0.55 : 0.22),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    side: BorderSide(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.14)
+                          : HFColors.primary.withValues(alpha: 0.16),
+                    ),
+                  ),
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.all(isCompactHeight ? 12 : 18),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,15 +209,16 @@ class _InteractiveTourOverlayState extends State<InteractiveTourOverlay> {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFE0F2FE),
+                                  color: HFColors.primary
+                                      .withValues(alpha: isDark ? 0.24 : 0.12),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
                                   'Bước ${widget.stepIndex + 1} / ${widget.totalSteps}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w800,
-                                    color: Color(0xFF0284C7),
+                                    color: accent,
                                   ),
                                 ),
                               ),
@@ -191,7 +228,7 @@ class _InteractiveTourOverlayState extends State<InteractiveTourOverlay> {
                                   onPressed: widget.onDismissAll,
                                   style: TextButton.styleFrom(
                                     visualDensity: VisualDensity.compact,
-                                    foregroundColor: AppTheme.textSecondary,
+                                    foregroundColor: textSecondary,
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 8,
                                       vertical: 4,
@@ -208,42 +245,111 @@ class _InteractiveTourOverlayState extends State<InteractiveTourOverlay> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: LinearProgressIndicator(
-                            value: (widget.stepIndex + 1) / widget.totalSteps,
-                            minHeight: 5,
-                            backgroundColor: const Color(0xFFE2E8F0),
-                            valueColor: const AlwaysStoppedAnimation(
-                              Color(0xFF0284C7),
-                            ),
-                          ),
-                        ),
                         const SizedBox(height: 10),
+                        // Chấm chỉ báo tiến độ 6 bước
+                        Row(
+                          children: [
+                            for (var i = 0; i < widget.totalSteps; i++) ...[
+                              if (i > 0) const SizedBox(width: 5),
+                              Expanded(
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 220),
+                                  height: 4,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(4),
+                                    color: i <= widget.stepIndex
+                                        ? accent
+                                        : (isDark
+                                            ? Colors.white.withValues(alpha: 0.14)
+                                            : const Color(0xFFDDE7E1)),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        SizedBox(height: isCompactHeight ? 8 : 12),
                         Flexible(
                           child: SingleChildScrollView(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  widget.step.title,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppTheme.textPrimary,
-                                  ),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      width: 36,
+                                      height: 36,
+                                      decoration: BoxDecoration(
+                                        gradient: HFColors.emeraldButtonGradient,
+                                        borderRadius: BorderRadius.circular(11),
+                                      ),
+                                      child: Icon(
+                                        widget.step.icon,
+                                        size: 20,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        widget.step.title,
+                                        style: TextStyle(
+                                          fontSize: isCompactHeight ? 14.5 : 16,
+                                          fontWeight: FontWeight.w800,
+                                          color: textPrimary,
+                                          height: 1.25,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 6),
+                                const SizedBox(height: 8),
                                 Text(
                                   widget.step.description,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: AppTheme.textSecondary,
+                                  style: TextStyle(
+                                    fontSize: 12.8,
+                                    color: textSecondary,
                                     height: 1.45,
                                   ),
                                 ),
+                                if (!isCompactHeight &&
+                                    widget.step.highlights.isNotEmpty) ...[
+                                  const SizedBox(height: 10),
+                                  for (final item in widget.step.highlights)
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 5),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 3,
+                                            ),
+                                            child: Icon(
+                                              Icons.check_circle_rounded,
+                                              size: 14,
+                                              color: accent,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 7),
+                                          Expanded(
+                                            child: Text(
+                                              item,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                height: 1.38,
+                                                color: textPrimary,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                ],
                                 const SizedBox(height: 10),
                                 Container(
                                   width: double.infinity,
@@ -252,28 +358,33 @@ class _InteractiveTourOverlayState extends State<InteractiveTourOverlay> {
                                     vertical: 9,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFF0FDF4),
+                                    color: HFColors.primary.withValues(
+                                      alpha: isDark ? 0.18 : 0.09,
+                                    ),
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: const Color(0xFF10B981)
-                                          .withValues(alpha: 0.35),
+                                      color: accent.withValues(alpha: 0.35),
                                     ),
                                   ),
                                   child: Row(
                                     children: [
-                                      const Icon(
-                                        Icons.touch_app_rounded,
+                                      Icon(
+                                        isLast
+                                            ? Icons.verified_rounded
+                                            : Icons.touch_app_rounded,
                                         size: 18,
-                                        color: Color(0xFF059669),
+                                        color: accent,
                                       ),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
                                           widget.step.actionHint,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
-                                            color: Color(0xFF065F46),
+                                            color: isDark
+                                                ? HFColors.emeraldDarkAccent
+                                                : HFColors.deepEmerald,
                                           ),
                                         ),
                                       ),
@@ -284,7 +395,7 @@ class _InteractiveTourOverlayState extends State<InteractiveTourOverlay> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: isCompactHeight ? 8 : 12),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
@@ -301,10 +412,9 @@ class _InteractiveTourOverlayState extends State<InteractiveTourOverlay> {
                                   style: TextStyle(fontWeight: FontWeight.bold),
                                 ),
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: const Color(0xFF0284C7),
+                                  foregroundColor: accent,
                                   side: BorderSide(
-                                    color: const Color(0xFF0284C7)
-                                        .withValues(alpha: 0.4),
+                                    color: accent.withValues(alpha: 0.45),
                                   ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -326,7 +436,7 @@ class _InteractiveTourOverlayState extends State<InteractiveTourOverlay> {
                                         TextStyle(fontWeight: FontWeight.bold),
                                   ),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF059669),
+                                    backgroundColor: HFColors.primary,
                                     foregroundColor: Colors.white,
                                     minimumSize: const Size.fromHeight(44),
                                     shape: RoundedRectangleBorder(
@@ -352,9 +462,13 @@ class _InteractiveTourOverlayState extends State<InteractiveTourOverlay> {
 
 /// Vẽ lớp nền tối xung quanh và khoét sáng bo góc kèm viền nổi bật quanh mục tiêu.
 class _SpotlightScrimPainter extends CustomPainter {
-  const _SpotlightScrimPainter({required this.holeRect});
+  const _SpotlightScrimPainter({
+    required this.holeRect,
+    this.pulse = 0.0,
+  });
 
   final Rect? holeRect;
+  final double pulse;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -368,24 +482,37 @@ class _SpotlightScrimPainter extends CustomPainter {
 
     final outer = Path()..addRect(fullRect);
     final inner = Path()
-      ..addRRect(RRect.fromRectAndRadius(holeRect!, const Radius.circular(16)));
+      ..addRRect(RRect.fromRectAndRadius(holeRect!, const Radius.circular(18)));
     final combined = Path.combine(PathOperation.difference, outer, inner);
     canvas.drawPath(combined, scrimPaint);
 
-    // Viền sáng nổi bật quanh vùng khoét
-    final ringPaint = Paint()
-      ..color = const Color(0xFF38BDF8)
+    // Vòng sáng Emerald đập nhịp nhẹ quanh vùng khoét
+    final haloPaint = Paint()
+      ..color = HFColors.emeraldBright
+          .withValues(alpha: 0.30 + (1.0 - pulse) * 0.25)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.6;
+      ..strokeWidth = 3.0 + pulse * 4.0;
     canvas.drawRRect(
-      RRect.fromRectAndRadius(holeRect!, const Radius.circular(16)),
+      RRect.fromRectAndRadius(
+        holeRect!.inflate(2.0 + pulse * 3.5),
+        const Radius.circular(20),
+      ),
+      haloPaint,
+    );
+
+    final ringPaint = Paint()
+      ..color = HFColors.emeraldDarkAccent
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(holeRect!, const Radius.circular(18)),
       ringPaint,
     );
   }
 
   @override
   bool shouldRepaint(covariant _SpotlightScrimPainter oldDelegate) {
-    return oldDelegate.holeRect != holeRect;
+    return oldDelegate.holeRect != holeRect || oldDelegate.pulse != pulse;
   }
 }
 

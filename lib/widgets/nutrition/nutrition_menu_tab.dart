@@ -137,7 +137,7 @@ class _NutritionMenuTabState extends State<NutritionMenuTab>
       setState(() {
         _usda = const [];
         _loading = false;
-        _error = 'Có lỗi khi tra cứu USDA.';
+        _error = 'Có lỗi khi tra cứu thực phẩm quốc tế.';
       });
     }
   }
@@ -328,25 +328,25 @@ class _NutritionMenuTabState extends State<NutritionMenuTab>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: NutritionPalette.surface,
+        backgroundColor: NutritionPalette.surfaceOf(context),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text(
+        title: Text(
           'Xóa combo',
           style: TextStyle(
             fontWeight: FontWeight.w800,
-            color: NutritionPalette.textPrimary,
+            color: NutritionPalette.textPrimaryOf(context),
           ),
         ),
         content: Text(
           'Xóa combo "${combo.name}"?',
-          style: const TextStyle(color: NutritionPalette.textSecondary),
+          style: TextStyle(color: NutritionPalette.textSecondaryOf(context)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text(
+            child: Text(
               'Hủy',
-              style: TextStyle(color: NutritionPalette.textSecondary),
+              style: TextStyle(color: NutritionPalette.textSecondaryOf(context)),
             ),
           ),
           TextButton(
@@ -699,7 +699,7 @@ class _NutritionMenuTabState extends State<NutritionMenuTab>
                               : Icons.public_rounded,
                           title: _source == _MenuSource.drink
                               ? 'Đồ uống'
-                              : 'Món Tây & nguyên liệu · USDA',
+                              : 'Món Tây & nguyên liệu quốc tế',
                           count: _wantsUsda || world.isNotEmpty
                               ? world.length
                               : null,
@@ -746,7 +746,7 @@ class _NutritionMenuTabState extends State<NutritionMenuTab>
                           const _InfoBox(
                             icon: Icons.search_off_rounded,
                             text:
-                                'USDA không có kết quả. Thử tên món bằng tiếng Anh, ví dụ "chicken breast".',
+                                'Không có kết quả phù hợp. Thử tên món bằng tiếng Anh, ví dụ "chicken breast".',
                           ),
                         for (final food in world)
                           _FoodRow(
@@ -809,12 +809,12 @@ class _SearchBar extends StatelessWidget {
       duration: disableAnim ? Duration.zero : const Duration(milliseconds: 180),
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
-        color: NutritionPalette.surface,
+        color: NutritionPalette.surfaceOf(context),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: focused
               ? NutritionPalette.emerald
-              : NutritionPalette.cardBorder,
+              : NutritionPalette.cardBorderOf(context),
           width: focused ? 1.6 : 1,
         ),
         boxShadow: focused
@@ -825,40 +825,40 @@ class _SearchBar extends StatelessWidget {
                   offset: const Offset(0, 4),
                 ),
               ]
-            : NutritionPalette.cardShadow,
+            : NutritionPalette.cardShadowOf(context),
       ),
       child: TextField(
         controller: controller,
         focusNode: focusNode,
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13.5,
           fontWeight: FontWeight.w500,
-          color: NutritionPalette.textPrimary,
+          color: NutritionPalette.textPrimaryOf(context),
         ),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(
+          hintStyle: TextStyle(
             fontSize: 13,
-            color: NutritionPalette.textSecondary,
+            color: NutritionPalette.textSecondaryOf(context),
           ),
           prefixIcon: Icon(
             Icons.search_rounded,
             size: 21,
             color: focused
                 ? NutritionPalette.emeraldDeep
-                : NutritionPalette.textSecondary,
+                : NutritionPalette.textSecondaryOf(context),
           ),
           suffixIcon: controller.text.isEmpty
               ? null
               : IconButton(
                   tooltip: 'Xóa tìm kiếm',
                   onPressed: onClear,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
                     size: 19,
-                    color: NutritionPalette.textSecondary,
+                    color: NutritionPalette.textSecondaryOf(context),
                   ),
                 ),
           border: InputBorder.none,
@@ -957,7 +957,7 @@ class _AiPhotoBannerButton extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              NutritionPalette.mintSurface,
+              NutritionPalette.mintSurfaceOf(context),
               NutritionPalette.emerald.withValues(alpha: 0.12),
             ],
           ),
@@ -997,7 +997,7 @@ class _AiPhotoBannerButton extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Flexible(
+                      Flexible(
                         child: Text(
                           'Nhận diện món ăn',
                           maxLines: 1,
@@ -1005,7 +1005,7 @@ class _AiPhotoBannerButton extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w800,
-                            color: NutritionPalette.textPrimary,
+                            color: NutritionPalette.textPrimaryOf(context),
                           ),
                         ),
                       ),
@@ -1031,13 +1031,13 @@ class _AiPhotoBannerButton extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 1),
-                  const Text(
+                  Text(
                     'Chụp hoặc chọn ảnh để AI ước tính món & calo',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11.5,
-                      color: NutritionPalette.textSecondary,
+                      color: NutritionPalette.textSecondaryOf(context),
                     ),
                   ),
                 ],
@@ -1166,11 +1166,11 @@ class _CircularCategoryButton extends StatelessWidget {
               padding: EdgeInsets.all(selected ? 2.5 : 1.5),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: NutritionPalette.surface,
+                color: NutritionPalette.surfaceOf(context),
                 border: Border.all(
                   color: selected
                       ? NutritionPalette.emerald
-                      : NutritionPalette.cardBorder,
+                      : NutritionPalette.cardBorderOf(context),
                   width: selected ? 2.2 : 1,
                 ),
                 boxShadow: selected
@@ -1197,15 +1197,15 @@ class _CircularCategoryButton extends StatelessWidget {
                   cacheWidth: 180,
                   errorBuilder: (_, _, _) => Container(
                     color: selected
-                        ? NutritionPalette.mintSurface
-                        : NutritionPalette.background,
+                        ? NutritionPalette.mintSurfaceOf(context)
+                        : NutritionPalette.backgroundOf(context),
                     alignment: Alignment.center,
                     child: Icon(
                       fallbackIcon,
                       size: 24,
                       color: selected
                           ? NutritionPalette.emeraldDeep
-                          : NutritionPalette.textSecondary,
+                          : NutritionPalette.textSecondaryOf(context),
                     ),
                   ),
                 ),
@@ -1222,7 +1222,7 @@ class _CircularCategoryButton extends StatelessWidget {
                 fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                 color: selected
                     ? NutritionPalette.emeraldDeep
-                    : NutritionPalette.textSecondary,
+                    : NutritionPalette.textSecondaryOf(context),
               ),
             ),
           ],
@@ -1292,12 +1292,12 @@ class _FilterPill extends StatelessWidget {
           color: selected
               ? Color.alphaBlend(
                   color.withValues(alpha: 0.14),
-                  NutritionPalette.surface,
+                  NutritionPalette.surfaceOf(context),
                 )
-              : NutritionPalette.surface,
+              : NutritionPalette.surfaceOf(context),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected ? color : NutritionPalette.cardBorder,
+            color: selected ? color : NutritionPalette.cardBorderOf(context),
             width: selected ? 1.4 : 1,
           ),
           boxShadow: selected
@@ -1317,7 +1317,7 @@ class _FilterPill extends StatelessWidget {
               Icon(
                 icon,
                 size: 15,
-                color: selected ? color : NutritionPalette.textSecondary,
+                color: selected ? color : NutritionPalette.textSecondaryOf(context),
               ),
               const SizedBox(width: 5),
             ],
@@ -1326,7 +1326,7 @@ class _FilterPill extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected ? color : NutritionPalette.textSecondary,
+                color: selected ? color : NutritionPalette.textSecondaryOf(context),
               ),
             ),
           ],
@@ -1374,10 +1374,10 @@ class _MenuListHeader extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15.5,
                 fontWeight: FontWeight.w800,
-                color: NutritionPalette.textPrimary,
+                color: NutritionPalette.textPrimaryOf(context),
                 letterSpacing: -0.2,
               ),
             ),
@@ -1387,16 +1387,16 @@ class _MenuListHeader extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
               decoration: BoxDecoration(
-                color: NutritionPalette.mintSurface,
+                color: NutritionPalette.mintSurfaceOf(context),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: NutritionPalette.cardBorder),
+                border: Border.all(color: NutritionPalette.cardBorderOf(context)),
               ),
               child: Text(
                 '$count',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
-                  color: NutritionPalette.textSecondary,
+                  color: NutritionPalette.textSecondaryOf(context),
                 ),
               ),
             ),
@@ -1435,7 +1435,7 @@ class _CreateRecipeButton extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: NutritionPalette.emeraldButtonGradient,
           borderRadius: BorderRadius.circular(18),
-          boxShadow: NutritionPalette.glassShadow,
+          boxShadow: NutritionPalette.glassShadowOf(context),
         ),
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1486,19 +1486,19 @@ class _InfoBox extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: NutritionPalette.mintSurface,
+              color: NutritionPalette.mintSurfaceOf(context),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: NutritionPalette.textSecondary, size: 19),
+            child: Icon(icon, color: NutritionPalette.textSecondaryOf(context), size: 19),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12.5,
                 height: 1.35,
-                color: NutritionPalette.textSecondary,
+                color: NutritionPalette.textSecondaryOf(context),
               ),
             ),
           ),
@@ -1546,12 +1546,12 @@ class _WorldHint extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Gõ tên món tiếng Anh để tra cứu USDA (giá trị trên 100g).',
+          Text(
+            'Gõ tên món tiếng Anh để tra cứu món quốc tế (giá trị trên 100g).',
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
-              color: NutritionPalette.textPrimary,
+              color: NutritionPalette.textPrimaryOf(context),
             ),
           ),
           const SizedBox(height: 10),
@@ -1569,7 +1569,7 @@ class _WorldHint extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: NutritionPalette.surface,
+                      color: NutritionPalette.surfaceOf(context),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: NutritionPalette.carb.withValues(alpha: 0.24),
@@ -1589,11 +1589,11 @@ class _WorldHint extends StatelessWidget {
           ),
           if (missingProxy) ...[
             const SizedBox(height: 10),
-            const Text(
-              'Chưa kết nối máy chủ USDA. Bạn vẫn có thể tìm món Việt.',
+            Text(
+              'Chưa kết nối máy chủ tra cứu quốc tế. Bạn vẫn có thể tìm món Việt.',
               style: TextStyle(
                 fontSize: 11.5,
-                color: NutritionPalette.textSecondary,
+                color: NutritionPalette.textSecondaryOf(context),
               ),
             ),
           ],
@@ -1617,17 +1617,17 @@ class _QuickLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 15, color: NutritionPalette.textSecondary),
+        Icon(icon, size: 15, color: NutritionPalette.textSecondaryOf(context)),
         const SizedBox(width: 6),
         Flexible(
           child: Text(
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
-              color: NutritionPalette.textSecondary,
+              color: NutritionPalette.textSecondaryOf(context),
             ),
           ),
         ),
@@ -1665,9 +1665,9 @@ class _QuickChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: NutritionPalette.surface,
+          color: NutritionPalette.surfaceOf(context),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: NutritionPalette.cardBorder),
+          border: Border.all(color: NutritionPalette.cardBorderOf(context)),
           boxShadow: const [
             BoxShadow(
               color: Color(0x080F241D),
@@ -1683,18 +1683,18 @@ class _QuickChip extends StatelessWidget {
             const SizedBox(width: 5),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
-                color: NutritionPalette.textPrimary,
+                color: NutritionPalette.textPrimaryOf(context),
               ),
             ),
             const SizedBox(width: 6),
             Text(
               trailing,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
-                color: NutritionPalette.textSecondary,
+                color: NutritionPalette.textSecondaryOf(context),
               ),
             ),
           ],
@@ -1744,10 +1744,10 @@ class _RepeatMealCard extends StatelessWidget {
                   '$title · $calories kcal',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: NutritionPalette.textPrimary,
+                    color: NutritionPalette.textPrimaryOf(context),
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -1755,9 +1755,9 @@ class _RepeatMealCard extends StatelessWidget {
                   description,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
-                    color: NutritionPalette.textSecondary,
+                    color: NutritionPalette.textSecondaryOf(context),
                   ),
                 ),
               ],
@@ -1820,7 +1820,7 @@ class _FoodRow extends StatelessWidget {
       onTap: onTap,
       borderColor: inCart > 0
           ? NutritionPalette.emerald.withValues(alpha: 0.45)
-          : NutritionPalette.cardBorder,
+          : NutritionPalette.cardBorderOf(context),
       child: Row(
         children: [
           FoodThumb(
@@ -1843,10 +1843,10 @@ class _FoodRow extends StatelessWidget {
                   food.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: NutritionPalette.textPrimary,
+                    color: NutritionPalette.textPrimaryOf(context),
                     height: 1.25,
                   ),
                 ),
@@ -1858,10 +1858,10 @@ class _FoodRow extends StatelessWidget {
                   children: [
                     Text(
                       '${food.calories} kcal · ${food.servingLabel}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w500,
-                        color: NutritionPalette.textSecondary,
+                        color: NutritionPalette.textSecondaryOf(context),
                       ),
                     ),
                     if (veg)
@@ -1873,7 +1873,7 @@ class _FoodRow extends StatelessWidget {
                       ),
                     if (usda)
                       const _MiniBadge(
-                        label: 'USDA',
+                        label: 'Quốc tế',
                         icon: Icons.public_rounded,
                         color: NutritionPalette.carb,
                         background: NutritionPalette.carbTint,
@@ -1920,7 +1920,7 @@ class _FoodRow extends StatelessWidget {
                 gradient: inCart > 0
                     ? NutritionPalette.emeraldButtonGradient
                     : null,
-                color: inCart > 0 ? null : NutritionPalette.mintSurface,
+                color: inCart > 0 ? null : NutritionPalette.mintSurfaceOf(context),
                 border: Border.all(
                   color: inCart > 0
                       ? Colors.transparent
@@ -2187,8 +2187,8 @@ class _NutritionCartSheetState extends State<_NutritionCartSheet> {
         return Container(
           constraints: BoxConstraints(maxHeight: media.size.height * 0.82),
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
-          decoration: const BoxDecoration(
-            color: NutritionPalette.background,
+          decoration: BoxDecoration(
+            color: NutritionPalette.backgroundOf(context),
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: SafeArea(
@@ -2203,7 +2203,7 @@ class _NutritionCartSheetState extends State<_NutritionCartSheet> {
                     height: 4,
                     decoration: BoxDecoration(
                       color:
-                          NutritionPalette.textSecondary.withValues(alpha: 0.25),
+                          NutritionPalette.textSecondaryOf(context).withValues(alpha: 0.25),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -2214,10 +2214,10 @@ class _NutritionCartSheetState extends State<_NutritionCartSheet> {
                     Expanded(
                       child: Text(
                         'Giỏ món (${cart.length})',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: NutritionPalette.textPrimary,
+                          color: NutritionPalette.textPrimaryOf(context),
                         ),
                       ),
                     ),
@@ -2236,14 +2236,14 @@ class _NutritionCartSheetState extends State<_NutritionCartSheet> {
                   ],
                 ),
                 if (cart.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 28),
                     child: Center(
                       child: Text(
                         'Giỏ đang trống. Bấm + cạnh món để thêm.',
                         style: TextStyle(
                           fontSize: 13,
-                          color: NutritionPalette.textSecondary,
+                          color: NutritionPalette.textSecondaryOf(context),
                         ),
                       ),
                     ),
@@ -2267,18 +2267,18 @@ class _NutritionCartSheetState extends State<_NutritionCartSheet> {
                                       item.food.name,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w700,
-                                        color: NutritionPalette.textPrimary,
+                                        color: NutritionPalette.textPrimaryOf(context),
                                       ),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       '${item.calories} kcal · ${isIngredientFoodId(item.food.id) ? '${gramsOfPortion(item.portion)}g' : formatPortionText(item.portion)}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
-                                        color: NutritionPalette.textSecondary,
+                                        color: NutritionPalette.textSecondaryOf(context),
                                       ),
                                     ),
                                   ],
@@ -2296,7 +2296,7 @@ class _NutritionCartSheetState extends State<_NutritionCartSheet> {
                                       : Icons.remove_circle_outline_rounded,
                                   color: item.portion <= 0.5
                                       ? NutritionPalette.overLimit
-                                      : NutritionPalette.textSecondary,
+                                      : NutritionPalette.textSecondaryOf(context),
                                 ),
                               ),
                               IconButton(
@@ -2412,13 +2412,13 @@ class _ComboNameDialogState extends State<_ComboNameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: NutritionPalette.surface,
+      backgroundColor: NutritionPalette.surfaceOf(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      title: const Text(
+      title: Text(
         'Lưu thành combo',
         style: TextStyle(
           fontWeight: FontWeight.w800,
-          color: NutritionPalette.textPrimary,
+          color: NutritionPalette.textPrimaryOf(context),
         ),
       ),
       content: TextField(
@@ -2433,9 +2433,9 @@ class _ComboNameDialogState extends State<_ComboNameDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text(
+          child: Text(
             'Hủy',
-            style: TextStyle(color: NutritionPalette.textSecondary),
+            style: TextStyle(color: NutritionPalette.textSecondaryOf(context)),
           ),
         ),
         TextButton(

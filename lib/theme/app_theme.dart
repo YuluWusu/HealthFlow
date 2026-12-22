@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../design_system/design_system.dart';
 import '../services/theme_service.dart';
 
 /// Bọc riêng các màn hình thuộc phạm vi Nhóm trưởng (Welcome, Đăng nhập,
@@ -36,33 +37,33 @@ class AppTheme {
   const AppTheme._();
 
   /// Font chữ chung (Be Vietnam Pro): dấu tiếng Việt cân đối, nét mềm hơn Roboto.
-  static const String fontFamily = 'BeVietnamPro';
+  static const String fontFamily = HFTypography.fontFamily;
 
-  static const Color primary = Color(0xFF23865B);
-  static const Color primaryDark = Color(0xFF176B46);
-  static const Color background = Color(0xFFF5F8F6);
-  static const Color surface = Color(0xFFFFFFFF);
+  static const Color primary = HFColors.primary;
+  static const Color primaryDark = HFColors.deepEmerald;
+  static const Color background = HFColors.background;
+  static const Color surface = HFColors.surface;
 
   /// Bảng màu Tối (True Dark) có độ tương phản cao, dịu mắt ban đêm.
-  static const Color darkBackground = Color(0xFF0B100E);
-  static const Color darkSurface = Color(0xFF151E1A);
-  static const Color darkSurfaceElevated = Color(0xFF1E2A24);
-  static const Color darkTextPrimary = Color(0xFFF2F7F4);
-  static const Color darkTextSecondary = Color(0xFFA4B5AC);
+  static const Color darkBackground = HFColors.darkBackground;
+  static const Color darkSurface = HFColors.darkSurface;
+  static const Color darkSurfaceElevated = HFColors.darkSurfaceElevated;
+  static const Color darkTextPrimary = HFColors.darkTextPrimary;
+  static const Color darkTextSecondary = HFColors.darkTextSecondary;
 
-  static const Color textPrimary = Color(0xFF1D2B24);
-  static const Color textSecondary = Color(0xFF77847C);
-  static const Color danger = Color(0xFFE05252);
+  static const Color textPrimary = HFColors.textPrimary;
+  static const Color textSecondary = HFColors.textSecondary;
+  static const Color danger = HFColors.danger;
 
-  static const Color lightGreen = Color(0xFFE5F3EA);
-  static const Color blue = Color(0xFF5C9ED6);
-  static const Color lightBlue = Color(0xFFEAF3FC);
-  static const Color orange = Color(0xFFEAA54B);
-  static const Color lightOrange = Color(0xFFFFF3E2);
-  static const Color pink = Color(0xFFE77D98);
-  static const Color lightPink = Color(0xFFFFEDF1);
-  static const Color purple = Color(0xFF8E7CC3);
-  static const Color lightPurple = Color(0xFFF1ECFA);
+  static const Color lightGreen = HFColors.mint;
+  static const Color blue = HFColors.hydration;
+  static const Color lightBlue = HFColors.hydrationTint;
+  static const Color orange = HFColors.calorie;
+  static const Color lightOrange = HFColors.calorieTint;
+  static const Color pink = HFColors.heart;
+  static const Color lightPink = HFColors.heartTint;
+  static const Color purple = HFColors.relaxation;
+  static const Color lightPurple = HFColors.relaxationTint;
 
   static bool isDark(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark;
@@ -82,9 +83,7 @@ class AppTheme {
   static Color textSecondaryOf(BuildContext context) =>
       isDark(context) ? darkTextSecondary : textSecondary;
 
-  static Color borderColorOf(BuildContext context) => isDark(context)
-      ? Colors.white.withValues(alpha: 0.11)
-      : Colors.black.withValues(alpha: 0.08);
+  static Color borderColorOf(BuildContext context) => HFColors.borderOf(context);
 
   /// Nền nhấn dịu: ở giao diện Sáng giữ nguyên màu pastel, ở giao diện Tối
   /// chuyển sang lớp phủ bán trong suốt theo màu nhấn để không bị chói trắng.

@@ -1,4 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+﻿import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -12,26 +12,26 @@ import '../widgets/adaptive_layout.dart';
 import '../widgets/app_card.dart';
 import 'about_team_screen.dart';
 
-/// Phiên bản hiển thị hiện tại của ứng dụng (đồng bộ với `pubspec.yaml`).
-const String kHealthFlowVersion = '2.4.0';
+/// PhiÃªn báº£n hiá»ƒn thá»‹ hiá»‡n táº¡i cá»§a á»©ng dá»¥ng (Ä‘á»“ng bá»™ vá»›i `pubspec.yaml`).
+const String kHealthFlowVersion = '3.0.0';
 
-/// Email nhận góp ý / hỗ trợ của nhóm phát triển.
+/// Email nháº­n gÃ³p Ã½ / há»— trá»£ cá»§a nhÃ³m phÃ¡t triá»ƒn.
 const String kSupportEmail = 'yuluwusu@gmail.com';
 
-/// Số điện thoại hỗ trợ trực tiếp.
+/// Sá»‘ Ä‘iá»‡n thoáº¡i há»— trá»£ trá»±c tiáº¿p.
 const String kSupportPhoneDisplay = '+84 357 534 303';
 const String kSupportPhoneTel = '+84357534303';
 
-/// Màn hình Trợ giúp & Hỗ trợ riêng:
-/// - Thông tin liên hệ trực tiếp (bấm vào số điện thoại mở thẳng ứng dụng Gọi điện)
-/// - Gửi yêu cầu / góp ý / đánh giá trực tiếp ngay trong ứng dụng tới [kSupportEmail]
-///   mà không cần chuyển sang ứng dụng Gmail để bấm gửi lại lần hai
-///   (đồng thời lưu bản sao lên Cloud Firestore khi khả dụng)
-/// - Câu hỏi thường gặp (FAQ)
+/// MÃ n hÃ¬nh Trá»£ giÃºp & Há»— trá»£ riÃªng:
+/// - ThÃ´ng tin liÃªn há»‡ trá»±c tiáº¿p (báº¥m vÃ o sá»‘ Ä‘iá»‡n thoáº¡i má»Ÿ tháº³ng á»©ng dá»¥ng Gá»i Ä‘iá»‡n)
+/// - Gá»­i yÃªu cáº§u / gÃ³p Ã½ / Ä‘Ã¡nh giÃ¡ trá»±c tiáº¿p ngay trong á»©ng dá»¥ng tá»›i [kSupportEmail]
+///   mÃ  khÃ´ng cáº§n chuyá»ƒn sang á»©ng dá»¥ng Gmail Ä‘á»ƒ báº¥m gá»­i láº¡i láº§n hai
+///   (Ä‘á»“ng thá»i lÆ°u báº£n sao lÃªn Cloud Firestore khi kháº£ dá»¥ng)
+/// - CÃ¢u há»i thÆ°á»ng gáº·p (FAQ)
 class HelpSupportScreen extends StatefulWidget {
   const HelpSupportScreen({super.key});
 
-  /// Tùy biến hàm mở đường dẫn bên ngoài để phục vụ kiểm thử tự động.
+  /// TÃ¹y biáº¿n hÃ m má»Ÿ Ä‘Æ°á»ng dáº«n bÃªn ngoÃ i Ä‘á»ƒ phá»¥c vá»¥ kiá»ƒm thá»­ tá»± Ä‘á»™ng.
   static Future<bool> Function(Uri uri)? debugUrlLauncher;
 
   @override
@@ -40,10 +40,10 @@ class HelpSupportScreen extends StatefulWidget {
 
 class _HelpSupportScreenState extends State<HelpSupportScreen> {
   static const List<String> _categories = [
-    'Góp ý tính năng',
-    'Báo lỗi',
-    'Đánh giá ứng dụng',
-    'Hỗ trợ tài khoản',
+    'GÃ³p Ã½ tÃ­nh nÄƒng',
+    'BÃ¡o lá»—i',
+    'ÄÃ¡nh giÃ¡ á»©ng dá»¥ng',
+    'Há»— trá»£ tÃ i khoáº£n',
   ];
 
   final _subjectController = TextEditingController();
@@ -70,11 +70,11 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text('Đã sao chép $label: $value')),
+        SnackBar(content: Text('ÄÃ£ sao chÃ©p $label: $value')),
       );
   }
 
-  /// Bấm vào dòng Điện thoại -> mở ngay ứng dụng Gọi điện của máy trỏ tới số hỗ trợ.
+  /// Báº¥m vÃ o dÃ²ng Äiá»‡n thoáº¡i -> má»Ÿ ngay á»©ng dá»¥ng Gá»i Ä‘iá»‡n cá»§a mÃ¡y trá» tá»›i sá»‘ há»— trá»£.
   Future<void> _dialSupportPhone() async {
     AudioService().playTap();
     final telUri = Uri(scheme: 'tel', path: kSupportPhoneTel);
@@ -94,11 +94,11 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     }
 
     if (!opened && mounted) {
-      await _copyText(kSupportPhoneDisplay, 'số điện thoại');
+      await _copyText(kSupportPhoneDisplay, 'sá»‘ Ä‘iá»‡n thoáº¡i');
     }
   }
 
-  /// Gửi góp ý trực tiếp ngay trong ứng dụng (không mở app Gmail bên ngoài).
+  /// Gá»­i gÃ³p Ã½ trá»±c tiáº¿p ngay trong á»©ng dá»¥ng (khÃ´ng má»Ÿ app Gmail bÃªn ngoÃ i).
   Future<void> _sendFeedbackDirectly() async {
     if (_isSending) return;
     final subjectInput = _subjectController.text.trim();
@@ -106,7 +106,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
 
     if (bodyInput.length < 10) {
       setState(() {
-        _error = 'Vui lòng nhập nội dung chi tiết tối thiểu 10 ký tự.';
+        _error = 'Vui lÃ²ng nháº­p ná»™i dung chi tiáº¿t tá»‘i thiá»ƒu 10 kÃ½ tá»±.';
         _successNotice = null;
       });
       return;
@@ -121,11 +121,11 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     });
 
     final user = AuthScope.of(context, listen: false).currentUser;
-    final senderName = user?.effectiveDisplayName ?? 'Người dùng HealthFlow';
-    final senderEmail = user?.email ?? 'Chưa đăng nhập';
+    final senderName = user?.effectiveDisplayName ?? 'NgÆ°á»i dÃ¹ng HealthFlow';
+    final senderEmail = user?.email ?? 'ChÆ°a Ä‘Äƒng nháº­p';
     final subject = subjectInput.isNotEmpty
-        ? '[HealthFlow v$kHealthFlowVersion · $_category] $subjectInput'
-        : '[HealthFlow v$kHealthFlowVersion · $_category] Góp ý từ $senderName';
+        ? '[HealthFlow v$kHealthFlowVersion Â· $_category] $subjectInput'
+        : '[HealthFlow v$kHealthFlowVersion Â· $_category] GÃ³p Ã½ tá»« $senderName';
 
     var savedToCloud = false;
     final firestore = FirebaseBootstrap.firestore;
@@ -167,7 +167,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
       _messageController.clear();
       final msg = mailResult.sent
           ? mailResult.message
-          : 'Đã ghi nhận yêu cầu hỗ trợ của bạn lên hệ thống đám mây HealthFlow!';
+          : 'ÄÃ£ ghi nháº­n yÃªu cáº§u há»— trá»£ cá»§a báº¡n lÃªn há»‡ thá»‘ng Ä‘Ã¡m mÃ¢y HealthFlow!';
       setState(() => _successNotice = msg);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -193,7 +193,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Liên hệ trực tiếp',
+                  'LiÃªn há»‡ trá»±c tiáº¿p',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -203,34 +203,34 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 const SizedBox(height: 12),
                 _ContactRow(
                   icon: Icons.mail_outline_rounded,
-                  title: 'Gmail hỗ trợ',
+                  title: 'Gmail há»— trá»£',
                   value: kSupportEmail,
                   trailingIcon: Icons.edit_note_rounded,
-                  trailingLabel: 'Soạn dưới đây',
+                  trailingLabel: 'Soáº¡n dÆ°á»›i Ä‘Ã¢y',
                   onTap: () {
                     AudioService().playTap();
                     _messageFocusNode.requestFocus();
                   },
-                  onLongPress: () => _copyText(kSupportEmail, 'email hỗ trợ'),
+                  onLongPress: () => _copyText(kSupportEmail, 'email há»— trá»£'),
                 ),
                 const Divider(height: 20),
                 _ContactRow(
                   key: const ValueKey('support_phone_row'),
                   icon: Icons.phone_in_talk_rounded,
-                  title: 'Điện thoại (chạm để gọi)',
+                  title: 'Äiá»‡n thoáº¡i (cháº¡m Ä‘á»ƒ gá»i)',
                   value: kSupportPhoneDisplay,
                   trailingIcon: Icons.call_rounded,
-                  trailingLabel: 'Gọi ngay',
+                  trailingLabel: 'Gá»i ngay',
                   highlightTrailing: true,
                   onTap: _dialSupportPhone,
                   onLongPress: () =>
-                      _copyText(kSupportPhoneDisplay, 'số điện thoại'),
+                      _copyText(kSupportPhoneDisplay, 'sá»‘ Ä‘iá»‡n thoáº¡i'),
                 ),
                 const Divider(height: 20),
                 const _ContactRow(
                   icon: Icons.schedule_rounded,
-                  title: 'Thời gian phản hồi',
-                  value: '8:00 - 22:00 hằng ngày',
+                  title: 'Thá»i gian pháº£n há»“i',
+                  value: '8:00 - 22:00 háº±ng ngÃ y',
                 ),
               ],
             ),
@@ -251,7 +251,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Gửi yêu cầu / Góp ý & Đánh giá',
+                        'Gá»­i yÃªu cáº§u / GÃ³p Ã½ & ÄÃ¡nh giÃ¡',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -263,7 +263,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Bấm gửi là yêu cầu sẽ được chuyển thẳng tới $kSupportEmail ngay trong ứng dụng, không cần mở Gmail thủ công.',
+                  'Báº¥m gá»­i lÃ  yÃªu cáº§u sáº½ Ä‘Æ°á»£c chuyá»ƒn tháº³ng tá»›i $kSupportEmail ngay trong á»©ng dá»¥ng, khÃ´ng cáº§n má»Ÿ Gmail thá»§ cÃ´ng.',
                   style: TextStyle(
                     fontSize: 12.5,
                     height: 1.4,
@@ -272,7 +272,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  'Chủ đề yêu cầu',
+                  'Chá»§ Ä‘á» yÃªu cáº§u',
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
@@ -305,7 +305,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                   spacing: 4,
                   children: [
                     Text(
-                      'Mức độ hài lòng:',
+                      'Má»©c Ä‘á»™ hÃ i lÃ²ng:',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
@@ -339,8 +339,8 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                   enabled: !_isSending,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: const InputDecoration(
-                    labelText: 'Tiêu đề (tùy chọn)',
-                    hintText: 'Ví dụ: Góp ý thêm món ăn miền Trung',
+                    labelText: 'TiÃªu Ä‘á» (tÃ¹y chá»n)',
+                    hintText: 'VÃ­ dá»¥: GÃ³p Ã½ thÃªm mÃ³n Äƒn miá»n Trung',
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -360,9 +360,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                     }
                   },
                   decoration: const InputDecoration(
-                    labelText: 'Nội dung góp ý / yêu cầu *',
+                    labelText: 'Ná»™i dung gÃ³p Ã½ / yÃªu cáº§u *',
                     hintText:
-                        'Mô tả chi tiết lỗi bạn gặp hoặc tính năng bạn mong muốn...',
+                        'MÃ´ táº£ chi tiáº¿t lá»—i báº¡n gáº·p hoáº·c tÃ­nh nÄƒng báº¡n mong muá»‘n...',
                     alignLabelWithHint: true,
                   ),
                 ),
@@ -430,7 +430,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                           )
                         : const Icon(Icons.send_rounded, size: 18),
                     label: Text(
-                      _isSending ? 'Đang gửi trực tiếp...' : 'Gửi góp ý ngay',
+                      _isSending ? 'Äang gá»­i trá»±c tiáº¿p...' : 'Gá»­i gÃ³p Ã½ ngay',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -450,7 +450,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
                       child: Text(
-                        'Câu hỏi thường gặp',
+                        'CÃ¢u há»i thÆ°á»ng gáº·p',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -459,21 +459,21 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                       ),
                     ),
                     const _FaqTile(
-                      question: 'Tại sao đăng ký xong cần xác thực Gmail?',
+                      question: 'Táº¡i sao Ä‘Äƒng kÃ½ xong cáº§n xÃ¡c thá»±c Gmail?',
                       answer:
-                          'HealthFlow gửi liên kết kích hoạt tới hộp thư Gmail của bạn để đảm bảo tài khoản thật, giúp khôi phục mật khẩu và đồng bộ dữ liệu đám mây an toàn.',
+                          'HealthFlow gá»­i liÃªn káº¿t kÃ­ch hoáº¡t tá»›i há»™p thÆ° Gmail cá»§a báº¡n Ä‘á»ƒ Ä‘áº£m báº£o tÃ i khoáº£n tháº­t, giÃºp khÃ´i phá»¥c máº­t kháº©u vÃ  Ä‘á»“ng bá»™ dá»¯ liá»‡u Ä‘Ã¡m mÃ¢y an toÃ n.',
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
                     const _FaqTile(
-                      question: 'Dữ liệu có bị mất khi đổi điện thoại không?',
+                      question: 'Dá»¯ liá»‡u cÃ³ bá»‹ máº¥t khi Ä‘á»•i Ä‘iá»‡n thoáº¡i khÃ´ng?',
                       answer:
-                          'Không. Chỉ cần bạn dùng tính năng Đồng bộ dữ liệu trong Cài đặt, khi đăng nhập lại trên máy mới và bấm Khôi phục dữ liệu, toàn bộ chỉ số sẽ được tải về.',
+                          'KhÃ´ng. Chá»‰ cáº§n báº¡n dÃ¹ng tÃ­nh nÄƒng Äá»“ng bá»™ dá»¯ liá»‡u trong CÃ i Ä‘áº·t, khi Ä‘Äƒng nháº­p láº¡i trÃªn mÃ¡y má»›i vÃ  báº¥m KhÃ´i phá»¥c dá»¯ liá»‡u, toÃ n bá»™ chá»‰ sá»‘ sáº½ Ä‘Æ°á»£c táº£i vá».',
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
                     const _FaqTile(
-                      question: 'Làm sao đo nhịp tim bằng camera chính xác?',
+                      question: 'LÃ m sao Ä‘o nhá»‹p tim báº±ng camera chÃ­nh xÃ¡c?',
                       answer:
-                          'Đặt nhẹ đầu ngón tay che kín camera sau và đèn flash trong 30 giây, giữ tay yên và tránh ánh sáng gắt chiếu trực tiếp.',
+                          'Äáº·t nháº¹ Ä‘áº§u ngÃ³n tay che kÃ­n camera sau vÃ  Ä‘Ã¨n flash trong 30 giÃ¢y, giá»¯ tay yÃªn vÃ  trÃ¡nh Ã¡nh sÃ¡ng gáº¯t chiáº¿u trá»±c tiáº¿p.',
                     ),
                   ],
                 ),
@@ -489,7 +489,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                       child: Icon(Icons.groups_rounded, color: Color(0xFF0284C7)),
                     ),
                     title: Text(
-                      'Thông tin nhà sáng lập',
+                      'ThÃ´ng tin nhÃ  sÃ¡ng láº­p',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
@@ -497,7 +497,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      'Đội ngũ sáng lập & CLB HUIT Calisthenics',
+                      'Äá»™i ngÅ© sÃ¡ng láº­p & CLB HUIT Calisthenics',
                       style: TextStyle(fontSize: 12, color: textSecondary),
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
@@ -512,7 +512,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               const SizedBox(height: 16),
               Center(
                 child: Text(
-                  'HealthFlow phiên bản $kHealthFlowVersion',
+                  'HealthFlow phiÃªn báº£n $kHealthFlowVersion',
                   style: TextStyle(
                     fontSize: 12,
                     color: textSecondary,
@@ -533,10 +533,10 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                         Icons.arrow_back_ios_new_rounded,
                         size: 20,
                       ),
-                      tooltip: 'Quay lại',
+                      tooltip: 'Quay láº¡i',
                     ),
                     title: const Text(
-                      'Trợ giúp & hỗ trợ',
+                      'Trá»£ giÃºp & há»— trá»£',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -548,7 +548,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                       left: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const InlineLandscapeHeader(title: 'Trợ giúp & hỗ trợ'),
+                          const InlineLandscapeHeader(title: 'Trá»£ giÃºp & há»— trá»£'),
                           contactCard,
                           const SizedBox(height: 16),
                           faqAndVersionBlock,

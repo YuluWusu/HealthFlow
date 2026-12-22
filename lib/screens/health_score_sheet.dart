@@ -73,8 +73,8 @@ class _ScoreSheet extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: height * 0.88),
       child: Container(
-        decoration: const BoxDecoration(
-          color: AppTheme.background,
+        decoration: BoxDecoration(
+          color: AppTheme.backgroundOf(context),
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: SafeArea(
@@ -88,7 +88,7 @@ class _ScoreSheet extends StatelessWidget {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppTheme.textSecondary.withValues(alpha: 0.35),
+                    color: AppTheme.textSecondaryOf(context).withValues(alpha: 0.35),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -98,10 +98,10 @@ class _ScoreSheet extends StatelessWidget {
               const SizedBox(height: 22),
               Text(
                 score.isReady ? 'Điểm bị trừ vì đâu' : 'Các mục tính điểm',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
               const SizedBox(height: 4),
@@ -109,9 +109,9 @@ class _ScoreSheet extends StatelessWidget {
                 score.isReady && score.deductions.isEmpty
                     ? 'Chưa mục nào bị trừ điểm.'
                     : 'Số điểm bị trừ ở mỗi mục, cộng lại ra đúng điểm bên trên.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.textSecondaryOf(context),
                 ),
               ),
               const SizedBox(height: 12),
@@ -139,7 +139,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final value = score.value;
     final band = score.band;
-    final color = band == null ? AppTheme.textSecondary : _bandColor(band);
+    final color = band == null ? AppTheme.textSecondaryOf(context) : _bandColor(band);
 
     final String title;
     final String subtitle;
@@ -186,22 +186,22 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'ĐIỂM THAM KHẢO',
                 style: TextStyle(
                   fontSize: 10.5,
                   letterSpacing: 1,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.textSecondaryOf(context),
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
               if (weeklyChange != null) ...[
@@ -211,10 +211,10 @@ class _Header extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 subtitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   height: 1.4,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.textSecondaryOf(context),
                 ),
               ),
             ],
@@ -241,7 +241,7 @@ class _WeeklyLine extends StatelessWidget {
       color = AppTheme.danger;
       text = '▼ Giảm ${-change} điểm so với tuần trước';
     } else {
-      color = AppTheme.textSecondary;
+      color = AppTheme.textSecondaryOf(context);
       text = 'Không đổi so với tuần trước';
     }
     return Text(
@@ -266,7 +266,7 @@ class _ItemRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -280,10 +280,10 @@ class _ItemRow extends StatelessWidget {
                   children: [
                     Text(
                       item.label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -314,9 +314,9 @@ class _ItemRow extends StatelessWidget {
                     ),
                     Text(
                       'trên ${item.maxPoints} điểm',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10.5,
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                       ),
                     ),
                   ],
@@ -324,9 +324,9 @@ class _ItemRow extends StatelessWidget {
               else
                 Text(
                   item.measured ? '' : 'Chưa tính',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.textSecondaryOf(context),
                   ),
                 ),
             ],
@@ -409,21 +409,21 @@ class _HowItWorks extends StatelessWidget {
             '${HealthScoreCalculator.regularityTargetDays} ngày trong '
             '${HealthScoreCalculator.regularityWindowDays} ngày gần nhất '
             'là đủ điểm.',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               height: 1.5,
-              color: AppTheme.textPrimary,
+              color: AppTheme.textPrimaryOf(context),
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Đây là điểm tham khảo để theo dõi xu hướng, không phải chẩn '
             'đoán y tế. Nếu có chỉ số bất thường, hãy hỏi bác sĩ.',
             style: TextStyle(
               fontSize: 12,
               height: 1.5,
               fontStyle: FontStyle.italic,
-              color: AppTheme.textSecondary,
+              color: AppTheme.textSecondaryOf(context),
             ),
           ),
         ],

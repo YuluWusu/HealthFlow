@@ -21,7 +21,7 @@ Future<void> showCalisthenicsBuilderSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: Colors.white,
+    backgroundColor: AppTheme.surfaceOf(context),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -292,10 +292,10 @@ class _CalisthenicsBuilderSheetState extends State<_CalisthenicsBuilderSheet> {
               ),
             ),
             const SizedBox(height: 14),
-            const Text(
+            Text(
               'Tạo bài tập nhanh',
               style: TextStyle(
-                color: AppTheme.textPrimary,
+                color: AppTheme.textPrimaryOf(context),
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -339,8 +339,8 @@ class _CalisthenicsBuilderSheetState extends State<_CalisthenicsBuilderSheet> {
                             tpl.subtitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppTheme.textSecondary,
+                            style: TextStyle(
+                              color: AppTheme.textSecondaryOf(context),
                               fontSize: 11,
                             ),
                           ),
@@ -357,7 +357,7 @@ class _CalisthenicsBuilderSheetState extends State<_CalisthenicsBuilderSheet> {
               decoration: InputDecoration(
                 labelText: 'Tên bài tập',
                 filled: true,
-                fillColor: AppTheme.background,
+                fillColor: AppTheme.backgroundOf(context),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide.none,
@@ -367,10 +367,10 @@ class _CalisthenicsBuilderSheetState extends State<_CalisthenicsBuilderSheet> {
             const SizedBox(height: 10),
             Row(
               children: [
-                const Text(
+                Text(
                   'Nghỉ giữa bài:',
                   style: TextStyle(
-                    color: AppTheme.textPrimary,
+                    color: AppTheme.textPrimaryOf(context),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -400,7 +400,7 @@ class _CalisthenicsBuilderSheetState extends State<_CalisthenicsBuilderSheet> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: AppTheme.background,
+                  color: AppTheme.backgroundOf(context),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Column(
@@ -413,8 +413,8 @@ class _CalisthenicsBuilderSheetState extends State<_CalisthenicsBuilderSheet> {
                             '${i + 1}. ${_selected[i].name}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppTheme.textPrimary,
+                            style: TextStyle(
+                              color: AppTheme.textPrimaryOf(context),
                               fontWeight: FontWeight.w600,
                               fontSize: 13.5,
                             ),
@@ -481,7 +481,7 @@ class _CalisthenicsBuilderSheetState extends State<_CalisthenicsBuilderSheet> {
                               fontWeight: FontWeight.w600,
                               color: _selected[i].addedWeightKg > 0
                                   ? const Color(0xFF0369A1)
-                                  : AppTheme.textSecondary,
+                                  : AppTheme.textSecondaryOf(context),
                             ),
                           ),
                         ),
@@ -503,13 +503,13 @@ class _CalisthenicsBuilderSheetState extends State<_CalisthenicsBuilderSheet> {
                         selected: _filterIndex == i,
                         onSelected: (_) => setState(() => _filterIndex = i),
                         selectedColor: AppTheme.primary,
-                        backgroundColor: AppTheme.background,
+                        backgroundColor: AppTheme.backgroundOf(context),
                         checkmarkColor: Colors.white,
                         side: BorderSide.none,
                         labelStyle: TextStyle(
                           color: _filterIndex == i
                               ? Colors.white
-                              : AppTheme.textPrimary,
+                              : AppTheme.textPrimaryOf(context),
                           fontWeight: FontWeight.w600,
                           fontSize: 12.5,
                         ),
@@ -531,10 +531,10 @@ class _CalisthenicsBuilderSheetState extends State<_CalisthenicsBuilderSheet> {
                       color: AppTheme.primary,
                     ),
                     label: Text(ex.name),
-                    backgroundColor: AppTheme.background,
+                    backgroundColor: AppTheme.backgroundOf(context),
                     side: BorderSide.none,
-                    labelStyle: const TextStyle(
-                      color: AppTheme.textPrimary,
+                    labelStyle: TextStyle(
+                      color: AppTheme.textPrimaryOf(context),
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),

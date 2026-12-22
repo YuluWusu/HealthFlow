@@ -27,6 +27,7 @@ class HealthTables {
         value_secondary REAL,
         recorded_at INTEGER NOT NULL,
         note TEXT NOT NULL DEFAULT '',
+        source TEXT NOT NULL DEFAULT 'manual',
         updated_at INTEGER NOT NULL,
         synced INTEGER NOT NULL DEFAULT 0
       )
@@ -65,6 +66,7 @@ class HealthTables {
 
     await addColumn('value_secondary', 'REAL');
     await addColumn('note', "TEXT NOT NULL DEFAULT ''");
+    await addColumn('source', "TEXT NOT NULL DEFAULT 'manual'");
     await addColumn('updated_at', 'INTEGER NOT NULL DEFAULT 0');
     await addColumn('synced', 'INTEGER NOT NULL DEFAULT 0');
 

@@ -144,21 +144,21 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: AppTheme.backgroundOf(context),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppTheme.surfaceOf(context),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Nhật ký & Lịch tập luyện',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: AppTheme.textPrimary,
+            color: AppTheme.textPrimaryOf(context),
           ),
         ),
         actions: [
@@ -221,7 +221,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppTheme.surfaceOf(context),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Wrap(
@@ -234,9 +234,9 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                         _selectedDate == null
                             ? 'Đang xem: ${filtered.length} buổi tập'
                             : 'Ngày ${_selectedDate!.day}/${_selectedDate!.month}: ${filtered.length} buổi',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: AppTheme.textPrimary,
+                          color: AppTheme.textPrimaryOf(context),
                         ),
                       ),
                       Row(
@@ -274,7 +274,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                   Container(
                     padding: const EdgeInsets.all(28),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppTheme.surfaceOf(context),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Column(
@@ -282,25 +282,25 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                         Icon(
                           Icons.fitness_center_rounded,
                           size: 46,
-                          color: AppTheme.textSecondary.withValues(alpha: 0.35),
+                          color: AppTheme.textSecondaryOf(context).withValues(alpha: 0.35),
                         ),
                         const SizedBox(height: 10),
-                        const Text(
+                        Text(
                           'Chưa có buổi tập nào khớp bộ lọc',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.textPrimary,
+                            color: AppTheme.textPrimaryOf(context),
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
+                        Text(
                           'Bấm "Ghi buổi tập" để lưu hoạt động chạy bộ, cầu lông, gym hoặc bắt đầu một lộ trình.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 12.5,
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.textSecondaryOf(context),
                           ),
                         ),
                       ],
@@ -332,13 +332,13 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                           label: Text(cat),
                           selected: cat == _selectedCategory,
                           selectedColor: AppTheme.primary,
-                          backgroundColor: Colors.white,
+                          backgroundColor: AppTheme.surfaceOf(context),
                           labelStyle: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: cat == _selectedCategory
                                 ? Colors.white
-                                : AppTheme.textSecondary,
+                                : AppTheme.textSecondaryOf(context),
                           ),
                           onSelected: (_) =>
                               setState(() => _selectedCategory = cat),
@@ -372,11 +372,11 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                       label: Text(cat),
                       selected: sel,
                       selectedColor: AppTheme.primary,
-                      backgroundColor: Colors.white,
+                      backgroundColor: AppTheme.surfaceOf(context),
                       labelStyle: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: sel ? Colors.white : AppTheme.textSecondary,
+                        color: sel ? Colors.white : AppTheme.textSecondaryOf(context),
                       ),
                       onSelected: (_) =>
                           setState(() => _selectedCategory = cat),
@@ -400,7 +400,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(18),
         boxShadow: AppTheme.softShadow(opacity: 0.03),
       ),
@@ -425,18 +425,18 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                   children: [
                     Text(
                       log.workoutName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       '${_formatDateTime(log.completedAt)} · ${log.category}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                       ),
                     ),
                   ],
@@ -523,7 +523,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                 _metaChip(
                   Icons.sentiment_satisfied_alt_rounded,
                   '${log.feedback.emoji} ${log.feedback.label}',
-                  AppTheme.textSecondary,
+                  AppTheme.textSecondaryOf(context),
                 ),
             ],
           ),
@@ -531,10 +531,10 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
             const SizedBox(height: 8),
             Text(
               '📝 ${log.note}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12.5,
                 fontStyle: FontStyle.italic,
-                color: AppTheme.textSecondary,
+                color: AppTheme.textSecondaryOf(context),
               ),
             ),
           ],
@@ -581,7 +581,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
     return Container(
       padding: EdgeInsets.all(compact ? 12 : 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppTheme.softShadow(opacity: 0.04),
       ),
@@ -608,7 +608,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                 style: TextStyle(
                   fontSize: compact ? 15 : 16,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
               IconButton(
@@ -627,16 +627,16 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
             ],
           ),
           const SizedBox(height: 4),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              Text('T2', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
-              Text('T3', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
-              Text('T4', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
-              Text('T5', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
-              Text('T6', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
-              Text('T7', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
-              Text('CN', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
+              Text('T2', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondaryOf(context))),
+              Text('T3', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondaryOf(context))),
+              Text('T4', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondaryOf(context))),
+              Text('T5', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondaryOf(context))),
+              Text('T6', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondaryOf(context))),
+              Text('T7', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondaryOf(context))),
+              Text('CN', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondaryOf(context))),
             ],
           ),
           const SizedBox(height: 6),
@@ -699,7 +699,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                               ? Colors.white
                               : (sessions > 0
                                   ? AppTheme.primary
-                                  : AppTheme.textPrimary),
+                                  : AppTheme.textPrimaryOf(context)),
                         ),
                       ),
                       if (sessions > 0)
@@ -917,8 +917,8 @@ class _QuickLogWorkoutSheetState extends State<_QuickLogWorkoutSheet> {
 
     return Container(
       padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + bottomInset),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
       child: SingleChildScrollView(
@@ -939,10 +939,10 @@ class _QuickLogWorkoutSheetState extends State<_QuickLogWorkoutSheet> {
             const SizedBox(height: 14),
             Text(
               isEditing ? 'Chỉnh sửa buổi tập' : 'Ghi nhanh buổi tập',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
+                color: AppTheme.textPrimaryOf(context),
               ),
             ),
             const SizedBox(height: 12),
@@ -961,12 +961,12 @@ class _QuickLogWorkoutSheetState extends State<_QuickLogWorkoutSheet> {
                       label: Text(p.name),
                       backgroundColor: selected
                           ? AppTheme.primary.withValues(alpha: 0.15)
-                          : AppTheme.background,
+                          : AppTheme.backgroundOf(context),
                       labelStyle: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color:
-                            selected ? AppTheme.primary : AppTheme.textPrimary,
+                            selected ? AppTheme.primary : AppTheme.textPrimaryOf(context),
                       ),
                       onPressed: () {
                         setState(() {
@@ -989,7 +989,7 @@ class _QuickLogWorkoutSheetState extends State<_QuickLogWorkoutSheet> {
               decoration: InputDecoration(
                 labelText: 'Tên bài tập / môn thể thao',
                 filled: true,
-                fillColor: AppTheme.background,
+                fillColor: AppTheme.backgroundOf(context),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide.none,
@@ -1007,7 +1007,7 @@ class _QuickLogWorkoutSheetState extends State<_QuickLogWorkoutSheet> {
                     decoration: InputDecoration(
                       labelText: 'Nhóm / Danh mục',
                       filled: true,
-                      fillColor: AppTheme.background,
+                      fillColor: AppTheme.backgroundOf(context),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 14,
@@ -1042,7 +1042,7 @@ class _QuickLogWorkoutSheetState extends State<_QuickLogWorkoutSheet> {
                     decoration: InputDecoration(
                       labelText: 'Cường độ',
                       filled: true,
-                      fillColor: AppTheme.background,
+                      fillColor: AppTheme.backgroundOf(context),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 14,
@@ -1057,7 +1057,7 @@ class _QuickLogWorkoutSheetState extends State<_QuickLogWorkoutSheet> {
                         DropdownMenuItem(
                           value: i,
                           child: Text(
-                            '${i.label} (MET ${i.met})',
+                            i.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 13.5),
@@ -1085,16 +1085,16 @@ class _QuickLogWorkoutSheetState extends State<_QuickLogWorkoutSheet> {
                     'Thời lượng: $_minutes phút',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
+                      color: AppTheme.textPrimaryOf(context),
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    'Ước tính ACSM: ~$autoKcal kcal',
+                    'Ước tính: ~$autoKcal kcal',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -1130,7 +1130,7 @@ class _QuickLogWorkoutSheetState extends State<_QuickLogWorkoutSheet> {
                     decoration: InputDecoration(
                       labelText: 'Calo đốt (để trống = $autoKcal)',
                       filled: true,
-                      fillColor: AppTheme.background,
+                      fillColor: AppTheme.backgroundOf(context),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide.none,
@@ -1148,7 +1148,7 @@ class _QuickLogWorkoutSheetState extends State<_QuickLogWorkoutSheet> {
                       vertical: 16,
                     ),
                     decoration: BoxDecoration(
-                      color: AppTheme.background,
+                      color: AppTheme.backgroundOf(context),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Row(
@@ -1179,7 +1179,7 @@ class _QuickLogWorkoutSheetState extends State<_QuickLogWorkoutSheet> {
               decoration: InputDecoration(
                 labelText: 'Ghi chú (tùy chọn)',
                 filled: true,
-                fillColor: AppTheme.background,
+                fillColor: AppTheme.backgroundOf(context),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide.none,

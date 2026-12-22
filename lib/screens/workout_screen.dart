@@ -6,6 +6,7 @@ import '../data/auth_scope.dart';
 import '../data/calisthenics_catalog.dart';
 import '../data/exercise_catalog_source.dart';
 import '../data/workout_repository.dart';
+import '../design_system/design_system.dart';
 import '../models/workout.dart';
 import '../services/audio_service.dart';
 import '../services/workout_reminder_service.dart';
@@ -13,6 +14,11 @@ import '../theme/app_theme.dart';
 import '../utils/workout_calculator.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/calisthenics_hub_sections.dart';
+import '../widgets/workout_dashboard/recommended_workouts_carousel.dart';
+import '../widgets/workout_dashboard/workout_activity_card.dart';
+import '../widgets/workout_dashboard/workout_category_strip.dart';
+import '../widgets/workout_dashboard/workout_hero_header.dart';
+import '../widgets/workout_dashboard/workout_quick_actions.dart';
 import 'active_workout_screen.dart';
 import 'calisthenics_skill_screen.dart';
 import 'custom_workout_screens.dart';
@@ -26,126 +32,34 @@ class WorkoutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
+    final user = AuthScope.of(context).currentUser;
 
     return DefaultTabController(
       length: 2,
-      child: _WorkoutBackdrop(
+      child: HFModuleBackdrop(
+        accentColor: HFColors.primary,
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          appBar: AppBar(
-            centerTitle: false,
-            backgroundColor: Colors.transparent,
-            foregroundColor: Colors.white,
-            surfaceTintColor: Colors.transparent,
-            scrolledUnderElevation: 0,
-            systemOverlayStyle: SystemUiOverlayStyle.light,
-            title: const Text(
-              'Bài tập',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-                fontSize: 20,
-              ),
-            ),
-            actions: [
-              IconButton(
-                tooltip: 'Kỷ lục cá nhân',
-                icon: const Icon(
-                  Icons.emoji_events_outlined,
-                  color: Colors.white,
-                ),
-                onPressed: () =>
-                    showCalisthenicsPrBoardSheet(context, app.workout),
-              ),
-              IconButton(
-                tooltip: 'Thư viện động tác',
-                icon: const Icon(Icons.search_rounded, color: Colors.white),
-                onPressed: () =>
-                    showExerciseEncyclopediaSheet(context, app.workout),
-              ),
-              IconButton(
-                tooltip: 'Ghi nhanh buổi tập',
-                icon: const Icon(
-                  Icons.add_circle_outline_rounded,
-                  color: Colors.white,
-                ),
-                onPressed: () => showQuickLogWorkoutSheet(context, app.workout),
-              ),
-              ListenableBuilder(
-                listenable: WorkoutReminderService.instance,
-                builder: (context, _) {
-                  final active = WorkoutReminderService.instance.config.enabled;
-                  return IconButton(
-                    tooltip: 'Nhắc nhở tập luyện hằng ngày',
-                    onPressed: () => showWorkoutReminderSheet(context),
-                    icon: Stack(
-                      clipBehavior: Clip.none,
+          body: Column(
+            children: [
+              WorkoutHeroHeader(workout: app.workout, user: user),
+              Expanded(
+                child: ListenableBuilder(
+                  listenable: app.workout,
+                  builder: (context, _) {
+                    return TabBarView(
                       children: [
-                        Icon(
-                          active
-                              ? Icons.notifications_active_rounded
-                              : Icons.notifications_none_rounded,
-                          color: Colors.white,
+                        _OverviewTab(
+                          workout: app.workout,
+                          app: app,
                         ),
-                        if (active)
-                          Positioned(
-                            right: -1,
-                            top: -1,
-                            child: Container(
-                              width: 8,
-                              height: 8,
-                              decoration: const BoxDecoration(
-                                color: AppTheme.orange,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          ),
+                        WorkoutReportTab(workout: app.workout),
                       ],
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(width: 4),
-            ],
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(52),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: TabBar(
-                  dividerColor: Colors.transparent,
-                  labelColor: Colors.white,
-                  unselectedLabelColor: Colors.white70,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  indicatorPadding: const EdgeInsets.symmetric(vertical: 4),
-                  indicator: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  labelStyle: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  unselectedLabelStyle: const TextStyle(fontSize: 13.5),
-                  tabs: const [
-                    Tab(text: 'Tổng quan'),
-                    Tab(text: 'Báo cáo'),
-                  ],
+                    );
+                  },
                 ),
               ),
-            ),
-          ),
-          body: ListenableBuilder(
-            listenable: app.workout,
-            builder: (context, _) {
-              return TabBarView(
-                children: [
-                  _OverviewTab(workout: app.workout),
-                  WorkoutReportTab(workout: app.workout),
-                ],
-              );
-            },
+            ],
           ),
         ),
       ),
@@ -153,109 +67,97 @@ class WorkoutScreen extends StatelessWidget {
   }
 }
 
-class _WorkoutBackdrop extends StatelessWidget {
-  const _WorkoutBackdrop({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              stops: const [0.0, 0.35, 0.72, 1.0],
-              colors: isDark
-                  ? const [
-                      AppTheme.darkBackground,
-                      Color(0xFF0E1814),
-                      Color(0xFF101916),
-                      AppTheme.darkBackground,
-                    ]
-                  : const [
-                      Color(0xFFD7EEF8),
-                      Color(0xFFE4F6ED),
-                      Color(0xFFEBEFF9),
-                      Color(0xFFF6F8FC),
-                    ],
-            ),
-          ),
-        ),
-        Align(
-          alignment: Alignment.topCenter,
-          child: ClipRRect(
-            borderRadius: const BorderRadius.vertical(
-              bottom: Radius.circular(30),
-            ),
-            child: SizedBox(
-              height: 258,
-              width: double.infinity,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(
-                    'assets/images/exercise/bg_cali_park_hero.png',
-                    fit: BoxFit.cover,
-                    cacheWidth: 960,
-                    alignment: Alignment.topCenter,
-                    errorBuilder: (_, _, _) =>
-                        const ColoredBox(color: Color(0xFF0E7490)),
-                  ),
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Color(0xA60F172A),
-                          Color(0x990D9488),
-                          Color(0xCC0284C7),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        child,
-      ],
-    );
-  }
-}
-
 // ═══════════════════════════════════════════════════════════════════════════════
-//  TAB 1 – TỔNG QUAN (TÁCH BIỆT NHÓM CƠ BASIC & TẠ · KỸ NĂNG TĨNH/ĐỘNG & BỔ TRỢ)
+//  TAB 1 – TỔNG QUAN (PREMIUM EMERALD DASHBOARD · NHÓM CƠ · KỸ NĂNG)
 // ═══════════════════════════════════════════════════════════════════════════════
 
-class _OverviewTab extends StatelessWidget {
+class _OverviewTab extends StatefulWidget {
   final WorkoutRepository workout;
+  final AppData app;
 
   const _OverviewTab({
     required this.workout,
+    required this.app,
   });
 
   @override
+  State<_OverviewTab> createState() => _OverviewTabState();
+}
+
+class _OverviewTabState extends State<_OverviewTab> {
+  WorkoutFilterCategory _selectedCategory = WorkoutFilterCategory.all;
+
+  void _startRecommended() {
+    final user = AuthScope.of(context, listen: false).currentUser;
+    final w = widget.workout.catalog.isNotEmpty
+        ? widget.workout.catalog.first
+        : CalisthenicsCatalog.basicWorkouts.first
+            .toWorkout(weightKg: user?.weightKg);
+    _openWorkoutDetail(context, widget.workout, w);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final user = AuthScope.of(context).currentUser;
+
     return ListView(
       key: const ValueKey('workout_overview_scroll'),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      // Đặt cacheExtent lớn để các mục chính (như Bấm giờ tập) luôn sẵn sàng mượt mà.
+      cacheExtent: 1400,
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
       children: [
-        _WeeklyGoalSection(workout: workout),
-        const SizedBox(height: 18),
-        CalisthenicsModesStrip(workout: workout),
-        const SizedBox(height: 22),
-        _MuscleGroupSection(workout: workout),
-        const SizedBox(height: 22),
-        _SkillAndDrillSection(workout: workout),
+        HFEntrance(
+          delay: Duration.zero,
+          child: WorkoutActivityDashboardCard(
+            workout: widget.workout,
+            steps: widget.app.steps,
+            user: user,
+            onTapDetails: () =>
+                DefaultTabController.maybeOf(context)?.animateTo(1),
+          ),
+        ),
+        const SizedBox(height: 14),
+        HFEntrance(
+          delay: const Duration(milliseconds: 50),
+          child: WorkoutQuickActionsRow(
+            onStartWorkout: _startRecommended,
+            onOpenPlans: () => openCustomWorkoutListScreen(context),
+            onOpenSchedule: () =>
+                editWeeklyGoalSettings(context, widget.workout),
+            onOpenHistory: () =>
+                openWorkoutHistoryScreen(context, widget.workout),
+          ),
+        ),
+        const SizedBox(height: 16),
+        CalisthenicsModesStrip(workout: widget.workout),
         const SizedBox(height: 20),
-        UnifiedCustomWorkoutCard(workout: workout),
+        HFEntrance(
+          delay: const Duration(milliseconds: 90),
+          child: WorkoutCategoryStrip(
+            selected: _selectedCategory,
+            onSelected: (cat) => setState(() => _selectedCategory = cat),
+          ),
+        ),
+        const SizedBox(height: 18),
+        HFEntrance(
+          delay: const Duration(milliseconds: 120),
+          child: RecommendedWorkoutsCarousel(
+            workout: widget.workout,
+            user: user,
+            category: _selectedCategory,
+            onOpenWorkout: (w) =>
+                _openWorkoutDetail(context, widget.workout, w),
+            onQuickLog: () => showQuickLogWorkoutSheet(context, widget.workout),
+          ),
+        ),
+        const SizedBox(height: 20),
+        _WeeklyGoalSection(workout: widget.workout),
+        const SizedBox(height: 22),
+        _MuscleGroupSection(workout: widget.workout),
+        const SizedBox(height: 22),
+        _SkillAndDrillSection(workout: widget.workout),
+        const SizedBox(height: 20),
+        UnifiedCustomWorkoutCard(workout: widget.workout),
       ],
     );
   }
@@ -351,8 +253,8 @@ class _WeeklyGoalSheetState extends State<_WeeklyGoalSheet> {
           mainAxisAlignment:
               compact ? MainAxisAlignment.start : MainAxisAlignment.center,
           children: const [
-            Text('🎯', style: TextStyle(fontSize: 16)),
-            SizedBox(width: 8),
+            Icon(Icons.track_changes_rounded, size: 17, color: HFColors.primary),
+            SizedBox(width: 6),
             Flexible(
               child: Text(
                 'Số ngày tập luyện mỗi tuần',
@@ -410,9 +312,19 @@ class _WeeklyGoalSheetState extends State<_WeeklyGoalSheet> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             const Expanded(
-              child: Text(
-                '⏱️ Mục tiêu mỗi ngày',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              child: Row(
+                children: [
+                  Icon(Icons.schedule_rounded, size: 16, color: HFColors.primary),
+                  SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      'Mục tiêu mỗi ngày',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
               ),
             ),
             Text(
@@ -434,9 +346,15 @@ class _WeeklyGoalSheetState extends State<_WeeklyGoalSheet> {
           onChanged: (v) => setState(() => _dailyMinuteGoal = v.round()),
         ),
         const SizedBox(height: 10),
-        const Text(
-          '🗓️ Ngày bắt đầu tuần',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        const Row(
+          children: [
+            Icon(Icons.calendar_today_rounded, size: 15, color: HFColors.primary),
+            SizedBox(width: 6),
+            Text(
+              'Ngày bắt đầu tuần',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+            ),
+          ],
         ),
         const SizedBox(height: 10),
         Container(
@@ -577,21 +495,12 @@ class _WeeklyGoalSection extends StatelessWidget {
     final labels =
         WorkoutCalculator.weekdayShortLabels(settings.firstDayOfWeek);
     final now = DateTime.now();
-    final isDark = AppTheme.isDark(context);
-    final surface = AppTheme.surfaceOf(context);
     final innerBg = AppTheme.backgroundOf(context);
     final textPrimary = AppTheme.textPrimaryOf(context);
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(22),
-        border: isDark
-            ? Border.all(color: AppTheme.borderColorOf(context))
-            : null,
-        boxShadow: AppTheme.softShadow(opacity: isDark ? 0.16 : 0.07),
-      ),
+    return HFGlassCard(
+      radius: HFRadius.lg,
+      padding: HFSpacing.cardPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -629,13 +538,24 @@ class _WeeklyGoalSection extends StatelessWidget {
                                 color: AppTheme.orange.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: Text(
-                                '🔥 ${streak.currentStreak} ngày',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.orange,
-                                ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.local_fire_department_rounded,
+                                    size: 13,
+                                    color: HFColors.calorie,
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    '${streak.currentStreak} ngày',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: HFColors.calorie,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -1009,16 +929,16 @@ class _MuscleGroupSectionState extends State<_MuscleGroupSection> {
                     setState(() => _selectedIndex = index);
                   },
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
+                    duration: HFMotion.of(context, HFMotion.instant),
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFF0284C7) : surface,
-                      borderRadius: BorderRadius.circular(18),
+                      color: isSelected ? HFColors.primary : surface,
+                      borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: isSelected
-                            ? const Color(0xFF0284C7)
-                            : AppTheme.borderColorOf(context),
+                            ? HFColors.primary
+                            : HFColors.borderOf(context),
                       ),
                     ),
                     child: Text(
@@ -1068,9 +988,9 @@ class _SkillAndDrillSectionState extends State<_SkillAndDrillSection> {
   @override
   Widget build(BuildContext context) {
     const tabs = [
-      (key: 'static', label: 'Skill Tĩnh', color: Color(0xFF4F46E5)),
-      (key: 'dynamic', label: 'Skill Động', color: Color(0xFF0284C7)),
-      (key: 'supp', label: 'Bổ trợ Skill', color: Color(0xFF7C3AED)),
+      (key: 'static', label: 'Skill Tĩnh', color: HFColors.primary),
+      (key: 'dynamic', label: 'Skill Động', color: HFColors.tealDeep),
+      (key: 'supp', label: 'Bổ trợ Skill', color: HFColors.deepEmerald),
     ];
     final surface = AppTheme.surfaceOf(context);
     final textPrimary = AppTheme.textPrimaryOf(context);
@@ -1488,7 +1408,7 @@ class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    '${ex.defaultReps} · MET ${ex.met}',
+                    '${ex.defaultReps} · ${ex.difficulty.label}',
                     style: const TextStyle(
                       fontSize: 12.5,
                       color: AppTheme.textSecondary,
@@ -1539,15 +1459,19 @@ class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
             label: Text(w == 0 ? '0kg' : '+${w.round()}kg'),
             selected: _addedWeightKg == w,
             onSelected: (_) => setState(() => _addedWeightKg = w),
-            selectedColor: const Color(0xFF0284C7),
-            backgroundColor: AppTheme.background,
+            selectedColor: HFColors.primary,
+            backgroundColor: HFColors.isDark(context)
+                ? HFColors.darkSurfaceElevated
+                : HFColors.softMint,
             showCheckmark: false,
             side: BorderSide.none,
             visualDensity: VisualDensity.compact,
             labelStyle: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.bold,
-              color: _addedWeightKg == w ? Colors.white : AppTheme.textPrimary,
+              color: _addedWeightKg == w
+                  ? Colors.white
+                  : HFColors.textPrimaryOf(context),
             ),
           ),
       ],
@@ -1682,7 +1606,7 @@ class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
                   scienceNote,
                   style: const TextStyle(
                     fontSize: 11.5,
-                    color: Color(0xFF0284C7),
+                    color: HFColors.tealDeep,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -1850,7 +1774,7 @@ class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
                     scienceNote,
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF0284C7),
+                      color: HFColors.tealDeep,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -2056,13 +1980,24 @@ class _WorkoutTile extends StatelessWidget {
                                 ),
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Text(
-                                '✓ Đã tập',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.primary,
-                                ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.check_circle_rounded,
+                                    size: 12,
+                                    color: HFColors.primary,
+                                  ),
+                                  SizedBox(width: 3),
+                                  Text(
+                                    'Đã tập',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: HFColors.primary,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                         ],

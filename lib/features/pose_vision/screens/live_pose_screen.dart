@@ -477,14 +477,14 @@ class _LivePoseScreenState extends State<LivePoseScreen>
 
       final durationMins = ((effectiveSeconds + 30) ~/ 60).clamp(1, 600);
       final summaryNote = exercise.isHoldBased
-          ? 'AI Coach Camera · Giữ chuẩn ${exercise.shortLabel} ${metrics.formattedHoldTime} (${metrics.holdDuration.inSeconds}s) · Góc lệch ${metrics.horizonTiltAngle.round()}°'
+          ? 'Camera tập luyện · Giữ chuẩn ${exercise.shortLabel} ${metrics.formattedHoldTime} (${metrics.holdDuration.inSeconds}s) · Góc lệch ${metrics.horizonTiltAngle.round()}°'
           : exercise == PoseExerciseType.squat
-          ? 'AI Coach Camera · ${metrics.reps} reps ${exercise.shortLabel} · Góc gối ${metrics.kneeAngle.round()}°'
-          : 'AI Coach Camera · ${metrics.reps} reps ${exercise.shortLabel} · Góc khuỷu ${metrics.elbowAngle.round()}°';
+          ? 'Camera tập luyện · ${metrics.reps} reps ${exercise.shortLabel} · Góc gối ${metrics.kneeAngle.round()}°'
+          : 'Camera tập luyện · ${metrics.reps} reps ${exercise.shortLabel} · Góc khuỷu ${metrics.elbowAngle.round()}°';
 
       final aiWorkout = Workout(
         id: exercise.id,
-        name: 'AI Camera: ${exercise.title}',
+        name: 'Camera tập luyện: ${exercise.title}',
         durationMinutes: durationMins,
         caloriesBurned: estimatedKcal,
         intensity: WorkoutIntensity.intense,

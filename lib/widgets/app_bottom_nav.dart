@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../design_system/design_system.dart';
 import '../services/audio_service.dart';
-import '../theme/app_theme.dart';
 
-/// Thanh điều hướng dưới cùng bo tròn hiện đại theo định hướng concept,
-/// có hiệu ứng pill sáng xanh emerald đánh dấu tab đang chọn (Light & Dark Mode).
+/// Thanh điều hướng dưới cùng dạng Floating Bottom Navigation dùng chung cho
+/// toàn bộ 5 module (Trang chủ, Sức khỏe, Tập luyện, Dinh dưỡng, Cài đặt).
+///
+/// - Nền kính mờ / trắng sạch bo tròn lớn (`28px`), đổ bóng mềm nổi.
+/// - Tab đang chọn nổi bật bằng nền Mint dịu và icon Emerald.
+/// - Hỗ trợ SafeArea trên Android/iOS, Reduced Motion và Dark Mode.
 class AppBottomNav extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onItemTapped;
@@ -19,130 +23,127 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
+    final isDark = HFColors.isDark(context);
     final navBg = isDark
-        ? const Color(0xF0111B17)
-        : const Color(0xFAFFFFFF);
-    final unselectedColor = isDark
-        ? const Color(0xFF8EA198)
-        : const Color(0xFF6B7D75);
-    const selectedColor = Color(0xFF10B981);
+        ? const Color(0xF2121D18)
+        : const Color(0xF7FFFFFF);
+    final unselectedColor = HFColors.textSecondaryOf(context);
+    final selectedColor = HFColors.primaryOf(context);
+    final activePillBg = isDark
+        ? HFColors.primary.withValues(alpha: 0.22)
+        : HFColors.mint;
 
     const items = [
       _NavItem(
-        icon: Icons.home_outlined,
-        selectedIcon: Icons.home_rounded,
+        icon: HFIcons.navHome,
+        selectedIcon: HFIcons.navHomeActive,
         label: 'Trang chủ',
       ),
       _NavItem(
-        icon: Icons.favorite_border_rounded,
-        selectedIcon: Icons.favorite_rounded,
+        icon: HFIcons.navHealth,
+        selectedIcon: HFIcons.navHealthActive,
         label: 'Sức khỏe',
       ),
       _NavItem(
-        icon: Icons.fitness_center_outlined,
-        selectedIcon: Icons.fitness_center_rounded,
+        icon: HFIcons.navWorkout,
+        selectedIcon: HFIcons.navWorkoutActive,
         label: 'Tập luyện',
       ),
       _NavItem(
-        icon: Icons.restaurant_outlined,
-        selectedIcon: Icons.restaurant_rounded,
+        icon: HFIcons.navNutrition,
+        selectedIcon: HFIcons.navNutritionActive,
         label: 'Dinh dưỡng',
       ),
       _NavItem(
-        icon: Icons.settings_outlined,
-        selectedIcon: Icons.settings_rounded,
+        icon: HFIcons.navSettings,
+        selectedIcon: HFIcons.navSettingsActive,
         label: 'Cài đặt',
       ),
     ];
 
-    return Container(
-      decoration: BoxDecoration(
-        color: navBg,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(
-          top: BorderSide(
-            color: isDark
-                ? const Color(0xFF10B981).withValues(alpha: 0.16)
-                : const Color(0xFF10B981).withValues(alpha: 0.12),
-            width: 1,
-          ),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? Colors.black.withValues(alpha: 0.42)
-                : const Color(0xFF0D9488).withValues(alpha: 0.10),
-            blurRadius: 24,
-            offset: const Offset(0, -6),
-          ),
-        ],
-      ),
+    final animDuration = HFMotion.of(context, HFMotion.fast);
+
+    return ColoredBox(
+      color: Colors.transparent,
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 70,
-          child: Row(
-            children: List.generate(items.length, (index) {
-              final isSelected = selectedIndex == index;
-              final item = items[index];
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+          child: Container(
+            height: 64,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: BoxDecoration(
+              color: navBg,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.12)
+                    : HFColors.primary.withValues(alpha: 0.14),
+                width: 1,
+              ),
+              boxShadow: HFShadows.floating(isDark: isDark),
+            ),
+            child: Row(
+              children: List.generate(items.length, (index) {
+                final isSelected = selectedIndex == index;
+                final item = items[index];
 
-              return Expanded(
-                key: (tabKeys != null && index < tabKeys!.length)
-                    ? tabKeys![index]
-                    : null,
-                child: InkWell(
-                  onTap: () {
-                    AudioService().playTap();
-                    onItemTapped(index);
-                  },
-                  borderRadius: BorderRadius.circular(18),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
-                        curve: Curves.easeOutCubic,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: isSelected ? 14 : 8,
-                          vertical: 5,
+                return Expanded(
+                  key: (tabKeys != null && index < tabKeys!.length)
+                      ? tabKeys![index]
+                      : null,
+                  child: InkWell(
+                    onTap: () {
+                      AudioService().playTap();
+                      onItemTapped(index);
+                    },
+                    borderRadius: BorderRadius.circular(22),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AnimatedContainer(
+                          duration: animDuration,
+                          curve: HFMotion.standard,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isSelected ? 14 : 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? activePillBg
+                                : Colors.transparent,
+                            borderRadius: HFRadius.full,
+                          ),
+                          child: AnimatedScale(
+                            scale: isSelected ? 1.08 : 1.0,
+                            duration: animDuration,
+                            curve: HFMotion.emphasized,
+                            child: Icon(
+                              isSelected ? item.selectedIcon : item.icon,
+                              size: 22,
+                              color: isSelected ? selectedColor : unselectedColor,
+                            ),
+                          ),
                         ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? selectedColor.withValues(
-                                  alpha: isDark ? 0.20 : 0.13,
-                                )
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: AnimatedScale(
-                          scale: isSelected ? 1.12 : 1.0,
-                          duration: const Duration(milliseconds: 220),
-                          curve: Curves.easeOutBack,
-                          child: Icon(
-                            isSelected ? item.selectedIcon : item.icon,
-                            size: 23,
+                        const SizedBox(height: 2),
+                        Text(
+                          item.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: HFTypography.fontFamily,
+                            fontSize: 10.5,
+                            fontWeight:
+                                isSelected ? FontWeight.w800 : FontWeight.w500,
                             color: isSelected ? selectedColor : unselectedColor,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        item.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight:
-                              isSelected ? FontWeight.w800 : FontWeight.w500,
-                          color: isSelected ? selectedColor : unselectedColor,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              );
-            }),
+                );
+              }),
+            ),
           ),
         ),
       ),

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/auth_scope.dart';
 import '../data/calisthenics_catalog.dart';
 import '../data/workout_repository.dart';
+import '../design_system/design_system.dart';
 import '../features/pose_vision/models/pose_metrics.dart';
 import '../features/pose_vision/screens/live_pose_screen.dart';
 import '../models/calisthenics_models.dart';
@@ -32,34 +33,34 @@ class CalisthenicsModesStrip extends StatelessWidget {
     const visuals = <CalisthenicsMode, (IconData, Color, Color)>{
       CalisthenicsMode.emom: (
         Icons.av_timer_rounded,
-        Color(0xFF059669),
-        Color(0xFFECFDF5),
+        HFColors.primary,
+        HFColors.mint,
       ),
       CalisthenicsMode.tabata: (
         Icons.local_fire_department_rounded,
-        Color(0xFFEA580C),
-        Color(0xFFFFF7ED),
+        HFColors.calorie,
+        HFColors.calorieTint,
       ),
       CalisthenicsMode.amrap: (
         Icons.loop_rounded,
-        Color(0xFF2563EB),
-        Color(0xFFEFF6FF),
+        HFColors.hydrationDeep,
+        HFColors.hydrationTint,
       ),
       CalisthenicsMode.staticHold: (
         Icons.self_improvement_rounded,
-        Color(0xFF7C3AED),
-        Color(0xFFF5F3FF),
+        HFColors.relaxation,
+        HFColors.relaxationTint,
       ),
       CalisthenicsMode.pyramid: (
         Icons.signal_cellular_alt_rounded,
-        Color(0xFF0D9488),
-        Color(0xFFF0FDFA),
+        HFColors.tealDeep,
+        HFColors.activityTint,
       ),
     };
 
-    final textPrimary = AppTheme.textPrimaryOf(context);
-    final textSecondary = AppTheme.textSecondaryOf(context);
-    final isDark = AppTheme.isDark(context);
+    final textPrimary = HFColors.textPrimaryOf(context);
+    final textSecondary = HFColors.textSecondaryOf(context);
+    final isDark = HFColors.isDark(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,6 +68,7 @@ class CalisthenicsModesStrip extends StatelessWidget {
         Text(
           'Bấm giờ tập',
           style: TextStyle(
+            fontFamily: HFTypography.fontFamily,
             fontSize: 16.5,
             fontWeight: FontWeight.bold,
             color: lightHeader ? Colors.white : textPrimary,
@@ -74,7 +76,7 @@ class CalisthenicsModesStrip extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 86,
+          height: 92,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
@@ -83,79 +85,85 @@ class CalisthenicsModesStrip extends StatelessWidget {
             itemBuilder: (context, index) {
               final mode = CalisthenicsMode.values[index];
               final (icon, color, tint) = visuals[mode]!;
-              final cardSurface = AppTheme.surfaceOf(context);
+              final cardSurface = HFColors.surfaceOf(context);
               final startColor = isDark
-                  ? Color.alphaBlend(color.withValues(alpha: 0.14), cardSurface)
+                  ? Color.alphaBlend(color.withValues(alpha: 0.16), cardSurface)
                   : tint;
-              return Material(
-                color: cardSurface,
-                borderRadius: BorderRadius.circular(18),
-                child: InkWell(
-                  key: ValueKey('cali_mode_card_${mode.id}'),
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: () {
-                    AudioService().playTap();
-                    HapticFeedback.selectionClick();
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => CalisthenicsTimerScreen(
-                          repository: workout,
-                          initialMode: mode,
-                        ),
-                      ),
-                    );
-                  },
-                  child: Container(
-                    width: 126,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [startColor, cardSurface],
-                      ),
-                      border: Border.all(
-                        color: color.withValues(alpha: isDark ? 0.30 : 0.22),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: color.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(9),
-                          ),
-                          child: Icon(icon, color: color, size: 17),
-                        ),
-                        const Spacer(),
-                        Text(
-                          mode.shortTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: textPrimary,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.bold,
+              return HFPressScale(
+                pressedScale: 0.95,
+                child: Material(
+                  color: cardSurface,
+                  borderRadius: BorderRadius.circular(22),
+                  child: InkWell(
+                    key: ValueKey('cali_mode_card_${mode.id}'),
+                    borderRadius: BorderRadius.circular(22),
+                    onTap: () {
+                      AudioService().playTap();
+                      HapticFeedback.selectionClick();
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => CalisthenicsTimerScreen(
+                            repository: workout,
+                            initialMode: mode,
                           ),
                         ),
-                        Text(
-                          mode.subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: textSecondary,
-                            fontSize: 11,
-                          ),
+                      );
+                    },
+                    child: Container(
+                      width: 128,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 11,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(22),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [startColor, cardSurface],
                         ),
-                      ],
+                        border: Border.all(
+                          color: color.withValues(alpha: isDark ? 0.28 : 0.20),
+                        ),
+                        boxShadow: HFShadows.soft(isDark: isDark),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              color: color.withValues(alpha: isDark ? 0.22 : 0.15),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(icon, color: color, size: 17),
+                          ),
+                          const Spacer(),
+                          Text(
+                            mode.shortTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: HFTypography.fontFamily,
+                              color: textPrimary,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            mode.subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: HFTypography.fontFamily,
+                              color: textSecondary,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -183,24 +191,24 @@ class StreetLiftingWeightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
-    final surface = AppTheme.surfaceOf(context);
-    final chipBg = AppTheme.backgroundOf(context);
-    final textPrimary = AppTheme.textPrimaryOf(context);
+    final isDark = HFColors.isDark(context);
+    final surface = HFColors.surfaceOf(context);
+    final chipBg = isDark ? HFColors.darkSurfaceElevated : HFColors.softMint;
+    final textPrimary = HFColors.textPrimaryOf(context);
 
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppTheme.borderColorOf(context)),
-        boxShadow: AppTheme.softShadow(opacity: isDark ? 0.14 : 0.05),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: HFColors.borderOf(context)),
+        boxShadow: HFShadows.soft(isDark: isDark),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            height: 68,
+            height: 70,
             width: double.infinity,
             child: Stack(
               fit: StackFit.expand,
@@ -210,14 +218,18 @@ class StreetLiftingWeightCard extends StatelessWidget {
                   fit: BoxFit.cover,
                   cacheWidth: 960,
                   errorBuilder: (_, _, _) =>
-                      Container(color: const Color(0xFF0369A1)),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: HFColors.emeraldHeroGradient,
+                        ),
+                      ),
                 ),
                 const DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
-                      colors: [Color(0xDC0F172A), Color(0x660284C7)],
+                      colors: [Color(0xDE075A40), Color(0x9916865B)],
                     ),
                   ),
                 ),
@@ -279,7 +291,7 @@ class StreetLiftingWeightCard extends StatelessWidget {
                         ),
                         selected: addedWeightKg == w,
                         onSelected: (_) => onChanged(w),
-                        selectedColor: const Color(0xFF0284C7),
+                        selectedColor: HFColors.primary,
                         backgroundColor: chipBg,
                         showCheckmark: false,
                         side: BorderSide.none,
@@ -332,9 +344,9 @@ class UnifiedSkillCardsList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(22),
           child: SizedBox(
-            height: 92,
+            height: 94,
             width: double.infinity,
             child: Stack(
               fit: StackFit.expand,
@@ -344,7 +356,11 @@ class UnifiedSkillCardsList extends StatelessWidget {
                   fit: BoxFit.cover,
                   cacheWidth: 960,
                   errorBuilder: (_, _, _) =>
-                      Container(color: const Color(0xFF4F46E5)),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: HFColors.emeraldHeroGradient,
+                        ),
+                      ),
                 ),
                 DecoratedBox(
                   decoration: BoxDecoration(
@@ -352,8 +368,8 @@ class UnifiedSkillCardsList extends StatelessWidget {
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
                       colors: isDynamic
-                          ? const [Color(0xDC0C4A6E), Color(0x73EA580C)]
-                          : const [Color(0xD9312E81), Color(0x66EA580C)],
+                          ? const [Color(0xDD075A40), Color(0x9938A995)]
+                          : const [Color(0xE0075A40), Color(0x9916865B)],
                     ),
                   ),
                 ),
@@ -579,14 +595,12 @@ class UnifiedSupplementaryWorkoutsList extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(22),
                         border: Border.all(
-                          color: const Color(0xFF7C3AED)
-                              .withValues(alpha: isDark ? 0.28 : 0.14),
+                          color: const Color(0xFF0D9488)
+                              .withValues(alpha: isDark ? 0.28 : 0.16),
                         ),
-                        boxShadow: AppTheme.softShadow(
-                          opacity: isDark ? 0.14 : 0.04,
-                        ),
+                        boxShadow: HFShadows.soft(isDark: isDark),
                       ),
                       child: Row(
                         children: [
@@ -647,8 +661,8 @@ class UnifiedSupplementaryWorkoutsList extends StatelessWidget {
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w600,
                                     color: isDark
-                                        ? const Color(0xFFC4B5FD)
-                                        : const Color(0xFF7C3AED),
+                                        ? HFColors.emeraldDarkAccent
+                                        : HFColors.tealDeep,
                                   ),
                                 ),
                               ],
@@ -681,17 +695,16 @@ class UnifiedCustomWorkoutCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final count = workout.customPlans.length;
-    final isDark = AppTheme.isDark(context);
-    final surface = AppTheme.surfaceOf(context);
-    final textPrimary = AppTheme.textPrimaryOf(context);
-    final textSecondary = AppTheme.textSecondaryOf(context);
+    final isDark = HFColors.isDark(context);
+    final textPrimary = HFColors.textPrimaryOf(context);
+    final textSecondary = HFColors.textSecondaryOf(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.borderColorOf(context)),
-        boxShadow: AppTheme.softShadow(opacity: isDark ? 0.14 : 0.05),
+        color: HFColors.surfaceOf(context),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: HFColors.borderOf(context)),
+        boxShadow: HFShadows.soft(isDark: isDark),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -699,15 +712,17 @@ class UnifiedCustomWorkoutCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0284C7).withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(12),
+                  color: isDark
+                      ? HFColors.primary.withValues(alpha: 0.20)
+                      : HFColors.mint,
+                  shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.tune_rounded,
-                  color: Color(0xFF0284C7),
+                  color: HFColors.primaryOf(context),
                   size: 21,
                 ),
               ),
@@ -758,12 +773,12 @@ class UnifiedCustomWorkoutCard extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0284C7),
+                    backgroundColor: HFColors.primary,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     minimumSize: const Size.fromHeight(44),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                   ),
                 ),
@@ -780,13 +795,13 @@ class UnifiedCustomWorkoutCard extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF0284C7),
+                    foregroundColor: HFColors.primaryOf(context),
                     side: BorderSide(
-                      color: const Color(0xFF0284C7).withValues(alpha: 0.35),
+                      color: HFColors.primary.withValues(alpha: 0.35),
                     ),
                     minimumSize: const Size.fromHeight(44),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                   ),
                 ),
@@ -835,10 +850,9 @@ class AiPoseCoachBannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTheme.isDark(context);
-    final surface = AppTheme.surfaceOf(context);
-    final textPrimary = AppTheme.textPrimaryOf(context);
-    final textSecondary = AppTheme.textSecondaryOf(context);
+    final isDark = HFColors.isDark(context);
+    final textPrimary = HFColors.textPrimaryOf(context);
+    final textSecondary = HFColors.textSecondaryOf(context);
     final accentTint = AppTheme.tintOf(
       context,
       AppTheme.lightGreen,
@@ -848,18 +862,22 @@ class AiPoseCoachBannerCard extends StatelessWidget {
     return Container(
       key: const ValueKey('open_ai_pose_coach_card'),
       decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(compact ? 18 : 22),
-        border: Border.all(
-          color: AppTheme.primary.withValues(alpha: isDark ? 0.34 : 0.20),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: HFColors.glassGradientColorsOf(context),
         ),
-        boxShadow: AppTheme.softShadow(opacity: isDark ? 0.16 : 0.05),
+        borderRadius: BorderRadius.circular(compact ? 20 : 24),
+        border: Border.all(
+          color: HFColors.primary.withValues(alpha: isDark ? 0.32 : 0.20),
+        ),
+        boxShadow: HFShadows.soft(isDark: isDark),
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           key: const ValueKey('open_ai_pose_coach_btn'),
-          borderRadius: BorderRadius.circular(compact ? 18 : 22),
+          borderRadius: BorderRadius.circular(compact ? 20 : 24),
           onTap: () => _openLivePose(context),
           child: Padding(
             padding: EdgeInsets.all(compact ? 13 : 16),

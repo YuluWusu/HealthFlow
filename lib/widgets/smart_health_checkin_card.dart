@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
+import '../data/nutrition_repository.dart';
+import '../design_system/design_system.dart';
 import '../models/health_metric.dart';
 import '../services/audio_service.dart';
 import '../services/smart_health_cadence_service.dart';
@@ -55,6 +57,7 @@ class _SmartHealthCheckinCardState extends State<SmartHealthCheckinCard> {
           note: estimate.fromLifecycle
               ? 'Ước lượng tự động theo giờ nghỉ màn hình'
               : 'Xác nhận nhanh theo lịch ngủ (${estimate.rangeText})',
+          source: 'sleep_schedule',
         ),
       );
       await SmartHealthCadenceService.instance.markSleepConfirmedToday();
@@ -142,9 +145,9 @@ class _SmartHealthCheckinCardState extends State<SmartHealthCheckinCard> {
           padding: EdgeInsets.all(widget.compact ? 14 : 16),
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(24),
             border: Border.all(color: border),
-            boxShadow: AppTheme.softShadow(opacity: 0.04, blur: 12),
+            boxShadow: HFShadows.soft(isDark: HFColors.isDark(context)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -323,10 +326,90 @@ class _SmartHealthCheckinCardState extends State<SmartHealthCheckinCard> {
                   style: TextStyle(fontSize: 12.5, color: textSecondary),
                 ),
               ],
+              if (!widget.compact) ...[
+                const SizedBox(height: 10),
+                Container(
+                  height: 1,
+                  color: border,
+                ),
+                const SizedBox(height: 10),
+                ListenableBuilder(
+                  listenable: Listenable.merge([app.workout, app.nutrition]),
+                  builder: (context, _) {
+                    final user = AuthScope.of(context, listen: false).currentUser;
+                    final waterGoal =
+                        NutritionRepository.waterGoalFor(user?.weightKg ?? 60);
+                    final wMin = app.workout.minutesToday;
+                    final wGoal = app.workout.effectiveDailyMinuteGoal;
+                    return Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        _ScheduleStatusPill(
+                          icon: Icons.directions_run_rounded,
+                          color: HFColors.tealDeep,
+                          label: 'Vận động: $wMin/${wGoal}p',
+                        ),
+                        _ScheduleStatusPill(
+                          icon: Icons.water_drop_rounded,
+                          color: HFColors.hydrationDeep,
+                          label: 'Nước: ${app.nutrition.waterMl}/$waterGoal ml',
+                        ),
+                        _ScheduleStatusPill(
+                          icon: Icons.bedtime_rounded,
+                          color: HFColors.relaxation,
+                          label:
+                              'Ngủ: ${service.bedHour.toString().padLeft(2, '0')}:${service.bedMinute.toString().padLeft(2, '0')}–${service.wakeHour.toString().padLeft(2, '0')}:${service.wakeMinute.toString().padLeft(2, '0')}',
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ],
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _ScheduleStatusPill extends StatelessWidget {
+  const _ScheduleStatusPill({
+    required this.icon,
+    required this.color,
+    required this.label,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = HFColors.isDark(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: isDark ? 0.16 : 0.10),
+        borderRadius: HFRadius.full,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13.5, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: HFTypography.fontFamily,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: HFColors.textPrimaryOf(context),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

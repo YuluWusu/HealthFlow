@@ -10,6 +10,7 @@ import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
 import '../data/nutrition_repository.dart';
 import '../data/vietnam_food_source.dart';
+import '../design_system/design_system.dart';
 import '../models/ingredient.dart';
 import '../models/meal_combo.dart';
 import '../models/nutrition.dart';
@@ -22,14 +23,21 @@ import 'meal_photo_screen.dart';
 // --- Local Emerald Glassmorphism palette (aligned with Home v2.4.0) ---
 const Color _kBg = Color(0xFFF1F7F4);
 const Color _kMintTint = Color(0xFFEAF7F1);
-const Color _kBorder = Color(0xFFE2EFE9);
-const Color _kSurface = Colors.white;
 const Color _kEmerald = Color(0xFF10B981);
 const Color _kEmeraldDeep = Color(0xFF047857);
 const Color _kTeal = Color(0xFF0D9488);
-const Color _kTextPrimary = Color(0xFF0F241D);
-const Color _kTextSecondary = Color(0xFF5F736B);
 const Color _kDanger = Color(0xFFEF4444);
+
+// Context-aware helpers for full Light & Dark Mode
+Color _bgOf(BuildContext context) =>
+    HFColors.isDark(context) ? HFColors.darkBackground : _kBg;
+Color _mintOf(BuildContext context) =>
+    HFColors.isDark(context) ? const Color(0xFF1A3027) : _kMintTint;
+Color _borderOf(BuildContext context) => HFColors.borderOf(context);
+Color _surfaceOf(BuildContext context) => HFColors.surfaceOf(context);
+Color _textPrimaryOf(BuildContext context) => HFColors.textPrimaryOf(context);
+Color _textSecondaryOf(BuildContext context) => HFColors.textSecondaryOf(context);
+
 
 // Mandatory Macro colors
 const Color _kProtein = Color(0xFF10B981);
@@ -244,9 +252,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         MediaQuery.orientationOf(context) == Orientation.landscape;
 
     return Scaffold(
-      backgroundColor: _kBg,
+      backgroundColor: _bgOf(context),
       appBar: AppBar(
-        backgroundColor: _kBg,
+        backgroundColor: _bgOf(context),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leadingWidth: 56,
@@ -260,12 +268,12 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             ),
           ),
         ),
-        title: const Text(
+        title: Text(
           'Thêm món ăn',
           style: TextStyle(
             fontSize: 19,
             fontWeight: FontWeight.w800,
-            color: _kTextPrimary,
+            color: _textPrimaryOf(context),
             letterSpacing: -0.3,
           ),
         ),
@@ -277,7 +285,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: _kMintTint,
+                color: _mintOf(context),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: _kEmerald.withValues(alpha: 0.25)),
               ),
@@ -409,7 +417,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                     ),
                   ),
                 ),
-                Container(width: 1, color: _kBorder),
+                Container(width: 1, color: _borderOf(context)),
                 Expanded(
                   child: Column(
                     children: [
@@ -468,7 +476,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 Icon(
                   icon,
                   size: 16,
-                  color: selected ? Colors.white : _kTextSecondary,
+                  color: selected ? Colors.white : _textSecondaryOf(context),
                 ),
                 const SizedBox(width: 6),
                 Flexible(
@@ -479,7 +487,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      color: selected ? Colors.white : _kTextSecondary,
+                      color: selected ? Colors.white : _textSecondaryOf(context),
                     ),
                   ),
                 ),
@@ -495,9 +503,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       child: Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: _kSurface,
+          color: _surfaceOf(context),
           borderRadius: BorderRadius.circular(17),
-          border: Border.all(color: _kBorder),
+          border: Border.all(color: _borderOf(context)),
           boxShadow: _cardShadow(opacity: 0.04, blur: 12),
         ),
         child: Row(
@@ -517,10 +525,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         decoration: BoxDecoration(
-          color: _kSurface,
+          color: _surfaceOf(context),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: _searchFocused ? _kEmerald : _kBorder,
+            color: _searchFocused ? _kEmerald : _borderOf(context),
             width: _searchFocused ? 1.6 : 1,
           ),
           boxShadow: _searchFocused
@@ -539,7 +547,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             Icon(
               Icons.search_rounded,
               size: 21,
-              color: _searchFocused ? _kEmerald : _kTextSecondary,
+              color: _searchFocused ? _kEmerald : _textSecondaryOf(context),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -547,18 +555,18 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 controller: _searchController,
                 focusNode: _searchFocus,
                 onChanged: (_) => setState(() {}),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: _kTextPrimary,
+                  color: _textPrimaryOf(context),
                 ),
                 decoration: InputDecoration(
                   hintText: _byGrams
                       ? 'Tìm nguyên liệu...'
                       : 'Tìm món ăn, thức uống...',
-                  hintStyle: const TextStyle(
+                  hintStyle: TextStyle(
                     fontSize: 13.5,
-                    color: _kTextSecondary,
+                    color: _textSecondaryOf(context),
                     fontWeight: FontWeight.w400,
                   ),
                   filled: false,
@@ -577,10 +585,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                   _searchController.clear();
                   setState(() {});
                 },
-                icon: const Icon(
+                icon: Icon(
                   Icons.close_rounded,
                   size: 19,
-                  color: _kTextSecondary,
+                  color: _textSecondaryOf(context),
                 ),
                 tooltip: 'Xóa tìm kiếm',
                 visualDensity: VisualDensity.compact,
@@ -711,7 +719,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
-            color: _kMintTint,
+            color: _mintOf(context),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: _kEmerald.withValues(alpha: 0.3)),
           ),
@@ -741,10 +749,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
-              color: _groupFilter == g.id ? _kEmerald : _kSurface,
+              color: _groupFilter == g.id ? _kEmerald : _surfaceOf(context),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: _groupFilter == g.id ? _kEmerald : _kBorder,
+                color: _groupFilter == g.id ? _kEmerald : _borderOf(context),
               ),
             ),
             child: Text(
@@ -752,7 +760,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: _groupFilter == g.id ? Colors.white : _kTextSecondary,
+                color: _groupFilter == g.id ? Colors.white : _textSecondaryOf(context),
               ),
             ),
           ),
@@ -821,12 +829,12 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Thêm vào:',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: _kTextSecondary,
+                color: _textSecondaryOf(context),
               ),
             ),
             const SizedBox(height: 6),
@@ -842,7 +850,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         children: [
-          const Center(
+          Center(
             child: Padding(
               padding: EdgeInsets.only(right: 8),
               child: Text(
@@ -850,7 +858,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: _kTextSecondary,
+                  color: _textSecondaryOf(context),
                 ),
               ),
             ),
@@ -938,15 +946,15 @@ class _SoftCircleButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: _kSurface,
-        shape: const CircleBorder(side: BorderSide(color: _kBorder)),
+        color: _surfaceOf(context),
+        shape: CircleBorder(side: BorderSide(color: _borderOf(context))),
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),
           child: SizedBox(
             width: 38,
             height: 38,
-            child: Icon(icon, size: 17, color: _kTextPrimary),
+            child: Icon(icon, size: 17, color: _textPrimaryOf(context)),
           ),
         ),
       ),
@@ -985,9 +993,9 @@ class _CircularCategoryButton extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: isSelected ? _kEmeraldGradient : null,
-                color: isSelected ? null : _kSurface,
+                color: isSelected ? null : _surfaceOf(context),
                 border: Border.all(
-                  color: isSelected ? _kEmerald : _kBorder,
+                  color: isSelected ? _kEmerald : _borderOf(context),
                   width: isSelected ? 2 : 1,
                 ),
                 boxShadow: isSelected
@@ -1027,7 +1035,7 @@ class _CircularCategoryButton extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                color: isSelected ? _kEmeraldDeep : _kTextSecondary,
+                color: isSelected ? _kEmeraldDeep : _textSecondaryOf(context),
               ),
             ),
           ],
@@ -1063,9 +1071,9 @@ class _CategoryChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           gradient: isSelected ? _kEmeraldGradient : null,
-          color: isSelected ? null : _kSurface,
+          color: isSelected ? null : _surfaceOf(context),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: isSelected ? _kEmerald : _kBorder),
+          border: Border.all(color: isSelected ? _kEmerald : _borderOf(context)),
           boxShadow: isSelected
               ? [
                   BoxShadow(
@@ -1083,7 +1091,7 @@ class _CategoryChip extends StatelessWidget {
               Icon(
                 icon,
                 size: 14,
-                color: isSelected ? Colors.white : _kTextSecondary,
+                color: isSelected ? Colors.white : _textSecondaryOf(context),
               ),
               const SizedBox(width: 5),
             ],
@@ -1092,7 +1100,7 @@ class _CategoryChip extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: isSelected ? Colors.white : _kTextSecondary,
+                color: isSelected ? Colors.white : _textSecondaryOf(context),
               ),
             ),
           ],
@@ -1123,9 +1131,9 @@ class _SlotChip extends StatelessWidget {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? _kEmerald : _kSurface,
+          color: selected ? _kEmerald : _surfaceOf(context),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: selected ? _kEmerald : _kBorder),
+          border: Border.all(color: selected ? _kEmerald : _borderOf(context)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1141,7 +1149,7 @@ class _SlotChip extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: selected ? Colors.white : _kTextSecondary,
+                color: selected ? Colors.white : _textSecondaryOf(context),
               ),
             ),
           ],
@@ -1202,9 +1210,9 @@ class _FoodListTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: _kSurface,
+        color: _surfaceOf(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _kBorder),
+        border: Border.all(color: _borderOf(context)),
         boxShadow: _cardShadow(opacity: 0.04, blur: 12),
       ),
       child: Material(
@@ -1220,7 +1228,7 @@ class _FoodListTile extends StatelessWidget {
                   food: food,
                   size: 54,
                   radius: 16,
-                  background: _kMintTint,
+                  background: _mintOf(context),
                   fallback: const Icon(
                     Icons.restaurant_rounded,
                     color: _kEmerald,
@@ -1236,10 +1244,10 @@ class _FoodListTile extends StatelessWidget {
                         food.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: _kTextPrimary,
+                          color: _textPrimaryOf(context),
                           height: 1.25,
                         ),
                       ),
@@ -1257,10 +1265,10 @@ class _FoodListTile extends StatelessWidget {
                             ),
                             TextSpan(
                               text: ' · ${food.servingLabel}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w500,
-                                color: _kTextSecondary,
+                                color: _textSecondaryOf(context),
                               ),
                             ),
                           ],
@@ -1300,7 +1308,7 @@ class _FoodListTile extends StatelessWidget {
                 Tooltip(
                   message: 'Chọn ${food.name}',
                   child: Material(
-                    color: _kMintTint,
+                    color: _mintOf(context),
                     shape: const CircleBorder(),
                     child: InkWell(
                       onTap: onAdd,
@@ -1350,7 +1358,7 @@ class _CartBar extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + bottom),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.90),
-            border: const Border(top: BorderSide(color: _kBorder)),
+            border: Border(top: BorderSide(color: _borderOf(context))),
             boxShadow: [
               BoxShadow(
                 color: _kEmerald.withValues(alpha: 0.12),
@@ -1379,7 +1387,7 @@ class _CartBar extends StatelessWidget {
                             width: 44,
                             height: 44,
                             decoration: BoxDecoration(
-                              color: _kMintTint,
+                              color: _mintOf(context),
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
                                 color: _kEmerald.withValues(alpha: 0.25),
@@ -1399,17 +1407,17 @@ class _CartBar extends StatelessWidget {
                             children: [
                               Text(
                                 '$calories kcal',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 16.5,
                                   fontWeight: FontWeight.w800,
-                                  color: _kTextPrimary,
+                                  color: _textPrimaryOf(context),
                                 ),
                               ),
-                              const Text(
+                              Text(
                                 'Bấm để xem giỏ món',
                                 style: TextStyle(
                                   fontSize: 11.5,
-                                  color: _kTextSecondary,
+                                  color: _textSecondaryOf(context),
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -1566,8 +1574,8 @@ class _CartSheetState extends State<_CartSheet> {
         return Container(
           constraints: BoxConstraints(maxHeight: media.size.height * 0.82),
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-          decoration: const BoxDecoration(
-            color: _kBg,
+          decoration: BoxDecoration(
+            color: _bgOf(context),
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: SafeArea(
@@ -1592,7 +1600,7 @@ class _CartSheetState extends State<_CartSheet> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: _kMintTint,
+                        color: _mintOf(context),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
@@ -1608,10 +1616,10 @@ class _CartSheetState extends State<_CartSheet> {
                         children: [
                           Text(
                             'Giỏ món (${cart.length})',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w800,
-                              color: _kTextPrimary,
+                              color: _textPrimaryOf(context),
                             ),
                           ),
                           if (cart.isNotEmpty)
@@ -1645,22 +1653,22 @@ class _CartSheetState extends State<_CartSheet> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 28),
                     decoration: BoxDecoration(
-                      color: _kSurface,
+                      color: _surfaceOf(context),
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: _kBorder),
+                      border: Border.all(color: _borderOf(context)),
                     ),
-                    child: const Column(
+                    child: Column(
                       children: [
                         Icon(
                           Icons.shopping_basket_outlined,
                           size: 36,
-                          color: _kTextSecondary,
+                          color: _textSecondaryOf(context),
                         ),
                         SizedBox(height: 8),
                         Text(
                           'Giỏ đang trống. Bấm + cạnh món để thêm.',
                           style: TextStyle(
-                            color: _kTextSecondary,
+                            color: _textSecondaryOf(context),
                             fontSize: 13,
                           ),
                         ),
@@ -1679,9 +1687,9 @@ class _CartSheetState extends State<_CartSheet> {
                       return Container(
                         padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
                         decoration: BoxDecoration(
-                          color: _kSurface,
+                          color: _surfaceOf(context),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: _kBorder),
+                          border: Border.all(color: _borderOf(context)),
                         ),
                         child: Row(
                           children: [
@@ -1690,7 +1698,7 @@ class _CartSheetState extends State<_CartSheet> {
                                 width: 42,
                                 height: 42,
                                 decoration: BoxDecoration(
-                                  color: _kMintTint,
+                                  color: _mintOf(context),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: const Icon(
@@ -1704,7 +1712,7 @@ class _CartSheetState extends State<_CartSheet> {
                                 food: item.food,
                                 size: 42,
                                 radius: 12,
-                                background: _kMintTint,
+                                background: _mintOf(context),
                                 fallback: const Icon(
                                   Icons.restaurant_rounded,
                                   size: 18,
@@ -1720,18 +1728,18 @@ class _CartSheetState extends State<_CartSheet> {
                                     item.food.name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w700,
-                                      color: _kTextPrimary,
+                                      color: _textPrimaryOf(context),
                                     ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     '${item.calories} kcal · ${_amountText(item)}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11.5,
-                                      color: _kTextSecondary,
+                                      color: _textSecondaryOf(context),
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -1745,7 +1753,7 @@ class _CartSheetState extends State<_CartSheet> {
                               iconColor: canDelete ? _kDanger : _kEmeraldDeep,
                               background: canDelete
                                   ? const Color(0xFFFEECEC)
-                                  : _kMintTint,
+                                  : _mintOf(context),
                               onTap: () => widget.nutrition.setCartPortion(
                                 item.food.id,
                                 _stepDown(item),
@@ -1860,7 +1868,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
         sugar > 0 || salt > 0 || fiber > 0 || calcium > 0 || iron > 0;
 
     return Scaffold(
-      backgroundColor: _kBg,
+      backgroundColor: _bgOf(context),
       body: SafeArea(
         top: false,
         child: Column(
@@ -1886,7 +1894,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                                   ? catalogFood.group
                                   : food.category.label,
                               color: _kEmeraldDeep,
-                              tint: _kMintTint,
+                              tint: _mintOf(context),
                               icon: Icons.restaurant_menu_rounded,
                             ),
                             if (catalogFood?.vegetarian == true)
@@ -1898,8 +1906,8 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                               ),
                             _InfoBadge(
                               label: food.servingLabel,
-                              color: _kTextSecondary,
-                              tint: _kSurface,
+                              color: _textSecondaryOf(context),
+                              tint: _surfaceOf(context),
                               icon: Icons.scale_rounded,
                               bordered: true,
                             ),
@@ -1913,10 +1921,10 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                             Expanded(
                               child: Text(
                                 food.name,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 23,
                                   fontWeight: FontWeight.w800,
-                                  color: _kTextPrimary,
+                                  color: _textPrimaryOf(context),
                                   height: 1.2,
                                   letterSpacing: -0.3,
                                 ),
@@ -1972,22 +1980,22 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                             vertical: 16,
                           ),
                           decoration: BoxDecoration(
-                            color: _kSurface,
+                            color: _surfaceOf(context),
                             borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: _kBorder),
+                            border: Border.all(color: _borderOf(context)),
                             boxShadow: _cardShadow(opacity: 0.04, blur: 14),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.only(left: 4, bottom: 12),
                                 child: Text(
                                   'Tỉ lệ năng lượng (Macro)',
                                   style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w800,
-                                    color: _kTextPrimary,
+                                    color: _textPrimaryOf(context),
                                   ),
                                 ),
                               ),
@@ -2036,19 +2044,19 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                             width: double.infinity,
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: _kSurface,
+                              color: _surfaceOf(context),
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: _kBorder),
+                              border: Border.all(color: _borderOf(context)),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'Vi chất dinh dưỡng',
                                   style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w800,
-                                    color: _kTextPrimary,
+                                    color: _textPrimaryOf(context),
                                   ),
                                 ),
                                 const SizedBox(height: 10),
@@ -2102,19 +2110,19 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                             width: double.infinity,
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: _kSurface,
+                              color: _surfaceOf(context),
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: _kBorder),
+                              border: Border.all(color: _borderOf(context)),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'Nguyên liệu chính',
                                   style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w800,
-                                    color: _kTextPrimary,
+                                    color: _textPrimaryOf(context),
                                   ),
                                 ),
                                 const SizedBox(height: 10),
@@ -2129,10 +2137,10 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                                           vertical: 6,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: _kMintTint,
+                                          color: _mintOf(context),
                                           borderRadius:
                                               BorderRadius.circular(12),
-                                          border: Border.all(color: _kBorder),
+                                          border: Border.all(color: _borderOf(context)),
                                         ),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
@@ -2145,10 +2153,10 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                                             const SizedBox(width: 5),
                                             Text(
                                               ing,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w600,
-                                                color: _kTextPrimary,
+                                                color: _textPrimaryOf(context),
                                               ),
                                             ),
                                           ],
@@ -2161,12 +2169,12 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                           ),
                         ],
                         const SizedBox(height: 18),
-                        const Text(
+                        Text(
                           'Điều chỉnh khẩu phần',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
-                            color: _kTextPrimary,
+                            color: _textPrimaryOf(context),
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -2243,7 +2251,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.transparent,
-                    _kTextPrimary.withValues(alpha: 0.42),
+                    _textPrimaryOf(context).withValues(alpha: 0.42),
                   ],
                 ),
               ),
@@ -2277,7 +2285,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                               icon: fav
                                   ? Icons.favorite_rounded
                                   : Icons.favorite_border_rounded,
-                              iconColor: fav ? _kDanger : _kTextPrimary,
+                              iconColor: fav ? _kDanger : _textPrimaryOf(context),
                               onTap: () {
                                 nutrition.toggleFavorite(food);
                                 ScaffoldMessenger.of(context)
@@ -2320,10 +2328,10 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
       ),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.96),
-        border: const Border(top: BorderSide(color: _kBorder)),
+        border: Border(top: BorderSide(color: _borderOf(context))),
         boxShadow: [
           BoxShadow(
-            color: _kTextPrimary.withValues(alpha: 0.06),
+            color: _textPrimaryOf(context).withValues(alpha: 0.06),
             blurRadius: 16,
             offset: const Offset(0, -4),
           ),
@@ -2384,7 +2392,7 @@ class _FrostedCircleButton extends StatelessWidget {
               child: SizedBox(
                 width: 42,
                 height: 42,
-                child: Icon(icon, size: 19, color: iconColor ?? _kTextPrimary),
+                child: Icon(icon, size: 19, color: iconColor ?? _textPrimaryOf(context)),
               ),
             ),
           ),
@@ -2416,7 +2424,7 @@ class _InfoBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: tint,
         borderRadius: BorderRadius.circular(20),
-        border: bordered ? Border.all(color: _kBorder) : null,
+        border: bordered ? Border.all(color: _borderOf(context)) : null,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -2464,9 +2472,9 @@ class _MicroChip extends StatelessWidget {
           children: [
             TextSpan(
               text: '$label ',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11.5,
-                color: _kTextSecondary,
+                color: _textSecondaryOf(context),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -2541,10 +2549,10 @@ class _MacroRingTile extends StatelessWidget {
                       ),
                       Text(
                         '$pct%',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
-                          color: _kTextSecondary,
+                          color: _textSecondaryOf(context),
                         ),
                       ),
                     ],
@@ -2557,10 +2565,10 @@ class _MacroRingTile extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
-            color: _kTextPrimary,
+            color: _textPrimaryOf(context),
           ),
         ),
       ],
@@ -2668,7 +2676,7 @@ class _PortionOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: isSelected ? _kMintTint : _kSurface,
+      color: isSelected ? _mintOf(context) : _surfaceOf(context),
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
@@ -2678,7 +2686,7 @@ class _PortionOption extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isSelected ? _kEmerald : _kBorder,
+              color: isSelected ? _kEmerald : _borderOf(context),
               width: isSelected ? 1.6 : 1,
             ),
           ),
@@ -2689,7 +2697,7 @@ class _PortionOption extends StatelessWidget {
                     ? Icons.check_circle_rounded
                     : Icons.radio_button_unchecked_rounded,
                 size: 21,
-                color: isSelected ? _kEmerald : _kTextSecondary,
+                color: isSelected ? _kEmerald : _textSecondaryOf(context),
               ),
               const SizedBox(width: 11),
               Expanded(
@@ -2698,7 +2706,7 @@ class _PortionOption extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: isSelected ? _kTextPrimary : _kTextSecondary,
+                    color: isSelected ? _textPrimaryOf(context) : _textSecondaryOf(context),
                   ),
                 ),
               ),
@@ -2727,19 +2735,19 @@ class _QuantityRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
       decoration: BoxDecoration(
-        color: _kSurface,
+        color: _surfaceOf(context),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _kBorder),
+        border: Border.all(color: _borderOf(context)),
       ),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Text(
               'Số lượng',
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w700,
-                color: _kTextPrimary,
+                color: _textPrimaryOf(context),
               ),
             ),
           ),
@@ -2753,10 +2761,10 @@ class _QuantityRow extends StatelessWidget {
             child: Text(
               '$quantity',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15.5,
                 fontWeight: FontWeight.w800,
-                color: _kTextPrimary,
+                color: _textPrimaryOf(context),
               ),
             ),
           ),
@@ -2794,7 +2802,7 @@ class _RoundButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: enabled ? (background ?? _kMintTint) : const Color(0xFFEEF2F0),
+        color: enabled ? (background ?? _mintOf(context)) : Color(0xFFEEF2F0),
         shape: const CircleBorder(),
         child: InkWell(
           onTap: onTap,
@@ -2805,7 +2813,7 @@ class _RoundButton extends StatelessWidget {
             child: Icon(
               icon,
               size: 18,
-              color: enabled ? (iconColor ?? _kEmeraldDeep) : _kTextSecondary,
+              color: enabled ? (iconColor ?? _kEmeraldDeep) : _textSecondaryOf(context),
             ),
           ),
         ),
@@ -2826,12 +2834,12 @@ class _SlotPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Thêm vào bữa',
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w800,
-            color: _kTextPrimary,
+            color: _textPrimaryOf(context),
           ),
         ),
         const SizedBox(height: 10),
@@ -2875,8 +2883,8 @@ class _NoResult extends StatelessWidget {
                   Container(
                     width: 68,
                     height: 68,
-                    decoration: const BoxDecoration(
-                      color: _kMintTint,
+                    decoration: BoxDecoration(
+                      color: _mintOf(context),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -2886,13 +2894,13 @@ class _NoResult extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
+                  Text(
                     'Không tìm thấy món ăn phù hợp.\nHãy thử từ khóa hoặc nhóm khác.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13.5,
                       height: 1.5,
-                      color: _kTextSecondary,
+                      color: _textSecondaryOf(context),
                     ),
                   ),
                   if (onCreate != null) ...[
@@ -2936,9 +2944,9 @@ class IngredientTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: _kSurface,
+        color: _surfaceOf(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _kBorder),
+        border: Border.all(color: _borderOf(context)),
         boxShadow: _cardShadow(opacity: 0.04, blur: 12),
       ),
       child: Material(
@@ -2968,10 +2976,10 @@ class IngredientTile extends StatelessWidget {
                         ingredient.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: _kTextPrimary,
+                          color: _textPrimaryOf(context),
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -3015,9 +3023,9 @@ class IngredientTile extends StatelessWidget {
                         'Đường ${_fmtNum(ingredient.sugar)}g · '
                         'Muối ${_fmtNum(saltRounded)}g · '
                         'Xơ ${_fmtNum(ingredient.fiber)}g',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10.5,
-                          color: _kTextSecondary,
+                          color: _textSecondaryOf(context),
                         ),
                       ),
                     ],
@@ -3027,7 +3035,7 @@ class IngredientTile extends StatelessWidget {
                 Tooltip(
                   message: 'Nhập số gram ${ingredient.name}',
                   child: Material(
-                    color: _kMintTint,
+                    color: _mintOf(context),
                     shape: const CircleBorder(),
                     child: InkWell(
                       onTap: onTap,
@@ -3111,8 +3119,8 @@ class GramSheetState extends State<GramSheet> {
       padding: EdgeInsets.only(bottom: bottom),
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
-        decoration: const BoxDecoration(
-          color: _kSurface,
+        decoration: BoxDecoration(
+          color: _surfaceOf(context),
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: SafeArea(
@@ -3151,19 +3159,19 @@ class GramSheetState extends State<GramSheet> {
                         children: [
                           Text(
                             ing.name,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 17.5,
                               fontWeight: FontWeight.w800,
-                              color: _kTextPrimary,
+                              color: _textPrimaryOf(context),
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             '${ing.calories.round()} kcal / 100g · ${ing.group}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: _kTextSecondary,
+                              color: _textSecondaryOf(context),
                             ),
                           ),
                         ],
@@ -3178,28 +3186,28 @@ class GramSheetState extends State<GramSheet> {
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   onChanged: (_) => setState(() {}),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: _kTextPrimary,
+                    color: _textPrimaryOf(context),
                   ),
                   decoration: InputDecoration(
                     labelText: 'Khối lượng',
-                    labelStyle: const TextStyle(color: _kTextSecondary),
+                    labelStyle: TextStyle(color: _textSecondaryOf(context)),
                     suffixText: 'g',
                     suffixStyle: const TextStyle(
                       fontWeight: FontWeight.w800,
                       color: _kEmeraldDeep,
                     ),
                     filled: true,
-                    fillColor: _kBg,
+                    fillColor: _bgOf(context),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: _kBorder),
+                      borderSide: BorderSide(color: _borderOf(context)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: _kBorder),
+                      borderSide: BorderSide(color: _borderOf(context)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -3222,10 +3230,10 @@ class GramSheetState extends State<GramSheet> {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: g == q ? _kEmerald : _kMintTint,
+                            color: g == q ? _kEmerald : _mintOf(context),
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: g == q ? _kEmerald : _kBorder,
+                              color: g == q ? _kEmerald : _borderOf(context),
                             ),
                           ),
                           child: Text(
@@ -3242,19 +3250,19 @@ class GramSheetState extends State<GramSheet> {
                 ),
                 if (ing.isSeasoning) ...[
                   const SizedBox(height: 10),
-                  const Row(
+                  Row(
                     children: [
                       Icon(
                         Icons.info_outline_rounded,
                         size: 14,
-                        color: _kTextSecondary,
+                        color: _textSecondaryOf(context),
                       ),
                       SizedBox(width: 6),
                       Text(
                         '1 muỗng cà phê ≈ 5g · 1 muỗng canh ≈ 15g',
                         style: TextStyle(
                           fontSize: 11.5,
-                          color: _kTextSecondary,
+                          color: _textSecondaryOf(context),
                         ),
                       ),
                     ],
@@ -3265,7 +3273,7 @@ class GramSheetState extends State<GramSheet> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: _kMintTint,
+                    color: _mintOf(context),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
                       color: _kEmerald.withValues(alpha: 0.25),
@@ -3287,10 +3295,10 @@ class GramSheetState extends State<GramSheet> {
                           const Spacer(),
                           Text(
                             'Cho ${g}g',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: _kTextSecondary,
+                              color: _textSecondaryOf(context),
                             ),
                           ),
                         ],
@@ -3304,19 +3312,19 @@ class GramSheetState extends State<GramSheet> {
                             label: 'P',
                             value: '${_n(ing.proteinFor(g))}g',
                             color: _kProtein,
-                            tint: _kSurface,
+                            tint: _surfaceOf(context),
                           ),
                           _MacroMiniChip(
                             label: 'C',
                             value: '${_n(ing.carbsFor(g))}g',
                             color: _kCarb,
-                            tint: _kSurface,
+                            tint: _surfaceOf(context),
                           ),
                           _MacroMiniChip(
                             label: 'F',
                             value: '${_n(ing.fatFor(g))}g',
                             color: _kFat,
-                            tint: _kSurface,
+                            tint: _surfaceOf(context),
                           ),
                         ],
                       ),
@@ -3325,10 +3333,10 @@ class GramSheetState extends State<GramSheet> {
                         'Đường ${_n(ing.sugarFor(g))}g · '
                         'Muối ${_n(saltGramsOf(ing.sodiumFor(g)))}g · '
                         'Xơ ${_n(ing.fiberFor(g))}g',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w500,
-                          color: _kTextSecondary,
+                          color: _textSecondaryOf(context),
                         ),
                       ),
                     ],

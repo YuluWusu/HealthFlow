@@ -7,6 +7,7 @@ import '../data/app_scope.dart';
 import '../data/auth_repository.dart';
 import '../data/auth_scope.dart';
 import '../data/health_repository.dart';
+import '../design_system/design_system.dart';
 import '../models/health_metric.dart';
 import '../models/user.dart';
 import '../theme/app_theme.dart';
@@ -15,17 +16,22 @@ import '../utils/health_assessor.dart';
 import '../utils/health_validator.dart';
 import '../utils/series_summary.dart';
 import '../widgets/error_banner.dart';
+import '../widgets/health_dashboard/bmi_calculator_sheet.dart';
+import '../widgets/health_dashboard/health_daily_activity_card.dart';
+import '../widgets/health_dashboard/health_history_tab.dart';
+import '../widgets/health_dashboard/health_score_dashboard_card.dart';
+import '../widgets/health_dashboard/interactive_metric_chart.dart';
 import '../widgets/health_form_fields.dart';
 import '../widgets/health_hero_card.dart';
 import '../widgets/health_insight_card.dart';
 import '../widgets/health_visuals.dart';
 import '../widgets/health_smart_tools.dart';
 import '../widgets/health_insights_cards.dart';
+import '../widgets/home_dashboard/body_composition_estimator.dart';
 import '../services/voice_input.dart';
 import '../utils/voice_metric_parser.dart';
 import '../widgets/screen_backdrop.dart';
 import '../widgets/smart_health_checkin_card.dart';
-import '../widgets/steps_card.dart';
 import '../services/audio_service.dart';
 import 'health_report_sheet.dart';
 import 'health_standardized_screen.dart';
@@ -76,14 +82,10 @@ class _HealthScreenState extends State<HealthScreen> {
     return DefaultTabController(
       length: 4,
       child: ScreenBackdrop(
-        // Mỗi tab một ảnh nền riêng (720x1440). Thay ảnh thật bằng cách ghi
-        // đè đúng tên file trong assets/images, không cần sửa code.
-        assets: const [
-          'assets/images/home/bg_health_overview.jpg',
-          'assets/images/home/bg_health_calendar.jpg',
-          'assets/images/home/bg_health_chart.jpg',
-          'assets/images/home/bg_health_history.jpg',
-        ],
+        // Ảnh nền quản lý tập trung qua HFAssets, phủ lớp Deep Forest Emerald đồng bộ.
+        assets: HFAssets.healthTabBackdrops,
+        fallbackColor: HFColors.deepEmerald,
+        overlayColors: const [Color(0xAD064833), Color(0xD6081C15)],
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
@@ -181,7 +183,29 @@ class _HealthScreenState extends State<HealthScreen> {
                     user: user,
                     request: _chartRequest,
                   ),
-                  _HistoryTab(health: app.health, user: user),
+                  HealthHistoryTab(
+                    health: app.health,
+                    user: user,
+                    metricColor: _metricColor,
+                    metricIcon: _HistoryTab._iconFor,
+                    onAddMetric: () => _AddMetricButton.openDialog(
+                      context,
+                      health: app.health,
+                      user: user,
+                    ),
+                    onEditMetric: (metric) => _HistoryTab._showEditDialogStatic(
+                      context,
+                      health: app.health,
+                      metric: metric,
+                    ),
+                    onDeleteMetric: (metric) =>
+                        _HistoryTab._confirmDeleteStatic(
+                      context,
+                      health: app.health,
+                      user: user,
+                      metric: metric,
+                    ),
+                  ),
                 ],
               );
             },
@@ -220,31 +244,31 @@ Future<void> _syncProfileWeight(
 Color _levelColor(HealthLevel level) {
   switch (level) {
     case HealthLevel.normal:
-      return AppTheme.primary;
+      return HFColors.primary;
     case HealthLevel.caution:
-      return AppTheme.orange;
+      return HFColors.warning;
     case HealthLevel.alert:
-      return AppTheme.danger;
+      return HFColors.danger;
     case HealthLevel.unknown:
-      return AppTheme.textSecondary;
+      return HFColors.textSecondary;
   }
 }
 
 Color _metricColor(HealthMetricType type) {
   switch (type) {
     case HealthMetricType.weight:
-      return AppTheme.blue;
+      return HFColors.activity;
     case HealthMetricType.bloodPressure:
-      return AppTheme.pink;
+      return HFColors.heart;
     case HealthMetricType.heartRate:
-      return AppTheme.orange;
+      return HFColors.calorie;
     case HealthMetricType.bloodGlucose:
-      return AppTheme.purple;
+      return HFColors.relaxation;
     case HealthMetricType.sleep:
-      return AppTheme.blue;
+      return HFColors.hydration;
     case HealthMetricType.steps:
     case HealthMetricType.bmi:
-      return AppTheme.primary;
+      return HFColors.health;
   }
 }
 
@@ -290,6 +314,7 @@ class _MetricData {
   /// Tối đa 7 giá trị gần nhất (cũ trước, mới sau) cho hình vẽ ở đáy thẻ.
   final List<double> series;
   final _MetricViz viz;
+  final String updatedText;
 
   const _MetricData({
     required this.type,
@@ -304,6 +329,7 @@ class _MetricData {
     this.series = const [],
     this.viz = _MetricViz.line,
     this.assessed = true,
+    this.updatedText = 'Chưa có bản ghi',
   });
 
   /// 2 = cảnh báo, 1 = lưu ý, 0 = còn lại. Dùng để chọn thẻ nổi bật.
@@ -365,6 +391,14 @@ class _OverviewTab extends StatelessWidget {
 
     final insights = HealthAnalyzer.analyze(health.metrics, user?.heightCm);
 
+    String updatedLabel(HealthMetricType type) {
+      final latest = health.latestOf(type);
+      if (latest == null) return 'Chưa có bản ghi';
+      final d = latest.recordedAt;
+      String two(int n) => n.toString().padLeft(2, '0');
+      return 'Cập nhật: ${two(d.day)}/${two(d.month)} ${two(d.hour)}:${two(d.minute)}';
+    }
+
     final cards = <_MetricData>[
       _MetricData(
         type: HealthMetricType.weight,
@@ -372,15 +406,16 @@ class _OverviewTab extends StatelessWidget {
         value: health.displayOf(HealthMetricType.weight),
         note: weightTrend.display,
         noteColor: weightTrend.isDecrease
-            ? AppTheme.primary
-            : AppTheme.textSecondary,
+            ? HFColors.primary
+            : HFColors.textSecondary,
         level: HealthLevel.unknown,
         // Cân nặng chỉ có xu hướng, không có ngưỡng đánh giá riêng.
         assessed: false,
         series: _sparkOf(HealthMetricType.weight),
         icon: Icons.monitor_weight_outlined,
-        color: AppTheme.blue,
-        background: AppTheme.lightBlue,
+        color: HFColors.activity,
+        background: HFColors.activityTint,
+        updatedText: updatedLabel(HealthMetricType.weight),
       ),
       _MetricData(
         type: HealthMetricType.bmi,
@@ -391,8 +426,9 @@ class _OverviewTab extends StatelessWidget {
         level: bmiStatus.level,
         series: _sparkOf(HealthMetricType.bmi),
         icon: Icons.accessibility_new_rounded,
-        color: AppTheme.primary,
-        background: AppTheme.lightGreen,
+        color: HFColors.health,
+        background: HFColors.healthTint,
+        updatedText: updatedLabel(HealthMetricType.weight),
       ),
       _MetricData(
         type: HealthMetricType.bloodPressure,
@@ -403,8 +439,9 @@ class _OverviewTab extends StatelessWidget {
         level: pressure.level,
         series: _sparkOf(HealthMetricType.bloodPressure),
         icon: Icons.favorite_outline_rounded,
-        color: AppTheme.pink,
-        background: AppTheme.lightPink,
+        color: HFColors.heart,
+        background: HFColors.heartTint,
+        updatedText: updatedLabel(HealthMetricType.bloodPressure),
       ),
       _MetricData(
         type: HealthMetricType.heartRate,
@@ -416,8 +453,9 @@ class _OverviewTab extends StatelessWidget {
         series: _sparkOf(HealthMetricType.heartRate),
         viz: _MetricViz.ecg,
         icon: Icons.monitor_heart_outlined,
-        color: AppTheme.orange,
-        background: AppTheme.lightOrange,
+        color: HFColors.calorie,
+        background: HFColors.calorieTint,
+        updatedText: updatedLabel(HealthMetricType.heartRate),
       ),
       _MetricData(
         type: HealthMetricType.bloodGlucose,
@@ -428,8 +466,9 @@ class _OverviewTab extends StatelessWidget {
         level: glucose.level,
         series: _sparkOf(HealthMetricType.bloodGlucose),
         icon: Icons.bloodtype_outlined,
-        color: AppTheme.purple,
-        background: AppTheme.lightPurple,
+        color: HFColors.relaxation,
+        background: HFColors.relaxationTint,
+        updatedText: updatedLabel(HealthMetricType.bloodGlucose),
       ),
       _MetricData(
         type: HealthMetricType.sleep,
@@ -441,8 +480,9 @@ class _OverviewTab extends StatelessWidget {
         series: _sparkOf(HealthMetricType.sleep),
         viz: _MetricViz.bars,
         icon: Icons.bedtime_outlined,
-        color: AppTheme.blue,
-        background: AppTheme.lightBlue,
+        color: HFColors.hydration,
+        background: HFColors.hydrationTint,
+        updatedText: updatedLabel(HealthMetricType.sleep),
       ),
     ];
 
@@ -458,17 +498,27 @@ class _OverviewTab extends StatelessWidget {
       for (final card in cards)
         if (!identical(card, topCard)) card,
     ];
+    final app = AppScope.of(context);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 26),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
       children: [
-        HealthHeroCard(
-          items: [
-            for (final card in cards)
-              if (card.assessed) HealthHeroItem(card.title, card.level),
-          ],
+        HealthScoreDashboardCard(
+          health: health,
+          nutrition: app.nutrition,
+          workout: app.workout,
+          steps: app.steps,
+          user: user,
+          onSelectMetric: (type) => _AddMetricButton.openDialog(
+            context,
+            health: health,
+            user: user,
+            initialType: type,
+          ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
+        _BodyCompositionSummaryCard(health: health, user: user),
+        const SizedBox(height: 14),
         PersonalAlertsCard(health: health),
         SmartHealthCheckinCard(
           onLogMetric: (type) => _AddMetricButton.openDialog(
@@ -479,9 +529,10 @@ class _OverviewTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        StepsCard(
-          tracker: AppScope.of(context).steps,
+        HealthDailyActivityCard(
+          tracker: app.steps,
           health: health,
+          workout: app.workout,
           user: user,
         ),
         const SizedBox(height: 20),
@@ -496,7 +547,14 @@ class _OverviewTab extends StatelessWidget {
             ),
           ),
         ),
-        const HealthSmartTools(),
+        HealthSmartTools(
+          onLogSleep: () => _AddMetricButton.openDialog(
+            context,
+            health: health,
+            user: user,
+            initialType: HealthMetricType.sleep,
+          ),
+        ),
         const SizedBox(height: 20),
         HealthProgressSection(
           health: health,
@@ -513,12 +571,12 @@ class _OverviewTab extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         GridView.count(
-          crossAxisCount: 2,
+          crossAxisCount: MediaQuery.sizeOf(context).width >= 700 ? 3 : 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
-          childAspectRatio: 1.0,
+          childAspectRatio: MediaQuery.sizeOf(context).width >= 600 ? 1.45 : 1.0,
           children: [
             for (final card in rest)
               _MetricCard(data: card, onTap: () => onOpenMetric(card.type)),
@@ -546,6 +604,108 @@ class _OverviewTab extends StatelessWidget {
             child: HealthInsightCard(insight: insight),
           ),
       ],
+    );
+  }
+}
+
+/// Thẻ tóm tắt thành phần cơ thể thực tế (Cân nặng · BMI · % Mỡ · % Cơ)
+/// đồng bộ Design System Emerald Glassmorphism với Trang chủ.
+class _BodyCompositionSummaryCard extends StatelessWidget {
+  const _BodyCompositionSummaryCard({
+    required this.health,
+    required this.user,
+  });
+
+  final HealthRepository health;
+  final User? user;
+
+  @override
+  Widget build(BuildContext context) {
+    final comp = BodyCompositionSnapshot.fromData(user: user, health: health);
+    final items = [
+      (
+        icon: HFIcons.weight,
+        color: HFColors.activity,
+        label: 'Cân nặng',
+        value: comp.weightKg != null
+            ? '${comp.weightKg!.toStringAsFixed(1)} kg'
+            : '--',
+      ),
+      (
+        icon: HFIcons.bmi,
+        color: HFColors.health,
+        label: 'BMI',
+        value: comp.bmi != null ? comp.bmi!.toStringAsFixed(1) : '--',
+      ),
+      (
+        icon: HFIcons.bodyFat,
+        color: HFColors.fat,
+        label: 'Mỡ cơ thể',
+        value: comp.estimatedBodyFatPct != null
+            ? '${comp.estimatedBodyFatPct!.toStringAsFixed(1)}%'
+            : '--',
+      ),
+      (
+        icon: HFIcons.muscle,
+        color: HFColors.proteinBright,
+        label: 'Cơ bắp',
+        value: comp.estimatedMusclePct != null
+            ? '${comp.estimatedMusclePct!.toStringAsFixed(1)}%'
+            : '--',
+      ),
+    ];
+
+    return HFGlassCard(
+      radius: HFRadius.lg,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      child: Row(
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: items[i].color.withValues(
+                            alpha: HFColors.isDark(context) ? 0.20 : 0.13,
+                          ),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(items[i].icon, size: 16, color: items[i].color),
+                  ),
+                  const SizedBox(height: 6),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      items[i].value,
+                      style: HFTypography.numericSmall(context).copyWith(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    items[i].label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: HFTypography.caption(context).copyWith(fontSize: 10.5),
+                  ),
+                ],
+              ),
+            ),
+            if (i < items.length - 1)
+              Container(
+                width: 1,
+                height: 38,
+                color: HFColors.borderOf(context),
+              ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -613,11 +773,25 @@ class _CalendarTabState extends State<_CalendarTab> {
       }
     }
 
+    // Gom nhóm buổi tập theo ngày trong tháng đang xem (liên thông module Tập luyện)
+    final app = AppScope.of(context);
+    final workoutsByDay = <int, int>{};
+    for (final log in app.workout.allLogs) {
+      final d = log.completedAt;
+      if (d.year == _focusedMonth.year && d.month == _focusedMonth.month) {
+        workoutsByDay[d.day] = (workoutsByDay[d.day] ?? 0) + 1;
+      }
+    }
+
     // Các bản ghi của ngày đang chọn
     final selectedMetrics = widget.health.metrics.where((m) {
       if (m.type.isDerived) return false;
       return _isSameDay(m.recordedAt, _selectedDay);
     }).toList();
+
+    final selectedWorkouts = app.workout.allLogs
+        .where((l) => _isSameDay(l.completedAt, _selectedDay))
+        .toList();
 
     const weekDays = ['Th 2', 'Th 3', 'Th 4', 'Th 5', 'Th 6', 'Th 7', 'CN'];
 
@@ -706,6 +880,7 @@ class _CalendarTabState extends State<_CalendarTab> {
                   final isSelected = _isSameDay(cellDate, _selectedDay);
                   final isToday = _isSameDay(cellDate, now);
                   final hasData = metricsByDay.containsKey(dayNum);
+                  final hasWorkout = workoutsByDay.containsKey(dayNum);
 
                   return InkWell(
                     onTap: () => setState(() => _selectedDay = cellDate),
@@ -713,9 +888,9 @@ class _CalendarTabState extends State<_CalendarTab> {
                     child: Container(
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppTheme.primary
+                            ? HFColors.primary
                             : (isToday
-                                  ? AppTheme.lightGreen
+                                  ? HFColors.mint
                                   : Colors.transparent),
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -732,22 +907,41 @@ class _CalendarTabState extends State<_CalendarTab> {
                               color: isSelected
                                   ? Colors.white
                                   : (isToday
-                                        ? AppTheme.primary
-                                        : AppTheme.textPrimary),
+                                        ? HFColors.primary
+                                        : AppTheme.textPrimaryOf(context)),
                             ),
                           ),
                           const SizedBox(height: 3),
-                          // Chấm nhỏ báo có dữ liệu
-                          if (hasData)
-                            Container(
-                              width: 5,
-                              height: 5,
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? Colors.white
-                                    : AppTheme.primary,
-                                shape: BoxShape.circle,
-                              ),
+                          // Chấm nhỏ báo có dữ liệu sức khỏe (xanh) / tập luyện (cam)
+                          if (hasData || hasWorkout)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (hasData)
+                                  Container(
+                                    width: 5,
+                                    height: 5,
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? Colors.white
+                                          : HFColors.primary,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                if (hasData && hasWorkout)
+                                  const SizedBox(width: 3),
+                                if (hasWorkout)
+                                  Container(
+                                    width: 5,
+                                    height: 5,
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? const Color(0xFFFDE68A)
+                                          : HFColors.calorie,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                              ],
                             )
                           else
                             const SizedBox(height: 5),
@@ -809,9 +1003,110 @@ class _CalendarTabState extends State<_CalendarTab> {
               title: metric.type.label,
               date: _HistoryTab._formatDateTime(metric.recordedAt),
               note: metric.note,
+              sourceLabel: metric.sourceLabel,
               value: metric.displayValue,
               color: _metricColor(metric.type),
+              onEdit: widget.user == null
+                  ? null
+                  : () => _HistoryTab._showEditDialogStatic(
+                        context,
+                        health: widget.health,
+                        metric: metric,
+                      ),
+              onDelete: widget.user == null
+                  ? null
+                  : () => _HistoryTab._confirmDeleteStatic(
+                        context,
+                        health: widget.health,
+                        user: widget.user,
+                        metric: metric,
+                      ),
             ),
+        const SizedBox(height: 14),
+        // Thẻ Hoạt động & Lịch trình trong ngày (Tập luyện · Ngủ · Nhắc đo)
+        HFElevatedCard(
+          radius: HFRadius.md,
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Hoạt động & Lịch trình ngày ${_selectedDay.day}/${_selectedDay.month}',
+                style: HFTypography.subheading(context).copyWith(fontSize: 14),
+              ),
+              const SizedBox(height: 8),
+              if (selectedWorkouts.isEmpty)
+                Text(
+                  'Chưa có buổi tập nào được ghi nhận trong ngày này.',
+                  style: HFTypography.caption(context),
+                )
+              else
+                for (final w in selectedWorkouts)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.fitness_center_rounded,
+                          size: 16,
+                          color: HFColors.calorie,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            w.workoutName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: HFTypography.bodyMedium(context)
+                                .copyWith(fontSize: 13),
+                          ),
+                        ),
+                        Text(
+                          '${w.minutes}p · ${w.caloriesBurned} kcal',
+                          style: HFTypography.caption(
+                            context,
+                            color: HFColors.primaryOf(context),
+                          ).copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
+                  ),
+              if (_isSameDay(_selectedDay, now)) ...[
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    Chip(
+                      avatar: const Icon(
+                        Icons.water_drop_rounded,
+                        size: 15,
+                        color: HFColors.hydrationDeep,
+                      ),
+                      label: Text(
+                        'Nước: ${app.nutrition.waterMl} ml',
+                        style: const TextStyle(fontSize: 11.5),
+                      ),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    Chip(
+                      avatar: const Icon(
+                        Icons.local_fire_department_rounded,
+                        size: 15,
+                        color: HFColors.calorie,
+                      ),
+                      label: Text(
+                        'Nạp: ${app.nutrition.summary.calories} kcal',
+                        style: const TextStyle(fontSize: 11.5),
+                      ),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -836,9 +1131,16 @@ class _ChartTab extends StatefulWidget {
 }
 
 class _ChartTabState extends State<_ChartTab> {
-  static const _rangeOptions = [7, 30, 90];
+  static const _rangeOptions = <(int days, String label)>[
+    (7, '7 ngày'),
+    (30, '30 ngày'),
+    (90, '3 tháng'),
+    (180, '6 tháng'),
+    (365, '1 năm'),
+  ];
 
   late HealthMetricType _type;
+  bool _showHeight = false;
   int _days = 30;
 
   @override
@@ -850,13 +1152,161 @@ class _ChartTabState extends State<_ChartTab> {
 
   void _onRequest() {
     if (!mounted) return;
-    setState(() => _type = widget.request.value.type);
+    setState(() {
+      _showHeight = false;
+      _type = widget.request.value.type;
+    });
   }
 
   @override
   void dispose() {
     widget.request.removeListener(_onRequest);
     super.dispose();
+  }
+
+  Future<void> _editHeightDialog() async {
+    final auth = AuthScope.of(context, listen: false);
+    final user = auth.currentUser;
+    if (user == null) return;
+    final ctrl = TextEditingController(
+      text: user.heightCm > 0 ? user.heightCm.toStringAsFixed(0) : '',
+    );
+    String? err;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: const Text('Cập nhật chiều cao'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (err != null) ...[
+                ErrorBanner(message: err!),
+                const SizedBox(height: 10),
+              ],
+              TextField(
+                controller: ctrl,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Chiều cao',
+                  suffixText: 'cm',
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogCtx).pop(),
+              child: const Text('Hủy'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final val = HealthValidator.parseNumber(ctrl.text);
+                if (val == null || val < 100 || val > 250) {
+                  setD(() => err = 'Chiều cao cần nằm trong khoảng 100–250 cm.');
+                  return;
+                }
+                await auth.updateProfile(heightCm: val);
+                await widget.health.recalculateAllBmi(user.id, heightCm: val);
+                if (dialogCtx.mounted) Navigator.of(dialogCtx).pop();
+              },
+              child: const Text('Lưu'),
+            ),
+          ],
+        ),
+      ),
+    ).whenComplete(ctrl.dispose);
+  }
+
+  Widget _buildHeightCard() {
+    final user = AuthScope.of(context).currentUser;
+    final h = user?.heightCm ?? 0;
+    final normalWeight = h > 0
+        ? HealthAssessor.normalRange(HealthMetricType.weight, heightCm: h)
+        : null;
+    final bmi = user?.bmi ?? 0;
+    final bmiStatus = HealthAssessor.bmi(bmi);
+    return HFElevatedCard(
+      radius: HFRadius.lg,
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: HFColors.mint,
+                  borderRadius: HFRadius.small,
+                ),
+                child: const Icon(
+                  Icons.height_rounded,
+                  color: HFColors.primary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Chiều cao (Hồ sơ cá nhân)',
+                        style: HFTypography.subheading(context)),
+                    Text(
+                      h > 0 ? '${h.toStringAsFixed(1)} cm' : 'Chưa cập nhật',
+                      style: HFTypography.numericLarge(
+                        context,
+                        color: HFColors.primaryOf(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (normalWeight != null)
+            Text(
+              'Cân nặng khuyến nghị theo BMI châu Á: '
+              '${normalWeight.min!.toStringAsFixed(1)} – ${normalWeight.max!.toStringAsFixed(1)} kg.',
+              style: HFTypography.bodyMedium(context),
+            ),
+          if (bmi > 0) ...[
+            const SizedBox(height: 6),
+            Text(
+              'BMI hiện tại: ${bmi.toStringAsFixed(1)} (${bmiStatus.label})',
+              style: HFTypography.caption(
+                context,
+                color: _levelColor(bmiStatus.level),
+              ).copyWith(fontWeight: FontWeight.w700),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: HFPrimaryButton(
+                  label: 'Cập nhật chiều cao',
+                  icon: Icons.edit_rounded,
+                  onPressed: _editHeightDialog,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: HFSecondaryButton(
+                  label: 'Tính BMI',
+                  icon: Icons.calculate_rounded,
+                  onPressed: () => showBmiCalculatorSheet(context),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -870,8 +1320,10 @@ class _ChartTabState extends State<_ChartTab> {
       series = series.where((m) => m.valueSecondary != null).toList();
     }
 
+    final recentOfType = series.reversed.take(6).toList(growable: false);
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 26),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
       children: [
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -882,108 +1334,182 @@ class _ChartTabState extends State<_ChartTab> {
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
                     label: Text(type.label),
-                    selected: _type == type,
+                    selected: !_showHeight && _type == type,
                     showCheckmark: false,
                     backgroundColor: Colors.white,
-                    selectedColor: AppTheme.primary,
-                    side: const BorderSide(color: AppTheme.primary),
+                    selectedColor: HFColors.primary,
+                    side: const BorderSide(color: HFColors.primary),
                     labelStyle: TextStyle(
                       fontSize: 13,
-                      fontWeight: _type == type
+                      fontWeight: (!_showHeight && _type == type)
                           ? FontWeight.bold
                           : FontWeight.normal,
-                      color: _type == type
+                      color: (!_showHeight && _type == type)
                           ? Colors.white
-                          : AppTheme.textPrimary,
+                          : HFColors.textPrimary,
                     ),
-                    onSelected: (_) => setState(() => _type = type),
+                    onSelected: (_) => setState(() {
+                      _showHeight = false;
+                      _type = type;
+                    }),
                   ),
                 ),
+              ChoiceChip(
+                label: const Text('Chiều cao'),
+                selected: _showHeight,
+                showCheckmark: false,
+                backgroundColor: Colors.white,
+                selectedColor: HFColors.primary,
+                side: const BorderSide(color: HFColors.primary),
+                labelStyle: TextStyle(
+                  fontSize: 13,
+                  fontWeight: _showHeight ? FontWeight.bold : FontWeight.normal,
+                  color: _showHeight ? Colors.white : HFColors.textPrimary,
+                ),
+                onSelected: (_) => setState(() => _showHeight = true),
+              ),
             ],
           ),
         ),
         const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          child: SegmentedButton<int>(
-            showSelectedIcon: false,
-            style: ButtonStyle(
-              backgroundColor: WidgetStateProperty.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? AppTheme.primary
-                    : Colors.white,
-              ),
-              foregroundColor: WidgetStateProperty.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? Colors.white
-                    : AppTheme.textPrimary,
-              ),
-              side: WidgetStateProperty.all(
-                const BorderSide(color: AppTheme.primary),
-              ),
-            ),
-            segments: [
-              for (final days in _rangeOptions)
-                ButtonSegment<int>(value: days, label: Text('$days ngày')),
-            ],
-            selected: {_days},
-            onSelectionChanged: (selection) =>
-                setState(() => _days = selection.first),
-          ),
-        ),
-        const SizedBox(height: 14),
-        if (series.isEmpty)
-          Container(
-            padding: const EdgeInsets.all(28),
-            decoration: BoxDecoration(
-              color: AppTheme.surface,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Column(
+        if (_showHeight)
+          _buildHeightCard()
+        else ...[
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
               children: [
-                const HealthEmptyArt(size: 84, color: AppTheme.primary),
-                const SizedBox(height: 10),
-                Text(
-                  'Chưa có dữ liệu ${_type.label.toLowerCase()} '
-                  'trong $_days ngày gần nhất.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppTheme.textSecondary,
+                for (final opt in _rangeOptions)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: ChoiceChip(
+                      label: Text(opt.$2),
+                      selected: _days == opt.$1,
+                      showCheckmark: false,
+                      backgroundColor: Colors.white.withValues(alpha: 0.92),
+                      selectedColor: HFColors.primary,
+                      side: BorderSide.none,
+                      labelStyle: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: _days == opt.$1
+                            ? Colors.white
+                            : HFColors.textPrimary,
+                      ),
+                      onSelected: (_) => setState(() => _days = opt.$1),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (series.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(28),
+              decoration: BoxDecoration(
+                color: HFColors.surfaceOf(context),
+                borderRadius: HFRadius.large,
+              ),
+              child: Column(
+                children: [
+                  const HealthEmptyArt(size: 84, color: HFColors.primary),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Chưa có dữ liệu ${_type.label.toLowerCase()} '
+                    'trong $_days ngày gần nhất.',
+                    textAlign: TextAlign.center,
+                    style: HFTypography.bodyMedium(context),
+                  ),
+                ],
+              ),
+            )
+          else
+            _buildChartCard(series, isPressure, fmt, digits),
+          const SizedBox(height: 12),
+          HFPrimaryButton(
+            label: _type.isDerived
+                ? 'Cập nhật cân nặng / BMI'
+                : 'Thêm ${_type.label.toLowerCase()}',
+            icon: Icons.add_rounded,
+            expand: true,
+            onPressed: () {
+              if (_type.isDerived) {
+                showBmiCalculatorSheet(context);
+              } else {
+                _AddMetricButton.openDialog(
+                  context,
+                  health: widget.health,
+                  user: widget.user,
+                  initialType: _type,
+                );
+              }
+            },
+          ),
+          if (recentOfType.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            const Text(
+              'Lần ghi gần đây',
+              style: TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 8),
+            for (final metric in recentOfType)
+              _HistoryRow(
+                icon: _HistoryTab._iconFor(metric.type),
+                title: metric.type.label,
+                date: _HistoryTab._formatDateTime(metric.recordedAt),
+                note: metric.note,
+                sourceLabel: metric.sourceLabel,
+                value: metric.displayValue,
+                color: _metricColor(metric.type),
+                onEdit: (widget.user == null || metric.type.isDerived)
+                    ? null
+                    : () => _HistoryTab._showEditDialogStatic(
+                          context,
+                          health: widget.health,
+                          metric: metric,
+                        ),
+                onDelete: (widget.user == null || metric.type.isDerived)
+                    ? null
+                    : () => _HistoryTab._confirmDeleteStatic(
+                          context,
+                          health: widget.health,
+                          user: widget.user,
+                          metric: metric,
+                        ),
+              ),
+          ],
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: HFColors.tintOf(context, HFColors.mint, HFColors.primary),
+              borderRadius: HFRadius.medium,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.insights_rounded,
+                  color: HFColors.primary,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Chạm hoặc kéo trên biểu đồ để xem từng điểm đo, nguồn dữ liệu '
+                    'và mức tham khảo. Vùng xanh nhạt là khoảng bình thường.',
+                    style: HFTypography.caption(context)
+                        .copyWith(height: 1.45),
                   ),
                 ),
               ],
             ),
-          )
-        else
-          _buildChartCard(series, isPressure, fmt, digits),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppTheme.lightGreen,
-            borderRadius: BorderRadius.circular(18),
           ),
-          child: const Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.insights_rounded, color: AppTheme.primary, size: 21),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Vùng xanh trên biểu đồ là khoảng bình thường tham khảo. '
-                  'Đo đều đặn và ghi lại thời điểm đo giúp bạn thấy rõ xu '
-                  'hướng; nếu chỉ số bất thường kéo dài, hãy hỏi bác sĩ.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    height: 1.5,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        ],
       ],
     );
   }
@@ -1002,11 +1528,6 @@ class _ChartTabState extends State<_ChartTab> {
     final secondaryValues = [
       if (isPressure)
         for (final m in series) m.valueSecondary!,
-    ];
-
-    final lines = [
-      _ChartLine(primaryValues, _metricColor(_type)),
-      if (isPressure) _ChartLine(secondaryValues, AppTheme.blue),
     ];
 
     final summary = SeriesSummary.of(primaryValues)!;
@@ -1135,37 +1656,24 @@ class _ChartTabState extends State<_ChartTab> {
                 ),
             ],
           ),
-          const SizedBox(height: 18),
-          SizedBox(
-            height: 180,
-            child: CustomPaint(
-              size: Size.infinite,
-              painter: _TrendChartPainter(
-                times: [for (final m in series) m.recordedAt],
-                lines: lines,
-                band: HealthAssessor.normalRange(
-                  _type,
-                  heightCm: widget.user?.heightCm,
-                ),
-                limits: isPressure
-                    ? const [
-                        HealthAssessor.systolicLimit,
-                        HealthAssessor.diastolicLimit,
-                      ]
-                    : const [],
-                fractionDigits: digits,
-              ),
-            ),
+          const SizedBox(height: 14),
+          InteractiveMetricChart(
+            series: series,
+            type: _type,
+            primaryColor: _metricColor(_type),
+            fractionDigits: digits,
+            userHeightCm: widget.user?.heightCm,
+            height: 186,
           ),
           if (isPressure) ...[
             const SizedBox(height: 10),
             const Row(
               children: [
-                _LegendDot(color: AppTheme.pink, label: 'Tâm thu'),
+                _LegendDot(color: HFColors.heart, label: 'Tâm thu'),
                 SizedBox(width: 16),
-                _LegendDot(color: AppTheme.blue, label: 'Tâm trương'),
+                _LegendDot(color: HFColors.hydration, label: 'Tâm trương'),
                 SizedBox(width: 16),
-                _LegendDot(color: AppTheme.orange, label: 'Vạch ngưỡng'),
+                _LegendDot(color: HFColors.warning, label: 'Vạch ngưỡng'),
               ],
             ),
           ],
@@ -1253,147 +1761,6 @@ class _StatTile extends StatelessWidget {
   }
 }
 
-class _ChartLine {
-  final List<double> values;
-  final Color color;
-
-  const _ChartLine(this.values, this.color);
-}
-
-class _TrendChartPainter extends CustomPainter {
-  final List<DateTime> times;
-  final List<_ChartLine> lines;
-  final NormalRange? band;
-  final List<double> limits;
-  final int fractionDigits;
-
-  _TrendChartPainter({
-    required this.times,
-    required this.lines,
-    required this.band,
-    required this.limits,
-    required this.fractionDigits,
-  });
-
-  static const double _left = 38;
-  static const double _right = 12;
-  static const double _top = 8;
-  static const double _bottom = 24;
-
-  TextPainter _text(String text, double fontSize, Color color) {
-    return TextPainter(
-      text: TextSpan(
-        text: text,
-        style: TextStyle(fontSize: fontSize, color: color),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (times.isEmpty || lines.isEmpty) return;
-
-    final plot = Rect.fromLTRB(
-      _left,
-      _top,
-      size.width - _right,
-      size.height - _bottom,
-    );
-
-    final all = [for (final line in lines) ...line.values];
-    var minValue = all.reduce((a, b) => a < b ? a : b);
-    var maxValue = all.reduce((a, b) => a > b ? a : b);
-    if (maxValue - minValue < 1) {
-      minValue -= 0.5;
-      maxValue += 0.5;
-    } else {
-      final padding = (maxValue - minValue) * 0.18;
-      minValue -= padding;
-      maxValue += padding;
-    }
-
-    double yOf(double value) {
-      return plot.bottom -
-          (value - minValue) / (maxValue - minValue) * plot.height;
-    }
-
-    final start = times.first;
-    final span = times.last.difference(start).inMinutes;
-    final singleX = times.length == 1 || span <= 0;
-
-    double xOf(int index) {
-      if (singleX) return plot.center.dx;
-      return plot.left +
-          times[index].difference(start).inMinutes / span * plot.width;
-    }
-
-    final gridPaint = Paint()
-      ..color = AppTheme.textSecondary.withValues(alpha: 0.12)
-      ..strokeWidth = 1;
-    for (var i = 0; i <= 3; i++) {
-      final y = plot.top + plot.height * i / 3;
-      canvas.drawLine(Offset(plot.left, y), Offset(plot.right, y), gridPaint);
-
-      final value = maxValue - (maxValue - minValue) * i / 3;
-      final label = _text(
-        value.toStringAsFixed(fractionDigits),
-        9.5,
-        AppTheme.textSecondary,
-      );
-      label.paint(
-        canvas,
-        Offset(plot.left - 6 - label.width, y - label.height / 2),
-      );
-    }
-
-    final range = band;
-    if (range != null) {
-      final top = range.max == null
-          ? plot.top
-          : yOf(range.max!).clamp(plot.top, plot.bottom).toDouble();
-      final bottom = range.min == null
-          ? plot.bottom
-          : yOf(range.min!).clamp(plot.top, plot.bottom).toDouble();
-      if (bottom - top > 1) {
-        canvas.drawRect(
-          Rect.fromLTRB(plot.left, top, plot.right, bottom),
-          Paint()..color = AppTheme.primary.withValues(alpha: 0.09),
-        );
-      }
-    }
-
-    for (final line in lines) {
-      final points = [
-        for (var i = 0; i < line.values.length; i++)
-          Offset(xOf(i), yOf(line.values[i])),
-      ];
-
-      if (points.length > 1) {
-        final linePath = Path()..moveTo(points.first.dx, points.first.dy);
-        for (final point in points.skip(1)) {
-          linePath.lineTo(point.dx, point.dy);
-        }
-        canvas.drawPath(
-          linePath,
-          Paint()
-            ..color = line.color
-            ..strokeWidth = 2.4
-            ..style = PaintingStyle.stroke
-            ..strokeCap = StrokeCap.round,
-        );
-      }
-
-      for (var i = 0; i < points.length; i++) {
-        canvas.drawCircle(points[i], 4.0, Paint()..color = line.color);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _TrendChartPainter oldDelegate) => true;
-}
-
 /// Tab 4: Danh sách tất cả các lần ghi nhận
 class _HistoryTab extends StatelessWidget {
   final HealthRepository health;
@@ -1438,7 +1805,16 @@ class _HistoryTab extends StatelessWidget {
     );
   }
 
-  void _confirmDelete(BuildContext context, HealthMetric metric) {
+  void _confirmDelete(BuildContext context, HealthMetric metric) =>
+      _confirmDeleteStatic(context, health: health, user: user, metric: metric);
+
+  static void _confirmDeleteStatic(
+    BuildContext context, {
+    required HealthRepository health,
+    required User? user,
+    required HealthMetric metric,
+  }) {
+    if (user == null) return;
     final auth = AuthScope.of(context, listen: false);
     showDialog<void>(
       context: context,
@@ -1457,7 +1833,7 @@ class _HistoryTab extends StatelessWidget {
               AudioService().playTap();
 
               Navigator.of(dialogContext).pop();
-              await health.deleteMetric(metric.id, user!.id);
+              await health.deleteMetric(metric.id, user.id);
               if (metric.type == HealthMetricType.weight) {
                 await _syncProfileWeight(auth, health);
               }
@@ -1469,7 +1845,14 @@ class _HistoryTab extends StatelessWidget {
     );
   }
 
-  void _showEditDialog(BuildContext context, HealthMetric metric) {
+  void _showEditDialog(BuildContext context, HealthMetric metric) =>
+      _showEditDialogStatic(context, health: health, metric: metric);
+
+  static void _showEditDialogStatic(
+    BuildContext context, {
+    required HealthRepository health,
+    required HealthMetric metric,
+  }) {
     final auth = AuthScope.of(context, listen: false);
     final needsSecondary = metric.type == HealthMetricType.bloodPressure;
 
@@ -1479,6 +1862,7 @@ class _HistoryTab extends StatelessWidget {
     );
     final noteController = TextEditingController(text: metric.note);
     var recordedAt = metric.recordedAt;
+    var selectedSource = metric.source;
     String? errorMessage;
 
     showDialog<void>(
@@ -1545,7 +1929,8 @@ class _HistoryTab extends StatelessWidget {
                               style: const TextStyle(fontSize: 11),
                             ),
                             visualDensity: VisualDensity.compact,
-                            backgroundColor: AppTheme.background,
+                            backgroundColor:
+                                AppTheme.elevatedSurfaceOf(context),
                             side: BorderSide.none,
                             onPressed: () {
                               final cur = noteController.text.trim();
@@ -1555,6 +1940,39 @@ class _HistoryTab extends StatelessWidget {
                             },
                           ),
                       ],
+                    ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          for (final src in const [
+                            ('manual', 'Nhập tay'),
+                            ('home_device', 'Máy đo tại nhà'),
+                            ('clinic', 'Phòng khám'),
+                          ])
+                            ChoiceChip(
+                              label: Text(
+                                src.$2,
+                                style: const TextStyle(fontSize: 11),
+                              ),
+                              selected: selectedSource == src.$1,
+                              showCheckmark: false,
+                              visualDensity: VisualDensity.compact,
+                              selectedColor: HFColors.primary,
+                              labelStyle: TextStyle(
+                                color: selectedSource == src.$1
+                                    ? Colors.white
+                                    : HFColors.textPrimaryOf(context),
+                                fontWeight: FontWeight.w600,
+                              ),
+                              onSelected: (_) =>
+                                  setDialogState(() => selectedSource = src.$1),
+                            ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 8),
                     TextField(
@@ -1601,6 +2019,7 @@ class _HistoryTab extends StatelessWidget {
                         valueSecondary: secondary,
                         recordedAt: recordedAt,
                         note: noteController.text.trim(),
+                        source: selectedSource,
                       ),
                       heightCm: auth.currentUser?.heightCm,
                     );
@@ -1823,13 +2242,25 @@ class _MetricCard extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           data.note,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w600,
             color: data.noteColor,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 2),
+        Text(
+          data.updatedText,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 9.5,
+            color: AppTheme.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 6),
         // Hình vẽ lấy phần chiều cao còn lại nên không bao giờ gây tràn thẻ.
         Expanded(child: _viz()),
       ],
@@ -1842,6 +2273,7 @@ class _HistoryRow extends StatelessWidget {
   final String title;
   final String date;
   final String note;
+  final String? sourceLabel;
   final String value;
   final Color color;
   final VoidCallback? onEdit;
@@ -1852,6 +2284,7 @@ class _HistoryRow extends StatelessWidget {
     required this.title,
     required this.date,
     this.note = '',
+    this.sourceLabel,
     required this.value,
     required this.color,
     this.onEdit,
@@ -1888,10 +2321,14 @@ class _HistoryRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  date,
+                  sourceLabel != null && sourceLabel!.isNotEmpty
+                      ? '$date · $sourceLabel'
+                      : date,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppTheme.textSecondary,
-                    fontSize: 12,
+                    fontSize: 11.5,
                   ),
                 ),
                 if (note.isNotEmpty) ...[
@@ -1988,6 +2425,7 @@ class _AddMetricButton extends StatelessWidget {
 
     var selectedType = initialType ?? HealthMetricType.weight;
     var recordedAt = DateTime.now();
+    var selectedSource = 'manual';
     final valueController = TextEditingController();
     final secondaryController = TextEditingController();
     final noteController = TextEditingController();
@@ -2028,6 +2466,7 @@ class _AddMetricButton extends StatelessWidget {
                   return;
                 }
                 selectedType = type;
+                selectedSource = 'voice';
                 valueController.text = fmt(r.value!);
                 secondaryController.text = r.secondary != null
                     ? fmt(r.secondary!)
@@ -2131,6 +2570,7 @@ class _AddMetricButton extends StatelessWidget {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
+                      onChanged: (_) => setDialogState(() {}),
                       decoration: InputDecoration(
                         labelText: 'Giá trị',
                         suffixText: needsSecondary
@@ -2138,6 +2578,50 @@ class _AddMetricButton extends StatelessWidget {
                             : selectedType.unit,
                       ),
                     ),
+                    if (selectedType == HealthMetricType.weight &&
+                        (auth.currentUser?.heightCm ?? 0) > 0) ...[
+                      () {
+                        final w = HealthValidator.parseNumber(
+                          valueController.text,
+                        );
+                        if (w == null || w < 20 || w > 300) {
+                          return const SizedBox.shrink();
+                        }
+                        final bmi = HealthAssessor.calculateBmi(
+                          w,
+                          auth.currentUser!.heightCm,
+                        );
+                        if (bmi == null) {
+                          return const SizedBox.shrink();
+                        }
+                        final st = HealthAssessor.bmi(bmi);
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _levelColor(st.level)
+                                    .withValues(alpha: 0.12),
+                                borderRadius: HFRadius.full,
+                              ),
+                              child: Text(
+                                'BMI tự tính: ${bmi.toStringAsFixed(1)} · ${st.label}',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: _levelColor(st.level),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }(),
+                    ],
                     if (needsSecondary) ...[
                       const SizedBox(height: 10),
                       TextField(
@@ -2175,7 +2659,8 @@ class _AddMetricButton extends StatelessWidget {
                               style: const TextStyle(fontSize: 11),
                             ),
                             visualDensity: VisualDensity.compact,
-                            backgroundColor: AppTheme.background,
+                            backgroundColor:
+                                AppTheme.elevatedSurfaceOf(dialogInnerContext),
                             side: BorderSide.none,
                             onPressed: () {
                               final cur = noteController.text.trim();
@@ -2185,6 +2670,39 @@ class _AddMetricButton extends StatelessWidget {
                             },
                           ),
                       ],
+                    ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          for (final src in const [
+                            ('manual', 'Nhập tay'),
+                            ('home_device', 'Máy đo tại nhà'),
+                            ('clinic', 'Phòng khám'),
+                          ])
+                            ChoiceChip(
+                              label: Text(
+                                src.$2,
+                                style: const TextStyle(fontSize: 11),
+                              ),
+                              selected: selectedSource == src.$1,
+                              showCheckmark: false,
+                              visualDensity: VisualDensity.compact,
+                              selectedColor: HFColors.primary,
+                              labelStyle: TextStyle(
+                                color: selectedSource == src.$1
+                                    ? Colors.white
+                                    : HFColors.textPrimaryOf(dialogInnerContext),
+                                fontWeight: FontWeight.w600,
+                              ),
+                              onSelected: (_) =>
+                                  setDialogState(() => selectedSource = src.$1),
+                            ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 8),
                     TextField(
@@ -2231,6 +2749,7 @@ class _AddMetricButton extends StatelessWidget {
                       valueSecondary: secondary,
                       recordedAt: recordedAt,
                       note: noteController.text.trim(),
+                      source: selectedSource,
                     );
 
                     await health.addMetric(

@@ -123,17 +123,17 @@ class _CalisthenicsSkillScreenState extends State<CalisthenicsSkillScreen> {
     final user = AuthScope.of(context).currentUser;
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: AppTheme.backgroundOf(context),
       appBar: AppBar(
         toolbarHeight: isLandscape ? 46 : kToolbarHeight,
-        backgroundColor: Colors.white,
-        foregroundColor: AppTheme.textPrimary,
+        backgroundColor: AppTheme.surfaceOf(context),
+        foregroundColor: AppTheme.textPrimaryOf(context),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Text(
           widget.tree.name,
-          style: const TextStyle(
-            color: AppTheme.textPrimary,
+          style: TextStyle(
+            color: AppTheme.textPrimaryOf(context),
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -151,7 +151,7 @@ class _CalisthenicsSkillScreenState extends State<CalisthenicsSkillScreen> {
             final headerCard = Container(
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.surfaceOf(context),
                 borderRadius: BorderRadius.circular(22),
                 boxShadow: AppTheme.softShadow(opacity: 0.06),
               ),
@@ -314,24 +314,24 @@ class _CalisthenicsSkillScreenState extends State<CalisthenicsSkillScreen> {
             }
 
             final stepWidgets = <Widget>[
-              const Text(
+              Text(
                 'Lộ trình từng cấp độ (14 ngày / level)',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
               const SizedBox(height: 10),
               for (final step in coreSteps) buildStepCard(step),
               if (masterSteps.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   'Biến thể nâng cấp (Sau khi đạt Full Form)',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
+                    color: AppTheme.textPrimaryOf(context),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -405,7 +405,7 @@ class _ProgressionStepCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: unlocked
@@ -475,8 +475,8 @@ class _ProgressionStepCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: playable || unlocked
-                                    ? AppTheme.textPrimary
-                                    : AppTheme.textSecondary,
+                                    ? AppTheme.textPrimaryOf(context)
+                                    : AppTheme.textSecondaryOf(context),
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -486,7 +486,7 @@ class _ProgressionStepCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: unlocked ? accent : AppTheme.textSecondary,
+                                color: unlocked ? accent : AppTheme.textSecondaryOf(context),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -518,17 +518,17 @@ class _ProgressionStepCard extends StatelessWidget {
                         isExpanded
                             ? Icons.keyboard_arrow_up_rounded
                             : Icons.keyboard_arrow_down_rounded,
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                       ),
                     ],
                   ),
                   if (!playable && !unlocked) ...[
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'Cần vượt qua cấp độ trước (đủ 14 ngày hoặc đánh dấu đạt) để mở chính thức.',
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                       ),
                     ),
                   ],
@@ -546,20 +546,20 @@ class _ProgressionStepCard extends StatelessWidget {
                   if (step.formCues.isNotEmpty) ...[
                     Text(
                       step.formCues.first,
-                      style: const TextStyle(
-                        color: AppTheme.textSecondary,
+                      style: TextStyle(
+                        color: AppTheme.textSecondaryOf(context),
                         fontSize: 12.5,
                         height: 1.35,
                       ),
                     ),
                     const SizedBox(height: 10),
                   ],
-                  const Text(
+                  Text(
                     'Lịch tập 14 ngày lên cấp',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
+                      color: AppTheme.textPrimaryOf(context),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -584,7 +584,7 @@ class _ProgressionStepCard extends StatelessWidget {
                                       ? accent
                                       : isDone
                                           ? accent.withValues(alpha: 0.16)
-                                          : AppTheme.background,
+                                          : AppTheme.backgroundOf(context),
                                   borderRadius: BorderRadius.circular(9),
                                   border: Border.all(
                                     color: isCurrent
@@ -603,7 +603,7 @@ class _ProgressionStepCard extends StatelessWidget {
                                         ? Colors.white
                                         : isDone
                                             ? accent
-                                            : AppTheme.textPrimary,
+                                            : AppTheme.textPrimaryOf(context),
                                   ),
                                 ),
                               ),
@@ -616,7 +616,7 @@ class _ProgressionStepCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppTheme.background,
+                      color: AppTheme.backgroundOf(context),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Column(
@@ -647,9 +647,9 @@ class _ProgressionStepCard extends StatelessWidget {
                                     drill.name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12.5,
-                                      color: AppTheme.textPrimary,
+                                      color: AppTheme.textPrimaryOf(context),
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -708,7 +708,7 @@ class _ProgressionStepCard extends StatelessWidget {
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppTheme.textPrimary,
+                            foregroundColor: AppTheme.textPrimaryOf(context),
                             side: const BorderSide(color: Colors.black12),
                             visualDensity: VisualDensity.compact,
                             shape: RoundedRectangleBorder(
@@ -734,7 +734,7 @@ class _ProgressionStepCard extends StatelessWidget {
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor:
-                                unlocked ? accent : AppTheme.textSecondary,
+                                unlocked ? accent : AppTheme.textSecondaryOf(context),
                             side: BorderSide(
                               color: unlocked ? accent : Colors.black12,
                             ),
@@ -765,7 +765,7 @@ Future<void> showCalisthenicsPrBoardSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: Colors.white,
+    backgroundColor: AppTheme.surfaceOf(context),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -829,10 +829,10 @@ class _CalisthenicsPrBoardSheet extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'Kỷ lục cá nhân',
                   style: TextStyle(
-                    color: AppTheme.textPrimary,
+                    color: AppTheme.textPrimaryOf(context),
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -846,7 +846,7 @@ class _CalisthenicsPrBoardSheet extends StatelessWidget {
                       return Container(
                         margin: const EdgeInsets.only(bottom: 8),
                         decoration: BoxDecoration(
-                          color: AppTheme.background,
+                          color: AppTheme.backgroundOf(context),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: ListTile(
@@ -855,17 +855,17 @@ class _CalisthenicsPrBoardSheet extends StatelessWidget {
                               : () => _editPr(context, def, val, user.id),
                           title: Text(
                             def.title,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 14.5,
-                              color: AppTheme.textPrimary,
+                              color: AppTheme.textPrimaryOf(context),
                             ),
                           ),
                           subtitle: Text(
                             def.subtitle,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppTheme.textSecondary,
+                              color: AppTheme.textSecondaryOf(context),
                             ),
                           ),
                           trailing: Text(
@@ -873,7 +873,7 @@ class _CalisthenicsPrBoardSheet extends StatelessWidget {
                             style: TextStyle(
                               color: val > 0
                                   ? AppTheme.primary
-                                  : AppTheme.textSecondary,
+                                  : AppTheme.textSecondaryOf(context),
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
                             ),

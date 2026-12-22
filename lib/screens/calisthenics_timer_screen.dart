@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../data/auth_scope.dart';
 import '../data/workout_repository.dart';
+import '../design_system/design_system.dart';
 import '../models/calisthenics_models.dart';
 import '../models/workout.dart';
 import '../services/audio_service.dart';
@@ -496,17 +497,17 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
     final isLandscape = AdaptiveLayout.isLandscape(context);
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: AppTheme.backgroundOf(context),
       appBar: AppBar(
         toolbarHeight: isLandscape ? 46 : kToolbarHeight,
-        backgroundColor: Colors.white,
-        foregroundColor: AppTheme.textPrimary,
+        backgroundColor: AppTheme.surfaceOf(context),
+        foregroundColor: AppTheme.textPrimaryOf(context),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Text(
           'Bấm giờ · ${_mode.shortTitle}',
-          style: const TextStyle(
-            color: AppTheme.textPrimary,
+          style: TextStyle(
+            color: AppTheme.textPrimaryOf(context),
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -568,7 +569,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
-                  colors: [Color(0xD90F172A), Color(0x730EA5E9)],
+                  colors: [Color(0xDE075A40), Color(0x9916865B)],
                 ),
               ),
             ),
@@ -622,7 +623,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                   color: _mode == m ? AppTheme.primary : Colors.black12,
                 ),
                 labelStyle: TextStyle(
-                  color: _mode == m ? Colors.white : AppTheme.textPrimary,
+                  color: _mode == m ? Colors.white : AppTheme.textPrimaryOf(context),
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
                 ),
@@ -636,7 +637,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
     final movementCard = Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppTheme.softShadow(opacity: 0.04),
       ),
@@ -645,13 +646,13 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Chọn bài Kéo / Đẩy / Skill',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: AppTheme.textPrimary,
+                    color: AppTheme.textPrimaryOf(context),
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -685,7 +686,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                         _movement = _movementGroups[i].items.first;
                       }),
                       selectedColor: AppTheme.primary,
-                      backgroundColor: AppTheme.background,
+                      backgroundColor: AppTheme.backgroundOf(context),
                       showCheckmark: false,
                       side: BorderSide.none,
                       labelStyle: TextStyle(
@@ -693,7 +694,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                         fontWeight: FontWeight.w600,
                         color: (!_comboPullPush && _movementGroupIdx == i)
                             ? Colors.white
-                            : AppTheme.textPrimary,
+                            : AppTheme.textPrimaryOf(context),
                       ),
                     ),
                   ),
@@ -701,14 +702,14 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                   label: const Text('Combo Kéo + Đẩy'),
                   selected: _comboPullPush,
                   onSelected: (_) => setState(() => _comboPullPush = true),
-                  selectedColor: const Color(0xFF0284C7),
-                  backgroundColor: AppTheme.background,
+                  selectedColor: HFColors.deepEmerald,
+                  backgroundColor: AppTheme.backgroundOf(context),
                   showCheckmark: false,
                   side: BorderSide.none,
                   labelStyle: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: _comboPullPush ? Colors.white : AppTheme.textPrimary,
+                    color: _comboPullPush ? Colors.white : AppTheme.textPrimaryOf(context),
                   ),
                 ),
               ],
@@ -716,9 +717,9 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
           ),
           const SizedBox(height: 10),
           if (_comboPullPush) ...[
-            const Text(
+            Text(
               'Hiệp lẻ làm bài Kéo · Hiệp chẵn làm bài Đẩy:',
-              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+              style: TextStyle(fontSize: 12, color: AppTheme.textSecondaryOf(context)),
             ),
             const SizedBox(height: 6),
             Wrap(
@@ -731,7 +732,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                     selected: _pullMovement == pull,
                     onSelected: (_) => setState(() => _pullMovement = pull),
                     selectedColor: const Color(0xFFDBEAFE),
-                    backgroundColor: AppTheme.background,
+                    backgroundColor: AppTheme.backgroundOf(context),
                     showCheckmark: false,
                     side: BorderSide.none,
                     labelStyle: TextStyle(
@@ -739,7 +740,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                       fontWeight: FontWeight.w600,
                       color: _pullMovement == pull
                           ? const Color(0xFF1D4ED8)
-                          : AppTheme.textPrimary,
+                          : AppTheme.textPrimaryOf(context),
                     ),
                   ),
               ],
@@ -755,7 +756,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                     selected: _pushMovement == push,
                     onSelected: (_) => setState(() => _pushMovement = push),
                     selectedColor: AppTheme.lightGreen,
-                    backgroundColor: AppTheme.background,
+                    backgroundColor: AppTheme.backgroundOf(context),
                     showCheckmark: false,
                     side: BorderSide.none,
                     labelStyle: TextStyle(
@@ -763,7 +764,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                       fontWeight: FontWeight.w600,
                       color: _pushMovement == push
                           ? AppTheme.primary
-                          : AppTheme.textPrimary,
+                          : AppTheme.textPrimaryOf(context),
                     ),
                   ),
               ],
@@ -779,7 +780,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                     selected: true,
                     onSelected: (_) {},
                     selectedColor: AppTheme.lightGreen,
-                    backgroundColor: AppTheme.background,
+                    backgroundColor: AppTheme.backgroundOf(context),
                     showCheckmark: false,
                     side: const BorderSide(color: AppTheme.primary),
                     labelStyle: const TextStyle(
@@ -794,7 +795,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                     selected: _movement == preset,
                     onSelected: (_) => setState(() => _movement = preset),
                     selectedColor: AppTheme.lightGreen,
-                    backgroundColor: AppTheme.background,
+                    backgroundColor: AppTheme.backgroundOf(context),
                     showCheckmark: false,
                     side: BorderSide(
                       color: _movement == preset
@@ -806,16 +807,16 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                       fontWeight: FontWeight.w600,
                       color: _movement == preset
                           ? AppTheme.primary
-                          : AppTheme.textPrimary,
+                          : AppTheme.textPrimaryOf(context),
                     ),
                   ),
               ],
             ),
           const SizedBox(height: 14),
-          const Text(
-            'Thêm tạ Street-Lifting (tính vào Calo ACSM)',
+          Text(
+            'Thêm tạ đeo (+kg)',
             style: TextStyle(
-              color: AppTheme.textPrimary,
+              color: AppTheme.textPrimaryOf(context),
               fontSize: 13,
               fontWeight: FontWeight.bold,
             ),
@@ -833,7 +834,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                       selected: _addedWeightKg == w,
                       onSelected: (_) => setState(() => _addedWeightKg = w),
                       selectedColor: const Color(0xFF0369A1),
-                      backgroundColor: AppTheme.background,
+                      backgroundColor: AppTheme.backgroundOf(context),
                       showCheckmark: false,
                       side: BorderSide.none,
                       labelStyle: TextStyle(
@@ -841,7 +842,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                         fontWeight: FontWeight.w600,
                         color: _addedWeightKg == w
                             ? Colors.white
-                            : AppTheme.textPrimary,
+                            : AppTheme.textPrimaryOf(context),
                       ),
                     ),
                   ),
@@ -855,7 +856,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
     final configCard = Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppTheme.softShadow(opacity: 0.04),
       ),
@@ -1075,8 +1076,8 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
           children: [
             Text(
               label,
-              style: const TextStyle(
-                color: AppTheme.textPrimary,
+              style: TextStyle(
+                color: AppTheme.textPrimaryOf(context),
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -1164,12 +1165,16 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
         ),
         const SizedBox(height: 18),
         Container(
-          width: isLandscape ? 184 : 230,
-          height: isLandscape ? 184 : 230,
+          width: isLandscape ? 190 : 236,
+          height: isLandscape ? 190 : 236,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: HFColors.surfaceOf(context),
             shape: BoxShape.circle,
-            boxShadow: AppTheme.softShadow(opacity: 0.06),
+            border: Border.all(
+              color: ringColor.withValues(alpha: 0.16),
+              width: 1.5,
+            ),
+            boxShadow: HFShadows.glow(ringColor, blur: 24),
           ),
           child: CustomPaint(
             painter: _CleanDialPainter(progress: ringProgress, color: ringColor),
@@ -1179,8 +1184,8 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                 children: [
                   Text(
                     centerBigText,
-                    style: const TextStyle(
-                      color: AppTheme.textPrimary,
+                    style: TextStyle(
+                      color: AppTheme.textPrimaryOf(context),
                       fontSize: 44,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1190,8 +1195,8 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                     _mode == CalisthenicsMode.amrap
                         ? '$_amrapCompletedRounds vòng'
                         : 'Hiệp $_currentRound / $_totalRounds',
-                    style: const TextStyle(
-                      color: AppTheme.textSecondary,
+                    style: TextStyle(
+                      color: AppTheme.textSecondaryOf(context),
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1213,8 +1218,8 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
               ? '$_activeMovementForRound (+${_addedWeightKg.round()}kg)'
               : _activeMovementForRound,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: AppTheme.textPrimary,
+          style: TextStyle(
+            color: AppTheme.textPrimaryOf(context),
             fontSize: 19,
             fontWeight: FontWeight.bold,
           ),
@@ -1307,7 +1312,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                 ),
                 label: Text(_paused ? 'Tiếp tục' : 'Tạm dừng'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.textPrimary,
+                  foregroundColor: AppTheme.textPrimaryOf(context),
                   side: const BorderSide(color: Colors.black12),
                   minimumSize: const Size.fromHeight(46),
                   shape: RoundedRectangleBorder(
@@ -1369,7 +1374,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppTheme.surfaceOf(context),
             borderRadius: BorderRadius.circular(24),
             boxShadow: AppTheme.softShadow(opacity: 0.06),
           ),
@@ -1386,8 +1391,8 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
               const SizedBox(height: 12),
               Text(
                 _achievedNewPr ? 'Kỷ lục cá nhân mới!' : 'Đã lưu buổi tập!',
-                style: const TextStyle(
-                  color: AppTheme.textPrimary,
+                style: TextStyle(
+                  color: AppTheme.textPrimaryOf(context),
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                 ),
@@ -1395,8 +1400,8 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
               const SizedBox(height: 6),
               Text(
                 '${_mode.shortTitle} · $_sessionDisplayTitle',
-                style: const TextStyle(
-                  color: AppTheme.textSecondary,
+                style: TextStyle(
+                  color: AppTheme.textSecondaryOf(context),
                   fontSize: 14,
                 ),
               ),
@@ -1408,7 +1413,7 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
                 children: [
                   _doneStatChip('Thời gian', _fmtClock(_totalActiveSeconds)),
                   if (_savedKcal > 0)
-                    _doneStatChip('Kcal (ACSM)', '$_savedKcal'),
+                    _doneStatChip('Kcal đốt', '$_savedKcal'),
                   if (_accumulatedReps > 0)
                     _doneStatChip('Tổng số lần', '$_accumulatedReps'),
                   if (_mode == CalisthenicsMode.amrap)
@@ -1464,8 +1469,8 @@ class _CalisthenicsTimerScreenState extends State<CalisthenicsTimerScreen> {
           ),
           Text(
             label,
-            style: const TextStyle(
-              color: AppTheme.textSecondary,
+            style: TextStyle(
+              color: AppTheme.textSecondaryOf(context),
               fontSize: 11.5,
             ),
           ),
@@ -1501,17 +1506,34 @@ class _CleanDialPainter extends CustomPainter {
         ..strokeWidth = stroke,
     );
     if (progress <= 0) return;
+    final clamped = progress.clamp(0.0, 1.0);
+    final sweep = math.pi * 2 * clamped;
+    const start = -math.pi / 2;
     canvas.drawArc(
       rect,
-      -math.pi / 2,
-      math.pi * 2 * progress.clamp(0.0, 1.0),
+      start,
+      sweep,
       false,
       Paint()
-        ..color = color
+        ..shader = SweepGradient(
+          startAngle: start,
+          endAngle: start + math.pi * 2,
+          colors: [color.withValues(alpha: 0.72), color, color.withValues(alpha: 0.72)],
+          stops: const [0.0, 0.65, 1.0],
+          transform: const GradientRotation(start),
+        ).createShader(rect)
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke
         ..strokeCap = StrokeCap.round,
     );
+    // Điểm sáng ở đầu cung đồng hồ
+    final radius = rect.width / 2;
+    final endAngle = start + sweep;
+    final tip = Offset(
+      rect.center.dx + radius * math.cos(endAngle),
+      rect.center.dy + radius * math.sin(endAngle),
+    );
+    canvas.drawCircle(tip, stroke * 0.36, Paint()..color = Colors.white);
   }
 
   @override

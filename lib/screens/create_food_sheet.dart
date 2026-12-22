@@ -3,6 +3,7 @@ import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 
 import '../data/auth_scope.dart';
 import '../data/nutrition_repository.dart';
+import '../design_system/design_system.dart';
 import '../models/nutrition.dart';
 import '../theme/app_theme.dart';
 import 'food_groups_screen.dart';
@@ -149,9 +150,12 @@ class _CreateFoodSheetState extends State<_CreateFoodSheet> {
           children: [
             const Text('Tạo món mới', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Lưu một lần, dùng mọi lúc. Chọn đồ ăn hay đồ uống trước.',
-              style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
+              style: TextStyle(
+                fontSize: 12.5,
+                color: HFColors.textSecondaryOf(context),
+              ),
             ),
             const SizedBox(height: 12),
             Row(
@@ -187,11 +191,14 @@ class _CreateFoodSheetState extends State<_CreateFoodSheet> {
                 for (final v in _mlQuick)
                   ActionChip(label: Text('$v ml'), onPressed: () => setState(() => _ml.text = '$v')),
               ]),
-              const Padding(
-                padding: EdgeInsets.only(top: 6),
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   'Mỗi lần thêm 1 phần sẽ tự cộng đúng số ml này vào lượng nước uống trong ngày.',
-                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: HFColors.textSecondaryOf(context),
+                  ),
                 ),
               ),
             ] else ...[
@@ -220,8 +227,10 @@ class _CreateFoodSheetState extends State<_CreateFoodSheet> {
                   FilterChip(
                     label: Text(g.name),
                     selected: _groupIds.contains(g.id),
-                    selectedColor: AppTheme.lightGreen,
-                    checkmarkColor: AppTheme.primary,
+                    selectedColor: HFColors.isDark(context)
+                        ? HFColors.primary.withValues(alpha: 0.28)
+                        : AppTheme.lightGreen,
+                    checkmarkColor: HFColors.primaryOf(context),
                     onSelected: (v) => setState(() => v ? _groupIds.add(g.id) : _groupIds.remove(g.id)),
                   ),
                 ActionChip(
@@ -234,12 +243,26 @@ class _CreateFoodSheetState extends State<_CreateFoodSheet> {
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: AppTheme.lightGreen, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(
+                color: HFColors.isDark(context)
+                    ? HFColors.darkSurfaceElevated
+                    : AppTheme.lightGreen,
+                borderRadius: BorderRadius.circular(14),
+                border: HFColors.isDark(context)
+                    ? Border.all(color: HFColors.darkBorder)
+                    : null,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Chưa rõ calo? Ước lượng nhanh',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                  Text(
+                    'Chưa rõ calo? Ước lượng nhanh',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      color: HFColors.textPrimaryOf(context),
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   Wrap(spacing: 6, children: [
                     for (var i = 0; i < _sizes.length; i++)

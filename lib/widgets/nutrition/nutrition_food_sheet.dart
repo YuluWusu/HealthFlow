@@ -102,8 +102,8 @@ class _ChooseAddFoodSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: NutritionPalette.background,
+      decoration: BoxDecoration(
+        color: NutritionPalette.backgroundOf(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
@@ -119,7 +119,7 @@ class _ChooseAddFoodSheet extends StatelessWidget {
                   width: 42,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: NutritionPalette.textSecondary.withValues(alpha: 0.25),
+                    color: NutritionPalette.textSecondaryOf(context).withValues(alpha: 0.25),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -127,13 +127,13 @@ class _ChooseAddFoodSheet extends StatelessWidget {
               const SizedBox(height: 18),
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Thêm món ăn',
                       style: TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.w800,
-                        color: NutritionPalette.textPrimary,
+                        color: NutritionPalette.textPrimaryOf(context),
                       ),
                     ),
                   ),
@@ -169,20 +169,20 @@ class _ChooseAddFoodSheet extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Chọn cách ghi nhận nhanh phù hợp với bữa ăn của bạn.',
                 style: TextStyle(
                   fontSize: 12.5,
-                  color: NutritionPalette.textSecondary,
+                  color: NutritionPalette.textSecondaryOf(context),
                 ),
               ),
               const SizedBox(height: 16),
               _AddOptionTile(
                 icon: Icons.restaurant_menu_rounded,
                 iconColor: NutritionPalette.emeraldDeep,
-                iconBg: NutritionPalette.mintSurface,
+                iconBg: NutritionPalette.mintSurfaceOf(context),
                 title: 'Chọn món có sẵn',
-                subtitle: 'Tìm trong thực đơn Việt Nam, USDA hoặc tạo món mới',
+                subtitle: 'Tìm trong thực đơn Việt Nam, quốc tế hoặc tạo món mới',
                 onTap: () => Navigator.pop(context, _NutritionAddMode.catalog),
               ),
               const SizedBox(height: 10),
@@ -193,7 +193,6 @@ class _ChooseAddFoodSheet extends StatelessWidget {
                 title: 'Nhận diện món ăn từ ảnh',
                 subtitle: 'Chụp hoặc chọn ảnh để AI gợi ý món và calo nhanh',
                 highlight: true,
-                badge: 'AI Camera',
                 onTap: () => Navigator.pop(context, _NutritionAddMode.photo),
               ),
               const SizedBox(height: 10),
@@ -201,7 +200,7 @@ class _ChooseAddFoodSheet extends StatelessWidget {
                 icon: Icons.soup_kitchen_rounded,
                 iconColor: NutritionPalette.calorieAccent,
                 iconBg: NutritionPalette.calorieTint,
-                title: 'Tự nấu từ nguyên liệu (tính gram)',
+                title: 'Tự nấu từ nguyên liệu',
                 subtitle: 'Ghép nguyên liệu thành công thức và tự tính dinh dưỡng',
                 onTap: () => Navigator.pop(context, _NutritionAddMode.recipe),
               ),
@@ -222,7 +221,6 @@ class _AddOptionTile extends StatelessWidget {
     required this.subtitle,
     required this.onTap,
     this.highlight = false,
-    this.badge,
   });
 
   final IconData icon;
@@ -232,7 +230,6 @@ class _AddOptionTile extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
   final bool highlight;
-  final String? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -245,15 +242,15 @@ class _AddOptionTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: highlight ? NutritionPalette.mintSurface : NutritionPalette.surface,
+          color: highlight ? NutritionPalette.mintSurfaceOf(context) : NutritionPalette.surfaceOf(context),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: highlight
                 ? NutritionPalette.emerald.withValues(alpha: 0.45)
-                : NutritionPalette.cardBorder,
+                : NutritionPalette.cardBorderOf(context),
             width: highlight ? 1.4 : 1,
           ),
-          boxShadow: NutritionPalette.cardShadow,
+          boxShadow: NutritionPalette.cardShadowOf(context),
         ),
         child: Row(
           children: [
@@ -277,42 +274,21 @@ class _AddOptionTile extends StatelessWidget {
                       Flexible(
                         child: Text(
                           title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w800,
-                            color: NutritionPalette.textPrimary,
+                            color: NutritionPalette.textPrimaryOf(context),
                           ),
                         ),
                       ),
-                      if (badge != null) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: NutritionPalette.emeraldDeep,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            badge!,
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: NutritionPalette.textSecondary,
+                      color: NutritionPalette.textSecondaryOf(context),
                     ),
                   ),
                 ],
@@ -323,7 +299,7 @@ class _AddOptionTile extends StatelessWidget {
               Icons.chevron_right_rounded,
               color: highlight
                   ? NutritionPalette.emeraldDeep
-                  : NutritionPalette.textSecondary,
+                  : NutritionPalette.textSecondaryOf(context),
             ),
           ],
         ),
@@ -439,8 +415,8 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
       expand: false,
       builder: (context, scroll) {
         return Container(
-          decoration: const BoxDecoration(
-            color: NutritionPalette.background,
+          decoration: BoxDecoration(
+            color: NutritionPalette.backgroundOf(context),
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: Column(
@@ -450,7 +426,7 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                 width: 42,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: NutritionPalette.textSecondary.withValues(alpha: 0.25),
+                  color: NutritionPalette.textSecondaryOf(context).withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -467,7 +443,7 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                           width: double.infinity,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(24),
-                            boxShadow: NutritionPalette.cardShadow,
+                            boxShadow: NutritionPalette.cardShadowOf(context),
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(24),
@@ -535,7 +511,7 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                                             size: 22,
                                             color: fav
                                                 ? NutritionPalette.overLimit
-                                                : NutritionPalette.textPrimary,
+                                                : NutritionPalette.textPrimaryOf(context),
                                           ),
                                         ),
                                       ),
@@ -560,7 +536,7 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                                     horizontal: 10,
                                     vertical: 5,
                                   ),
-                                  color: NutritionPalette.textPrimary
+                                  color: NutritionPalette.textPrimaryOf(context)
                                       .withValues(alpha: 0.65),
                                   child: const Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -598,19 +574,19 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                         child: SwitchListTile.adaptive(
                           contentPadding: EdgeInsets.zero,
                           activeTrackColor: NutritionPalette.emerald,
-                          title: const Text(
+                          title: Text(
                             'Lưu ảnh trong nhật ký',
                             style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
-                              color: NutritionPalette.textPrimary,
+                              color: NutritionPalette.textPrimaryOf(context),
                             ),
                           ),
-                          subtitle: const Text(
+                          subtitle: Text(
                             'Đính kèm ảnh này vào dòng bữa ăn',
                             style: TextStyle(
                               fontSize: 11.5,
-                              color: NutritionPalette.textSecondary,
+                              color: NutritionPalette.textSecondaryOf(context),
                             ),
                           ),
                           value: _attachPhoto,
@@ -624,10 +600,10 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                     // Title & Badges
                     Text(
                       food.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
-                        color: NutritionPalette.textPrimary,
+                        color: NutritionPalette.textPrimaryOf(context),
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -652,12 +628,12 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                         if (extra != null && extra.group.isNotEmpty)
                           _SheetBadge(
                             label: extra.group,
-                            color: NutritionPalette.textSecondary,
-                            background: NutritionPalette.mintSurface,
+                            color: NutritionPalette.textSecondaryOf(context),
+                            background: NutritionPalette.mintSurfaceOf(context),
                           ),
                         if (isUsdaFood(food))
                           const _SheetBadge(
-                            label: 'USDA · 100g',
+                            label: 'Quốc tế · 100g',
                             icon: Icons.public_rounded,
                             color: NutritionPalette.carb,
                             background: NutritionPalette.carbTint,
@@ -666,8 +642,8 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                           _SheetBadge(
                             label: food.servingLabel,
                             icon: Icons.scale_rounded,
-                            color: NutritionPalette.textSecondary,
-                            background: NutritionPalette.surface,
+                            color: NutritionPalette.textSecondaryOf(context),
+                            background: NutritionPalette.surfaceOf(context),
                             border: true,
                           ),
                       ],
@@ -684,10 +660,10 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                               vertical: 12,
                             ),
                             decoration: BoxDecoration(
-                              color: NutritionPalette.mintSurface,
+                              color: NutritionPalette.mintSurfaceOf(context),
                               borderRadius: BorderRadius.circular(18),
                               border: Border.all(
-                                color: NutritionPalette.cardBorder,
+                                color: NutritionPalette.cardBorderOf(context),
                               ),
                             ),
                             child: Column(
@@ -704,14 +680,14 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                                     const SizedBox(width: 6),
                                     Text(
                                       '$kcal',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 38,
                                         height: 1,
                                         fontWeight: FontWeight.w800,
-                                        color: NutritionPalette.textPrimary,
+                                        color: NutritionPalette.textPrimaryOf(context),
                                       ),
                                     ),
-                                    const Padding(
+                                    Padding(
                                       padding: EdgeInsets.only(
                                         left: 6,
                                         bottom: 5,
@@ -721,13 +697,13 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                                         style: TextStyle(
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w700,
-                                          color: NutritionPalette.textSecondary,
+                                          color: NutritionPalette.textSecondaryOf(context),
                                         ),
                                       ),
                                     ),
                                     const SizedBox(width: 8),
                                     Material(
-                                      color: NutritionPalette.surface,
+                                      color: NutritionPalette.surfaceOf(context),
                                       shape: const CircleBorder(),
                                       child: InkWell(
                                         customBorder: const CircleBorder(),
@@ -755,9 +731,9 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                                     children: [
                                       Text(
                                         'Đã chỉnh tay · gốc $baseKcal kcal',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11.5,
-                                          color: NutritionPalette.textSecondary,
+                                          color: NutritionPalette.textSecondaryOf(context),
                                         ),
                                       ),
                                       const SizedBox(width: 4),
@@ -820,9 +796,9 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                             ],
                           ),
                           const SizedBox(height: 16),
-                          const Divider(
+                          Divider(
                             height: 1,
-                            color: NutritionPalette.divider,
+                            color: NutritionPalette.dividerOf(context),
                           ),
                           const SizedBox(height: 12),
                           // Micronutrients
@@ -881,12 +857,12 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                             ),
                           ],
                           const SizedBox(height: 10),
-                          const Text(
+                          Text(
                             'Đường, muối (quy đổi từ natri) và chất xơ là số ước tính.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 10.5,
-                              color: NutritionPalette.textSecondary,
+                              color: NutritionPalette.textSecondaryOf(context),
                             ),
                           ),
                         ],
@@ -894,12 +870,12 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                     ),
                     const SizedBox(height: 18),
                     // Portion selector
-                    const Text(
+                    Text(
                       'Khẩu phần',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
-                        color: NutritionPalette.textPrimary,
+                        color: NutritionPalette.textPrimaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -924,12 +900,12 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                                 decoration: BoxDecoration(
                                   color: _portion == p
                                       ? NutritionPalette.emeraldDeep
-                                      : NutritionPalette.surface,
+                                      : NutritionPalette.surfaceOf(context),
                                   borderRadius: BorderRadius.circular(14),
                                   border: Border.all(
                                     color: _portion == p
                                         ? NutritionPalette.emeraldDeep
-                                        : NutritionPalette.cardBorder,
+                                        : NutritionPalette.cardBorderOf(context),
                                   ),
                                 ),
                                 child: Center(
@@ -940,7 +916,7 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                                       fontWeight: FontWeight.w700,
                                       color: _portion == p
                                           ? Colors.white
-                                          : NutritionPalette.textSecondary,
+                                          : NutritionPalette.textSecondaryOf(context),
                                     ),
                                   ),
                                 ),
@@ -953,12 +929,12 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                     ),
                     const SizedBox(height: 18),
                     // MealSlot selector
-                    const Text(
+                    Text(
                       'Thêm vào bữa',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
-                        color: NutritionPalette.textPrimary,
+                        color: NutritionPalette.textPrimaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -985,20 +961,20 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                     ),
                     const SizedBox(height: 18),
                     // Date scheduler
-                    const Text(
+                    Text(
                       'Ngày ăn',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
-                        color: NutritionPalette.textPrimary,
+                        color: NutritionPalette.textPrimaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 3),
-                    const Text(
+                    Text(
                       'Mặc định là ngày đang xem. Chọn ngày khác nếu muốn lên lịch trước.',
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: NutritionPalette.textSecondary,
+                        color: NutritionPalette.textSecondaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -1043,12 +1019,12 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                     // Main ingredients
                     if (extra != null && extra.ingredients.isNotEmpty) ...[
                       const SizedBox(height: 20),
-                      const Text(
+                      Text(
                         'Thành phần chính',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
-                          color: NutritionPalette.textPrimary,
+                          color: NutritionPalette.textPrimaryOf(context),
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -1063,10 +1039,10 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                                 vertical: 7,
                               ),
                               decoration: BoxDecoration(
-                                color: NutritionPalette.surface,
+                                color: NutritionPalette.surfaceOf(context),
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
-                                  color: NutritionPalette.cardBorder,
+                                  color: NutritionPalette.cardBorderOf(context),
                                 ),
                               ),
                               child: Row(
@@ -1080,10 +1056,10 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                                   const SizedBox(width: 5),
                                   Text(
                                     item,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w600,
-                                      color: NutritionPalette.textPrimary,
+                                      color: NutritionPalette.textPrimaryOf(context),
                                     ),
                                   ),
                                 ],
@@ -1094,11 +1070,11 @@ class _NutritionFoodSheetState extends State<NutritionFoodSheet> {
                     ],
                     if (isUsdaFood(food)) ...[
                       const SizedBox(height: 14),
-                      const Text(
-                        'Nguồn: USDA FoodData Central. Giá trị tham khảo cho thực phẩm chưa chế biến thêm.',
+                      Text(
+                        'Giá trị dinh dưỡng tham khảo cho thực phẩm chưa chế biến thêm.',
                         style: TextStyle(
                           fontSize: 11,
-                          color: NutritionPalette.textSecondary,
+                          color: NutritionPalette.textSecondaryOf(context),
                         ),
                       ),
                     ],
@@ -1280,7 +1256,7 @@ class _SheetBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(10),
-        border: border ? Border.all(color: NutritionPalette.cardBorder) : null,
+        border: border ? Border.all(color: NutritionPalette.cardBorderOf(context)) : null,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1348,19 +1324,19 @@ class _MacroRingTile extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '${formatGrams(grams)} g',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: NutritionPalette.textPrimary,
+              color: NutritionPalette.textPrimaryOf(context),
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: NutritionPalette.textSecondary,
+              color: NutritionPalette.textSecondaryOf(context),
             ),
           ),
         ],
@@ -1384,19 +1360,19 @@ class _MicroItem extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w800,
-            color: NutritionPalette.textPrimary,
+            color: NutritionPalette.textPrimaryOf(context),
           ),
         ),
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: NutritionPalette.textSecondary,
+            color: NutritionPalette.textSecondaryOf(context),
           ),
         ),
       ],
@@ -1430,10 +1406,10 @@ class _SheetPill extends StatelessWidget {
             : const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? color : NutritionPalette.surface,
+          color: selected ? color : NutritionPalette.surfaceOf(context),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? color : NutritionPalette.cardBorder,
+            color: selected ? color : NutritionPalette.cardBorderOf(context),
           ),
         ),
         child: Row(
@@ -1450,7 +1426,7 @@ class _SheetPill extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
-                color: selected ? Colors.white : NutritionPalette.textPrimary,
+                color: selected ? Colors.white : NutritionPalette.textPrimaryOf(context),
               ),
             ),
           ],
@@ -1493,12 +1469,12 @@ class _NutritionKcalDialogState extends State<_NutritionKcalDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: NutritionPalette.surface,
+      backgroundColor: NutritionPalette.surfaceOf(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      title: const Text(
+      title: Text(
         'Chỉnh calo',
         style: TextStyle(
-          color: NutritionPalette.textPrimary,
+          color: NutritionPalette.textPrimaryOf(context),
           fontWeight: FontWeight.w800,
         ),
       ),
@@ -1516,7 +1492,7 @@ class _NutritionKcalDialogState extends State<_NutritionKcalDialog> {
               suffixText: 'kcal',
               errorText: _error,
               filled: true,
-              fillColor: NutritionPalette.background,
+              fillColor: NutritionPalette.backgroundOf(context),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
                 borderSide:
@@ -1532,11 +1508,11 @@ class _NutritionKcalDialogState extends State<_NutritionKcalDialog> {
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
+          Text(
             'Protein, carb và fat sẽ tự điều chỉnh theo cùng tỉ lệ.',
             style: TextStyle(
               fontSize: 11.5,
-              color: NutritionPalette.textSecondary,
+              color: NutritionPalette.textSecondaryOf(context),
             ),
           ),
         ],
@@ -1545,7 +1521,7 @@ class _NutritionKcalDialogState extends State<_NutritionKcalDialog> {
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           style: TextButton.styleFrom(
-            foregroundColor: NutritionPalette.textSecondary,
+            foregroundColor: NutritionPalette.textSecondaryOf(context),
           ),
           child: const Text('Hủy'),
         ),

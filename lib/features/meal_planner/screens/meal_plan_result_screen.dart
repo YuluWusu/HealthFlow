@@ -623,6 +623,10 @@ class _MealPlanResultScreenState extends State<MealPlanResultScreen> {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
       children: [
         _OverviewSummaryCard(plan: plan),
+        if (plan.holisticHighlights.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _HolisticTailoringBanner(highlights: plan.holisticHighlights),
+        ],
         if (plan.relaxationNotices.isNotEmpty) ...[
           const SizedBox(height: 12),
           _RelaxationBanner(notices: plan.relaxationNotices),

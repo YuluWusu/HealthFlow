@@ -164,7 +164,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(20, 18, 20, 6),
               child: Align(
                 alignment: Alignment.centerLeft,
@@ -173,7 +173,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
+                    color: AppTheme.textPrimaryOf(context),
                   ),
                 ),
               ),
@@ -237,7 +237,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: AppTheme.backgroundOf(context),
       appBar: AppBar(
         title: const Text(
           'Món tự nấu',
@@ -254,14 +254,14 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
               _card(child: _builderForm()),
               if (recipes.isNotEmpty) ...[
                 const SizedBox(height: 20),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(left: 4, bottom: 8),
                   child: Text(
                     'Món tự nấu của bạn',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
+                      color: AppTheme.textPrimaryOf(context),
                     ),
                   ),
                 ),
@@ -300,10 +300,10 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
       children: [
         Text(
           _editingId == null ? 'Công thức mới' : 'Đang sửa công thức',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.bold,
-            color: AppTheme.textPrimary,
+            color: AppTheme.textPrimaryOf(context),
           ),
         ),
         const SizedBox(height: 12),
@@ -320,10 +320,10 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
         const SizedBox(height: 12),
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'Chia thành',
-                style: TextStyle(fontSize: 13, color: AppTheme.textPrimary),
+                style: TextStyle(fontSize: 13, color: AppTheme.textPrimaryOf(context)),
               ),
             ),
             IconButton(
@@ -333,10 +333,10 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
             ),
             Text(
               '$_servings phần',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
+                color: AppTheme.textPrimaryOf(context),
               ),
             ),
             IconButton(
@@ -348,11 +348,11 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
         ),
         const Divider(height: 20),
         if (_items.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text(
               'Chưa có nguyên liệu. Bấm "Thêm nguyên liệu" rồi nhập số gram.',
-              style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
+              style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondaryOf(context)),
             ),
           )
         else
@@ -363,10 +363,10 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
               onTap: () => _editGrams(i),
               title: Text(
                 _items[i].name,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
               subtitle: Text(
@@ -390,18 +390,18 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        const Text(
+        Text(
           'Nêm nếm (gia vị)',
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.bold,
-            color: AppTheme.textPrimary,
+            color: AppTheme.textPrimaryOf(context),
           ),
         ),
         const SizedBox(height: 2),
-        const Text(
+        Text(
           'Muối, đường, nước mắm, bột ngọt... tính vài gram. 1 muỗng cà phê ≈ 5 g.',
-          style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
+          style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondaryOf(context)),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -436,10 +436,10 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
               children: [
                 Text(
                   'Mỗi phần (${draft.gramsPerServing} g): ${per.calories} kcal',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
+                    color: AppTheme.textPrimaryOf(context),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -449,17 +449,17 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
                 ),
                 Text(
                   'Xơ ${_g(per.fiber)} g · Đường ${_g(per.sugar)} g · Natri ${per.sodium.round()} mg',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.textSecondaryOf(context),
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Cả nồi: ${draft.totalCalories.round()} kcal · ${draft.totalGrams.round()} g',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.textSecondaryOf(context),
                   ),
                 ),
               ],
@@ -485,7 +485,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
                 onPressed: _saving ? null : _reset,
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 46),
-                  foregroundColor: AppTheme.textSecondary,
+                  foregroundColor: AppTheme.textSecondaryOf(context),
                 ),
                 child: Text(_editingId == null ? 'Làm lại' : 'Hủy sửa'),
               ),
@@ -505,18 +505,18 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
           children: [
             Text(
               r.name,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14.5,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
+                color: AppTheme.textPrimaryOf(context),
               ),
             ),
             const SizedBox(height: 3),
             Text(
               '${r.caloriesPerServing} kcal/phần · ${r.servings} phần · ${r.items.length} nguyên liệu',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: AppTheme.textSecondary,
+                color: AppTheme.textSecondaryOf(context),
               ),
             ),
             const SizedBox(height: 8),
@@ -607,10 +607,10 @@ class _IngredientPickerState extends State<_IngredientPicker> {
             ),
             Expanded(
               child: results.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
                         'Không có nguyên liệu phù hợp.',
-                        style: TextStyle(color: AppTheme.textSecondary),
+                        style: TextStyle(color: AppTheme.textSecondaryOf(context)),
                       ),
                     )
                   : ListView.builder(
@@ -723,16 +723,16 @@ class _GramsDialogState extends State<_GramsDialog> {
           ),
           if (widget.ingredient.isSeasoning) ...[
             const SizedBox(height: 8),
-            const Text(
+            Text(
               '1 muỗng cà phê ≈ 5 g · 1 muỗng canh ≈ 15 g',
-              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+              style: TextStyle(fontSize: 12, color: AppTheme.textSecondaryOf(context)),
             ),
           ],
           const SizedBox(height: 8),
           Text(
             '≈ ${widget.ingredient.caloriesFor(grams)} kcal'
             '${widget.ingredient.isSeasoning ? ' · đường ${_f1(widget.ingredient.sugarFor(grams))} g · muối ${_f1(saltGramsOf(widget.ingredient.sodiumFor(grams)))} g' : ''}',
-            style: const TextStyle(color: AppTheme.textSecondary),
+            style: TextStyle(color: AppTheme.textSecondaryOf(context)),
           ),
         ],
       ),

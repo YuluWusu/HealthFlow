@@ -43,6 +43,7 @@ class HealthMetric {
   final double? valueSecondary;
   final DateTime recordedAt;
   final String note;
+  final String source;
 
   const HealthMetric({
     required this.id,
@@ -52,9 +53,46 @@ class HealthMetric {
     this.valueSecondary,
     required this.recordedAt,
     this.note = '',
+    this.source = 'manual',
   });
 
   static String bmiIdFor(String weightId) => 'bmi_$weightId';
+
+  /// Nhãn nguồn dữ liệu tiếng Việt thân thiện (dựa trên cột `source` thực tế
+  /// và nhận diện tự động cho các bản ghi cũ/đặc thù).
+  String get sourceLabel {
+    if (type.isDerived || source == 'derived') return 'Tự động từ cân nặng';
+    switch (source) {
+      case 'home_device':
+        return 'Máy đo tại nhà';
+      case 'clinic':
+        return 'Phòng khám / Xét nghiệm';
+      case 'voice':
+        return 'Nhập giọng nói';
+      case 'sensor':
+        return 'Cảm biến thiết bị';
+      case 'sleep_schedule':
+        return 'Lịch ngủ thông minh';
+      case 'camera_ppg':
+        return 'Camera PPG';
+      case 'manual':
+      default:
+        if (id.startsWith('demo-')) return 'Dữ liệu khởi tạo';
+        final lowerNote = note.toLowerCase();
+        if (lowerNote.contains('ppg') || lowerNote.contains('camera')) {
+          return 'Camera PPG';
+        }
+        if (id.startsWith('sleep_') ||
+            lowerNote.contains('lịch ngủ') ||
+            lowerNote.contains('màn hình')) {
+          return 'Lịch ngủ thông minh';
+        }
+        if (type == HealthMetricType.steps && id.startsWith('steps_')) {
+          return 'Cảm biến bước chân';
+        }
+        return 'Nhập tay';
+    }
+  }
 
   /// Chuỗi hiển thị đã kèm đơn vị, ví dụ `120/80 mmHg` hoặc `56.5 kg`.
   String get displayValue {
@@ -79,6 +117,7 @@ class HealthMetric {
     double? valueSecondary,
     DateTime? recordedAt,
     String? note,
+    String? source,
   }) {
     return HealthMetric(
       id: id,
@@ -88,6 +127,7 @@ class HealthMetric {
       valueSecondary: valueSecondary ?? this.valueSecondary,
       recordedAt: recordedAt ?? this.recordedAt,
       note: note ?? this.note,
+      source: source ?? this.source,
     );
   }
 
@@ -100,10 +140,12 @@ class HealthMetric {
       'value_secondary': valueSecondary,
       'recorded_at': recordedAt.millisecondsSinceEpoch,
       'note': note,
+      'source': source,
     };
   }
 
   factory HealthMetric.fromMap(Map<String, Object?> map) {
+    final rawSource = (map['source'] as String?)?.trim();
     return HealthMetric(
       id: map['id'] as String,
       userId: map['user_id'] as String,
@@ -114,6 +156,9 @@ class HealthMetric {
         (map['recorded_at'] as num).toInt(),
       ),
       note: map['note'] as String? ?? '',
+      source: (rawSource != null && rawSource.isNotEmpty)
+          ? rawSource
+          : 'manual',
     );
   }
 }

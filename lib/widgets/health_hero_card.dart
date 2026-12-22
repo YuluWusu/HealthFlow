@@ -3,7 +3,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../design_system/design_system.dart';
 import '../utils/health_assessor.dart';
 
 /// Một chỉ số được đánh giá, dùng để vẽ một phân đoạn của vòng hero.
@@ -14,13 +14,13 @@ class HealthHeroItem {
   final HealthLevel level;
 }
 
-/// Màu của từng mức độ, chọn bản sáng để nổi trên nền ảnh tối.
+/// Màu của từng mức độ theo [HFColors], chọn bản sáng để nổi trên nền kính xanh ngọc.
 Color heroLevelColor(HealthLevel level) {
   switch (level) {
     case HealthLevel.normal:
-      return const Color(0xFF5BE3A0);
+      return HFColors.emeraldDarkAccent;
     case HealthLevel.caution:
-      return AppTheme.orange;
+      return HFColors.warning;
     case HealthLevel.alert:
       return const Color(0xFFFF7A7A);
     case HealthLevel.unknown:
@@ -73,15 +73,23 @@ class HealthHeroCard extends StatelessWidget {
     }
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: HFRadius.large,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.white.withValues(alpha: 0.17),
+                HFColors.teal.withValues(alpha: 0.14),
+              ],
+            ),
+            borderRadius: HFRadius.large,
+            border: Border.all(color: Colors.white.withValues(alpha: 0.24), width: 1.2),
+            boxShadow: HFShadows.floating(isDark: true),
           ),
           child: Row(
             children: [

@@ -6,6 +6,7 @@ import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
 import '../data/exercise_catalog_source.dart';
 import '../data/workout_repository.dart';
+import '../design_system/design_system.dart';
 import '../models/workout.dart';
 import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
@@ -30,7 +31,7 @@ Future<void> showExerciseEncyclopediaSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: Colors.white,
+    backgroundColor: AppTheme.surfaceOf(context),
     builder: (_) => _AddExerciseSheet(
       repository: repository,
       browseOnly: true,
@@ -101,9 +102,9 @@ class CustomWorkoutListScreen extends StatelessWidget {
     final user = auth.currentUser;
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: AppTheme.backgroundOf(context),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppTheme.surfaceOf(context),
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -157,22 +158,22 @@ class CustomWorkoutListScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
+                    Text(
                       'Chưa có chương trình tự tạo nào',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'Tự kết hợp các động tác yêu thích, chỉnh số hiệp và thời gian nghỉ theo thể lực của riêng bạn.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13,
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                       ),
                     ),
                   ],
@@ -237,9 +238,9 @@ class CustomWorkoutListScreen extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       '${plan.estimatedMinutes} phút · ${plan.exercises.length} bài tập · ~$kcal kcal · Nghỉ ${plan.restSeconds}s',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                       ),
                     ),
                   ),
@@ -247,9 +248,9 @@ class CustomWorkoutListScreen extends StatelessWidget {
                       ? const Icon(Icons.chevron_right_rounded)
                       : IconButton(
                           tooltip: 'Xóa chương trình',
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.delete_outline_rounded,
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.textSecondaryOf(context),
                           ),
                           onPressed: () => _deletePlanWithUndo(
                             context,
@@ -302,9 +303,9 @@ class CustomWorkoutDetailScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(
+            child: Text(
               'Hủy',
-              style: TextStyle(color: AppTheme.textSecondary),
+              style: TextStyle(color: AppTheme.textSecondaryOf(context)),
             ),
           ),
           ElevatedButton(
@@ -370,8 +371,8 @@ class CustomWorkoutDetailScreen extends StatelessWidget {
             repository.customPlans.where((p) => p.id == planId).firstOrNull;
         if (plan == null) {
           return Scaffold(
-            backgroundColor: Colors.white,
-            appBar: AppBar(backgroundColor: Colors.white),
+            backgroundColor: AppTheme.surfaceOf(context),
+            appBar: AppBar(backgroundColor: AppTheme.surfaceOf(context)),
             body: const Center(child: Text('Chương trình không còn tồn tại.')),
           );
         }
@@ -379,9 +380,9 @@ class CustomWorkoutDetailScreen extends StatelessWidget {
         final kcal = plan.estimateCalories(weightKg: user?.weightKg);
 
         return Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: AppTheme.surfaceOf(context),
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: AppTheme.surfaceOf(context),
             elevation: 0,
             surfaceTintColor: Colors.transparent,
             leading: IconButton(
@@ -748,9 +749,9 @@ class CustomWorkoutDetailScreen extends StatelessWidget {
           children: [
             Text(
               '${index + 1}'.padLeft(2, '0'),
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: AppTheme.textSecondary,
+                color: AppTheme.textSecondaryOf(context),
               ),
             ),
             const SizedBox(width: 12),
@@ -788,9 +789,9 @@ class CustomWorkoutDetailScreen extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     '${ex.reps} · ${ex.muscleGroup}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
-                      color: AppTheme.textSecondary,
+                      color: AppTheme.textSecondaryOf(context),
                     ),
                   ),
                 ],
@@ -815,7 +816,7 @@ class CustomWorkoutDetailScreen extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             color: AppTheme.textSecondary,
             fontWeight: FontWeight.w600,
@@ -936,7 +937,7 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.surfaceOf(context),
       builder: (_) => _AddExerciseSheet(repository: widget.repository),
     );
     if (added != null && added.isNotEmpty) {
@@ -1065,16 +1066,16 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppTheme.background.withValues(alpha: 0.6),
+              color: AppTheme.backgroundOf(context).withValues(alpha: 0.6),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
               children: [
                 ReorderableDragStartListener(
                   index: index,
-                  child: const Icon(
+                  child: Icon(
                     Icons.drag_handle_rounded,
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.textSecondaryOf(context),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -1144,10 +1145,10 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
                 ),
                 IconButton(
                   tooltip: 'Xóa khỏi chương trình',
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
                     size: 20,
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.textSecondaryOf(context),
                   ),
                   onPressed: () => setState(() => _exercises.removeAt(index)),
                 ),
@@ -1181,9 +1182,9 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.surfaceOf(context),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppTheme.surfaceOf(context),
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -1213,15 +1214,15 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
                         children: [
                           TextField(
                             controller: _nameController,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: AppTheme.textPrimary,
+                              color: AppTheme.textPrimaryOf(context),
                             ),
                             decoration: InputDecoration(
                               labelText: 'Tên chương trình tập',
                               filled: true,
-                              fillColor: AppTheme.background,
+                              fillColor: AppTheme.backgroundOf(context),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(16),
                                 borderSide: BorderSide.none,
@@ -1246,7 +1247,7 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
                                     fontWeight: FontWeight.bold,
                                     color: _intensity == level
                                         ? AppTheme.primary
-                                        : AppTheme.textSecondary,
+                                        : AppTheme.textSecondaryOf(context),
                                   ),
                                   onSelected: (_) =>
                                       setState(() => _intensity = level),
@@ -1256,11 +1257,11 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
                           const SizedBox(height: 8),
                           Row(
                             children: [
-                              const Text(
+                              Text(
                                 'Nghỉ giữa hiệp:',
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: AppTheme.textSecondary,
+                                  color: AppTheme.textSecondaryOf(context),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -1300,10 +1301,10 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
                                   '${_exercises.length} bài · ~$estMins phút · ~$estKcal kcal',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
-                                    color: AppTheme.textPrimary,
+                                    color: AppTheme.textPrimaryOf(context),
                                   ),
                                 ),
                               ),
@@ -1343,15 +1344,15 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 6),
                     child: TextField(
                       controller: _nameController,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                       decoration: InputDecoration(
                         labelText: 'Tên chương trình tập',
                         filled: true,
-                        fillColor: AppTheme.background,
+                        fillColor: AppTheme.backgroundOf(context),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide.none,
@@ -1382,7 +1383,7 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
                                     fontWeight: FontWeight.bold,
                                     color: _intensity == level
                                         ? AppTheme.primary
-                                        : AppTheme.textSecondary,
+                                        : AppTheme.textSecondaryOf(context),
                                   ),
                                   onSelected: (_) =>
                                       setState(() => _intensity = level),
@@ -1426,10 +1427,10 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
                             'Động tác (${_exercises.length}) · ~$estMins phút · ~$estKcal kcal',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.bold,
-                              color: AppTheme.textPrimary,
+                              color: AppTheme.textPrimaryOf(context),
                             ),
                           ),
                         ),
@@ -1465,11 +1466,11 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
         width: 28,
         height: 28,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.surfaceOf(context),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: Colors.black12),
         ),
-        child: Icon(icon, size: 15, color: AppTheme.textPrimary),
+        child: Icon(icon, size: 15, color: AppTheme.textPrimaryOf(context)),
       ),
     );
   }
@@ -1585,7 +1586,7 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
           hintText: 'Tìm không dấu (VD: gap bung, squat, plank...)',
           hintStyle: const TextStyle(fontSize: 13),
           filled: true,
-          fillColor: AppTheme.background,
+          fillColor: AppTheme.backgroundOf(context),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(24),
             borderSide: BorderSide.none,
@@ -1636,13 +1637,13 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
           ),
           const SizedBox(height: 10),
           if (localItems.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
               child: Text(
-                'Không có bài cục bộ khớp bộ lọc. Đang tra cứu mở rộng từ WGER...',
+                'Không có bài tập phù hợp trong thư viện cơ bản. Đang tìm thêm...',
                 style: TextStyle(
                   fontSize: 13,
-                  color: AppTheme.textSecondary,
+                  color: HFColors.textSecondaryOf(context),
                 ),
               ),
             )
@@ -1651,20 +1652,20 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
 
           if (_loadingOnline) ...[
             const SizedBox(height: 14),
-            const Row(
+            Row(
               children: [
-                SizedBox(
+                const SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
-                SizedBox(width: 10),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Đang tìm thêm trên thư viện quốc tế WGER...',
+                    'Đang tìm thêm động tác mở rộng...',
                     style: TextStyle(
                       fontSize: 12.5,
-                      color: AppTheme.textSecondary,
+                      color: HFColors.textSecondaryOf(context),
                     ),
                   ),
                 ),
@@ -1677,14 +1678,15 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppTheme.background,
+                color: HFColors.elevatedSurfaceOf(context),
                 borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: HFColors.borderOf(context)),
               ),
               child: Text(
                 _onlineNotice!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
-                  color: AppTheme.textSecondary,
+                  color: HFColors.textSecondaryOf(context),
                 ),
               ),
             ),
@@ -1708,10 +1710,16 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
       );
     }
 
+    final isDark = HFColors.isDark(context);
+    final elevated = HFColors.elevatedSurfaceOf(context);
+    final textPrimary = HFColors.textPrimaryOf(context);
+    final textSecondary = HFColors.textSecondaryOf(context);
+    final border = HFColors.borderOf(context);
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? HFColors.darkBackground : Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? HFColors.darkBackground : Colors.white,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         automaticallyImplyLeading: false,
@@ -1721,15 +1729,15 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
               : 'Chọn bài tập thêm vào lộ trình',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: Colors.black,
+            color: textPrimary,
           ),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.close_rounded, color: Colors.black87),
+            icon: Icon(Icons.close_rounded, color: textPrimary),
             onPressed: () => Navigator.pop(context),
           ),
         ],
@@ -1754,12 +1762,12 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
                       children: [
                         searchBox(),
                         const SizedBox(height: 12),
-                        const Text(
+                        Text(
                           'Nhóm cơ',
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.textSecondary,
+                            color: textSecondary,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -1772,13 +1780,18 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
                                 label: Text(g),
                                 selected: g == _selectedMuscle,
                                 selectedColor: AppTheme.primary,
-                                backgroundColor: AppTheme.background,
+                                backgroundColor: elevated,
+                                side: BorderSide(
+                                  color: g == _selectedMuscle
+                                      ? AppTheme.primary
+                                      : border,
+                                ),
                                 labelStyle: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: g == _selectedMuscle
                                       ? Colors.white
-                                      : AppTheme.textPrimary,
+                                      : textPrimary,
                                 ),
                                 onSelected: (_) =>
                                     setState(() => _selectedMuscle = g),
@@ -1786,12 +1799,12 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        const Text(
+                        Text(
                           'Độ khó',
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.textSecondary,
+                            color: textSecondary,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -1806,14 +1819,20 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
                               ChoiceChip(
                                 label: Text(diff?.label ?? 'Tất cả'),
                                 selected: _selectedDifficulty == diff,
-                                selectedColor:
-                                    AppTheme.primary.withValues(alpha: 0.15),
+                                selectedColor: AppTheme.primary
+                                    .withValues(alpha: isDark ? 0.30 : 0.15),
+                                backgroundColor: elevated,
+                                side: BorderSide(
+                                  color: _selectedDifficulty == diff
+                                      ? HFColors.primaryOf(context)
+                                      : border,
+                                ),
                                 labelStyle: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.bold,
                                   color: _selectedDifficulty == diff
-                                      ? AppTheme.primary
-                                      : AppTheme.textSecondary,
+                                      ? HFColors.primaryOf(context)
+                                      : textSecondary,
                                 ),
                                 onSelected: (_) =>
                                     setState(() => _selectedDifficulty = diff),
@@ -1852,11 +1871,14 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
                         label: Text(g),
                         selected: sel,
                         selectedColor: AppTheme.primary,
-                        backgroundColor: AppTheme.background,
+                        backgroundColor: elevated,
+                        side: BorderSide(
+                          color: sel ? AppTheme.primary : border,
+                        ),
                         labelStyle: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
-                          color: sel ? Colors.white : AppTheme.textPrimary,
+                          color: sel ? Colors.white : textPrimary,
                         ),
                         onSelected: (_) => setState(() => _selectedMuscle = g),
                       );
@@ -1869,12 +1891,12 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                   child: Row(
                     children: [
-                      const Text(
+                      Text(
                         'Độ khó:',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.textSecondary,
+                          color: textSecondary,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -1884,14 +1906,20 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
                           child: ChoiceChip(
                             label: Text(diff?.label ?? 'Tất cả'),
                             selected: _selectedDifficulty == diff,
-                            selectedColor:
-                                AppTheme.primary.withValues(alpha: 0.15),
+                            selectedColor: AppTheme.primary
+                                .withValues(alpha: isDark ? 0.30 : 0.15),
+                            backgroundColor: elevated,
+                            side: BorderSide(
+                              color: _selectedDifficulty == diff
+                                  ? HFColors.primaryOf(context)
+                                  : border,
+                            ),
                             labelStyle: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.bold,
                               color: _selectedDifficulty == diff
-                                  ? AppTheme.primary
-                                  : AppTheme.textSecondary,
+                                  ? HFColors.primaryOf(context)
+                                  : textSecondary,
                             ),
                             onSelected: (_) =>
                                 setState(() => _selectedDifficulty = diff),
@@ -1909,16 +1937,21 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
   }
 
   Widget _buildExerciseRow(ExerciseItem ex, double? weightKg) {
+    final isDark = HFColors.isDark(context);
+    final surface = HFColors.surfaceOf(context);
+    final textPrimary = HFColors.textPrimaryOf(context);
+    final textSecondary = HFColors.textSecondaryOf(context);
+    final border = HFColors.borderOf(context);
     final isSelected = _selected.any((item) => item.id == ex.id);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: isSelected
-            ? AppTheme.primary.withValues(alpha: 0.08)
-            : Colors.white,
+            ? AppTheme.primary.withValues(alpha: isDark ? 0.22 : 0.08)
+            : surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isSelected ? AppTheme.primary : AppTheme.background,
+          color: isSelected ? HFColors.primaryOf(context) : border,
           width: isSelected ? 1.5 : 1,
         ),
       ),
@@ -1950,10 +1983,12 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
                   errorBuilder: (_, _, _) => Container(
                     width: 54,
                     height: 54,
-                    color: AppTheme.lightGreen,
-                    child: const Icon(
+                    color: isDark
+                        ? HFColors.primary.withValues(alpha: 0.20)
+                        : AppTheme.lightGreen,
+                    child: Icon(
                       Icons.fitness_center_rounded,
-                      color: AppTheme.primary,
+                      color: HFColors.primaryOf(context),
                     ),
                   ),
                 ),
@@ -1965,17 +2000,18 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
                   children: [
                     Text(
                       ex.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14.5,
+                        color: textPrimary,
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${ex.muscleGroup} · ${ex.defaultReps} · ${ex.difficulty.label} (MET ${ex.met})',
-                      style: const TextStyle(
+                      '${ex.muscleGroup} · ${ex.defaultReps} · ${ex.difficulty.label}',
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.textSecondary,
+                        color: textSecondary,
                       ),
                     ),
                   ],
@@ -1983,10 +2019,10 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
               ),
               IconButton(
                 tooltip: 'Xem kỹ thuật',
-                icon: const Icon(
+                icon: Icon(
                   Icons.info_outline_rounded,
                   size: 20,
-                  color: AppTheme.primary,
+                  color: HFColors.primaryOf(context),
                 ),
                 onPressed: () => showExerciseDetailSheet(
                   context,
@@ -1997,9 +2033,9 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
               if (widget.browseOnly)
                 IconButton(
                   tooltip: 'Tập nhanh động tác này',
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.play_circle_fill_rounded,
-                    color: AppTheme.primary,
+                    color: HFColors.primaryOf(context),
                     size: 28,
                   ),
                   onPressed: () {
@@ -2030,12 +2066,12 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
                   width: 24,
                   height: 24,
                   decoration: BoxDecoration(
-                    color: isSelected ? AppTheme.primary : Colors.white,
+                    color: isSelected ? AppTheme.primary : surface,
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: isSelected
                           ? AppTheme.primary
-                          : AppTheme.textSecondary.withValues(alpha: 0.4),
+                          : textSecondary.withValues(alpha: 0.45),
                     ),
                   ),
                   child: isSelected

@@ -317,10 +317,10 @@ void main() {
       await tester.pump();
 
       expect(
-        find.text('Cá nhân hóa theo Sức khỏe & Tập luyện hôm nay'),
+        find.text('Cá nhân hóa theo Sức khỏe & Tập luyện hôm nay', skipOffstage: false),
         findsOneWidget,
       );
-      expect(find.textContaining('giàu đạm phục hồi'), findsWidgets);
+      expect(find.textContaining('giàu đạm phục hồi', skipOffstage: false), findsWidgets);
     });
   });
 

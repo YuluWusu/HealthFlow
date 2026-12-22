@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import '../../data/app_scope.dart';
 import '../../data/auth_scope.dart';
 import '../../data/health_repository.dart';
+import '../../data/nutrition_repository.dart';
 import '../../data/step_tracker.dart';
+import '../../data/workout_repository.dart';
+import '../../design_system/design_system.dart';
 import '../../models/health_metric.dart';
 import '../../models/user.dart';
 import '../../services/audio_service.dart';
@@ -11,13 +14,14 @@ import '../../theme/app_theme.dart';
 import '../../utils/health_analyzer.dart';
 import '../../utils/health_assessor.dart';
 import '../../widgets/adaptive_layout.dart';
-import '../../widgets/health_hero_card.dart';
+import '../../widgets/health_dashboard/health_daily_activity_card.dart';
+import '../../widgets/health_dashboard/health_score_dashboard_card.dart';
+import '../../widgets/health_dashboard/interactive_metric_chart.dart';
 import '../../widgets/health_insight_card.dart';
 import '../../widgets/health_smart_tools.dart';
 import '../../widgets/health_visuals.dart';
 import '../../widgets/screen_backdrop.dart';
 import '../../widgets/smart_health_checkin_card.dart';
-import '../../widgets/steps_card.dart';
 import '../health_report_sheet.dart';
 import '../health_screen.dart';
 
@@ -47,7 +51,9 @@ class HealthLandscapeView extends StatelessWidget {
     return DefaultTabController(
       length: 1,
       child: ScreenBackdrop(
-        assets: const ['assets/images/home/bg_health_overview.jpg'],
+        assets: const [HFAssets.healthBackdrop],
+        fallbackColor: HFColors.deepEmerald,
+        overlayColors: const [Color(0xAD064833), Color(0xD6081C15)],
         child: Material(
           type: MaterialType.transparency,
           child: ListenableBuilder(
@@ -61,6 +67,8 @@ class HealthLandscapeView extends StatelessWidget {
                 child: AdaptiveTwoPane(
                   left: _SummaryPane(
                     health: app.health,
+                    nutrition: app.nutrition,
+                    workout: app.workout,
                     steps: app.steps,
                     user: user,
                   ),
@@ -82,23 +90,20 @@ class HealthLandscapeView extends StatelessWidget {
 class _SummaryPane extends StatelessWidget {
   const _SummaryPane({
     required this.health,
+    required this.nutrition,
+    required this.workout,
     required this.steps,
     required this.user,
   });
 
   final HealthRepository health;
+  final NutritionRepository nutrition;
+  final WorkoutRepository workout;
   final StepTracker steps;
   final User? user;
 
-  HealthLevel _levelOf(HealthMetricType type) {
-    final latest = health.latestOf(type);
-    if (latest == null) return HealthLevel.unknown;
-    return HealthAssessor.assess(latest).level;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final bmiLevel = HealthAssessor.bmi(user?.bmi ?? 0).level;
     final insights = HealthAnalyzer.analyze(health.metrics, user?.heightCm);
 
     return Column(
@@ -130,22 +135,22 @@ class _SummaryPane extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        HealthHeroCard(
-          items: [
-            HealthHeroItem('BMI', bmiLevel),
-            HealthHeroItem('Huyết áp', _levelOf(HealthMetricType.bloodPressure)),
-            HealthHeroItem('Nhịp tim', _levelOf(HealthMetricType.heartRate)),
-            HealthHeroItem(
-              'Đường huyết',
-              _levelOf(HealthMetricType.bloodGlucose),
-            ),
-            HealthHeroItem('Giấc ngủ', _levelOf(HealthMetricType.sleep)),
-          ],
+        HealthScoreDashboardCard(
+          health: health,
+          nutrition: nutrition,
+          workout: workout,
+          steps: steps,
+          user: user,
         ),
         const SizedBox(height: 14),
         const SmartHealthCheckinCard(),
         const SizedBox(height: 14),
-        StepsCard(tracker: steps, health: health, user: user),
+        HealthDailyActivityCard(
+          tracker: steps,
+          health: health,
+          workout: workout,
+          user: user,
+        ),
         const SizedBox(height: 16),
         const _SectionLabel('Công cụ thông minh'),
         const HealthSmartTools(),
@@ -197,7 +202,7 @@ class _DetailPane extends StatefulWidget {
 }
 
 class _DetailPaneState extends State<_DetailPane> {
-  static const _rangeOptions = [7, 30, 90];
+  static const _rangeOptions = [7, 30, 90, 180, 365];
 
   HealthMetricType _type = HealthMetricType.weight;
   int _days = 30;
@@ -252,30 +257,36 @@ class _DetailPaneState extends State<_DetailPane> {
           ),
         ),
         const SizedBox(height: 10),
-        SegmentedButton<int>(
-          showSelectedIcon: false,
-          style: ButtonStyle(
-            backgroundColor: WidgetStateProperty.resolveWith(
-              (states) => states.contains(WidgetState.selected)
-                  ? AppTheme.primary
-                  : Colors.white,
-            ),
-            foregroundColor: WidgetStateProperty.resolveWith(
-              (states) => states.contains(WidgetState.selected)
-                  ? Colors.white
-                  : AppTheme.textPrimary,
-            ),
-            side: WidgetStateProperty.all(
-              const BorderSide(color: AppTheme.primary),
-            ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final days in _rangeOptions)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: ChoiceChip(
+                    label: Text(
+                      days == 180
+                          ? '6 tháng'
+                          : (days == 365
+                              ? '1 năm'
+                              : (days == 90 ? '3 tháng' : '$days ngày')),
+                    ),
+                    selected: _days == days,
+                    showCheckmark: false,
+                    backgroundColor: Colors.white.withValues(alpha: 0.92),
+                    selectedColor: HFColors.primary,
+                    side: BorderSide.none,
+                    labelStyle: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: _days == days ? Colors.white : HFColors.textPrimary,
+                    ),
+                    onSelected: (_) => setState(() => _days = days),
+                  ),
+                ),
+            ],
           ),
-          segments: [
-            for (final days in _rangeOptions)
-              ButtonSegment<int>(value: days, label: Text('$days ngày')),
-          ],
-          selected: {_days},
-          onSelectionChanged: (selection) =>
-              setState(() => _days = selection.first),
         ),
         const SizedBox(height: 12),
         _ChartCard(
@@ -365,15 +376,6 @@ class _ChartCard extends StatelessWidget {
         ? '${fmt(last.value)}/${fmt(last.valueSecondary!)}'
         : fmt(last.value);
 
-    final lines = [
-      _ChartLine([for (final m in series) m.value], _colorOf(type)),
-      if (isPressure)
-        _ChartLine(
-          [for (final m in series) m.valueSecondary!],
-          AppTheme.blue,
-        ),
-    ];
-
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -442,21 +444,17 @@ class _ChartCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          SizedBox(
-            height: 150,
-            child: CustomPaint(
-              size: Size.infinite,
-              painter: _ChartPainter(
-                times: [for (final m in series) m.recordedAt],
-                lines: lines,
-                band: HealthAssessor.normalRange(type, heightCm: heightCm),
-                digits: digits,
-              ),
-            ),
+          InteractiveMetricChart(
+            series: series,
+            type: type,
+            primaryColor: _colorOf(type),
+            fractionDigits: digits,
+            userHeightCm: heightCm,
+            height: 156,
           ),
           const SizedBox(height: 6),
           Text(
-            'Vùng xanh là khoảng bình thường tham khảo.',
+            'Chạm/kéo xem chi tiết. Vùng xanh là khoảng bình thường.',
             style: TextStyle(
               fontSize: 10.5,
               color: AppTheme.textSecondary.withValues(alpha: 0.9),
@@ -466,140 +464,6 @@ class _ChartCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ChartLine {
-  const _ChartLine(this.values, this.color);
-
-  final List<double> values;
-  final Color color;
-}
-
-class _ChartPainter extends CustomPainter {
-  _ChartPainter({
-    required this.times,
-    required this.lines,
-    required this.band,
-    required this.digits,
-  });
-
-  final List<DateTime> times;
-  final List<_ChartLine> lines;
-  final NormalRange? band;
-  final int digits;
-
-  static const double _left = 36;
-  static const double _right = 10;
-  static const double _top = 6;
-  static const double _bottom = 6;
-
-  TextPainter _text(String text, double fontSize, Color color) {
-    return TextPainter(
-      text: TextSpan(
-        text: text,
-        style: TextStyle(fontSize: fontSize, color: color),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (times.isEmpty || lines.isEmpty) return;
-
-    final plot = Rect.fromLTRB(
-      _left,
-      _top,
-      size.width - _right,
-      size.height - _bottom,
-    );
-
-    final all = [for (final line in lines) ...line.values];
-    if (all.isEmpty) return;
-    var minValue = all.reduce((a, b) => a < b ? a : b);
-    var maxValue = all.reduce((a, b) => a > b ? a : b);
-    if (maxValue - minValue < 1) {
-      minValue -= 0.5;
-      maxValue += 0.5;
-    } else {
-      final pad = (maxValue - minValue) * 0.18;
-      minValue -= pad;
-      maxValue += pad;
-    }
-
-    double yOf(double v) =>
-        plot.bottom - (v - minValue) / (maxValue - minValue) * plot.height;
-
-    final start = times.first;
-    final span = times.last.difference(start).inMinutes;
-    final single = times.length == 1 || span <= 0;
-    double xOf(int i) {
-      if (single) return plot.center.dx;
-      return plot.left +
-          times[i].difference(start).inMinutes / span * plot.width;
-    }
-
-    final grid = Paint()
-      ..color = AppTheme.textSecondary.withValues(alpha: 0.12)
-      ..strokeWidth = 1;
-    for (var i = 0; i <= 3; i++) {
-      final y = plot.top + plot.height * i / 3;
-      canvas.drawLine(Offset(plot.left, y), Offset(plot.right, y), grid);
-      final value = maxValue - (maxValue - minValue) * i / 3;
-      final label = _text(
-        value.toStringAsFixed(digits),
-        9,
-        AppTheme.textSecondary,
-      );
-      label.paint(
-        canvas,
-        Offset(plot.left - 5 - label.width, y - label.height / 2),
-      );
-    }
-
-    final range = band;
-    if (range != null) {
-      final top = range.max == null
-          ? plot.top
-          : yOf(range.max!).clamp(plot.top, plot.bottom).toDouble();
-      final bottom = range.min == null
-          ? plot.bottom
-          : yOf(range.min!).clamp(plot.top, plot.bottom).toDouble();
-      if (bottom - top > 1) {
-        canvas.drawRect(
-          Rect.fromLTRB(plot.left, top, plot.right, bottom),
-          Paint()..color = AppTheme.primary.withValues(alpha: 0.09),
-        );
-      }
-    }
-
-    for (final line in lines) {
-      final points = [
-        for (var i = 0; i < line.values.length; i++)
-          Offset(xOf(i), yOf(line.values[i])),
-      ];
-      if (points.length > 1) {
-        final path = Path()..moveTo(points.first.dx, points.first.dy);
-        for (final p in points.skip(1)) {
-          path.lineTo(p.dx, p.dy);
-        }
-        canvas.drawPath(
-          path,
-          Paint()
-            ..color = line.color
-            ..strokeWidth = 2.3
-            ..style = PaintingStyle.stroke
-            ..strokeCap = StrokeCap.round,
-        );
-      }
-      for (final p in points) {
-        canvas.drawCircle(p, 3.6, Paint()..color = line.color);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _ChartPainter oldDelegate) => true;
 }
 
 // -----------------------------------------------------------------------------

@@ -126,10 +126,6 @@ class NutritionTodayTab extends StatelessWidget {
         index: 11,
         child: MealSuggestionCard(nutrition: nutrition),
       ),
-      NutritionStaggerItem(
-        index: 12,
-        child: StreakCard(nutrition: nutrition),
-      ),
     ];
 
     // Màn ngang: 2 cột cuộn độc lập với PageStorageKey('nutrition-overview') và
@@ -191,7 +187,7 @@ class _PinnedDayBarDelegate extends SliverPersistentHeaderDelegate {
     bool overlapsContent,
   ) {
     return Container(
-      color: NutritionPalette.background.withValues(
+      color: NutritionPalette.backgroundOf(context).withValues(
         alpha: overlapsContent ? 0.72 : 0.92,
       ),
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
@@ -248,7 +244,7 @@ class _DayNavigator extends StatelessWidget {
       height: compact ? 42 : 50,
       padding: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
-        color: NutritionPalette.background.withValues(alpha: 0.82),
+        color: NutritionPalette.backgroundOf(context).withValues(alpha: 0.82),
         borderRadius: radius,
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.9),
@@ -298,7 +294,7 @@ class _DayNavigator extends StatelessWidget {
                           style: TextStyle(
                             fontSize: compact ? 12.5 : 13.5,
                             fontWeight: FontWeight.w800,
-                            color: NutritionPalette.textPrimary,
+                            color: NutritionPalette.textPrimaryOf(context),
                             letterSpacing: -0.2,
                           ),
                         ),
@@ -313,7 +309,7 @@ class _DayNavigator extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: nutrition.isToday
                                 ? NutritionPalette.emerald.withValues(alpha: 0.14)
-                                : NutritionPalette.mintSurface,
+                                : NutritionPalette.mintSurfaceOf(context),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
@@ -323,7 +319,7 @@ class _DayNavigator extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                               color: nutrition.isToday
                                   ? NutritionPalette.emeraldDeep
-                                  : NutritionPalette.textSecondary,
+                                  : NutritionPalette.textSecondaryOf(context),
                             ),
                           ),
                         ),
@@ -412,7 +408,7 @@ class _DayChevronButton extends StatelessWidget {
             child: Icon(
               icon,
               size: compact ? 20 : 22,
-              color: NutritionPalette.textPrimary,
+              color: NutritionPalette.textPrimaryOf(context),
             ),
           ),
         ),
@@ -913,7 +909,7 @@ class _HydrationCard extends StatelessWidget {
                                 color: NutritionPalette.hydration,
                               ),
                               const SizedBox(width: 5),
-                              const Expanded(
+                              Expanded(
                                 child: Text(
                                   'Nước uống',
                                   maxLines: 1,
@@ -921,14 +917,14 @@ class _HydrationCard extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w800,
-                                    color: NutritionPalette.textPrimary,
+                                    color: NutritionPalette.textPrimaryOf(context),
                                   ),
                                 ),
                               ),
-                              const Icon(
+                              Icon(
                                 Icons.chevron_right_rounded,
                                 size: 20,
-                                color: NutritionPalette.textSecondary,
+                                color: NutritionPalette.textSecondaryOf(context),
                               ),
                             ],
                           ),
@@ -1014,9 +1010,9 @@ class _HydrationCard extends StatelessWidget {
                                   : 'Còn thiếu ${formatLiters((goal - ml).clamp(0, goal))} L để đạt mục tiêu',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11.5,
-                                color: NutritionPalette.textSecondary,
+                                color: NutritionPalette.textSecondaryOf(context),
                               ),
                             ),
                           ],
@@ -1081,17 +1077,17 @@ class _QuickWaterButton extends StatelessWidget {
     final bg = filled
         ? NutritionPalette.hydration
         : muted
-            ? NutritionPalette.mintSurface
+            ? NutritionPalette.mintSurfaceOf(context)
             : NutritionPalette.hydrationTint;
     final fg = filled
         ? Colors.white
         : muted
-            ? NutritionPalette.textSecondary
+            ? NutritionPalette.textSecondaryOf(context)
             : NutritionPalette.hydrationDeep;
     final border = filled
         ? Colors.transparent
         : muted
-            ? NutritionPalette.cardBorder
+            ? NutritionPalette.cardBorderOf(context)
             : NutritionPalette.hydration.withValues(alpha: 0.25);
 
     return Material(
@@ -1233,7 +1229,7 @@ class _CollapsibleMealCardState extends State<_CollapsibleMealCard> {
           height: widget.isLast ? (widget.isFirst ? 0 : 33) : null,
           child: Container(
             width: 2,
-            color: NutritionPalette.cardBorder,
+            color: NutritionPalette.cardBorderOf(context),
           ),
         ),
         // Node tròn căn theo ảnh thumbnail đầu thẻ
@@ -1452,9 +1448,9 @@ class _CollapsibleMealCardState extends State<_CollapsibleMealCard> {
                         padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                         child: Column(
                           children: [
-                            const Divider(
+                            Divider(
                               height: 1,
-                              color: NutritionPalette.divider,
+                              color: NutritionPalette.dividerOf(context),
                             ),
                             if (entries.isEmpty) ...[
                               const SizedBox(height: 8),
@@ -1475,9 +1471,9 @@ class _CollapsibleMealCardState extends State<_CollapsibleMealCard> {
                                   nutrition: widget.nutrition,
                                 ),
                                 if (i < sorted.length - 1)
-                                  const Divider(
+                                  Divider(
                                     height: 1,
-                                    color: NutritionPalette.divider,
+                                    color: NutritionPalette.dividerOf(context),
                                   ),
                               ],
                             ],
@@ -1623,12 +1619,12 @@ class _SwipeEntryRow extends StatelessWidget {
                               errorBuilder: (_, _, _) => Container(
                                 width: 44,
                                 height: 44,
-                                color: NutritionPalette.mintSurface,
+                                color: NutritionPalette.mintSurfaceOf(context),
                                 alignment: Alignment.center,
-                                child: const Icon(
+                                child: Icon(
                                   Icons.broken_image_outlined,
                                   size: 18,
-                                  color: NutritionPalette.textSecondary,
+                                  color: NutritionPalette.textSecondaryOf(context),
                                 ),
                               ),
                             ),
@@ -1662,10 +1658,10 @@ class _SwipeEntryRow extends StatelessWidget {
                                   : entry.foodName,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w700,
-                                color: NutritionPalette.textPrimary,
+                                color: NutritionPalette.textPrimaryOf(context),
                                 height: 1.2,
                               ),
                             ),
@@ -1674,9 +1670,9 @@ class _SwipeEntryRow extends StatelessWidget {
                               entry.portionLabel,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11.5,
-                                color: NutritionPalette.textSecondary,
+                                color: NutritionPalette.textSecondaryOf(context),
                               ),
                             ),
                           ],
@@ -1688,19 +1684,19 @@ class _SwipeEntryRow extends StatelessWidget {
                         children: [
                           Text(
                             '${entry.calories}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w800,
-                              color: NutritionPalette.textPrimary,
+                              color: NutritionPalette.textPrimaryOf(context),
                               height: 1.1,
                             ),
                           ),
-                          const Text(
+                          Text(
                             'kcal',
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
-                              color: NutritionPalette.textSecondary,
+                              color: NutritionPalette.textSecondaryOf(context),
                             ),
                           ),
                         ],
@@ -1738,7 +1734,7 @@ class _SwipeEntryRow extends StatelessWidget {
                       const SizedBox(width: 4),
                       _EntryActionButton(
                         icon: Icons.edit_outlined,
-                        color: NutritionPalette.textSecondary,
+                        color: NutritionPalette.textSecondaryOf(context),
                         tooltip: 'Sửa món',
                         onTap: () => _edit(context),
                       ),
@@ -1748,7 +1744,7 @@ class _SwipeEntryRow extends StatelessWidget {
                             : Icons.sticky_note_2_outlined,
                         color: hasExtra
                             ? AppTheme.primary
-                            : NutritionPalette.textSecondary,
+                            : NutritionPalette.textSecondaryOf(context),
                         tooltip: 'Ghi chú & ảnh',
                         onTap: () =>
                             showEntryNoteSheet(context, nutrition, entry),
@@ -1771,7 +1767,7 @@ class _SwipeEntryRow extends StatelessWidget {
                         vertical: 7,
                       ),
                       decoration: BoxDecoration(
-                        color: NutritionPalette.mintSurface,
+                        color: NutritionPalette.mintSurfaceOf(context),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Wrap(
@@ -1786,10 +1782,10 @@ class _SwipeEntryRow extends StatelessWidget {
                                 entry.note!,
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11.5,
                                   fontStyle: FontStyle.italic,
-                                  color: NutritionPalette.textSecondary,
+                                  color: NutritionPalette.textSecondaryOf(context),
                                 ),
                               ),
                             ),
@@ -1953,10 +1949,10 @@ class _EmptyMealHint extends StatelessWidget {
           Expanded(
             child: Text(
               _message,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
-                color: NutritionPalette.textSecondary,
+                color: NutritionPalette.textSecondaryOf(context),
               ),
             ),
           ),
@@ -1965,7 +1961,7 @@ class _EmptyMealHint extends StatelessWidget {
             onPressed: onAdd,
             style: TextButton.styleFrom(
               foregroundColor: NutritionPalette.emeraldDeep,
-              backgroundColor: NutritionPalette.mintSurface,
+              backgroundColor: NutritionPalette.mintSurfaceOf(context),
               visualDensity: VisualDensity.compact,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               shape: RoundedRectangleBorder(
@@ -2036,8 +2032,8 @@ class _EditEntrySheetState extends State<_EditEntrySheet> {
     return Container(
       constraints: BoxConstraints(maxHeight: media.size.height * 0.85),
       padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + media.viewInsets.bottom),
-      decoration: const BoxDecoration(
-        color: NutritionPalette.background,
+      decoration: BoxDecoration(
+        color: NutritionPalette.backgroundOf(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
@@ -2059,10 +2055,10 @@ class _EditEntrySheetState extends State<_EditEntrySheet> {
             const SizedBox(height: 14),
             Text(
               'Sửa món · ${widget.entry.slot.label}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16.5,
                 fontWeight: FontWeight.w800,
-                color: NutritionPalette.textPrimary,
+                color: NutritionPalette.textPrimaryOf(context),
               ),
             ),
             const SizedBox(height: 4),
@@ -2073,7 +2069,7 @@ class _EditEntrySheetState extends State<_EditEntrySheet> {
               style: TextStyle(
                 fontSize: 12.5,
                 color: _picked == null
-                    ? NutritionPalette.textSecondary
+                    ? NutritionPalette.textSecondaryOf(context)
                     : NutritionPalette.emeraldDeep,
                 fontWeight:
                     _picked == null ? FontWeight.normal : FontWeight.w700,
@@ -2085,12 +2081,12 @@ class _EditEntrySheetState extends State<_EditEntrySheet> {
               radius: 16,
               child: Row(
                 children: [
-                  const Text(
+                  Text(
                     'Khẩu phần',
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
-                      color: NutritionPalette.textPrimary,
+                      color: NutritionPalette.textPrimaryOf(context),
                     ),
                   ),
                   const Spacer(),
@@ -2106,10 +2102,10 @@ class _EditEntrySheetState extends State<_EditEntrySheet> {
                     child: Text(
                       formatPortionText(_portion),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
-                        color: NutritionPalette.textPrimary,
+                        color: NutritionPalette.textPrimaryOf(context),
                       ),
                     ),
                   ),
@@ -2132,18 +2128,18 @@ class _EditEntrySheetState extends State<_EditEntrySheet> {
                   color: NutritionPalette.emeraldDeep,
                 ),
                 filled: true,
-                fillColor: NutritionPalette.surface,
+                fillColor: NutritionPalette.surfaceOf(context),
                 contentPadding: const EdgeInsets.symmetric(vertical: 10),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(
-                    color: NutritionPalette.cardBorder,
+                  borderSide: BorderSide(
+                    color: NutritionPalette.cardBorderOf(context),
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(
-                    color: NutritionPalette.cardBorder,
+                  borderSide: BorderSide(
+                    color: NutritionPalette.cardBorderOf(context),
                   ),
                 ),
               ),
@@ -2160,7 +2156,7 @@ class _EditEntrySheetState extends State<_EditEntrySheet> {
                     dense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                     selected: selected,
-                    selectedTileColor: NutritionPalette.mintSurface,
+                    selectedTileColor: NutritionPalette.mintSurfaceOf(context),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -2179,16 +2175,16 @@ class _EditEntrySheetState extends State<_EditEntrySheet> {
                       food.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: NutritionPalette.textPrimary,
+                        color: NutritionPalette.textPrimaryOf(context),
                       ),
                     ),
                     subtitle: Text(
                       '${food.calories} kcal · ${food.servingLabel}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
-                        color: NutritionPalette.textSecondary,
+                        color: NutritionPalette.textSecondaryOf(context),
                       ),
                     ),
                     trailing: selected
@@ -2249,13 +2245,13 @@ class _NameDialogState extends State<_NameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: NutritionPalette.surface,
+      backgroundColor: NutritionPalette.surfaceOf(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      title: const Text(
+      title: Text(
         'Lưu thành combo',
         style: TextStyle(
           fontWeight: FontWeight.w800,
-          color: NutritionPalette.textPrimary,
+          color: NutritionPalette.textPrimaryOf(context),
         ),
       ),
       content: TextField(

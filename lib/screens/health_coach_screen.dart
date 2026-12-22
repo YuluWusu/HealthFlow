@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
 import '../data/nutrition_repository.dart';
+import '../design_system/design_system.dart';
 import '../features/meal_planner/screens/meal_plan_result_screen.dart';
 import '../features/meal_planner/screens/meal_planner_wizard_screen.dart';
 import '../services/cross_module_intelligence.dart';
@@ -14,6 +15,7 @@ import '../services/voice_input.dart';
 import '../theme/app_theme.dart';
 import '../utils/health_coach.dart';
 import '../utils/health_rule_engine.dart';
+import '../utils/health_score.dart';
 import 'breathing_screen.dart';
 import 'heart_rate_measure_screen.dart';
 import 'water_screen.dart';
@@ -304,7 +306,7 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF14513A), Color(0xFF08241A)],
+          colors: [HFColors.deepEmerald, Color(0xFF0A2E22), Color(0xFF061B14)],
         ),
       ),
       child: Scaffold(
@@ -402,19 +404,71 @@ class _HealthCoachScreenState extends State<HealthCoachScreen> {
         body: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  modeLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+              child: Builder(
+                builder: (context) {
+                  final app = AppScope.of(context);
+                  final user = AuthScope.of(context, listen: false).currentUser;
+                  final score = HealthScoreCalculator.calculate(
+                    app.health.metrics,
+                    asOf: DateTime.now(),
+                    bmi: user?.bmi,
+                  );
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.11),
+                      borderRadius: HFRadius.medium,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.16),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              modeLabel,
+                              style: const TextStyle(
+                                color: HFColors.emeraldDarkAccent,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Chỉ số ổn định ${score.clinicalItems.where((i) => i.measured && i.deduction == 0).length}/${score.clinicalItems.where((i) => i.measured).length} · Tập ${app.workout.minutesToday}p · Nước ${app.nutrition.waterMl}ml · ${app.nutrition.summary.calories} kcal',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.right,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        const Text(
+                          'Tham khảo cá nhân · Không thay thế chẩn đoán bác sĩ.',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white60,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
             Expanded(

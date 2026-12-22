@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../design_system/design_system.dart';
+
 /// Khu vực "Hoạt động hôm nay" với nền gradient Emerald–Teal sâu và
 /// biểu đồ đường cong mượt (spline) theo dữ liệu đốt năng lượng 7 ngày thực tế.
 class ActivityDashboard extends StatelessWidget {
@@ -36,33 +38,13 @@ class ActivityDashboard extends StatelessWidget {
                 ? 'Vận động nhẹ'
                 : 'Chưa tập hôm nay';
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(26),
-        onTap: onViewDetails,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(26),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF0E7454),
-                Color(0xFF14916B),
-                Color(0xFF2FA889),
-              ],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF0E7454).withValues(alpha: 0.30),
-                blurRadius: 22,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Row(
+    return HFGradientCard(
+      radius: HFRadius.lg,
+      padding: HFSpacing.cardPadding,
+      gradient: HFColors.emeraldHeroGradient,
+      glowColor: HFColors.deepEmerald,
+      onTap: onViewDetails,
+      child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               // Left stats
@@ -229,9 +211,7 @@ class ActivityDashboard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
+        );
   }
 }
 

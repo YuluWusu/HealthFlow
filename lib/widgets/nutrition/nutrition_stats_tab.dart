@@ -390,7 +390,7 @@ class _NutritionStatsTabState extends State<NutritionStatsTab>
         _StatPill(
           label: 'Trung bình/ngày',
           value: '$avgCalories kcal',
-          color: NutritionPalette.textPrimary,
+          color: NutritionPalette.textPrimaryOf(context),
         ),
         _StatPill(
           label: 'Đạt mục tiêu',
@@ -400,7 +400,7 @@ class _NutritionStatsTabState extends State<NutritionStatsTab>
         _StatPill(
           label: 'Tổng cộng',
           value: '$totalCalories kcal',
-          color: NutritionPalette.textPrimary,
+          color: NutritionPalette.textPrimaryOf(context),
         ),
       ],
     );
@@ -622,7 +622,7 @@ class _DaySelectorBar extends StatelessWidget {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: NutritionPalette.mintSurface,
+              color: NutritionPalette.mintSurfaceOf(context),
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
@@ -648,18 +648,18 @@ class _DaySelectorBar extends StatelessWidget {
                             : formatNutritionDay(selectedDay),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
-                          color: NutritionPalette.textPrimary,
+                          color: NutritionPalette.textPrimaryOf(context),
                         ),
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(
+                    Icon(
                       Icons.expand_more_rounded,
                       size: 18,
-                      color: NutritionPalette.textSecondary,
+                      color: NutritionPalette.textSecondaryOf(context),
                     ),
                   ],
                 ),
@@ -672,7 +672,7 @@ class _DaySelectorBar extends StatelessWidget {
               style: TextButton.styleFrom(
                 visualDensity: VisualDensity.compact,
                 foregroundColor: NutritionPalette.emeraldDeep,
-                backgroundColor: NutritionPalette.mintSurface,
+                backgroundColor: NutritionPalette.mintSurfaceOf(context),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -688,10 +688,10 @@ class _DaySelectorBar extends StatelessWidget {
               tooltip: 'Chọn ngày',
               visualDensity: VisualDensity.compact,
               onPressed: onPickDay,
-              icon: const Icon(
+              icon: Icon(
                 Icons.date_range_rounded,
                 size: 19,
-                color: NutritionPalette.textSecondary,
+                color: NutritionPalette.textSecondaryOf(context),
               ),
             ),
         ],
@@ -732,9 +732,9 @@ class _WindowNav extends StatelessWidget {
             tooltip: '${unit[0].toUpperCase()}${unit.substring(1)} trước',
             visualDensity: VisualDensity.compact,
             onPressed: onPrev,
-            icon: const Icon(
+            icon: Icon(
               Icons.chevron_left_rounded,
-              color: NutritionPalette.textPrimary,
+              color: NutritionPalette.textPrimaryOf(context),
             ),
           ),
           Expanded(
@@ -751,10 +751,10 @@ class _WindowNav extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           '${formatShortDay(start)} – ${formatShortDay(end)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
-                            color: NutritionPalette.textPrimary,
+                            color: NutritionPalette.textPrimaryOf(context),
                           ),
                         ),
                       ),
@@ -778,7 +778,7 @@ class _WindowNav extends StatelessWidget {
                 style: TextButton.styleFrom(
                   visualDensity: VisualDensity.compact,
                   foregroundColor: NutritionPalette.emeraldDeep,
-                  backgroundColor: NutritionPalette.mintSurface,
+                  backgroundColor: NutritionPalette.mintSurfaceOf(context),
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   minimumSize: const Size(0, 30),
                   shape: RoundedRectangleBorder(
@@ -798,8 +798,8 @@ class _WindowNav extends StatelessWidget {
             icon: Icon(
               Icons.chevron_right_rounded,
               color: canNext
-                  ? NutritionPalette.textPrimary
-                  : NutritionPalette.textSecondary.withValues(alpha: 0.35),
+                  ? NutritionPalette.textPrimaryOf(context)
+                  : NutritionPalette.textSecondaryOf(context).withValues(alpha: 0.35),
             ),
           ),
         ],
@@ -827,7 +827,7 @@ class _StatsEmptyCard extends StatelessWidget {
             width: 78,
             height: 78,
             decoration: BoxDecoration(
-              color: NutritionPalette.mintSurface,
+              color: NutritionPalette.mintSurfaceOf(context),
               shape: BoxShape.circle,
               border: Border.all(
                 color: NutritionPalette.emerald.withValues(alpha: 0.25),
@@ -841,23 +841,23 @@ class _StatsEmptyCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
+          Text(
             'Chưa có bữa ăn trong ngày này',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 15.5,
               fontWeight: FontWeight.w800,
-              color: NutritionPalette.textPrimary,
+              color: NutritionPalette.textPrimaryOf(context),
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Ghi nhận món ăn để xem donut calo, cân bằng Protein/Carb/Fat và theo dõi đường, muối, chất xơ.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12.5,
               height: 1.45,
-              color: NutritionPalette.textSecondary,
+              color: NutritionPalette.textSecondaryOf(context),
             ),
           ),
           const SizedBox(height: 18),
@@ -972,20 +972,20 @@ class _CalorieDonutCard extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         child: NutritionAnimatedInt(
                           value: calories,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
-                            color: NutritionPalette.textPrimary,
+                            color: NutritionPalette.textPrimaryOf(context),
                             letterSpacing: -0.4,
                           ),
                         ),
                       ),
-                      const Text(
+                      Text(
                         'kcal',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: NutritionPalette.textSecondary,
+                          color: NutritionPalette.textSecondaryOf(context),
                         ),
                       ),
                     ],
@@ -1032,7 +1032,7 @@ class _CalorieDonutCard extends StatelessWidget {
                       value: diffText,
                       valueColor: diff > 0
                           ? statusColor
-                          : NutritionPalette.textPrimary,
+                          : NutritionPalette.textPrimaryOf(context),
                     ),
                   ],
                 ),
@@ -1050,7 +1050,7 @@ class _CalorieDonutCard extends StatelessWidget {
                     Container(
                       width: 1,
                       height: 28,
-                      color: NutritionPalette.divider,
+                      color: NutritionPalette.dividerOf(context),
                     ),
                   Expanded(child: footerStats[i]),
                 ],
@@ -1067,22 +1067,23 @@ class _MiniInfoRow extends StatelessWidget {
   const _MiniInfoRow({
     required this.label,
     required this.value,
-    this.valueColor = NutritionPalette.textPrimary,
+    this.valueColor,
   });
 
   final String label;
   final String value;
-  final Color valueColor;
+  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
+    final resolvedValueColor = valueColor ?? NutritionPalette.textPrimaryOf(context);
     return Row(
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11.5,
-            color: NutritionPalette.textSecondary,
+            color: NutritionPalette.textSecondaryOf(context),
           ),
         ),
         const SizedBox(width: 6),
@@ -1095,7 +1096,7 @@ class _MiniInfoRow extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
-              color: valueColor,
+              color: resolvedValueColor,
             ),
           ),
         ),
@@ -1139,9 +1140,9 @@ class _StatPill extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10.5,
-              color: NutritionPalette.textSecondary,
+              color: NutritionPalette.textSecondaryOf(context),
             ),
           ),
         ],
@@ -1191,10 +1192,10 @@ class _MacroBreakdownCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    color: NutritionPalette.textPrimary,
+                    color: NutritionPalette.textPrimaryOf(context),
                     letterSpacing: -0.2,
                   ),
                 ),
@@ -1203,7 +1204,7 @@ class _MacroBreakdownCard extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
-                  color: NutritionPalette.mintSurface,
+                  color: NutritionPalette.mintSurfaceOf(context),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: NutritionPalette.emerald.withValues(alpha: 0.2),
@@ -1236,18 +1237,18 @@ class _MacroBreakdownCard extends StatelessWidget {
                   children: [
                     Text(
                       isAverage ? 'TB/ngày' : 'Tỷ lệ',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
-                        color: NutritionPalette.textSecondary,
+                        color: NutritionPalette.textSecondaryOf(context),
                       ),
                     ),
-                    const Text(
+                    Text(
                       'P/C/F',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
-                        color: NutritionPalette.textPrimary,
+                        color: NutritionPalette.textPrimaryOf(context),
                       ),
                     ),
                   ],
@@ -1352,19 +1353,19 @@ class _MacroLegendRow extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
-              color: NutritionPalette.textSecondary,
+              color: NutritionPalette.textSecondaryOf(context),
             ),
           ),
         ),
         Text(
           '${formatGrams(grams)}g',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: NutritionPalette.textSecondary,
+            color: NutritionPalette.textSecondaryOf(context),
           ),
         ),
         const SizedBox(width: 6),
@@ -1436,7 +1437,7 @@ class _MacroRingTile extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                   color: isOver
                       ? NutritionPalette.warn
-                      : NutritionPalette.textPrimary,
+                      : NutritionPalette.textPrimaryOf(context),
                 ),
               ),
             ),
@@ -1458,10 +1459,10 @@ class _MacroRingTile extends StatelessWidget {
             child: Text(
               '${formatGrams(actual)}/$target g',
               maxLines: 1,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: NutritionPalette.textSecondary,
+                color: NutritionPalette.textSecondaryOf(context),
               ),
             ),
           ),
@@ -1505,10 +1506,10 @@ class _MealSlotDistributionCard extends StatelessWidget {
                   'Calo theo bữa ăn',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    color: NutritionPalette.textPrimary,
+                    color: NutritionPalette.textPrimaryOf(context),
                     letterSpacing: -0.2,
                   ),
                 ),
@@ -1519,10 +1520,10 @@ class _MealSlotDistributionCard extends StatelessWidget {
                   'Mục tiêu $calorieGoal kcal',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
-                    color: NutritionPalette.textSecondary,
+                    color: NutritionPalette.textSecondaryOf(context),
                   ),
                 ),
               ),
@@ -1533,16 +1534,16 @@ class _MealSlotDistributionCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: NutritionPalette.background,
+              color: NutritionPalette.backgroundOf(context),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: NutritionPalette.cardBorder),
+              border: Border.all(color: NutritionPalette.cardBorderOf(context)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Thực tế vs Mục tiêu',
                         maxLines: 1,
@@ -1550,7 +1551,7 @@ class _MealSlotDistributionCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
-                          color: NutritionPalette.textSecondary,
+                          color: NutritionPalette.textSecondaryOf(context),
                         ),
                       ),
                     ),
@@ -1577,7 +1578,7 @@ class _MealSlotDistributionCard extends StatelessWidget {
                     height: 10,
                     child: Stack(
                       children: [
-                        Container(color: NutritionPalette.cardBorder),
+                        Container(color: NutritionPalette.cardBorderOf(context)),
                         FractionallySizedBox(
                           widthFactor: goalRatio,
                           child: AnimatedContainer(
@@ -1642,7 +1643,7 @@ class _SlotStackedBar extends StatelessWidget {
       child: SizedBox(
         height: 12,
         child: parts.isEmpty
-            ? Container(color: NutritionPalette.cardBorder)
+            ? Container(color: NutritionPalette.cardBorderOf(context))
             : Row(children: parts),
       ),
     );
@@ -1687,19 +1688,19 @@ class _SlotDetailRow extends StatelessWidget {
                   Expanded(
                     child: Text(
                       slot.label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
-                        color: NutritionPalette.textPrimary,
+                        color: NutritionPalette.textPrimaryOf(context),
                       ),
                     ),
                   ),
                   Text(
                     '$calories kcal',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w800,
-                      color: NutritionPalette.textPrimary,
+                      color: NutritionPalette.textPrimaryOf(context),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -1814,7 +1815,7 @@ class _CaloriePeriodChartCardState extends State<_CaloriePeriodChartCard> {
                           : 'Còn ${goal - activeItem.calories} kcal')
                   : '',
               color: activeItem.calories == 0
-                  ? NutritionPalette.textSecondary
+                  ? NutritionPalette.textSecondaryOf(context)
                   : _calorieStatusColor(activeItem.calories, goal),
             ),
           ],
@@ -1833,7 +1834,7 @@ class _CaloriePeriodChartCardState extends State<_CaloriePeriodChartCard> {
                           maxValue: maxValue.toDouble(),
                           chartHeight: chartHeight,
                           color: data[i].calories <= 0
-                              ? NutritionPalette.cardBorder
+                              ? NutritionPalette.cardBorderOf(context)
                               : _calorieStatusColor(data[i].calories, goal),
                           hasData: data[i].calories > 0,
                           compact: compact,
@@ -1864,7 +1865,7 @@ class _CaloriePeriodChartCardState extends State<_CaloriePeriodChartCard> {
                       child: CustomPaint(
                         size: const Size(double.infinity, 1),
                         painter: _DashedLinePainter(
-                          color: NutritionPalette.textSecondary
+                          color: NutritionPalette.textSecondaryOf(context)
                               .withValues(alpha: 0.55),
                         ),
                       ),
@@ -1884,16 +1885,16 @@ class _CaloriePeriodChartCardState extends State<_CaloriePeriodChartCard> {
                           color: Colors.white.withValues(alpha: 0.9),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
-                            color: NutritionPalette.cardBorder,
+                            color: NutritionPalette.cardBorderOf(context),
                             width: 0.8,
                           ),
                         ),
                         child: Text(
                           'Mục tiêu $goal',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 9.5,
                             fontWeight: FontWeight.w800,
-                            color: NutritionPalette.textSecondary,
+                            color: NutritionPalette.textSecondaryOf(context),
                           ),
                         ),
                       ),
@@ -1955,10 +1956,10 @@ class _SelectedDayBanner extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             formatShortDay(day),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: NutritionPalette.textPrimary,
+              color: NutritionPalette.textPrimaryOf(context),
             ),
           ),
           const SizedBox(width: 8),
@@ -1977,10 +1978,10 @@ class _SelectedDayBanner extends StatelessWidget {
                 targetText,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: NutritionPalette.textSecondary,
+                  color: NutritionPalette.textSecondaryOf(context),
                 ),
               ),
             ),
@@ -2010,10 +2011,10 @@ class _LegendDot extends StatelessWidget {
         const SizedBox(width: 5),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w600,
-            color: NutritionPalette.textSecondary,
+            color: NutritionPalette.textSecondaryOf(context),
           ),
         ),
       ],
@@ -2072,8 +2073,8 @@ class _AnimatedBar extends StatelessWidget {
                     fontSize: 9.5,
                     fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                     color: selected
-                        ? NutritionPalette.textPrimary
-                        : NutritionPalette.textSecondary,
+                        ? NutritionPalette.textPrimaryOf(context)
+                        : NutritionPalette.textSecondaryOf(context),
                   ),
                 ),
               ),
@@ -2087,12 +2088,12 @@ class _AnimatedBar extends StatelessWidget {
             height: targetHeight,
             decoration: BoxDecoration(
               color: (!hasData || value <= 0)
-                  ? NutritionPalette.cardBorder
+                  ? NutritionPalette.cardBorderOf(context)
                   : color.withValues(alpha: selected ? 1.0 : 0.68),
               borderRadius: BorderRadius.circular(compact ? 3 : 7),
               border: selected && hasData
                   ? Border.all(
-                      color: NutritionPalette.textPrimary.withValues(alpha: 0.2),
+                      color: NutritionPalette.textPrimaryOf(context).withValues(alpha: 0.2),
                       width: 1,
                     )
                   : null,
@@ -2122,8 +2123,8 @@ class _AnimatedBar extends StatelessWidget {
                       fontSize: compact ? 8.5 : 10.5,
                       fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                       color: selected
-                          ? NutritionPalette.textPrimary
-                          : NutritionPalette.textSecondary,
+                          ? NutritionPalette.textPrimaryOf(context)
+                          : NutritionPalette.textSecondaryOf(context),
                     ),
                   ),
                 ),
@@ -2333,7 +2334,7 @@ class _MicroDayCard extends StatelessWidget {
         children: [
           const NutritionSectionHeader(
             title: 'Chất xơ, Đường & Natri',
-            subtitle: 'So sánh với mức khuyến nghị WHO',
+            subtitle: 'So sánh với mức khuyến nghị hằng ngày',
           ),
           if (sodiumOver) ...[
             const SizedBox(height: 12),
@@ -2371,12 +2372,12 @@ class _MicroDayCard extends StatelessWidget {
             note: '≈ ${formatGrams(summary.salt)} / ≤ ${formatGrams(limits.saltMaxG)} g muối',
           ),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'Đường gồm cả đường tự nhiên (trái cây, sữa). Muối quy đổi từ natri (muối = natri × 2,5).',
             style: TextStyle(
               fontSize: 10.5,
               height: 1.35,
-              color: NutritionPalette.textSecondary,
+              color: NutritionPalette.textSecondaryOf(context),
             ),
           ),
         ],
@@ -2437,9 +2438,9 @@ class _MicroLimitRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
-        color: NutritionPalette.background,
+        color: NutritionPalette.backgroundOf(context),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: NutritionPalette.cardBorder),
+        border: Border.all(color: NutritionPalette.cardBorderOf(context)),
       ),
       child: Row(
         children: [
@@ -2475,10 +2476,10 @@ class _MicroLimitRow extends StatelessWidget {
                         label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
-                          color: NutritionPalette.textPrimary,
+                          color: NutritionPalette.textPrimaryOf(context),
                         ),
                       ),
                     ),
@@ -2509,10 +2510,10 @@ class _MicroLimitRow extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     '${_fmtMetric(value)} / ${isMax ? '≤' : '≥'} ${_fmtMetric(limit)} $unit',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w800,
-                      color: NutritionPalette.textPrimary,
+                      color: NutritionPalette.textPrimaryOf(context),
                     ),
                   ),
                 ),
@@ -2530,9 +2531,9 @@ class _MicroLimitRow extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     note!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10.5,
-                      color: NutritionPalette.textSecondary,
+                      color: NutritionPalette.textSecondaryOf(context),
                     ),
                   ),
                 ],
@@ -2686,20 +2687,20 @@ class _NutrientChartCardState extends State<_NutrientChartCard> {
                   showCheckmark: false,
                   visualDensity: VisualDensity.compact,
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  backgroundColor: NutritionPalette.background,
+                  backgroundColor: NutritionPalette.backgroundOf(context),
                   selectedColor: _metricDefs[i].color.withValues(alpha: 0.16),
                   side: BorderSide(
                     color: i == _metric
                         ? _metricDefs[i].color.withValues(alpha: 0.5)
-                        : NutritionPalette.cardBorder,
+                        : NutritionPalette.cardBorderOf(context),
                   ),
                   labelStyle: TextStyle(
                     fontSize: 11.5,
                     fontWeight:
                         i == _metric ? FontWeight.w800 : FontWeight.w600,
                     color: i == _metric
-                        ? NutritionPalette.textPrimary
-                        : NutritionPalette.textSecondary,
+                        ? NutritionPalette.textPrimaryOf(context)
+                        : NutritionPalette.textSecondaryOf(context),
                   ),
                   onSelected: (_) => setState(() => _metric = i),
                 ),
@@ -2720,7 +2721,7 @@ class _NutrientChartCardState extends State<_NutrientChartCard> {
                           maxValue: maxValue,
                           chartHeight: chartHeight,
                           color: !data[i].hasData
-                              ? NutritionPalette.cardBorder
+                              ? NutritionPalette.cardBorderOf(context)
                               : (isBad(def.value(data[i]))
                                   ? NutritionPalette.warn
                                   : def.color),
@@ -2754,7 +2755,7 @@ class _NutrientChartCardState extends State<_NutrientChartCard> {
                     child: CustomPaint(
                       size: const Size(double.infinity, 1),
                       painter: _DashedLinePainter(
-                        color: NutritionPalette.textSecondary
+                        color: NutritionPalette.textSecondaryOf(context)
                             .withValues(alpha: 0.55),
                       ),
                     ),
@@ -2773,16 +2774,16 @@ class _NutrientChartCardState extends State<_NutrientChartCard> {
                         color: Colors.white.withValues(alpha: 0.9),
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
-                          color: NutritionPalette.cardBorder,
+                          color: NutritionPalette.cardBorderOf(context),
                           width: 0.8,
                         ),
                       ),
                       child: Text(
                         '${def.isMax ? 'Tối đa' : 'Tối thiểu'} ${_fmtMetric(limit)} ${def.unit}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w800,
-                          color: NutritionPalette.textSecondary,
+                          color: NutritionPalette.textSecondaryOf(context),
                         ),
                       ),
                     ),
@@ -2800,10 +2801,10 @@ class _NutrientChartCardState extends State<_NutrientChartCard> {
                 child: _StatPill(
                   label: 'Trung bình/ngày',
                   value: '${_fmtMetric(average)} ${def.unit}',
-                  color: NutritionPalette.textPrimary,
+                  color: NutritionPalette.textPrimaryOf(context),
                 ),
               ),
-              Container(width: 1, height: 28, color: NutritionPalette.divider),
+              Container(width: 1, height: 28, color: NutritionPalette.dividerOf(context)),
               Expanded(
                 child: _StatPill(
                   label: def.isMax ? 'Trong mức' : 'Đạt mức',
@@ -2811,24 +2812,24 @@ class _NutrientChartCardState extends State<_NutrientChartCard> {
                   color: NutritionPalette.emerald,
                 ),
               ),
-              Container(width: 1, height: 28, color: NutritionPalette.divider),
+              Container(width: 1, height: 28, color: NutritionPalette.dividerOf(context)),
               Expanded(
                 child: _StatPill(
                   label: def.isMax ? 'Vượt mức' : 'Còn thiếu',
                   value: '$badDays ngày',
                   color: badDays > 0
                       ? NutritionPalette.warn
-                      : NutritionPalette.textPrimary,
+                      : NutritionPalette.textPrimaryOf(context),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Muối quy đổi từ natri (muối = natri × 2,5). Cột cam là ngày vượt mức (hoặc thiếu).',
             style: TextStyle(
               fontSize: 10.5,
-              color: NutritionPalette.textSecondary,
+              color: NutritionPalette.textSecondaryOf(context),
             ),
           ),
         ],
@@ -2882,7 +2883,7 @@ class _AnalysisCard extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: NutritionPalette.mintSurface,
+                  color: NutritionPalette.mintSurfaceOf(context),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
@@ -2892,13 +2893,13 @@ class _AnalysisCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Phân tích & gợi ý',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    color: NutritionPalette.textPrimary,
+                    color: NutritionPalette.textPrimaryOf(context),
                     letterSpacing: -0.2,
                   ),
                 ),
@@ -2907,16 +2908,16 @@ class _AnalysisCard extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: NutritionPalette.background,
+                  color: NutritionPalette.backgroundOf(context),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: NutritionPalette.cardBorder),
+                  border: Border.all(color: NutritionPalette.cardBorderOf(context)),
                 ),
                 child: Text(
                   period,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: NutritionPalette.textSecondary,
+                    color: NutritionPalette.textSecondaryOf(context),
                   ),
                 ),
               ),
@@ -2931,11 +2932,11 @@ class _AnalysisCard extends StatelessWidget {
               _InsightTile(item: insights[i], onPick: onPickFood),
             ],
           const SizedBox(height: 10),
-          const Text(
+          Text(
             'Gợi ý chỉ mang tính tham khảo dựa trên số liệu ước tính, không thay thế tư vấn của chuyên gia dinh dưỡng.',
             style: TextStyle(
               fontSize: 10.5,
-              color: NutritionPalette.textSecondary,
+              color: NutritionPalette.textSecondaryOf(context),
             ),
           ),
         ],
@@ -2984,10 +2985,10 @@ class _InsightTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   item.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    color: NutritionPalette.textPrimary,
+                    color: NutritionPalette.textPrimaryOf(context),
                   ),
                 ),
               ),
@@ -2996,20 +2997,20 @@ class _InsightTile extends StatelessWidget {
           const SizedBox(height: 5),
           Text(
             item.message,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               height: 1.4,
-              color: NutritionPalette.textPrimary,
+              color: NutritionPalette.textPrimaryOf(context),
             ),
           ),
           if (item.foods.isNotEmpty) ...[
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Chạm để thêm vào giỏ:',
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
-                color: NutritionPalette.textSecondary,
+                color: NutritionPalette.textSecondaryOf(context),
               ),
             ),
             const SizedBox(height: 5),
@@ -3024,10 +3025,10 @@ class _InsightTile extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     side: BorderSide(color: color.withValues(alpha: 0.28)),
-                    labelStyle: const TextStyle(
+                    labelStyle: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: NutritionPalette.textPrimary,
+                      color: NutritionPalette.textPrimaryOf(context),
                     ),
                     backgroundColor: Colors.white,
                     onPressed: () => onPick(f),
@@ -3111,13 +3112,13 @@ class _WaterDayStatsCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Nước uống',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
-                          color: NutritionPalette.textPrimary,
+                          color: NutritionPalette.textPrimaryOf(context),
                         ),
                       ),
                     ),
@@ -3146,10 +3147,10 @@ class _WaterDayStatsCard extends StatelessWidget {
                 const SizedBox(height: 7),
                 Text(
                   tip,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     height: 1.35,
-                    color: NutritionPalette.textSecondary,
+                    color: NutritionPalette.textSecondaryOf(context),
                   ),
                 ),
               ],
@@ -3227,19 +3228,19 @@ class _WaterChartCardState extends State<_WaterChartCard> {
               Expanded(
                 child: Text(
                   compact ? 'Nước uống 30 ngày' : 'Nước uống 7 ngày',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    color: NutritionPalette.textPrimary,
+                    color: NutritionPalette.textPrimaryOf(context),
                   ),
                 ),
               ),
               if (withData.isEmpty)
-                const Text(
+                Text(
                   'Chưa có dữ liệu',
                   style: TextStyle(
                     fontSize: 11.5,
-                    color: NutritionPalette.textSecondary,
+                    color: NutritionPalette.textSecondaryOf(context),
                   ),
                 ),
             ],
@@ -3308,7 +3309,7 @@ class _WaterChartCardState extends State<_WaterChartCard> {
                         color: Colors.white.withValues(alpha: 0.9),
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
-                          color: NutritionPalette.cardBorder,
+                          color: NutritionPalette.cardBorderOf(context),
                           width: 0.8,
                         ),
                       ),
@@ -3335,10 +3336,10 @@ class _WaterChartCardState extends State<_WaterChartCard> {
                 child: _StatPill(
                   label: 'Trung bình',
                   value: '${formatLiters(average)} L',
-                  color: NutritionPalette.textPrimary,
+                  color: NutritionPalette.textPrimaryOf(context),
                 ),
               ),
-              Container(width: 1, height: 28, color: NutritionPalette.divider),
+              Container(width: 1, height: 28, color: NutritionPalette.dividerOf(context)),
               Expanded(
                 child: _StatPill(
                   label: 'Đạt mục tiêu',
@@ -3346,12 +3347,12 @@ class _WaterChartCardState extends State<_WaterChartCard> {
                   color: NutritionPalette.hydrationDeep,
                 ),
               ),
-              Container(width: 1, height: 28, color: NutritionPalette.divider),
+              Container(width: 1, height: 28, color: NutritionPalette.dividerOf(context)),
               Expanded(
                 child: _StatPill(
                   label: 'Tổng cộng',
                   value: '${formatLiters(total)} L',
-                  color: NutritionPalette.textPrimary,
+                  color: NutritionPalette.textPrimaryOf(context),
                 ),
               ),
             ],

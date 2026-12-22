@@ -12,6 +12,7 @@ import '../data/app_scope.dart';
 import '../data/app_settings_store.dart';
 import '../data/auth_repository.dart';
 import '../data/auth_scope.dart';
+import '../design_system/design_system.dart';
 import '../models/user.dart';
 import '../services/audio_service.dart';
 import '../services/demo_seed_service.dart';
@@ -235,44 +236,49 @@ class SettingsScreen extends StatelessWidget {
       ],
     );
 
-    return Scaffold(
-      appBar: isLandscape
-          ? null
-          : AppBar(
-              title: const Text(
-                'Cài đặt',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
-      body: isLandscape
-          ? SafeArea(
-              left: false,
-              child: AdaptiveTwoPane(
-                leftFlex: 5,
-                rightFlex: 6,
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                left: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const InlineLandscapeHeader(
-                      title: 'Cài đặt',
-                      subtitle: 'Tài khoản, đồng bộ & tùy chọn cá nhân',
-                      showBack: false,
-                    ),
-                    accountAndSyncColumn,
-                  ],
+    return HFModuleBackdrop(
+      accentColor: HFColors.primary,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: isLandscape
+            ? null
+            : AppBar(
+                backgroundColor: Colors.transparent,
+                title: Text(
+                  'Cài đặt',
+                  style: HFTypography.heading(context).copyWith(fontSize: 20),
                 ),
-                right: preferencesAndSecurityColumn,
               ),
-            )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-              children: [
-                accountAndSyncColumn,
-                const SizedBox(height: 20),
-                preferencesAndSecurityColumn,
-              ],
-            ),
+        body: isLandscape
+            ? SafeArea(
+                left: false,
+                child: AdaptiveTwoPane(
+                  leftFlex: 5,
+                  rightFlex: 6,
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                  left: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const InlineLandscapeHeader(
+                        title: 'Cài đặt',
+                        subtitle: 'Tài khoản, đồng bộ & tùy chọn cá nhân',
+                        showBack: false,
+                      ),
+                      accountAndSyncColumn,
+                    ],
+                  ),
+                  right: preferencesAndSecurityColumn,
+                ),
+              )
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+                children: [
+                  accountAndSyncColumn,
+                  const SizedBox(height: 20),
+                  preferencesAndSecurityColumn,
+                ],
+              ),
+      ),
     );
   }
 
@@ -1028,47 +1034,54 @@ class _ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textPrimary = AppTheme.textPrimaryOf(context);
-    final textSecondary = AppTheme.textSecondaryOf(context);
     final showDistinctFullName =
         user.fullName.trim() != user.effectiveDisplayName;
 
-    return AppCard(
-      padding: const EdgeInsets.all(16),
+    return HFGradientCard(
+      radius: HFRadius.lg,
+      padding: const EdgeInsets.all(18),
+      gradient: HFColors.emeraldHeroGradient,
+      glowColor: HFColors.deepEmerald,
       child: Row(
         children: [
           GestureDetector(
             onTap: () => _changeAvatar(context),
             child: Stack(
               children: [
-                CircleAvatar(
-                  radius: 32,
-                  backgroundColor: AppTheme.tintOf(
-                    context,
-                    AppTheme.lightGreen,
-                    AppTheme.primary,
+                Container(
+                  padding: const EdgeInsets.all(2.5),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.72),
+                      width: 2,
+                    ),
                   ),
-                  backgroundImage:
-                      resolveUserAvatarImage(user, resizeWidth: 150),
+                  child: CircleAvatar(
+                    radius: 31,
+                    backgroundColor: Colors.white.withValues(alpha: 0.18),
+                    backgroundImage:
+                        resolveUserAvatarImage(user, resizeWidth: 150),
+                  ),
                 ),
                 Positioned(
                   right: 0,
                   bottom: 0,
                   child: Container(
-                    width: 22,
-                    height: 22,
+                    width: 23,
+                    height: 23,
                     decoration: BoxDecoration(
-                      color: AppTheme.primary,
+                      color: Colors.white,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppTheme.surfaceOf(context),
-                        width: 2,
+                        color: HFColors.deepEmerald,
+                        width: 1.8,
                       ),
                     ),
                     child: const Icon(
                       Icons.camera_alt_rounded,
                       size: 12,
-                      color: Colors.white,
+                      color: HFColors.deepEmerald,
                     ),
                   ),
                 ),
@@ -1082,76 +1095,68 @@ class _ProfileHeader extends StatelessWidget {
               children: [
                 Text(
                   user.effectiveDisplayName,
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    color: textPrimary,
-                  ),
+                  style: HFTypography.heading(context, color: Colors.white)
+                      .copyWith(fontSize: 17.5),
                 ),
                 if (showDistinctFullName) ...[
                   const SizedBox(height: 2),
                   Text(
                     'Họ tên: ${user.fullName}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: textSecondary,
+                    style: HFTypography.caption(
+                      context,
+                      color: Colors.white.withValues(alpha: 0.85),
                     ),
                   ),
                 ],
                 const SizedBox(height: 3),
                 Text(
                   user.email,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: textSecondary,
+                  style: HFTypography.caption(
+                    context,
+                    color: Colors.white.withValues(alpha: 0.82),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 9),
                 Wrap(
                   spacing: 6,
                   runSpacing: 4,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
+                        horizontal: 10,
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.tintOf(
-                          context,
-                          AppTheme.lightGreen,
-                          AppTheme.primary,
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: HFRadius.full,
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.30),
                         ),
-                        borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         user.healthGoal,
                         style: const TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.primary,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
                         ),
                       ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
+                        horizontal: 10,
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.tintOf(
-                          context,
-                          AppTheme.lightBlue,
-                          AppTheme.blue,
-                        ),
-                        borderRadius: BorderRadius.circular(20),
+                        color: Colors.white.withValues(alpha: 0.14),
+                        borderRadius: HFRadius.full,
                       ),
                       child: Text(
                         _providerLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.blue,
+                          color: Colors.white.withValues(alpha: 0.92),
                         ),
                       ),
                     ),
@@ -1160,9 +1165,13 @@ class _ProfileHeader extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
+          HFIconButton(
             onPressed: onEdit,
-            icon: const Icon(Icons.edit_outlined, size: 20),
+            icon: Icons.edit_outlined,
+            color: Colors.white,
+            backgroundColor: Colors.white.withValues(alpha: 0.18),
+            size: 38,
+            iconSize: 18,
             tooltip: 'Đổi tên hiển thị',
           ),
         ],

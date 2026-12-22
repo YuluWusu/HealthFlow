@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/app_settings_store.dart';
+import '../design_system/design_system.dart';
 import '../theme/app_theme.dart';
 import 'audio_service.dart';
 import 'notification_service.dart';
@@ -237,14 +238,20 @@ class _WorkoutReminderSheetState extends State<_WorkoutReminderSheet> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final isDark = HFColors.isDark(context);
+    final surface = HFColors.surfaceOf(context);
+    final elevated = HFColors.elevatedSurfaceOf(context);
+    final textPrimary = HFColors.textPrimaryOf(context);
+    final textSecondary = HFColors.textSecondaryOf(context);
+    final border = HFColors.borderOf(context);
     final timeStr =
         '${_hour.toString().padLeft(2, '0')}:${_minute.toString().padLeft(2, '0')}';
 
     return Container(
       padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + bottomInset),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -256,7 +263,7 @@ class _WorkoutReminderSheetState extends State<_WorkoutReminderSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.black12,
+                  color: isDark ? Colors.white24 : Colors.black12,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -267,16 +274,16 @@ class _WorkoutReminderSheetState extends State<_WorkoutReminderSheet> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppTheme.primary.withValues(alpha: 0.12),
+                    color: HFColors.primary.withValues(alpha: isDark ? 0.22 : 0.12),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.notifications_active_rounded,
-                    color: AppTheme.primary,
+                    color: HFColors.primaryOf(context),
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -285,15 +292,15 @@ class _WorkoutReminderSheetState extends State<_WorkoutReminderSheet> {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: AppTheme.textPrimary,
+                          color: textPrimary,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
                         'Giữ thói quen vận động đều đặn mỗi ngày',
                         style: TextStyle(
                           fontSize: 12.5,
-                          color: AppTheme.textSecondary,
+                          color: textSecondary,
                         ),
                       ),
                     ],
@@ -301,7 +308,7 @@ class _WorkoutReminderSheetState extends State<_WorkoutReminderSheet> {
                 ),
                 Switch(
                   value: _enabled,
-                  activeThumbColor: AppTheme.primary,
+                  activeThumbColor: HFColors.primaryOf(context),
                   onChanged: (v) => setState(() => _enabled = v),
                 ),
               ],
@@ -314,39 +321,43 @@ class _WorkoutReminderSheetState extends State<_WorkoutReminderSheet> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 decoration: BoxDecoration(
-                  color: AppTheme.background,
+                  color: elevated,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
                     color: _enabled
-                        ? AppTheme.primary.withValues(alpha: 0.4)
-                        : Colors.transparent,
+                        ? HFColors.primaryOf(context).withValues(alpha: 0.45)
+                        : border,
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.access_time_filled_rounded,
-                        color: AppTheme.primary),
+                    Icon(
+                      Icons.access_time_filled_rounded,
+                      color: HFColors.primaryOf(context),
+                    ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Khung giờ nhắc hằng ngày',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.textPrimary,
+                          color: textPrimary,
                         ),
                       ),
                     ),
                     Text(
                       timeStr,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.primary,
+                        color: HFColors.primaryOf(context),
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.chevron_right_rounded,
-                        color: AppTheme.textSecondary),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: textSecondary,
+                    ),
                   ],
                 ),
               ),
@@ -360,13 +371,20 @@ class _WorkoutReminderSheetState extends State<_WorkoutReminderSheet> {
                   ChoiceChip(
                     label: Text(p.label),
                     selected: _hour == p.hour && _minute == p.minute,
-                    selectedColor: AppTheme.primary.withValues(alpha: 0.16),
+                    selectedColor: HFColors.primary
+                        .withValues(alpha: isDark ? 0.30 : 0.16),
+                    backgroundColor: elevated,
+                    side: BorderSide(
+                      color: (_hour == p.hour && _minute == p.minute)
+                          ? HFColors.primaryOf(context)
+                          : border,
+                    ),
                     labelStyle: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                       color: (_hour == p.hour && _minute == p.minute)
-                          ? AppTheme.primary
-                          : AppTheme.textSecondary,
+                          ? HFColors.primaryOf(context)
+                          : textSecondary,
                     ),
                     onSelected: (_) => setState(() {
                       _hour = p.hour;
@@ -377,25 +395,38 @@ class _WorkoutReminderSheetState extends State<_WorkoutReminderSheet> {
               ],
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Lời nhắn tạo động lực',
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
+                color: textPrimary,
               ),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _noteController,
               maxLines: 2,
+              style: TextStyle(color: textPrimary),
               decoration: InputDecoration(
                 hintText: 'Nhập lời nhắc của riêng bạn...',
+                hintStyle: TextStyle(color: textSecondary),
                 filled: true,
-                fillColor: AppTheme.background,
+                fillColor: elevated,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
+                  borderSide: BorderSide(color: border),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(
+                    color: HFColors.primaryOf(context),
+                    width: 1.4,
+                  ),
                 ),
                 contentPadding: const EdgeInsets.all(14),
               ),

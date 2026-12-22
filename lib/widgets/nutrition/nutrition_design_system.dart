@@ -6,62 +6,102 @@ import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../../data/nutrition_repository.dart';
 import '../../data/vietnam_food_source.dart';
+import '../../design_system/design_system.dart';
 import '../../models/nutrition.dart';
-import '../../theme/app_theme.dart';
 
-/// Bảng màu và token thiết kế cho module Dinh dưỡng (Emerald Glassmorphism v2.4).
+/// Bảng màu và token thiết kế cho module Dinh dưỡng (đồng bộ 100% từ [HFColors]).
 class NutritionPalette {
   const NutritionPalette._();
 
-  static const Color background = Color(0xFFF1F7F4);
-  static const Color mintSurface = Color(0xFFEAF7F1);
-  static const Color cardBorder = Color(0xFFE2EFE9);
-  static const Color surface = Color(0xFFFFFFFF);
+  static const Color background = HFColors.background;
+  static const Color mintSurface = HFColors.softMint;
+  static const Color cardBorder = HFColors.border;
+  static const Color surface = HFColors.surface;
 
-  static const Color emerald = Color(0xFF10B981);
-  static const Color emeraldDeep = Color(0xFF047857);
-  static const Color emeraldPrimary = AppTheme.primary;
-  static const Color teal = Color(0xFF0D9488);
+  static const Color emerald = HFColors.emeraldBright;
+  static const Color emeraldDeep = HFColors.deepEmerald;
+  static const Color emeraldPrimary = HFColors.primary;
+  static const Color teal = HFColors.teal;
 
-  // Macro colors (bắt buộc đồng nhất toàn module Dinh dưỡng)
-  static const Color protein = Color(0xFF10B981);
-  static const Color proteinTint = Color(0xFFE6F7EF);
-  static const Color carb = Color(0xFF0EA5E9);
-  static const Color carbTint = Color(0xFFE6F4FE);
-  static const Color fat = Color(0xFFF59E0B);
-  static const Color fatTint = Color(0xFFFEF3E2);
+  // Macro colors (nhất quán 100% với HFColors trên toàn app)
+  static const Color protein = HFColors.proteinBright;
+  static const Color proteinTint = HFColors.proteinTint;
+  static const Color carb = HFColors.carb;
+  static const Color carbTint = HFColors.carbTint;
+  static const Color fat = HFColors.fat;
+  static const Color fatTint = HFColors.fatTint;
 
   // Hydration & accents
-  static const Color hydration = Color(0xFF0EA5E9);
-  static const Color hydrationDeep = Color(0xFF0284C7);
-  static const Color hydrationTint = Color(0xFFE6F4FE);
-  static const Color calorieAccent = Color(0xFFF59E0B);
-  static const Color calorieTint = Color(0xFFFEF3E2);
-  static const Color purple = Color(0xFF8E6CEF);
-  static const Color purpleTint = Color(0xFFF0EAFE);
+  static const Color hydration = HFColors.hydration;
+  static const Color hydrationDeep = HFColors.hydrationDeep;
+  static const Color hydrationTint = HFColors.hydrationTint;
+  static const Color calorieAccent = HFColors.calorie;
+  static const Color calorieTint = HFColors.calorieTint;
+  static const Color purple = HFColors.relaxation;
+  static const Color purpleTint = HFColors.relaxationTint;
 
   // Status colors
-  static const Color warn = Color(0xFFF59E0B);
-  static const Color warnTint = Color(0xFFFEF3E2);
-  static const Color overLimit = Color(0xFFEF4444);
-  static const Color overLimitTint = Color(0xFFFEE2E2);
+  static const Color warn = HFColors.warning;
+  static const Color warnTint = HFColors.warningTint;
+  static const Color overLimit = HFColors.danger;
+  static const Color overLimitTint = HFColors.dangerTint;
 
-  // Typography (luôn đảm bảo độ tương phản cao trên nền sáng #F1F7F4)
-  static const Color textPrimary = Color(0xFF0F241D);
-  static const Color textSecondary = Color(0xFF5F736B);
-  static const Color divider = Color(0xFFE2EFE9);
+  // Typography (luôn đảm bảo độ tương phản cao trên nền sáng #F5F9F6)
+  static const Color textPrimary = HFColors.textPrimary;
+  static const Color textSecondary = HFColors.textSecondary;
+  static const Color divider = HFColors.border;
 
-  static const LinearGradient heroGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [emeraldDeep, emerald, teal],
-  );
+  // Context-aware helpers for seamless Light & Dark Mode
+  static bool isDark(BuildContext context) => HFColors.isDark(context);
 
-  static const LinearGradient emeraldButtonGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [emeraldDeep, emerald],
-  );
+  static Color backgroundOf(BuildContext context) =>
+      HFColors.backgroundOf(context);
+
+  static Color surfaceOf(BuildContext context) => HFColors.surfaceOf(context);
+
+  static Color elevatedOf(BuildContext context) =>
+      HFColors.elevatedSurfaceOf(context);
+
+  static Color mintSurfaceOf(BuildContext context) =>
+      isDark(context) ? const Color(0xFF1A3027) : mintSurface;
+
+  static Color cardBorderOf(BuildContext context) => HFColors.borderOf(context);
+
+  static Color textPrimaryOf(BuildContext context) =>
+      HFColors.textPrimaryOf(context);
+
+  static Color textSecondaryOf(BuildContext context) =>
+      HFColors.textSecondaryOf(context);
+
+  static Color dividerOf(BuildContext context) => HFColors.borderOf(context);
+
+  static Color tintOf(BuildContext context, Color lightTint, Color accent) =>
+      HFColors.tintOf(context, lightTint, accent);
+
+  static List<BoxShadow> cardShadowOf(BuildContext context) => isDark(context)
+      ? const [
+          BoxShadow(
+            color: Color(0x40000000),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
+        ]
+      : cardShadow;
+
+  static List<BoxShadow> glassShadowOf(BuildContext context) => isDark(context)
+      ? const [
+          BoxShadow(
+            color: Color(0x52000000),
+            blurRadius: 20,
+            offset: Offset(0, 8),
+          ),
+        ]
+      : glassShadow;
+
+  static const LinearGradient heroGradient = HFColors.emeraldHeroGradient;
+
+  static const LinearGradient emeraldButtonGradient =
+      HFColors.emeraldButtonGradient;
 
   static List<BoxShadow> get cardShadow => const [
         BoxShadow(
@@ -286,13 +326,13 @@ class NutritionWhiteCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final borderRadius = BorderRadius.circular(radius);
     final decoration = BoxDecoration(
-      color: NutritionPalette.surface,
+      color: NutritionPalette.surfaceOf(context),
       borderRadius: borderRadius,
       border: Border.all(
-        color: borderColor ?? NutritionPalette.cardBorder,
+        color: borderColor ?? NutritionPalette.cardBorderOf(context),
         width: 1,
       ),
-      boxShadow: NutritionPalette.cardShadow,
+      boxShadow: NutritionPalette.cardShadowOf(context),
     );
 
     final content = onTap != null
@@ -303,7 +343,7 @@ class NutritionWhiteCard extends StatelessWidget {
               onTap: onTap,
               borderRadius: borderRadius,
               splashColor: NutritionPalette.emerald.withValues(alpha: 0.08),
-              highlightColor: NutritionPalette.mintSurface,
+              highlightColor: NutritionPalette.mintSurfaceOf(context),
               child: Padding(padding: padding, child: child),
             ),
           )
@@ -335,17 +375,23 @@ class NutritionGlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = NutritionPalette.isDark(context);
     final borderRadius = BorderRadius.circular(radius);
     final inner = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: blur ? 0.72 : 0.86),
+        color: isDark
+            ? NutritionPalette.elevatedOf(context)
+                .withValues(alpha: blur ? 0.80 : 0.92)
+            : Colors.white.withValues(alpha: blur ? 0.72 : 0.86),
         borderRadius: borderRadius,
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.85),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.14)
+              : Colors.white.withValues(alpha: 0.85),
           width: 1.2,
         ),
-        boxShadow: NutritionPalette.glassShadow,
+        boxShadow: NutritionPalette.glassShadowOf(context),
       ),
       child: child,
     );
@@ -396,10 +442,10 @@ class NutritionSectionHeader extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16.5,
                   fontWeight: FontWeight.w800,
-                  color: NutritionPalette.textPrimary,
+                  color: NutritionPalette.textPrimaryOf(context),
                   letterSpacing: -0.2,
                 ),
               ),
@@ -407,9 +453,9 @@ class NutritionSectionHeader extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   subtitle!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: NutritionPalette.textSecondary,
+                    color: NutritionPalette.textSecondaryOf(context),
                   ),
                 ),
               ],
@@ -418,7 +464,7 @@ class NutritionSectionHeader extends StatelessWidget {
         ),
         if (onAction != null && (actionLabel != null || actionIcon != null))
           Material(
-            color: NutritionPalette.mintSurface,
+            color: NutritionPalette.mintSurfaceOf(context),
             borderRadius: BorderRadius.circular(14),
             child: InkWell(
               onTap: onAction,
@@ -487,9 +533,9 @@ class NutritionSegmentedControl extends StatelessWidget {
       height: height,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: NutritionPalette.mintSurface,
+        color: NutritionPalette.mintSurfaceOf(context),
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: NutritionPalette.cardBorder),
+        border: Border.all(color: NutritionPalette.cardBorderOf(context)),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -507,7 +553,7 @@ class NutritionSegmentedControl extends StatelessWidget {
                 width: itemWidth,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: NutritionPalette.surface,
+                    color: NutritionPalette.surfaceOf(context),
                     borderRadius: BorderRadius.circular(radius - 4),
                     border: Border.all(
                       color: NutritionPalette.emerald.withValues(alpha: 0.16),
@@ -544,7 +590,7 @@ class NutritionSegmentedControl extends StatelessWidget {
                                   size: compact ? 14 : 16,
                                   color: i == safeIndex
                                       ? NutritionPalette.emeraldDeep
-                                      : NutritionPalette.textSecondary,
+                                      : NutritionPalette.textSecondaryOf(context),
                                 ),
                                 const SizedBox(width: 4),
                               ],
@@ -560,7 +606,7 @@ class NutritionSegmentedControl extends StatelessWidget {
                                         : FontWeight.w600,
                                     color: i == safeIndex
                                         ? NutritionPalette.emeraldDeep
-                                        : NutritionPalette.textSecondary,
+                                        : NutritionPalette.textSecondaryOf(context),
                                   ),
                                 ),
                               ),
@@ -1040,7 +1086,7 @@ class NutritionMacroChip extends StatelessWidget {
             style: TextStyle(
               fontSize: compact ? 11 : 12,
               fontWeight: FontWeight.w700,
-              color: NutritionPalette.textPrimary,
+              color: NutritionPalette.textPrimaryOf(context),
             ),
           ),
         ],
@@ -1265,8 +1311,8 @@ class _NutritionSkeletonBoxState extends State<NutritionSkeletonBox>
       animation: _controller,
       builder: (_, _) {
         final color = Color.lerp(
-          NutritionPalette.cardBorder,
-          NutritionPalette.mintSurface,
+          NutritionPalette.cardBorderOf(context),
+          NutritionPalette.mintSurfaceOf(context),
           _controller.value,
         );
         return Container(

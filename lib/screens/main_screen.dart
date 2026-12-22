@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/app_scope.dart';
+import '../data/auth_repository.dart';
 import '../data/auth_scope.dart';
 import '../services/audio_service.dart';
 import '../services/demo_seed_service.dart';
@@ -20,8 +21,8 @@ import 'nutrition_screen.dart';
 import 'settings_screen.dart';
 import 'workout_screen.dart';
 
-/// Khung chính của ứng dụng sau khi đăng nhập: 5 tab theo bản thiết kế
-/// (Trang chủ, Sức khỏe, Tập luyện, Dinh dưỡng, Cài đặt).
+/// Khung chÃ­nh cá»§a á»©ng dá»¥ng sau khi Ä‘Äƒng nháº­p: 5 tab theo báº£n thiáº¿t káº¿
+/// (Trang chá»§, Sá»©c khá»e, Táº­p luyá»‡n, Dinh dÆ°á»¡ng, CÃ i Ä‘áº·t).
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
@@ -35,17 +36,18 @@ class _MainScreenState extends State<MainScreen> {
   final GlobalKey _pageViewKey = GlobalKey();
   bool? _lastIsLandscape;
 
-  /// Tùy chọn thanh điều hướng khi điện thoại nằm ngang:
-  /// - [_isNavOnRight]: đẩy thanh điều hướng sang trái hoặc phải màn hình.
-  /// - [_isNavCollapsed]: thu nhỏ thành nút nổi gọn ở góc màn hình.
+  /// TÃ¹y chá»n thanh Ä‘iá»u hÆ°á»›ng khi Ä‘iá»‡n thoáº¡i náº±m ngang:
+  /// - [_isNavOnRight]: Ä‘áº©y thanh Ä‘iá»u hÆ°á»›ng sang trÃ¡i hoáº·c pháº£i mÃ n hÃ¬nh.
+  /// - [_isNavCollapsed]: thu nhá» thÃ nh nÃºt ná»•i gá»n á»Ÿ gÃ³c mÃ n hÃ¬nh.
   bool _isNavOnRight = false;
   bool _isNavCollapsed = false;
+  AuthRepository? _authRef;
 
-  /// Đánh dấu userId đã nạp dữ liệu để đổi tài khoản là nạp lại ngay.
+  /// ÄÃ¡nh dáº¥u userId Ä‘Ã£ náº¡p dá»¯ liá»‡u Ä‘á»ƒ Ä‘á»•i tÃ i khoáº£n lÃ  náº¡p láº¡i ngay.
   String? _loadedUserId;
   bool _authListenerAttached = false;
 
-  /// Các GlobalKey cho 5 nút điều hướng (tách riêng dọc/ngang tránh trùng key khi xoay máy).
+  /// CÃ¡c GlobalKey cho 5 nÃºt Ä‘iá»u hÆ°á»›ng (tÃ¡ch riÃªng dá»c/ngang trÃ¡nh trÃ¹ng key khi xoay mÃ¡y).
   final List<GlobalKey> _portraitTabKeys =
       List.generate(5, (_) => GlobalKey());
   final List<GlobalKey> _landscapeTabKeys =
@@ -97,6 +99,7 @@ class _MainScreenState extends State<MainScreen> {
     final auth = AuthScope.of(context, listen: false);
     if (!_authListenerAttached) {
       _authListenerAttached = true;
+      _authRef = auth;
       auth.addListener(_onUserProfileChanged);
     }
     final user = auth.currentUser;
@@ -115,22 +118,19 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   void dispose() {
-    if (_authListenerAttached) {
-      AuthScope.of(context, listen: false)
-          .removeListener(_onUserProfileChanged);
-    }
+    _authRef?.removeListener(_onUserProfileChanged);
     InteractiveTourService.instance.removeListener(_onTourChanged);
     _pageController.dispose();
     super.dispose();
   }
 
-  /// Nạp chỉ số sức khỏe, danh mục món ăn và bài tập của người dùng.
+  /// Náº¡p chá»‰ sá»‘ sá»©c khá»e, danh má»¥c mÃ³n Äƒn vÃ  bÃ i táº­p cá»§a ngÆ°á»i dÃ¹ng.
   void _loadData() {
     if (!mounted) return;
 
     precacheImage(
       const ResizeImage(
-        AssetImage('assets/images/exercise/bg_cali_park_hero.png'),
+        AssetImage('assets/images/exercise/workout_emerald_hero.jpg'),
         width: 960,
       ),
       context,
@@ -163,12 +163,12 @@ class _MainScreenState extends State<MainScreen> {
         StepCounterService.instance.load(user.id, health: app.health);
       }
     });
-    // Đếm bước chân thực tế (xin quyền vận động lần đầu, lỗi thì bỏ qua).
+    // Äáº¿m bÆ°á»›c chÃ¢n thá»±c táº¿ (xin quyá»n váº­n Ä‘á»™ng láº§n Ä‘áº§u, lá»—i thÃ¬ bá» qua).
     app.steps.start(userId: user.id, health: app.health).ignore();
     app.nutrition.loadCatalog();
     app.workout.loadCatalog();
     app.workout.loadForUser(user.id, seedIfEmpty: isDemo);
-    // Máy mới chưa có dữ liệu thì kéo từ Firestore về rồi mới nạp ngày hôm nay.
+    // MÃ¡y má»›i chÆ°a cÃ³ dá»¯ liá»‡u thÃ¬ kÃ©o tá»« Firestore vá» rá»“i má»›i náº¡p ngÃ y hÃ´m nay.
     app.nutrition.restoreFromCloud(user.id).whenComplete(() {
       if (!mounted) return;
       app.nutrition.loadDay(
@@ -185,7 +185,7 @@ class _MainScreenState extends State<MainScreen> {
       });
     });
 
-    // Tự động kích hoạt Hướng dẫn tương tác bắt buộc cho tài khoản mới tạo.
+    // Tá»± Ä‘á»™ng kÃ­ch hoáº¡t HÆ°á»›ng dáº«n tÆ°Æ¡ng tÃ¡c báº¯t buá»™c cho tÃ i khoáº£n má»›i táº¡o.
     InteractiveTourService.instance.checkAndStartIfMandatory(
       userId: user.id,
       isDemoAccount: isDemo,
@@ -228,8 +228,8 @@ class _MainScreenState extends State<MainScreen> {
     final isLandscape = AdaptiveLayout.isLandscape(context);
     final activeScreens = isLandscape ? _landscapeScreens : _portraitScreens;
 
-    // Khi xoay dọc <-> ngang, đảm bảo PageController luôn neo đúng tab đang chọn
-    // (không bao giờ bị nhảy ngầm về trang 0 - Trang chủ).
+    // Khi xoay dá»c <-> ngang, Ä‘áº£m báº£o PageController luÃ´n neo Ä‘Ãºng tab Ä‘ang chá»n
+    // (khÃ´ng bao giá» bá»‹ nháº£y ngáº§m vá» trang 0 - Trang chá»§).
     if (_lastIsLandscape != isLandscape) {
       final wasInitialized = _lastIsLandscape != null;
       _lastIsLandscape = isLandscape;
@@ -288,21 +288,21 @@ class _MainScreenState extends State<MainScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        // Đang chạy hướng dẫn tương tác bắt buộc thì không cho bấm Back thoát ngang.
+        // Äang cháº¡y hÆ°á»›ng dáº«n tÆ°Æ¡ng tÃ¡c báº¯t buá»™c thÃ¬ khÃ´ng cho báº¥m Back thoÃ¡t ngang.
         if (InteractiveTourService.instance.isActive) return;
         final shouldExit = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Thoát ứng dụng'),
-            content: const Text('Bạn có chắc chắn muốn thoát HealthFlow?'),
+            title: const Text('ThoÃ¡t á»©ng dá»¥ng'),
+            content: const Text('Báº¡n cÃ³ cháº¯c cháº¯n muá»‘n thoÃ¡t HealthFlow?'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Không'),
+                child: const Text('KhÃ´ng'),
               ),
               ElevatedButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Có'),
+                child: const Text('CÃ³'),
               ),
             ],
           ),
@@ -311,8 +311,8 @@ class _MainScreenState extends State<MainScreen> {
           SystemNavigator.pop();
         }
       },
-      // Dùng chung một cấu trúc cây Scaffold -> Row -> Expanded -> Stack cho cả
-      // dọc và ngang để PageView không bao giờ bị hủy & dựng lại về trang 0 khi xoay máy.
+      // DÃ¹ng chung má»™t cáº¥u trÃºc cÃ¢y Scaffold -> Row -> Expanded -> Stack cho cáº£
+      // dá»c vÃ  ngang Ä‘á»ƒ PageView khÃ´ng bao giá» bá»‹ há»§y & dá»±ng láº¡i vá» trang 0 khi xoay mÃ¡y.
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -378,7 +378,7 @@ class _MainScreenState extends State<MainScreen> {
                   ..showSnackBar(
                     const SnackBar(
                       content: Text(
-                        'Đã tắt hướng dẫn. Bạn có thể xem lại bất cứ lúc nào trong Cài đặt.',
+                        'ÄÃ£ táº¯t hÆ°á»›ng dáº«n. Báº¡n cÃ³ thá»ƒ xem láº¡i báº¥t cá»© lÃºc nÃ o trong CÃ i Ä‘áº·t.',
                       ),
                     ),
                   );

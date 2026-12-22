@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import '../data/app_scope.dart';
-import '../theme/app_theme.dart';
 import '../widgets/nutrition/nutrition_design_system.dart';
 import '../widgets/nutrition/nutrition_food_sheet.dart';
 import '../widgets/nutrition/nutrition_menu_tab.dart';
@@ -29,13 +28,15 @@ class NutritionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
+    final isDark = NutritionPalette.isDark(context);
+    final textPrimary = NutritionPalette.textPrimaryOf(context);
     final isLandscape =
         MediaQuery.orientationOf(context) == Orientation.landscape;
 
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        backgroundColor: NutritionPalette.background,
+        backgroundColor: NutritionPalette.backgroundOf(context),
         endDrawer: NutritionDrawer(nutrition: app.nutrition),
         floatingActionButton: isLandscape
             ? _LandscapeAddFoodFab(
@@ -47,22 +48,23 @@ class NutritionScreen extends StatelessWidget {
           titleSpacing: 16,
           centerTitle: false,
           backgroundColor: Colors.transparent,
-          foregroundColor: NutritionPalette.textPrimary,
+          foregroundColor: textPrimary,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           scrolledUnderElevation: 0,
-          systemOverlayStyle: SystemUiOverlayStyle.dark,
+          systemOverlayStyle:
+              isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
           flexibleSpace: const _NutritionHeaderBackdrop(),
           title: isLandscape
               ? Row(
                   children: [
-                    const Text(
+                    Text(
                       'Dinh dưỡng',
                       style: TextStyle(
                         fontSize: 16.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.3,
-                        color: NutritionPalette.textPrimary,
+                        color: textPrimary,
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -80,13 +82,13 @@ class NutritionScreen extends StatelessWidget {
                     ),
                   ],
                 )
-              : const Text(
+              : Text(
                   'Dinh dưỡng',
                   style: TextStyle(
                     fontSize: 21,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.4,
-                    color: NutritionPalette.textPrimary,
+                    color: textPrimary,
                   ),
                 ),
           actions: [
@@ -128,19 +130,15 @@ class NutritionScreen extends StatelessWidget {
         body: ListenableBuilder(
           listenable: app.nutrition,
           builder: (context, _) {
-            // Giữ 3 tab chính ở nền sáng Mint-Emerald chuẩn, còn Drawer và các màn phụ theo theme hệ thống.
-            return Theme(
-              data: AppTheme.lightTheme,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1000),
-                  child: TabBarView(
-                    children: [
-                      NutritionTodayTab(nutrition: app.nutrition),
-                      NutritionMenuTab(nutrition: app.nutrition),
-                      NutritionStatsTab(nutrition: app.nutrition),
-                    ],
-                  ),
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1000),
+                child: TabBarView(
+                  children: [
+                    NutritionTodayTab(nutrition: app.nutrition),
+                    NutritionMenuTab(nutrition: app.nutrition),
+                    NutritionStatsTab(nutrition: app.nutrition),
+                  ],
                 ),
               ),
             );
@@ -175,6 +173,8 @@ class _NutritionHeaderBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = NutritionPalette.isDark(context);
+    final bg = NutritionPalette.backgroundOf(context);
     final animation = DefaultTabController.of(context).animation;
     final disableAnim = MediaQuery.disableAnimationsOf(context);
 
@@ -192,7 +192,7 @@ class _NutritionHeaderBackdrop extends StatelessWidget {
           stops: [0.0, 0.45, 1.0],
         ).createShader(bounds),
         child: Opacity(
-          opacity: 0.14,
+          opacity: isDark ? 0.10 : 0.14,
           child: AnimatedSwitcher(
             duration: disableAnim
                 ? Duration.zero
@@ -212,7 +212,20 @@ class _NutritionHeaderBackdrop extends StatelessWidget {
     }
 
     return DecoratedBox(
-      decoration: const BoxDecoration(gradient: _headerGradient),
+      decoration: BoxDecoration(
+        gradient: isDark
+            ? LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  const Color(0xFF0E3024),
+                  const Color(0xFF0E231C),
+                  bg,
+                ],
+                stops: const [0.0, 0.62, 1.0],
+              )
+            : _headerGradient,
+      ),
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -225,18 +238,23 @@ class _NutritionHeaderBackdrop extends StatelessWidget {
             )
           else
             photoAccent(0),
-          // Phủ nhẹ để chữ đậm #0F241D và các nút kính mờ luôn sắc nét.
-          const DecoratedBox(
+          DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x28DCEFE6),
-                  Color(0x4DEAF7F1),
-                  NutritionPalette.background,
-                ],
-                stops: [0.0, 0.68, 1.0],
+                colors: isDark
+                    ? [
+                        const Color(0x280E3024),
+                        const Color(0x4D0E231C),
+                        bg,
+                      ]
+                    : const [
+                        Color(0x28DCEFE6),
+                        Color(0x4DEAF7F1),
+                        NutritionPalette.background,
+                      ],
+                stops: const [0.0, 0.68, 1.0],
               ),
             ),
           ),
@@ -268,6 +286,7 @@ class _SegmentedNutritionTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = NutritionPalette.isDark(context);
     final outerRadius = BorderRadius.circular(compact ? 16 : 18);
     final innerRadius = BorderRadius.circular(compact ? 13 : 14);
 
@@ -279,19 +298,31 @@ class _SegmentedNutritionTabBar extends StatelessWidget {
           height: compact ? 38 : 46,
           padding: EdgeInsets.all(compact ? 3 : 4),
           decoration: BoxDecoration(
-            color: const Color(0xB8F5FBF8),
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.08)
+                : const Color(0xB8F5FBF8),
             borderRadius: outerRadius,
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.9),
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.14)
+                  : Colors.white.withValues(alpha: 0.9),
               width: 1.1,
             ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x140D9488),
-                blurRadius: 14,
-                offset: Offset(0, 4),
-              ),
-            ],
+            boxShadow: isDark
+                ? const [
+                    BoxShadow(
+                      color: Color(0x36000000),
+                      blurRadius: 14,
+                      offset: Offset(0, 4),
+                    ),
+                  ]
+                : const [
+                    BoxShadow(
+                      color: Color(0x140D9488),
+                      blurRadius: 14,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
           ),
           child: TabBar(
             tabs: tabs,
@@ -312,7 +343,9 @@ class _SegmentedNutritionTabBar extends StatelessWidget {
               ],
             ),
             labelColor: Colors.white,
-            unselectedLabelColor: _unselectedText,
+            unselectedLabelColor: isDark
+                ? NutritionPalette.textSecondaryOf(context)
+                : _unselectedText,
             labelPadding: EdgeInsets.symmetric(horizontal: compact ? 6 : 8),
             labelStyle: TextStyle(
               fontSize: compact ? 12 : 13,
@@ -347,6 +380,7 @@ class _HeaderIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = NutritionPalette.isDark(context);
     final size = compact ? 34.0 : 40.0;
     final iconSize = compact ? 19.0 : 21.0;
 
@@ -356,10 +390,14 @@ class _HeaderIconButton extends StatelessWidget {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Material(
-            color: Colors.white.withValues(alpha: 0.78),
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.12)
+                : Colors.white.withValues(alpha: 0.78),
             shape: CircleBorder(
               side: BorderSide(
-                color: Colors.white.withValues(alpha: 0.94),
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.18)
+                    : Colors.white.withValues(alpha: 0.94),
                 width: 1.1,
               ),
             ),
@@ -367,14 +405,14 @@ class _HeaderIconButton extends StatelessWidget {
               onTap: onPressed,
               customBorder: const CircleBorder(),
               splashColor: NutritionPalette.emerald.withValues(alpha: 0.14),
-              highlightColor: NutritionPalette.mintSurface,
+              highlightColor: NutritionPalette.mintSurfaceOf(context),
               child: SizedBox(
                 width: size,
                 height: size,
                 child: Icon(
                   icon,
                   size: iconSize,
-                  color: NutritionPalette.textPrimary,
+                  color: NutritionPalette.textPrimaryOf(context),
                 ),
               ),
             ),

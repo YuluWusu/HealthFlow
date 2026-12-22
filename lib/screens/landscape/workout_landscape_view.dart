@@ -4,6 +4,7 @@ import '../../data/app_scope.dart';
 import '../../data/auth_scope.dart';
 import '../../data/calisthenics_catalog.dart';
 import '../../data/workout_repository.dart';
+import '../../design_system/design_system.dart';
 import '../../models/workout.dart';
 import '../../services/workout_reminder_service.dart';
 import '../../theme/app_theme.dart';
@@ -50,22 +51,24 @@ class _WorkoutLandscapeViewState extends State<WorkoutLandscapeView> {
       fit: StackFit.expand,
       children: [
         Image.asset(
-          'assets/images/exercise/bg_cali_park_hero.png',
+          'assets/images/exercise/workout_emerald_hero.jpg',
           fit: BoxFit.cover,
           cacheWidth: 960,
-          errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFF0E7490)),
+          errorBuilder: (_, _, _) => const DecoratedBox(
+            decoration: BoxDecoration(gradient: HFColors.emeraldHeroGradient),
+          ),
         ),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              stops: [0.0, 0.38, 0.75, 1.0],
+              stops: [0.0, 0.42, 0.78, 1.0],
               colors: [
-                Color(0xC40F172A),
-                Color(0xB30D9488),
-                Color(0xBA0369A1),
-                Color(0xC2312E81),
+                Color(0xD9075A40),
+                Color(0xCC16865B),
+                Color(0xCC1E6B5C),
+                Color(0xD90B2E24),
               ],
             ),
           ),
@@ -342,15 +345,28 @@ class _LandscapeWeeklyGoalCard extends StatelessWidget {
                   color: AppTheme.orange.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(
-                  '🔥 Chuỗi ${streak.currentStreak} ngày liên tiếp',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.orange,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.local_fire_department_rounded,
+                      size: 13,
+                      color: HFColors.calorie,
+                    ),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        'Chuỗi ${streak.currentStreak} ngày liên tiếp',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: HFColors.calorie,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -738,15 +754,27 @@ class _LandscapeRecentHistoryCard extends StatelessWidget {
                     color: AppTheme.elevatedSurfaceOf(context),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(
-                    '🔥 Chuỗi: ${streak.currentStreak} ngày',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimaryOf(context),
-                    ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.local_fire_department_rounded,
+                        size: 15,
+                        color: HFColors.calorie,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          'Chuỗi: ${streak.currentStreak} ngày',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textPrimaryOf(context),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -758,18 +786,30 @@ class _LandscapeRecentHistoryCard extends StatelessWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: AppTheme.background,
+                    color: AppTheme.elevatedSurfaceOf(context),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(
-                    '🏆 Kỷ lục: ${streak.bestStreak} ngày',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
-                    ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.emoji_events_rounded,
+                        size: 15,
+                        color: HFColors.warning,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          'Kỷ lục: ${streak.bestStreak} ngày',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textPrimaryOf(context),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -1064,13 +1104,24 @@ class _LandscapeDiscoverPane extends StatelessWidget {
                     color: Colors.white.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Text(
-                    '🏆 Kỷ lục',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.emoji_events_rounded,
+                        size: 13,
+                        color: Color(0xFFFDE68A),
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        'Kỷ lục',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -1105,7 +1156,7 @@ class _LandscapeDiscoverPane extends StatelessWidget {
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
                       color: sectionMode == i
-                          ? const Color(0xFF0284C7)
+                          ? HFColors.primary
                           : Colors.white,
                     ),
                   ),
@@ -1192,7 +1243,7 @@ class _LandscapeDiscoverPane extends StatelessWidget {
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                         color: skillSubTab == i
-                            ? const Color(0xFF4F46E5)
+                            ? HFColors.primary
                             : Colors.white,
                       ),
                     ),
@@ -1291,13 +1342,24 @@ class _LandscapeWorkoutLevelCard extends StatelessWidget {
                             color: AppTheme.primary.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Text(
-                            '✓ Đã tập',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.primary,
-                            ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.check_circle_rounded,
+                                size: 12,
+                                color: HFColors.primary,
+                              ),
+                              SizedBox(width: 3),
+                              Text(
+                                'Đã tập',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: HFColors.primary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                     ],

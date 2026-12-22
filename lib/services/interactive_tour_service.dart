@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 import '../data/app_settings_store.dart';
 
@@ -11,6 +11,8 @@ class InteractiveTourStep {
     required this.description,
     required this.actionHint,
     this.targetTabToTap,
+    this.highlights = const [],
+    this.icon = Icons.explore_rounded,
   });
 
   final String id;
@@ -25,6 +27,10 @@ class InteractiveTourStep {
   final String title;
   final String description;
   final String actionHint;
+
+  /// Các gạch đầu dòng thao tác cụ thể tại khu vực hiện tại.
+  final List<String> highlights;
+  final IconData icon;
 }
 
 /// Quản lý trạng thái, lưu trữ SQLite và điều phối luồng hướng dẫn tương tác
@@ -45,54 +51,84 @@ class InteractiveTourService extends ChangeNotifier {
       id: 'tour_home_to_health',
       tabIndex: 0,
       targetTabToTap: 1,
-      title: 'Chào mừng đến với HealthFlow!',
+      icon: Icons.home_rounded,
+      title: 'Trang chủ — Trung tâm sức khỏe hằng ngày',
       description:
-          'Đây là Trang chủ — nơi tổng hợp Điểm Sinh Lực (0–100), tiến độ calo nạp/đốt, lượng nước uống và các thao tác nhanh mỗi ngày.',
-      actionHint: 'Hãy chạm vào mục "Sức khỏe" đang phát sáng bên dưới để tiếp tục.',
+          'Nơi gom toàn bộ bức tranh cơ thể của bạn trên một màn hình: mô hình cơ thể, calo nạp vào, macro, vận động và lượng nước trong ngày.',
+      highlights: [
+        'Xem nhanh cân nặng, mỡ cơ thể, cơ bắp và BMI quanh mô hình',
+        'Dùng cụm nút tròn thao tác nhanh để ghi bữa ăn, tập hoặc uống nước',
+      ],
+      actionHint: 'Chạm vào mục "Sức khỏe" đang phát sáng bên dưới để tiếp tục.',
     ),
     InteractiveTourStep(
       id: 'tour_health_to_workout',
       tabIndex: 1,
       targetTabToTap: 2,
-      title: 'Theo dõi Sức khỏe & Nhịp tim PPG',
+      icon: Icons.favorite_rounded,
+      title: 'Sức khỏe — Vòng tròn chỉ số tùy chỉnh',
       description:
-          'Ghi nhận cân nặng, BMI, huyết áp, giấc ngủ, đếm bước chân thời gian thực, đo nhịp tim qua camera sau và xuất báo cáo PDF/CSV.',
-      actionHint: 'Chạm vào mục "Tập luyện" đang phát sáng để khám phá lộ trình Calisthenics.',
+          'Theo dõi tiến độ nhập và trạng thái ổn định của từng chỉ số bạn quan tâm, chủ động nhắc lịch đo định kỳ và xem biểu đồ lịch sử.',
+      highlights: [
+        'Bấm "Tùy chỉnh" trên vòng tròn để chọn các chỉ số muốn theo dõi',
+        'Chạm vào chỉ số còn thiếu hoặc cần chú ý để ghi nhận ngay',
+      ],
+      actionHint: 'Chạm vào mục "Tập luyện" đang phát sáng để xem kế hoạch rèn luyện.',
     ),
     InteractiveTourStep(
       id: 'tour_workout_to_nutrition',
       tabIndex: 2,
       targetTabToTap: 3,
-      title: 'Tập luyện Calisthenics & Street-Lifting',
+      icon: Icons.fitness_center_rounded,
+      title: 'Tập luyện — Lộ trình, Bấm giờ & Camera',
       description:
-          'Tách rõ Nhóm cơ (Basic & Tạ +kg) và Kỹ năng (Skill Tĩnh, Skill Động lộ trình 14 ngày/bậc & Bổ trợ), kèm 5 chế độ Bấm giờ và Tự tạo bài tập.',
-      actionHint: 'Chạm vào mục "Dinh dưỡng" đang phát sáng để xem quản lý bữa ăn.',
+          'Tách rõ bài tập theo Nhóm cơ và Kỹ năng theo cấp độ, kèm đồng hồ bấm giờ Tabata/EMOM, camera hỗ trợ đếm nhịp và báo cáo tuần.',
+      highlights: [
+        'Chọn mục tiêu tuần ở ngay đầu trang để giữ nhịp tập đều đặn',
+        'Dùng nút tìm kiếm trên header để tra cứu nhanh thư viện động tác',
+      ],
+      actionHint: 'Chạm vào mục "Dinh dưỡng" đang phát sáng để quản lý bữa ăn.',
     ),
     InteractiveTourStep(
       id: 'tour_nutrition_to_settings',
       tabIndex: 3,
       targetTabToTap: 4,
-      title: 'Quản lý Dinh dưỡng & Nước uống',
+      icon: Icons.restaurant_menu_rounded,
+      title: 'Dinh dưỡng — Nhật ký & Thực đơn cân bằng',
       description:
-          'Ghi bữa ăn bằng kho món Việt hoặc quét mã vạch sản phẩm, theo dõi chi tiết Calo/Macro và đặt lịch nhắc uống nước mỗi ngày.',
-      actionHint: 'Chạm vào mục "Cài đặt" đang phát sáng để xem quản lý tài khoản.',
+          'Ghi nhanh 4 bữa ăn bằng tìm kiếm món Việt, thực phẩm quốc tế, mã vạch hoặc chụp ảnh; theo dõi calo, macro và nước uống đồng bộ.',
+      highlights: [
+        'Dùng tab "Thực đơn" để ghép món tự nấu và gợi ý bữa ăn phù hợp',
+        'Bật nhắc giờ ăn & uống nước ở nút chuông góc trên bên phải',
+      ],
+      actionHint: 'Chạm vào mục "Cài đặt" đang phát sáng để tùy chỉnh cá nhân.',
     ),
     InteractiveTourStep(
       id: 'tour_settings_to_home',
       tabIndex: 4,
       targetTabToTap: 0,
-      title: 'Cài đặt, Sao lưu & Hướng dẫn',
+      icon: Icons.settings_rounded,
+      title: 'Cài đặt — Mục tiêu, Giao diện & Hỗ trợ',
       description:
-          'Tùy chỉnh hồ sơ, mục tiêu sức khỏe, sao lưu/khôi phục dữ liệu và mở lại phần Hướng dẫn tương tác này bất cứ lúc nào khi bạn quên.',
+          'Khi bạn cập nhật cân nặng, chiều cao hoặc nhu cầu (giảm mỡ, duy trì, tăng cơ), hệ thống tự động điều chỉnh mục tiêu calo và nước.',
+      highlights: [
+        'Chuyển đổi Giao diện Sáng / Tối đồng bộ toàn ứng dụng',
+        'Mở lại "Hướng dẫn tương tác" tại đây bất cứ lúc nào cần xem lại',
+      ],
       actionHint: 'Chạm vào mục "Trang chủ" đang phát sáng để hoàn tất hướng dẫn.',
     ),
     InteractiveTourStep(
       id: 'tour_complete',
       tabIndex: 0,
       targetTabToTap: null,
-      title: 'Tuyệt vời! Bạn đã sẵn sàng',
+      icon: Icons.check_circle_rounded,
+      title: 'Sẵn sàng đồng hành cùng bạn!',
       description:
-          'Bạn đã nắm toàn bộ 5 khu vực chính của HealthFlow. Chúc bạn duy trì chuỗi tập luyện và sức khỏe thật tốt cùng CLB HUIT Calisthenics!',
+          'Bạn đã nắm rõ cách 3 khu vực Sức khỏe, Tập luyện và Dinh dưỡng phối hợp nhịp nhàng trong HealthFlow. Hãy bắt đầu ghi nhận chỉ số hoặc bữa ăn đầu tiên nhé.',
+      highlights: [
+        'Mọi dữ liệu được lưu an toàn ngay trên thiết bị của bạn',
+        'Bạn có thể tùy chỉnh lại mục tiêu và nhắc nhở bất kỳ lúc nào',
+      ],
       actionHint: 'Bấm "Bắt đầu sử dụng" để đóng hướng dẫn.',
     ),
   ];

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../design_system/design_system.dart';
 import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/adaptive_layout.dart';
@@ -75,11 +76,7 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF0E7490), Color(0xFF0284C7), Color(0xFF10B981)],
-        ),
+        gradient: HFColors.emeraldHeroGradient,
         boxShadow: AppTheme.softShadow(opacity: 0.14),
       ),
       child: Column(
@@ -140,7 +137,7 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
           ),
           const SizedBox(height: 12),
           const Text(
-            'Trợ lý sức khỏe, dinh dưỡng và tập luyện Calisthenics toàn diện — giúp bạn chủ động kiểm soát thể trạng, bữa ăn và lộ trình chinh phục kỹ năng mỗi ngày.',
+            'Ứng dụng đồng hành sức khỏe, dinh dưỡng và tập luyện — kết nối liền mạch thể trạng, bữa ăn và lộ trình rèn luyện mỗi ngày.',
             style: TextStyle(
               color: Colors.white,
               fontSize: 13,
@@ -162,12 +159,12 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
               leading: CircleAvatar(
                 backgroundColor: AppTheme.tintOf(
                   context,
-                  const Color(0xFFE0F2FE),
-                  const Color(0xFF0284C7),
+                  HFColors.mint,
+                  HFColors.primary,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.groups_rounded,
-                  color: Color(0xFF0284C7),
+                  color: HFColors.primaryOf(context),
                 ),
               ),
               title: Text(
@@ -237,12 +234,12 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: _activeTab == entry.idx
-                      ? const Color(0xFF0284C7)
+                      ? HFColors.primary
                       : AppTheme.surfaceOf(context),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: _activeTab == entry.idx
-                        ? const Color(0xFF0284C7)
+                        ? HFColors.primary
                         : AppTheme.borderColorOf(context),
                   ),
                 ),
@@ -296,33 +293,33 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
               const _FeatureInfoCard(
                 icon: Icons.favorite_outline_rounded,
                 color: Color(0xFFE11D48),
-                title: 'Theo dõi Sức khỏe toàn diện',
+                title: 'Theo dõi Sức khỏe tùy chỉnh',
                 description:
-                    'Ghi nhận cân nặng, BMI, huyết áp, đường huyết, giấc ngủ; đo nhịp tim bằng camera, đếm bước chân hằng ngày và xuất báo cáo PDF/CSV.',
+                    'Vòng tròn theo dõi tiến độ nhập và trạng thái ổn định của từng chỉ số bạn chọn (cân nặng, BMI, huyết áp, nhịp tim, đường huyết, giấc ngủ), kèm lịch nhắc đo và báo cáo.',
               ),
               const SizedBox(height: 10),
               const _FeatureInfoCard(
                 icon: Icons.fitness_center_rounded,
-                color: Color(0xFF0284C7),
-                title: 'Tập luyện Calisthenics & Street-Lifting',
+                color: HFColors.primary,
+                title: 'Tập luyện & Camera hỗ trợ',
                 description:
-                    'Phân chia rõ nhóm cơ và kỹ năng theo lộ trình 14 ngày mỗi bậc, kèm 5 chế độ bấm giờ tập và ước lượng calo tiêu hao theo thể trạng.',
+                    'Lộ trình rèn luyện theo nhóm cơ và kỹ năng, đồng hồ bấm giờ tập đa chế độ, camera đếm nhịp nhắc giọng nói và biểu đồ tiến độ theo tuần/tháng.',
               ),
               const SizedBox(height: 10),
               const _FeatureInfoCard(
                 icon: Icons.restaurant_menu_rounded,
                 color: Color(0xFF10B981),
-                title: 'Quản lý Dinh dưỡng & Nước uống',
+                title: 'Quản lý Dinh dưỡng & Thực đơn',
                 description:
-                    'Kho món ăn Việt phong phú, quét mã vạch sản phẩm, theo dõi chi tiết Calo & Macro (Đạm, Tinh bột, Béo, Đường, Xơ) cùng nhắc lịch uống nước/bữa ăn.',
+                    'Nhật ký 4 bữa ăn, tìm kiếm món Việt & thực phẩm quốc tế, quét mã vạch, chụp ảnh món ăn, ghép nguyên liệu tự nấu và nhắc uống nước hằng ngày.',
               ),
               const SizedBox(height: 10),
               const _FeatureInfoCard(
-                icon: Icons.cloud_done_outlined,
-                color: Color(0xFF4F46E5),
-                title: 'Lưu trữ an toàn & Đồng bộ đám mây',
+                icon: Icons.sync_rounded,
+                color: HFColors.teal,
+                title: 'Tự động thích ứng theo thể trạng',
                 description:
-                    'Mọi nhật ký, bài tập tự tạo và tiến độ kỹ năng được lưu ngay trên thiết bị kể cả khi không có mạng và hỗ trợ sao lưu khi đăng nhập.',
+                    'Mục tiêu calo, macro và nước uống tự động điều chỉnh khi cân nặng, chiều cao hoặc nhu cầu tập luyện của bạn thay đổi — đồng thời lưu trữ an toàn trên thiết bị.',
               ),
               const SizedBox(height: 12),
               Container(
@@ -360,34 +357,34 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
             children: [
               _GuideStepCard(
                 stepNumber: '1',
-                color: Color(0xFF0284C7),
+                color: HFColors.primary,
                 title: 'Thiết lập hồ sơ & mục tiêu cá nhân',
                 body:
-                    'Vào tab Cài đặt → Thông tin cá nhân & Mục tiêu sức khỏe để cập nhật chiều cao, cân nặng hiện tại, cân nặng mục tiêu và lượng calo/ngày để ứng dụng tính toán chính xác.',
+                    'Vào tab Cài đặt để cập nhật chiều cao, cân nặng, ngày sinh và nhu cầu luyện tập. Ứng dụng sẽ tự động tính toán lượng calo và nước phù hợp cho riêng bạn.',
               ),
               SizedBox(height: 10),
               _GuideStepCard(
                 stepNumber: '2',
-                color: Color(0xFF10B981),
-                title: 'Xem tổng quan nhanh tại Trang chủ',
+                color: HFColors.emeraldBright,
+                title: 'Theo dõi bức tranh cơ thể tại Trang chủ',
                 body:
-                    'Theo dõi Điểm Sinh Lực (0–100), tiến độ calo nạp/đốt, lượng nước uống, thực hiện mini-quest hằng ngày và bấm thanh công cụ nhanh để cập nhật cân nặng hoặc đo nhịp tim tức thì.',
+                    'Quan sát mô hình cơ thể, vòng tròn calo nạp vào, macro, vận động và nước uống trong ngày. Dùng cụm nút tròn thao tác nhanh để ghi nhận tức thì.',
               ),
               SizedBox(height: 10),
               _GuideStepCard(
                 stepNumber: '3',
                 color: Color(0xFFE11D48),
-                title: 'Ghi chỉ số & đo nhịp tim ở tab Sức khỏe',
+                title: 'Vòng tròn chỉ số & Lịch đo ở tab Sức khỏe',
                 body:
-                    'Bấm dấu (+) để thêm chỉ số huyết áp, đường huyết, giấc ngủ; dùng tính năng Đo nhịp tim Camera bằng cách đặt nhẹ đầu ngón tay che camera sau và đèn flash trong 30 giây.',
+                    'Bấm "Tùy chỉnh" trên vòng tròn để chọn các chỉ số muốn theo dõi. Chạm vào chỉ số còn thiếu hoặc cần chú ý để ghi nhanh, đo nhịp tim qua camera hoặc xem biểu đồ.',
               ),
               SizedBox(height: 10),
               _GuideStepCard(
                 stepNumber: '4',
-                color: Color(0xFF4F46E5),
-                title: 'Tập luyện theo lộ trình ở tab Tập luyện',
+                color: HFColors.teal,
+                title: 'Rèn luyện theo lộ trình ở tab Tập luyện',
                 body:
-                    'Chọn Nhóm cơ (có thể chọn mức tạ đeo thêm +kg) hoặc cuộn xuống khu vực Kỹ năng (Skill Tĩnh, Skill Động, Bổ trợ) để tập theo lịch 14 ngày lên cấp. Dùng Bấm giờ tập cho EMOM, Tabata, AMRAP, Giữ tĩnh & Tháp Reps.',
+                    'Chọn bài tập theo Nhóm cơ hoặc Kỹ năng, bật đồng hồ bấm giờ tập luyện, mở camera hỗ trợ đếm nhịp và xem biểu đồ hiệu suất ở tab Báo cáo.',
               ),
               SizedBox(height: 10),
               _GuideStepCard(
@@ -395,7 +392,7 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
                 color: Color(0xFFEA580C),
                 title: 'Ghi bữa ăn, nước uống & bật nhắc nhở',
                 body:
-                    'Vào tab Dinh dưỡng để thêm món ăn theo bữa hoặc quét mã vạch, theo dõi lượng nước hằng ngày. Bật Nhắc nhở tập luyện và Nhắc ăn/uống nước để duy trì chuỗi Streak đều đặn.',
+                    'Vào tab Dinh dưỡng để thêm món ăn, quét mã vạch hoặc chụp ảnh bữa ăn; chuyển sang tab Thực đơn để ghép nguyên liệu tự nấu và gợi ý món cân bằng.',
               ),
             ],
           );
