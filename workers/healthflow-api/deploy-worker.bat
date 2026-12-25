@@ -146,7 +146,7 @@ echo [INFO] Dang kiem tra CLOUDFLARE_API_TOKEN voi Cloudflare API...
 "%CONTAINER_CMD%" run --rm ^
     -e CLOUDFLARE_API_TOKEN ^
     -e CLOUDFLARE_ACCOUNT_ID ^
-    "%IMAGE_NAME%" node -e "const {spawnSync}=require('node:child_process');const cmd=process.env.CLOUDFLARE_ACCOUNT_ID?['workers','list']:['accounts','list'];const r=spawnSync('cf',cmd,{encoding:'utf8'});let ok=r.status===0;try{const j=JSON.parse(r.stdout||'{}');if(j.error)ok=false;}catch{}if(!ok){console.error(r.stderr||r.stdout||'Token verification failed');process.exit(1);}process.exit(0);" < nul
+    "%IMAGE_NAME%" node -e "const {spawnSync}=require('node:child_process');const cmd=process.env.CLOUDFLARE_ACCOUNT_ID?['workers','list']:['accounts','list'];const r=spawnSync('cf',cmd,{encoding:'utf8'});let ok=r.status===0;try{const j=JSON.parse(r.stdout||'{}');if(j.error)ok=false;}catch{}if(ok)process.exit(0);console.error(r.stderr||r.stdout||'Token verification failed');process.exit(1);" < nul
 if not errorlevel 1 (
     echo [OK] Da xac thuc thanh cong bang CLOUDFLARE_API_TOKEN.
     goto :run_wizard_token
