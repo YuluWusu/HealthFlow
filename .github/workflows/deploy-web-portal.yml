@@ -7,11 +7,15 @@ on:
     paths:
       - "web/portal/**"
       - "assets/data/**"
+      - "assets/images/exercise/**"
       - "assets/images/food/**"
       - "assets/images/home/*.jpg"
       - "assets/fonts/**"
       - "assets/models/vn_*"
+      - "lib/data/calisthenics_catalog.dart"
+      - "lib/data/exercise_catalog_source.dart"
       - "lib/features/meal_planner/models/meal_planner_constants.dart"
+      - "pubspec.yaml"
       - ".github/workflows/deploy-web-portal.yml"
   release:
     types: [published, edited, deleted]
@@ -37,6 +41,14 @@ jobs:
         uses: actions/checkout@v5
         with:
           ref: ssiic-2026
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Scan calisthenics catalog from codebase
+        run: python3 web/portal/scripts/export_calisthenics_catalog.py
 
       - uses: actions/setup-node@v4
         with:
@@ -69,11 +81,6 @@ jobs:
       - name: Setup GitHub Pages
         id: pages
         uses: actions/configure-pages@v6
-
-      - name: Setup Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
 
       - name: Generate QR code and release config
         env:

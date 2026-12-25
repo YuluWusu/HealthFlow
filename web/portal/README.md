@@ -63,13 +63,16 @@ Product lookup sends a barcode to Open Food Facts. USDA lookup sends search text
    - Note: Publishing via GitHub Actions replaces the GitHub Pages root artifact without modifying `docs/index.html` or Flutter's `web/index.html` in Git.
 3. **Status:** Not yet deployed in this session — no live URL has been verified.
 
-## Enabling APK Download & Slide QR Code (Automatic on Release)
+## Enabling Download Links & Slide QR Code (Automatic on Release)
+
+Mobile binaries are no longer built in GitHub Actions — build locally and attach `.apk` (and optional `.ipa`) directly to the GitHub Release.
 
 The workflow `.github/workflows/deploy-web-portal.yml` automatically triggers on `push` to `ssiic-2026`, `release` (`published`, `edited`, `deleted`), and manual `workflow_dispatch`:
-1. Generates `web/portal/public/images/portal-qr.svg` from `steps.pages.outputs.base_url` via `generate_qr.py`.
-2. Runs `web/portal/scripts/generate_release_config.py` to query the latest published GitHub Release, extract the `.apk` asset URL, version tag, and `sha256` digest (if present), and write `web/portal/public/config.js` into the deployed artifact (no bot commits back to Git).
+1. Scans the codebase (`export_calisthenics_catalog.py` for exercises/skill trees/images and `npm run build` / `export-nutrition.mjs` for nutrition assets/recipes/model) and validates the generated JSON files.
+2. Generates `web/portal/public/images/portal-qr.svg` pointing to `<portal-url>/download.html` via `generate_qr.py` so scanning auto-selects Android (`.apk`) or iOS (`.ipa`).
+3. Runs `web/portal/scripts/generate_release_config.py` to query the latest published GitHub Release, extract `.apk`/`.ipa` asset URLs, version tag (falling back to `pubspec.yaml`), and `sha256` digests (if present), and write `web/portal/public/config.js` into the deployed artifact (no bot commits back to Git).
 
-When no GitHub Release APK exists yet, `apkDownloadUrl` stays `null` and the download button stays disabled.
+When no GitHub Release APK/IPA exists yet, download buttons stay disabled.
 
 For manual local QR generation:
 
