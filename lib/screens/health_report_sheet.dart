@@ -14,7 +14,7 @@ Future<void> showHealthReportSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: AppTheme.surfaceOf(context),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -114,19 +114,22 @@ class _HealthReportSheetState extends State<_HealthReportSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Báo cáo cho bác sĩ',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
+                color: AppTheme.textPrimaryOf(context),
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'PDF A4 tổng hợp sức khỏe, dinh dưỡng và tập luyện theo tháng. '
               'Chỉ tính dữ liệu bạn đã ghi.',
-              style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+              style: TextStyle(
+                fontSize: 13,
+                color: AppTheme.textSecondaryOf(context),
+              ),
             ),
             const SizedBox(height: 16),
             Row(
@@ -139,10 +142,10 @@ class _HealthReportSheetState extends State<_HealthReportSheet> {
                 ),
                 Text(
                   'Tháng ${_month.month}/${_month.year}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
+                    color: AppTheme.textPrimaryOf(context),
                   ),
                 ),
                 IconButton(
@@ -158,9 +161,9 @@ class _HealthReportSheetState extends State<_HealthReportSheet> {
                 count == 0
                     ? 'Tháng này chưa có lần ghi nào để xuất.'
                     : 'Có $count lần ghi trong tháng này.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.textSecondaryOf(context),
                 ),
               ),
             ),

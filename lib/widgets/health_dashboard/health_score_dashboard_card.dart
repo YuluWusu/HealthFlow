@@ -96,17 +96,39 @@ class _HealthScoreDashboardCardState extends State<HealthScoreDashboardCard> {
     kTrackableRingMetrics,
   );
 
+  String get _scopedPrefsKey {
+    final uid = widget.user?.id.trim();
+    if (uid == null || uid.isEmpty) return _kRingPrefsKey;
+    return '${_kRingPrefsKey}_$uid';
+  }
+
   @override
   void initState() {
     super.initState();
     _loadPrefs();
   }
 
+  @override
+  void didUpdateWidget(covariant HealthScoreDashboardCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.user?.id != widget.user?.id) {
+      _loadPrefs();
+    }
+  }
+
   Future<void> _loadPrefs() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final saved = prefs.getStringList(_kRingPrefsKey);
-      if (saved == null || saved.isEmpty || !mounted) return;
+      final key = _scopedPrefsKey;
+      final saved = prefs.containsKey(key)
+          ? prefs.getStringList(key)
+          : (key == _kRingPrefsKey ? null : prefs.getStringList(_kRingPrefsKey));
+      if (saved == null || saved.isEmpty || !mounted) {
+        if (mounted) {
+          setState(() => _tracked = List<HealthMetricType>.from(kTrackableRingMetrics));
+        }
+        return;
+      }
       final parsed = saved
           .map(HealthMetricType.fromStoreName)
           .where((t) => kTrackableRingMetrics.contains(t))
@@ -124,7 +146,7 @@ class _HealthScoreDashboardCardState extends State<HealthScoreDashboardCard> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setStringList(
-        _kRingPrefsKey,
+        _scopedPrefsKey,
         next.map((e) => e.storeName).toList(),
       );
     } catch (_) {

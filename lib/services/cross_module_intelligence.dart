@@ -287,8 +287,8 @@ class CrossModuleIntelligenceEngine {
     return analyzeRaw(
       user: user,
       metrics: health.metrics,
-      nutritionSummary: nutrition.summary,
-      waterMl: nutrition.waterMl,
+      nutritionSummary: nutrition.todaySummary,
+      waterMl: nutrition.todayWaterMl,
       todayWorkouts: dayLogs,
       todaySteps: effectiveSteps,
       stepGoal: steps.goal,

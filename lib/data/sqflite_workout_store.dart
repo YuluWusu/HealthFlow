@@ -180,8 +180,8 @@ class SqfliteWorkoutStore implements WorkoutStore {
     final updated = await _db.update(
       tableLogs,
       _logRow(log),
-      where: '$kColId = ?',
-      whereArgs: [log.id],
+      where: '$kColId = ? AND $kColUserId = ?',
+      whereArgs: [log.id, log.userId],
     );
     if (updated == 0) {
       await insertLog(log);
@@ -199,15 +199,20 @@ class SqfliteWorkoutStore implements WorkoutStore {
         whereArgs: [logId],
         limit: 1,
       );
-      await txn.delete(tableLogs, where: '$kColId = ?', whereArgs: [logId]);
       if (rows.isEmpty) return;
+      final ownerId = rows.first[kColUserId] as String;
+      await txn.delete(
+        tableLogs,
+        where: '$kColId = ? AND $kColUserId = ?',
+        whereArgs: [logId, ownerId],
+      );
       final synced = (rows.first[kColSynced] as num?)?.toInt() ?? pending;
       if (synced == seed) return;
       await txn.insert(
         tableDeletions,
         {
           kColId: logId,
-          kColUserId: rows.first[kColUserId],
+          kColUserId: ownerId,
           'entity_type': entityLog,
           'deleted_at': nowEpochMs(),
         },
@@ -258,15 +263,20 @@ class SqfliteWorkoutStore implements WorkoutStore {
         whereArgs: [planId],
         limit: 1,
       );
-      await txn.delete(tablePlans, where: '$kColId = ?', whereArgs: [planId]);
       if (rows.isEmpty) return;
+      final ownerId = rows.first[kColUserId] as String;
+      await txn.delete(
+        tablePlans,
+        where: '$kColId = ? AND $kColUserId = ?',
+        whereArgs: [planId, ownerId],
+      );
       final synced = (rows.first[kColSynced] as num?)?.toInt() ?? pending;
       if (synced == seed) return;
       await txn.insert(
         tableDeletions,
         {
           kColId: planId,
-          kColUserId: rows.first[kColUserId],
+          kColUserId: ownerId,
           'entity_type': entityPlan,
           'deleted_at': nowEpochMs(),
         },

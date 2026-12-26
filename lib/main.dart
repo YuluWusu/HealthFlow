@@ -18,6 +18,7 @@ import 'data/sqflite_account_store.dart';
 import 'data/sqflite_health_store.dart';
 import 'data/sqflite_nutrition_store.dart';
 import 'data/sqflite_workout_store.dart';
+import 'data/step_tracker.dart';
 import 'data/synced_health_store.dart';
 import 'data/synced_workout_store.dart';
 import 'data/workout_remote.dart';
@@ -142,6 +143,7 @@ class _HealthFlowAppState extends State<HealthFlowApp>
                   prefs: prefs,
                 )),
       workout: WorkoutRepository(store: workoutStore),
+      steps: StepTracker(prefs: prefs),
     );
     _auth.addListener(_onAuthChanged);
     WidgetsBinding.instance.addObserver(this);
@@ -168,6 +170,9 @@ class _HealthFlowAppState extends State<HealthFlowApp>
 
   void _onAuthChanged() {
     final loggedIn = _auth.isLoggedIn;
+    unawaited(
+      SmartHealthCadenceService.instance.setUser(_auth.currentUser?.id),
+    );
     if (_wasLoggedIn && !loggedIn) {
       _data.clearAll();
       StepCounterService.instance.clear();

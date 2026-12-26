@@ -21,10 +21,38 @@ class NutritionTables {
 
   static Future<void> ensureSchema(Database db) => create(db);
 
+  /// Nâng cấp idempotent lên schema v5: thêm cột `user_id` vào `food_items`
+  /// (món seed dùng chung giữ `user_id = ''`, món tự tạo lưu đúng `user_id`)
+  /// và bổ sung các index cô lập theo người dùng.
+  static Future<void> migrateToV5(Database db) async {
+    final info = await db.rawQuery('PRAGMA table_info($tableFoodItems)');
+    if (info.isEmpty) return;
+    final columns = {for (final row in info) row['name'] as String};
+    if (!columns.contains('user_id')) {
+      await db.execute(
+        "ALTER TABLE $tableFoodItems ADD COLUMN user_id TEXT NOT NULL DEFAULT ''",
+      );
+    }
+
+    await db.execute('''
+      CREATE INDEX IF NOT EXISTS idx_food_items_user
+      ON $tableFoodItems (user_id)
+    ''');
+
+    final comboInfo = await db.rawQuery('PRAGMA table_info($tableMealCombos)');
+    if (comboInfo.isNotEmpty) {
+      await db.execute('''
+        CREATE INDEX IF NOT EXISTS idx_meal_combos_user
+        ON $tableMealCombos (user_id)
+      ''');
+    }
+  }
+
   static Future<void> create(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableFoodItems (
         id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL DEFAULT '',
         name TEXT NOT NULL,
         category TEXT NOT NULL,
         calories INTEGER NOT NULL,
@@ -81,6 +109,11 @@ class NutritionTables {
     ''');
 
     await db.execute('''
+      CREATE INDEX IF NOT EXISTS idx_meal_combos_user
+      ON $tableMealCombos (user_id)
+    ''');
+
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableWaterLogs (
         user_id TEXT NOT NULL,
         day_key TEXT NOT NULL,
@@ -108,5 +141,7 @@ class NutritionTables {
         deleted_at INTEGER NOT NULL
       )
     ''');
+
+    await migrateToV5(db);
   }
 }

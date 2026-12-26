@@ -57,7 +57,10 @@ class ApiConfig {
 
   static String? get baseUrl => normalizeBaseUrl(rawBaseUrl);
 
+  /// Only available in debug builds (`kDebugMode`). Release binaries MUST go
+  /// through the Cloudflare Worker proxy (`HEALTHFLOW_API_BASE_URL`).
   static String? get geminiApiKey {
+    if (!kDebugMode) return null;
     final trimmed = rawGeminiApiKey.trim();
     return trimmed.isEmpty ? null : trimmed;
   }
@@ -67,7 +70,10 @@ class ApiConfig {
     return trimmed.isEmpty ? 'gemini-3-flash-preview' : trimmed;
   }
 
+  /// Only available in debug builds (`kDebugMode`). Release binaries MUST go
+  /// through the Cloudflare Worker proxy (`HEALTHFLOW_API_BASE_URL`).
   static String? get usdaApiKey {
+    if (!kDebugMode) return null;
     final trimmed = rawUsdaApiKey.trim();
     return trimmed.isEmpty ? null : trimmed;
   }

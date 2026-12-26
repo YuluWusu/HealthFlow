@@ -480,7 +480,7 @@ class _HomeScreenState extends State<HomeScreen>
                 final heroBody = _buildAnimatedChild(
                   0,
                   HeroBodyDashboard(
-                    consumedCalories: app.nutrition.summary.calories,
+                    consumedCalories: app.nutrition.todaySummary.calories,
                     calorieGoal: holistic.calorieGoal,
                     burnedCalories: holistic.caloriesBurnedToday,
                     body: bodySnapshot,
@@ -546,7 +546,7 @@ class _HomeScreenState extends State<HomeScreen>
                 final nutritionCard = _buildAnimatedChild(
                   2,
                   NutritionVisualization(
-                    summary: app.nutrition.summary,
+                    summary: app.nutrition.todaySummary,
                     calorieGoal: holistic.calorieGoal,
                     targets: macroTargets,
                     onCustomize: () {
@@ -581,7 +581,7 @@ class _HomeScreenState extends State<HomeScreen>
                 final hydrationCard = _buildAnimatedChild(
                   4,
                   HydrationTracker(
-                    waterMl: app.nutrition.waterMl,
+                    waterMl: app.nutrition.todayWaterMl,
                     goalMl: baseWaterGoal + extraWater,
                     extraWorkoutMl: extraWater,
                     onTapCard: () {
@@ -1169,7 +1169,7 @@ class _DynamicNotificationDrawerState extends State<_DynamicNotificationDrawer> 
     final items = <Widget>[];
 
     final waterGoal = NutritionRepository.waterGoalFor(user?.weightKg ?? 55);
-    final waterMissing = waterGoal - app.nutrition.waterMl;
+    final waterMissing = waterGoal - app.nutrition.todayWaterMl;
     items.add(
       _NotificationTile(
         title: waterMissing > 0 ? 'Nhắc uống nước hôm nay' : 'Đạt mục tiêu nước!',
@@ -1182,7 +1182,7 @@ class _DynamicNotificationDrawerState extends State<_DynamicNotificationDrawer> 
       ),
     );
 
-    final summary = app.nutrition.summary;
+    final summary = app.nutrition.todaySummary;
     items.add(
       _NotificationTile(
         title: summary.remainingCalories >= 0

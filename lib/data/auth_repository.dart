@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/account_store.dart';
+import '../data/db/app_database.dart';
 import '../data/health_store.dart';
 import '../models/health_metric.dart';
 import '../models/user.dart';
@@ -81,6 +83,12 @@ class AuthRepository extends ChangeNotifier {
   /// Giới hạn mục tiêu calo hằng ngày hợp lý theo khuyến nghị dinh dưỡng.
   static const int minDailyCalorieGoal = 800;
   static const int maxDailyCalorieGoal = 6000;
+
+  /// Cờ bật chế độ demo cục bộ (`--dart-define=ENABLE_DEMO_MODE=true`).
+  static const bool kEnableDemoMode = bool.fromEnvironment('ENABLE_DEMO_MODE');
+
+  /// Chỉ cho phép luồng chọn tài khoản Google demo khi chạy Debug hoặc có cờ demo.
+  static bool get isDemoAuthAllowed => kDebugMode || kEnableDemoMode;
 
   /// Web Client ID truyền từ `.env.local.json` (`--dart-define-from-file=.env.local.json`).
   static const String kGoogleWebClientId =
@@ -493,18 +501,16 @@ class AuthRepository extends ChangeNotifier {
             );
         await _accounts.insert(user);
       } on fb_auth.FirebaseAuthException catch (e) {
-        if (e.code == 'user-not-found' ||
-            e.code == 'invalid-credential' ||
-            e.code == 'wrong-password') {
+        // Khi Firebase báo sai mật khẩu / thông tin không hợp lệ, TUYỆT ĐỐI không
+        // fallback về mật khẩu cục bộ cũ để tránh bypass sau khi đổi mật khẩu trên cloud.
+        if (e.code == 'user-not-found') {
           final localUser = await _accounts.findByEmail(mail);
-          // Chỉ cho phép đăng nhập dự phòng cục bộ nếu là tài khoản demo hoặc tài khoản đã từng kích hoạt/hoàn tất onboarding.
-          final canUseLocalFallback = localUser != null &&
+          final canUseOfflineAccount = localUser != null &&
               localUser.passwordHash.isNotEmpty &&
               localUser.passwordHash == hashPassword(password, mail) &&
               (mail == InMemoryAccountStore.demoEmail ||
-                  localUser.onboardingDone ||
                   localUser.authProvider != 'firebase');
-          if (canUseLocalFallback) {
+          if (canUseOfflineAccount) {
             user = localUser;
           } else {
             throw AuthException(_mapFirebaseAuthError(e));
@@ -550,14 +556,26 @@ class AuthRepository extends ChangeNotifier {
     String? demoEmail,
     String? demoName,
   }) async {
-    // Nếu người dùng đã chọn/nhập tài khoản từ bảng chọn Google của ứng dụng:
+    // Nếu người dùng đã chọn/nhập tài khoản từ bảng chọn Google demo (chỉ Debug/Demo):
     if (demoEmail != null && demoEmail.trim().isNotEmpty) {
+      if (!isDemoAuthAllowed) {
+        throw const AuthException(
+          'Đăng nhập Google mô phỏng không khả dụng ở bản phát hành.',
+        );
+      }
       await _delay();
       final mail = demoEmail.trim().toLowerCase();
       if (!isValidEmail(mail)) {
         throw const AuthException('Vui lòng nhập đúng định dạng email Google.');
       }
       var user = await _accounts.findByEmail(mail);
+      if (user != null &&
+          (user.passwordHash.isNotEmpty || user.authProvider != 'google')) {
+        // Không bao giờ cho phép đăng nhập đè vào tài khoản mật khẩu/Firebase thật.
+        throw const AuthException(
+          'Email này đã được đăng ký bằng mật khẩu. Vui lòng đăng nhập bằng Email và mật khẩu.',
+        );
+      }
       if (user == null) {
         final rawName = (demoName?.trim().isNotEmpty == true)
             ? demoName!.trim()
@@ -749,41 +767,15 @@ class AuthRepository extends ChangeNotifier {
     return user;
   }
 
-  /// Bước 2 của Quên mật khẩu: đặt lại mật khẩu mới trực tiếp sau khi đã xác minh
-  /// đúng email tài khoản đã đăng ký.
-  Future<void> resetPasswordForVerifiedEmail({
-    required String email,
-    required String newPassword,
-    required String confirmPassword,
-  }) async {
-    if (newPassword.length < 6) {
-      throw const AuthException('Mật khẩu mới cần ít nhất 6 ký tự.');
-    }
-    if (newPassword != confirmPassword) {
-      throw const AuthException('Mật khẩu nhập lại không khớp.');
-    }
-
-    final user = await verifyRegisteredEmail(email);
-    final mail = user.email.trim().toLowerCase();
-    final updated = user.copyWith(
-      passwordHash: hashPassword(newPassword, mail),
-    );
-    await _accounts.update(updated);
-  }
-
   /// Thời gian chờ chống spam gửi liên kết khôi phục mật khẩu liên tục.
   static const Duration resetLinkCooldown = Duration(seconds: 45);
 
   /// Ghi nhận thời điểm gửi liên kết khôi phục gần nhất theo từng email.
   final Map<String, DateTime> _lastResetSentAt = {};
 
-  /// Mã xác minh khôi phục cục bộ khi chạy ngoại tuyến / kiểm thử không có Firebase.
-  final Map<String, String> _offlineResetCodes = {};
-
   /// Xóa bộ đếm chống spam (hỗ trợ kiểm thử tự động).
   void clearResetCooldownsForTest() {
     _lastResetSentAt.clear();
-    _offlineResetCodes.clear();
   }
 
   /// Số giây còn phải chờ trước khi được gửi lại liên kết cho [email] (0 nếu được gửi ngay).
@@ -831,11 +823,16 @@ class AuthRepository extends ChangeNotifier {
   }
 
   /// Bước 1 của Quên mật khẩu (bảo mật chống spam / đổi trộm mật khẩu):
-  /// Kiểm tra tài khoản tồn tại, áp dụng giới hạn chống spam và gửi liên kết
-  /// xác minh đặt lại mật khẩu về hộp thư Gmail thật trước khi cho phép đổi mật khẩu.
+  /// Bắt buộc có kết nối Firebase Auth để gửi liên kết xác minh thật tới hộp thư.
+  /// Không sinh OTP cục bộ khi ngoại tuyến.
   Future<String> sendPasswordResetLink(String email) async {
-    final user = await verifyRegisteredEmail(email);
-    final mail = user.email.trim().toLowerCase();
+    final mail = email.trim().toLowerCase();
+    if (mail.isEmpty) {
+      throw const AuthException('Vui lòng nhập địa chỉ email đã đăng ký.');
+    }
+    if (!isValidEmail(mail)) {
+      throw const AuthException('Địa chỉ email không đúng định dạng.');
+    }
 
     final waitSec = remainingResetCooldownSeconds(mail);
     if (waitSec > 0) {
@@ -846,26 +843,19 @@ class AuthRepository extends ChangeNotifier {
 
     final fbAuth = FirebaseBootstrap.auth;
     if (fbAuth == null) {
-      // Chế độ ngoại tuyến / kiểm thử: sinh mã xác minh 6 số thay vì cho đổi thẳng.
-      final code =
-          ((DateTime.now().millisecondsSinceEpoch % 900000) + 100000).toString();
-      _offlineResetCodes[mail] = code;
-      _lastResetSentAt[mail] = DateTime.now();
-      return 'Thiết bị đang ngoại tuyến. Mã xác minh cục bộ cho $mail là: $code';
+      throw const AuthException(
+        'Cần kết nối mạng để gửi liên kết đặt lại mật khẩu qua email.',
+      );
     }
 
     try {
       await fbAuth.sendPasswordResetEmail(email: mail);
       _lastResetSentAt[mail] = DateTime.now();
-      return 'Đã gửi liên kết xác minh khôi phục mật khẩu tới hộp thư $mail. Vui lòng mở Gmail (kiểm tra cả mục Thư rác / Spam) để xác nhận.';
+      return 'Nếu email $mail đã đăng ký trên HealthFlow, liên kết đặt lại mật khẩu đã được gửi tới hộp thư (kiểm tra cả mục Thư rác / Spam).';
     } on fb_auth.FirebaseAuthException catch (e) {
       throw AuthException(_mapFirebaseAuthError(e));
     }
   }
-
-  /// Mã xác minh ngoại tuyến gần nhất (phục vụ kiểm thử tự động khi không có Firebase).
-  String? debugOfflineResetCodeFor(String email) =>
-      _offlineResetCodes[email.trim().toLowerCase()];
 
   /// Bước 1.5: Xác minh đường dẫn / mã từ hộp thư Gmail là thật và khớp đúng [email].
   /// Trả về `oobCode` hợp lệ để mở khóa bước nhập mật khẩu mới ngay trong ứng dụng.
@@ -884,30 +874,26 @@ class AuthRepository extends ChangeNotifier {
     await _delay();
 
     final fbAuth = FirebaseBootstrap.auth;
-    if (fbAuth != null) {
-      try {
-        final tokenEmail =
-            (await fbAuth.verifyPasswordResetCode(oobCode)).trim().toLowerCase();
-        if (tokenEmail.isNotEmpty && tokenEmail != mail) {
-          throw const AuthException(
-            'Liên kết xác minh này không thuộc về địa chỉ email bạn đã nhập.',
-          );
-        }
-        return oobCode;
-      } on fb_auth.FirebaseAuthException catch (_) {
-        throw const AuthException(
-          'Liên kết xác minh không hợp lệ hoặc đã hết hạn. Vui lòng kiểm tra lại hộp thư hoặc yêu cầu gửi lại.',
-        );
-      }
-    }
-
-    final expected = _offlineResetCodes[mail];
-    if (expected == null || expected != oobCode) {
+    if (fbAuth == null) {
       throw const AuthException(
-        'Mã xác minh không chính xác hoặc đã hết hạn.',
+        'Cần kết nối mạng để xác minh liên kết đặt lại mật khẩu.',
       );
     }
-    return oobCode;
+
+    try {
+      final tokenEmail =
+          (await fbAuth.verifyPasswordResetCode(oobCode)).trim().toLowerCase();
+      if (tokenEmail.isNotEmpty && tokenEmail != mail) {
+        throw const AuthException(
+          'Liên kết xác minh này không thuộc về địa chỉ email bạn đã nhập.',
+        );
+      }
+      return oobCode;
+    } on fb_auth.FirebaseAuthException catch (_) {
+      throw const AuthException(
+        'Liên kết xác minh không hợp lệ hoặc đã hết hạn. Vui lòng kiểm tra lại hộp thư hoặc yêu cầu gửi lại.',
+      );
+    }
   }
 
   /// Bước 2: Đặt lại mật khẩu mới sau khi đã xác minh thành công liên kết/mã từ hộp thư.
@@ -924,57 +910,29 @@ class AuthRepository extends ChangeNotifier {
       throw const AuthException('Mật khẩu nhập lại không khớp.');
     }
 
-    final user = await verifyRegisteredEmail(email);
-    final mail = user.email.trim().toLowerCase();
-
     final fbAuth = FirebaseBootstrap.auth;
-    if (fbAuth != null) {
-      try {
-        await fbAuth.confirmPasswordReset(
-          code: oobCode,
-          newPassword: newPassword,
-        );
-      } on fb_auth.FirebaseAuthException catch (e) {
-        throw AuthException(_mapFirebaseAuthError(e));
-      }
-    } else {
-      final expected = _offlineResetCodes[mail];
-      if (expected == null || expected != oobCode) {
-        throw const AuthException('Phiên xác minh đã hết hạn. Vui lòng thử lại.');
-      }
-      _offlineResetCodes.remove(mail);
-    }
-
-    final updated = user.copyWith(
-      passwordHash: hashPassword(newPassword, mail),
-    );
-    await _accounts.update(updated);
-  }
-
-  /// Hàm tương thích với bộ kiểm thử cũ: kiểm tra email & đặt lại mật khẩu.
-  Future<PasswordResetResult> resetPassword({
-    required String email,
-    String? newOfflinePassword,
-  }) async {
-    final user = await verifyRegisteredEmail(email);
-    if (newOfflinePassword == null) {
-      return PasswordResetResult(
-        isCloudEmailSent: false,
-        canResetLocally: true,
-        message: 'Đã xác nhận tài khoản của ${user.effectiveDisplayName}.',
+    if (fbAuth == null) {
+      throw const AuthException(
+        'Cần kết nối mạng để đặt lại mật khẩu qua email.',
       );
     }
-    await resetPasswordForVerifiedEmail(
-      email: email,
-      newPassword: newOfflinePassword,
-      confirmPassword: newOfflinePassword,
-    );
-    return const PasswordResetResult(
-      isCloudEmailSent: false,
-      canResetLocally: true,
-      message:
-          'Đã đặt lại mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới.',
-    );
+
+    try {
+      await fbAuth.confirmPasswordReset(
+        code: oobCode,
+        newPassword: newPassword,
+      );
+    } on fb_auth.FirebaseAuthException catch (e) {
+      throw AuthException(_mapFirebaseAuthError(e));
+    }
+
+    final mail = email.trim().toLowerCase();
+    final user = await _accounts.findByEmail(mail);
+    if (user != null) {
+      await _accounts.update(
+        user.copyWith(passwordHash: hashPassword(newPassword, mail)),
+      );
+    }
   }
 
   Future<void> logout() async {
@@ -1031,7 +989,9 @@ class AuthRepository extends ChangeNotifier {
         );
         await fbUser.reauthenticateWithCredential(cred);
         await fbUser.updatePassword(newPassword);
-      } on fb_auth.FirebaseAuthException catch (_) {}
+      } on fb_auth.FirebaseAuthException catch (e) {
+        throw AuthException(_mapFirebaseAuthError(e));
+      }
     }
 
     final updated = user.copyWith(
@@ -1042,7 +1002,8 @@ class AuthRepository extends ChangeNotifier {
     _safeNotify();
   }
 
-  /// Xóa tài khoản hiện tại.
+  /// Xóa tài khoản hiện tại và dọn sạch toàn bộ dữ liệu thuộc về người dùng đó
+  /// (Firestore subcollections, tất cả bảng SQLite theo `user_id`, và `SharedPreferences`).
   Future<void> deleteCurrentAccount({String? confirmPassword}) async {
     final user = _currentUser;
     if (user == null) {
@@ -1067,6 +1028,8 @@ class AuthRepository extends ChangeNotifier {
             ),
           );
         }
+        // Dọn sạch các subcollection Firestore theo batch trước khi xóa doc cha & auth user.
+        await _sync.purgeCloudUserData(fbUser.uid);
         await FirebaseBootstrap.firestore
             ?.collection('users')
             .doc(fbUser.uid)
@@ -1077,11 +1040,37 @@ class AuthRepository extends ChangeNotifier {
       }
     }
 
-    await _accounts.delete(user.id);
+    // Dọn sạch toàn bộ bảng SQLite cục bộ theo user_id (không xóa dữ liệu seed).
+    if (AppDatabase.instance.isOpen) {
+      final db = await AppDatabase.instance.database;
+      await AppDatabase.purgeUserData(db, user.id);
+    } else {
+      await _accounts.delete(user.id);
+    }
+
+    await _clearUserPrefs(user.id);
     await _clearSession();
     _currentUser = null;
     _needsOnboarding = false;
     _safeNotify();
+  }
+
+  Future<void> _clearUserPrefs(String userId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final uid = userId.trim();
+      if (uid.isEmpty) return;
+      final toRemove = prefs.getKeys().where((k) {
+        return k == '${_keyOnboardingComplete}_$uid' ||
+            k.startsWith('${uid}_') ||
+            k.endsWith('_$uid') ||
+            k.contains('_${uid}_') ||
+            k.contains('_v1_$uid');
+      }).toList();
+      for (final key in toRemove) {
+        await prefs.remove(key);
+      }
+    } catch (_) {}
   }
 
   /// Cập nhật thông tin cá nhân và chỉ số cơ thể (có kiểm tra chặt giới hạn calo, chiều cao, cân nặng).
@@ -1102,6 +1091,7 @@ class AuthRepository extends ChangeNotifier {
     String? avatarBase64,
     bool recordWeightMetric = false,
     bool autoRecalculateCalorieGoal = true,
+    bool syncToHealthStore = true,
   }) async {
     final user = _currentUser;
     if (user == null) {
@@ -1166,7 +1156,9 @@ class AuthRepository extends ChangeNotifier {
     unawaited(_sync.pushUserProfile(updated));
 
     HealthMetric? newWeightMetric;
-    if (weightKg != null && (recordWeightMetric || weightKg != user.weightKg)) {
+    if (syncToHealthStore &&
+        weightKg != null &&
+        (recordWeightMetric || weightKg != user.weightKg)) {
       newWeightMetric = HealthMetric(
         id: 'metric-weight-${DateTime.now().microsecondsSinceEpoch}',
         userId: updated.id,

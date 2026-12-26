@@ -3,7 +3,7 @@
 library;
 
 const String kDbName = 'healthflow.db';
-const int kDbVersion = 4; // v4: thêm display_name, birth_date vào users
+const int kDbVersion = 5; // v5: thêm user_id vào food_items + index đa người dùng
 
 const String kColId = 'id';
 const String kColUserId = 'user_id';

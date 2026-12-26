@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../services/api_config.dart';
@@ -170,8 +171,8 @@ class UsdaFoodService {
       } catch (_) {}
     }
 
-    // 2. Thử gọi trực tiếp USDA FoodData Central nếu có khóa cục bộ.
-    final directKey = ApiConfig.usdaApiKey;
+    // 2. Chỉ cho phép gọi trực tiếp USDA FoodData Central ở bản debug.
+    final directKey = kDebugMode ? ApiConfig.usdaApiKey : null;
     if (directKey != null) {
       try {
         final foods = await _searchDirectUsda(

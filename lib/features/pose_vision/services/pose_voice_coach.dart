@@ -30,10 +30,17 @@ class PoseVoiceCoachService {
   PoseVoiceCoachService({
     FlutterTts? tts,
     Future<void> Function()? fallbackBeep,
+    String? userId,
   }) : _tts = tts ?? FlutterTts(),
-       _fallbackBeep = fallbackBeep ?? (() => AudioService().playDing());
+       _fallbackBeep = fallbackBeep ?? (() => AudioService().playDing()),
+       _userId = (userId == null || userId.trim().isEmpty) ? null : userId.trim();
 
   static const String _prefKey = 'pose_voice_coach_enabled_v1';
+
+  final String? _userId;
+
+  String get _scopedPrefKey =>
+      _userId == null ? _prefKey : '${_prefKey}_$_userId';
 
   static const Duration faultDebounce = Duration(milliseconds: 900);
   static const Duration minCueGap = Duration(milliseconds: 3500);
@@ -66,7 +73,10 @@ class PoseVoiceCoachService {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      final saved = prefs.getBool(_prefKey);
+      final key = _scopedPrefKey;
+      final saved = prefs.containsKey(key)
+          ? prefs.getBool(key)
+          : (key == _prefKey ? null : prefs.getBool(_prefKey));
       if (saved != null && !_disposed) {
         voiceEnabled.value = saved;
       }
@@ -148,7 +158,7 @@ class PoseVoiceCoachService {
     }
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_prefKey, enabled);
+      await prefs.setBool(_scopedPrefKey, enabled);
     } catch (_) {}
   }
 

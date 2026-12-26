@@ -405,3 +405,107 @@ test('gemini upstream auth error never leaks provider secret or raw body', async
   assert.equal(text.includes('test-gemini-secret-never-leak'), false);
   assert.equal(text.includes('API_KEY_INVALID'), false);
 });
+
+test('gemini endpoint rejects unverified email with 403 email_not_verified', async () => {
+  const { privateKey, publicJwk } = await createTestKeyPair();
+  const unverifiedToken = await signJwt(
+    privateKey,
+    validPayload({ email_verified: false }),
+  );
+  const mockFetch: typeof fetch = async (input) => {
+    if (String(input).includes('/jwk/')) {
+      return new Response(JSON.stringify({ keys: [publicJwk] }), { status: 200 });
+    }
+    throw new Error('Upstream Gemini must not be called for unverified emails');
+  };
+
+  const worker = createWorkerHandler({
+    fetcher: mockFetch,
+    jwksCache: new JwksCache(),
+    rateLimiter: new IsolateRateLimiter(),
+    nowSeconds: () => FIXED_NOW,
+  });
+
+  const res = await worker.fetch(
+    new Request('https://api.test/api/v1/gemini/generate', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${unverifiedToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ question: 'Xin chào' }),
+    }),
+    baseEnv(),
+  );
+  assert.equal(res.status, 403);
+  const body = (await res.json()) as { error: { code: string } };
+  assert.equal(body.error.code, 'email_not_verified');
+});
+
+test('gemini endpoint sends structured role contents and fenced dataSummary', async () => {
+  const { privateKey, publicJwk } = await createTestKeyPair();
+  const token = await signJwt(privateKey, validPayload());
+  let capturedBody: {
+    systemInstruction?: { parts?: Array<{ text?: string }> };
+    contents?: Array<{ role: string; parts: Array<{ text: string }> }>;
+  } | null = null;
+
+  const mockFetch: typeof fetch = async (input, init) => {
+    if (String(input).includes('/jwk/')) {
+      return new Response(JSON.stringify({ keys: [publicJwk] }), { status: 200 });
+    }
+    capturedBody = JSON.parse(String(init?.body ?? '{}'));
+    return new Response(
+      JSON.stringify({
+        candidates: [
+          {
+            finishReason: 'STOP',
+            content: { parts: [{ text: 'Phản hồi an toàn.' }] },
+          },
+        ],
+      }),
+      { status: 200 },
+    );
+  };
+
+  const worker = createWorkerHandler({
+    fetcher: mockFetch,
+    jwksCache: new JwksCache(),
+    rateLimiter: new IsolateRateLimiter(),
+    nowSeconds: () => FIXED_NOW,
+  });
+
+  const res = await worker.fetch(
+    new Request('https://api.test/api/v1/gemini/generate', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        question: 'Tôi nên ăn gì?',
+        dataSummary: 'BMI: 21.5\nHA: 120/80',
+        history: [
+          { fromUser: true, text: 'Chào trợ lý' },
+          { fromUser: false, text: 'Chào bạn!' },
+        ],
+      }),
+    }),
+    baseEnv(),
+  );
+  assert.equal(res.status, 200);
+  const sysText = capturedBody?.systemInstruction?.parts?.[0]?.text ?? '';
+  assert.ok(sysText.includes('<user_health_context>'));
+  assert.ok(sysText.includes('BMI: 21.5'));
+  assert.deepEqual(
+    capturedBody?.contents?.map((c) => ({
+      role: c.role,
+      text: c.parts[0].text,
+    })),
+    [
+      { role: 'user', text: 'Chào trợ lý' },
+      { role: 'model', text: 'Chào bạn!' },
+      { role: 'user', text: 'Tôi nên ăn gì?' },
+    ],
+  );
+});

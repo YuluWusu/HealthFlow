@@ -32,16 +32,17 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
     SharedPreferences? legacy,
     NutritionCloud? cloud,
   }) async {
-    await NutritionTables.create(db);
+    await NutritionTables.ensureSchema(db);
 
-    // Seed danh mục món khởi tạo vào bảng SQLite `food_items` (synced = 2)
-    // và nạp trực tiếp danh mục từ bảng `food_items`.
+    // Seed danh mục món khởi tạo vào bảng SQLite `food_items` (synced = 2,
+    // user_id = '' dùng chung) và nạp trực tiếp danh mục từ bảng `food_items`.
     final seeds = InMemoryNutritionStore.seedCatalog();
     final batch = db.batch();
     for (final item in seeds) {
       batch.insert(
         NutritionTables.tableFoodItems,
-        withSyncMeta(item.toMap(), synced: true)..[kColSynced] = _seedSynced,
+        withSyncMeta({...item.toMap(), 'user_id': ''}, synced: true)
+          ..[kColSynced] = _seedSynced,
         conflictAlgorithm: ConflictAlgorithm.ignore,
       );
     }
@@ -217,6 +218,7 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
 
   Future<int> _putFood(
     FoodItem food, {
+    String? userId,
     ConflictAlgorithm c = ConflictAlgorithm.replace,
     bool synced = false,
   }) async {
@@ -225,14 +227,14 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
     _catalog.add(food);
     return _db.insert(
       NutritionTables.tableFoodItems,
-      withSyncMeta(food.toMap(), synced: synced),
+      withSyncMeta({...food.toMap(), 'user_id': userId ?? ''}, synced: synced),
       conflictAlgorithm: c,
     );
   }
 
   @override
   Future<void> saveFoodItem(FoodItem food, {String? userId}) async {
-    await _putFood(food);
+    await _putFood(food, userId: userId);
     if (userId != null) {
       _up(
         userId,
@@ -242,8 +244,8 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
         onSynced: () => _db.update(
           NutritionTables.tableFoodItems,
           {kColSynced: 1},
-          where: 'id = ?',
-          whereArgs: [food.id],
+          where: 'id = ? AND user_id = ?',
+          whereArgs: [food.id, userId],
         ),
       );
     }
@@ -251,15 +253,31 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
 
   @override
   Future<void> deleteFoodItem(String foodId, {String? userId}) async {
-    _catalog.removeWhere((f) => f.id == foodId);
-    await _db.delete(
-      NutritionTables.tableFoodItems,
-      where: 'id = ?',
-      whereArgs: [foodId],
-    );
-    if (userId != null) {
-      await _recordTombstone(userId, 'food_items', foodId);
-      _down(userId, 'food_items', foodId);
+    final deleted = await _db.transaction<int>((txn) async {
+      final n = await txn.delete(
+        NutritionTables.tableFoodItems,
+        where: userId != null ? 'id = ? AND user_id = ?' : 'id = ?',
+        whereArgs: userId != null ? [foodId, userId] : [foodId],
+      );
+      if (n > 0 && userId != null) {
+        await txn.insert(
+          NutritionTables.tableDeletions,
+          {
+            'id': foodId,
+            'user_id': userId,
+            'col': 'food_items',
+            'deleted_at': nowEpochMs(),
+          },
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+      return n;
+    });
+    if (deleted > 0) {
+      _catalog.removeWhere((f) => f.id == foodId);
+      if (userId != null) {
+        _down(userId, 'food_items', foodId);
+      }
     }
   }
 
@@ -331,8 +349,8 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
     final n = await _db.update(
       NutritionTables.tableMealEntries,
       withSyncMeta(entry.toMap()),
-      where: 'id = ?',
-      whereArgs: [entry.id],
+      where: 'id = ? AND user_id = ?',
+      whereArgs: [entry.id, entry.userId],
     );
     if (n > 0) {
       _up(
@@ -343,8 +361,8 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
         onSynced: () => _db.update(
           NutritionTables.tableMealEntries,
           {kColSynced: 1},
-          where: 'id = ?',
-          whereArgs: [entry.id],
+          where: 'id = ? AND user_id = ?',
+          whereArgs: [entry.id, entry.userId],
         ),
       );
     }
@@ -352,21 +370,35 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
 
   @override
   Future<void> deleteEntry(String entryId) async {
-    final rows = await _db.query(
-      NutritionTables.tableMealEntries,
-      columns: ['user_id'],
-      where: 'id = ?',
-      whereArgs: [entryId],
-    );
-    await _db.delete(
-      NutritionTables.tableMealEntries,
-      where: 'id = ?',
-      whereArgs: [entryId],
-    );
-    if (rows.isNotEmpty) {
+    final ownerId = await _db.transaction<String?>((txn) async {
+      final rows = await txn.query(
+        NutritionTables.tableMealEntries,
+        columns: ['user_id'],
+        where: 'id = ?',
+        whereArgs: [entryId],
+        limit: 1,
+      );
+      if (rows.isEmpty) return null;
       final u = rows.first['user_id'] as String;
-      await _recordTombstone(u, 'meal_entries', entryId);
-      _down(u, 'meal_entries', entryId);
+      await txn.delete(
+        NutritionTables.tableMealEntries,
+        where: 'id = ? AND user_id = ?',
+        whereArgs: [entryId, u],
+      );
+      await txn.insert(
+        NutritionTables.tableDeletions,
+        {
+          'id': entryId,
+          'user_id': u,
+          'col': 'meal_entries',
+          'deleted_at': nowEpochMs(),
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      return u;
+    });
+    if (ownerId != null) {
+      _down(ownerId, 'meal_entries', entryId);
     }
   }
 
@@ -433,21 +465,35 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
 
   @override
   Future<void> deleteCombo(String comboId) async {
-    final rows = await _db.query(
-      NutritionTables.tableMealCombos,
-      columns: ['user_id'],
-      where: 'id = ?',
-      whereArgs: [comboId],
-    );
-    await _db.delete(
-      NutritionTables.tableMealCombos,
-      where: 'id = ?',
-      whereArgs: [comboId],
-    );
-    if (rows.isNotEmpty) {
+    final ownerId = await _db.transaction<String?>((txn) async {
+      final rows = await txn.query(
+        NutritionTables.tableMealCombos,
+        columns: ['user_id'],
+        where: 'id = ?',
+        whereArgs: [comboId],
+        limit: 1,
+      );
+      if (rows.isEmpty) return null;
       final u = rows.first['user_id'] as String;
-      await _recordTombstone(u, 'meal_combos', comboId);
-      _down(u, 'meal_combos', comboId);
+      await txn.delete(
+        NutritionTables.tableMealCombos,
+        where: 'id = ? AND user_id = ?',
+        whereArgs: [comboId, u],
+      );
+      await txn.insert(
+        NutritionTables.tableDeletions,
+        {
+          'id': comboId,
+          'user_id': u,
+          'col': 'meal_combos',
+          'deleted_at': nowEpochMs(),
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      return u;
+    });
+    if (ownerId != null) {
+      _down(ownerId, 'meal_combos', comboId);
     }
   }
 
@@ -525,7 +571,8 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
 
     final foods = await _db.query(
       NutritionTables.tableFoodItems,
-      where: '$kColSynced = 0',
+      where: 'user_id = ? AND $kColSynced = 0',
+      whereArgs: [userId],
     );
     for (final row in foods) {
       try {
@@ -534,8 +581,8 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
         await _db.update(
           NutritionTables.tableFoodItems,
           {kColSynced: 1},
-          where: 'id = ?',
-          whereArgs: [item.id],
+          where: 'id = ? AND user_id = ?',
+          whereArgs: [item.id, userId],
         );
         count++;
       } catch (_) {}
@@ -553,8 +600,8 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
         await _db.update(
           NutritionTables.tableMealEntries,
           {kColSynced: 1},
-          where: 'id = ?',
-          whereArgs: [entry.id],
+          where: 'id = ? AND user_id = ?',
+          whereArgs: [entry.id, userId],
         );
         count++;
       } catch (_) {}
@@ -577,8 +624,8 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
         await _db.update(
           NutritionTables.tableMealCombos,
           {kColSynced: 1},
-          where: 'id = ?',
-          whereArgs: [combo.id],
+          where: 'id = ? AND user_id = ?',
+          whereArgs: [combo.id, userId],
         );
         count++;
       } catch (_) {}
@@ -679,7 +726,13 @@ class SqfliteNutritionStore implements NutritionStore, KvStore {
       for (final d in (data['food_items'] ?? {}).values) {
         final item = FoodItem.fromMap(d);
         if (pendingDeleted.contains('food_items:${item.id}')) continue;
-        if (await _putFood(item, c: ConflictAlgorithm.ignore, synced: true) > 0) {
+        if (await _putFood(
+              item,
+              userId: userId,
+              c: ConflictAlgorithm.ignore,
+              synced: true,
+            ) >
+            0) {
           any = true;
         }
       }

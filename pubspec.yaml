@@ -1,4 +1,4 @@
-﻿name: healthcare
+name: healthcare
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -36,23 +36,23 @@ dependencies:
   cupertino_icons: ^1.0.8
   http: ^1.2.2
   shared_preferences: ^2.3.2
-  # LÆ°u chá»‰ sá»‘ sá»©c khá»e bá»n vá»¯ng báº±ng SQLite.
+  # Lưu chỉ số sức khỏe bền vững bằng SQLite.
   sqflite: ^2.4.1
   path: ^1.9.0
   image_picker: ^1.2.4
   flutter_local_notifications: ^22.3.1
   audioplayers: ^6.8.1
-  # Xuáº¥t bÃ¡o cÃ¡o sá»©c khá»e PDF gá»­i bÃ¡c sÄ© (dÃ¹ng font BeVietnamPro cÃ³ sáºµn).
+  # Xuất báo cáo sức khỏe PDF gửi bác sĩ (dùng font BeVietnamPro có sẵn).
   pdf: ^3.11.1
   printing: ^5.13.2
   timezone: ^0.11.1
-  # Xuáº¥t bÃ¡o cÃ¡o PDF/CSV vÃ  chia sáº» file.
+  # Xuất báo cáo PDF/CSV và chia sẻ file.
   path_provider: ^2.1.0
   share_plus: ">=11.0.0"
   cross_file: ^0.3.4
-  # QuÃ©t mÃ£ váº¡ch (tra Open Food Facts).
+  # Quét mã vạch (tra Open Food Facts).
   mobile_scanner: ^7.0.0
-  # Firebase (giá»‘ng nhÃ³m trÆ°á»Ÿng).
+  # Firebase (giống nhóm trưởng).
   firebase_core: ^5.2.0
   firebase_auth: ^7.1.0
   cloud_firestore: ^7.2.0
@@ -71,7 +71,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  # Cháº¡y SQLite trong kiá»ƒm thá»­ trÃªn mÃ¡y tÃ­nh.
+  # Chạy SQLite trong kiểm thử trên máy tính.
   sqflite_common_ffi: ^2.3.4
 
   # The "flutter_lints" package below contains a set of recommended lints to

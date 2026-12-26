@@ -47,13 +47,17 @@ class FirebaseBootstrap {
       }
       _available = true;
       _lastError = null;
-      debugPrint('FirebaseBootstrap: Khởi tạo Firebase thành công.');
+      if (kDebugMode) {
+        debugPrint('FirebaseBootstrap: Khởi tạo Firebase thành công.');
+      }
     } catch (e) {
       _available = false;
       _lastError = e.toString();
-      debugPrint(
-        'FirebaseBootstrap: Chưa kết nối Firebase (chạy chế độ SQLite cục bộ). Chi tiết: $e',
-      );
+      if (kDebugMode) {
+        debugPrint(
+          'FirebaseBootstrap: Chưa kết nối Firebase (chạy SQLite cục bộ): ${e.runtimeType}',
+        );
+      }
     }
     return _available;
   }

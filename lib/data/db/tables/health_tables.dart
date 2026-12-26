@@ -39,6 +39,11 @@ class HealthTables {
     ''');
 
     await db.execute('''
+      CREATE INDEX IF NOT EXISTS idx_health_metrics_user_type_time
+      ON $tableHealthMetrics (user_id, type, recorded_at DESC)
+    ''');
+
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableHealthDeletions (
         id TEXT PRIMARY KEY,
         user_id TEXT NOT NULL,

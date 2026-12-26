@@ -123,7 +123,11 @@ class _LivePoseScreenState extends State<LivePoseScreen>
     _frontLeverEvaluator = TfliteFrontLeverEvaluator();
     unawaited(_frontLeverEvaluator.loadModel());
 
-    _voiceCoach = PoseVoiceCoachService();
+    String? userId;
+    try {
+      userId = AuthScope.of(context, listen: false).currentUser?.id;
+    } catch (_) {}
+    _voiceCoach = PoseVoiceCoachService(userId: userId);
     unawaited(_voiceCoach.init());
 
     final initialEvaluator = widget.formEvaluator ??

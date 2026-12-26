@@ -238,7 +238,9 @@ Future<void> _syncProfileWeight(
 ) async {
   final latest = health.latestOf(HealthMetricType.weight);
   if (latest == null) return;
-  await auth.updateProfile(weightKg: latest.value);
+  // HealthRepository đã tự ghi/sửa/xóa bản ghi cân nặng & BMI dẫn xuất nên
+  // tắt syncToHealthStore để tránh nhân đôi bản ghi metric-weight-* thừa.
+  await auth.updateProfile(weightKg: latest.value, syncToHealthStore: false);
 }
 
 Color _levelColor(HealthLevel level) {
@@ -2659,8 +2661,9 @@ class _AddMetricButton extends StatelessWidget {
                               style: const TextStyle(fontSize: 11),
                             ),
                             visualDensity: VisualDensity.compact,
-                            backgroundColor:
-                                AppTheme.elevatedSurfaceOf(dialogInnerContext),
+                            backgroundColor: AppTheme.elevatedSurfaceOf(
+                              dialogInnerContext,
+                            ),
                             side: BorderSide.none,
                             onPressed: () {
                               final cur = noteController.text.trim();

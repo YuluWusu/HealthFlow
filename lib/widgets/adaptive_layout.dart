@@ -228,7 +228,7 @@ class TeammateLandscapeSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppTheme.background,
+      color: AppTheme.backgroundOf(context),
       child: SafeArea(
         left: false,
         right: false,

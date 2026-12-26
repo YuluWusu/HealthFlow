@@ -10,6 +10,9 @@ export function usdaProxy(key, fetcher = fetch, settings = {}) {
     GEMINI_API_KEY: settings.GEMINI_API_KEY,
     FIREBASE_PROJECT_ID: settings.FIREBASE_PROJECT_ID,
     ALLOWED_ORIGINS: settings.ALLOWED_ORIGINS,
+    GEMINI_DEFAULT_MODEL: settings.GEMINI_DEFAULT_MODEL,
+    RATE_LIMIT_GEMINI_PER_MIN: settings.RATE_LIMIT_GEMINI_PER_MIN,
+    RATE_LIMIT_USDA_PER_MIN: settings.RATE_LIMIT_USDA_PER_MIN,
   };
   return createServer(async (req, res) => {
     try {
@@ -20,7 +23,13 @@ export function usdaProxy(key, fetcher = fetch, settings = {}) {
         url.searchParams.delete('dataType');
       }
       const headers = new Headers();
-      for (const name of ['authorization', 'content-type', 'origin']) {
+      for (const name of [
+        'authorization',
+        'content-type',
+        'origin',
+        'x-forwarded-for',
+        'x-request-id',
+      ]) {
         if (req.headers[name]) headers.set(name, req.headers[name]);
       }
       const chunks = [];

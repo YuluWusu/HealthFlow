@@ -69,9 +69,11 @@ class HealthRepository extends ChangeNotifier {
       }
 
       _metrics = await _store.byUser(userId);
-    } catch (e, stack) {
+    } catch (e) {
       // Lỗi lưu trữ không được làm màn hình treo ở trạng thái đang tải.
-      debugPrint('HealthRepository.load lỗi: $e\n$stack');
+      if (kDebugMode) {
+        debugPrint('HealthRepository.load lỗi: ${e.runtimeType}');
+      }
     } finally {
       _isLoading = false;
       if (!_disposed) notifyListeners();
@@ -157,9 +159,15 @@ class HealthRepository extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  /// Xóa toàn bộ dữ liệu mẫu (id bắt đầu bằng `demo-`). Trả về số bản ghi đã xóa.
+  static bool _isDemoId(String id) =>
+      id.startsWith('demo-') || id.startsWith('demo_');
+
+  /// Xóa toàn bộ dữ liệu mẫu (id bắt đầu bằng `demo-` hoặc `demo_`). Trả về số bản ghi đã xóa.
   Future<int> removeDemo(String userId) async {
-    final demo = [for (final m in _metrics) if (m.id.startsWith('demo-')) m];
+    final demo = [
+      for (final m in _metrics)
+        if (_isDemoId(m.id)) m,
+    ];
     for (final m in demo) {
       await _store.delete(m.id);
       await _store.delete(HealthMetric.bmiIdFor(m.id));
@@ -169,7 +177,7 @@ class HealthRepository extends ChangeNotifier {
     return demo.length;
   }
 
-  bool get hasDemoData => _metrics.any((m) => m.id.startsWith('demo-'));
+  bool get hasDemoData => _metrics.any((m) => _isDemoId(m.id));
 
   /// Ghi (thêm mới hoặc thay thế theo id) một chỉ số rồi cập nhật danh sách
   /// mà KHÔNG bật trạng thái đang tải, nên giao diện không nháy khung chờ.

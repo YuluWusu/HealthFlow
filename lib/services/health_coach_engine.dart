@@ -128,7 +128,8 @@ class HolisticHealthCoachOrchestrator {
             suggestions: localReply.suggestions,
             action: localReply.action,
             urgent: false,
-            sources: localReply.sources,
+            // Chỉ giữ nguồn thực sự đã được truyền trong prompt lên Cloud.
+            sources: cloudReply.sources,
             engineLabel: enhancer.displayName,
           ),
           usedCloud: true,
@@ -159,7 +160,7 @@ class CloudLlmEnhancer implements HealthCoachStrategy {
   CloudLlmEnhancer({
     this.isConfiguredFn,
     this.askFn,
-    this.timeout = const Duration(seconds: 12),
+    this.timeout = const Duration(seconds: 22),
   });
 
   final bool Function()? isConfiguredFn;
@@ -183,18 +184,19 @@ class CloudLlmEnhancer implements HealthCoachStrategy {
   }) async {
     if (!isAvailable) return null;
 
-    final dataSummary = LocalHolisticCoachEngine.buildSummaryForPrompt(context);
+    final grounded =
+        LocalHolisticCoachEngine.buildGroundedSummaryForPrompt(context);
     try {
       final Future<String?> future = askFn != null
           ? askFn!(
               question: question,
-              dataSummary: dataSummary,
+              dataSummary: grounded.summary,
               history: history,
               completeResponse: true,
             )
           : RemoteCoachService.ask(
               question: question,
-              dataSummary: dataSummary,
+              dataSummary: grounded.summary,
               history: history,
               completeResponse: true,
             );
@@ -202,6 +204,7 @@ class CloudLlmEnhancer implements HealthCoachStrategy {
       if (text == null || text.trim().isEmpty) return null;
       return CoachReply(
         text.trim(),
+        sources: grounded.sourceIds,
         engineLabel: displayName,
       );
     } catch (_) {
@@ -293,22 +296,10 @@ class LocalHolisticCoachEngine implements HealthCoachStrategy {
       return CoachIntent.emergency;
     }
 
-    // Kiểm tra ngưỡng chỉ số nguy cấp khi người dùng hỏi về chỉ số/tổng quan.
+    // Cổng an toàn sinh hiệu nguy cấp: luôn kiểm tra trước và độc lập với từ khóa
+    // (kể cả khi người dùng chỉ hỏi tập luyện/vận động mà không nhắc từ khóa y tế).
     if (context != null && _hasCriticalMetricCrisis(context.metrics)) {
-      final asksHealthOrMetric = _scoreKeywords(words, const {
-            'huyet ap': 4,
-            'duong huyet': 4,
-            'nhip tim': 4,
-            'suc khoe': 3,
-            'tong quan': 3,
-            'nguy hiem': 4,
-            'cap cuu': 5,
-            'sao khong': 2,
-          }) >=
-          3;
-      if (asksHealthOrMetric) {
-        return CoachIntent.emergency;
-      }
+      return CoachIntent.emergency;
     }
 
     final scores = <CoachIntent, int>{
@@ -832,6 +823,36 @@ class LocalHolisticCoachEngine implements HealthCoachStrategy {
     }
 
     final status = HealthAssessor.assess(record);
+    final normalizedNote = HealthCoach.normalize(record.note);
+    final assumptionNote = switch (type) {
+      HealthMetricType.bloodPressure
+          when !_containsAny(_paddedWords(normalizedNote), const [
+            'nghi',
+            'phong kham',
+            'clinic',
+            'tai nha',
+            'home',
+          ]) =>
+        ' · giả định đo huyết áp nghỉ ngơi/tại phòng khám',
+      HealthMetricType.bloodGlucose
+          when !_containsAny(_paddedWords(normalizedNote), const [
+            'doi',
+            'fasting',
+            'sau an',
+            'post',
+          ]) =>
+        ' · giả định đo đường huyết lúc đói',
+      HealthMetricType.heartRate
+          when !_containsAny(_paddedWords(normalizedNote), const [
+            'nghi',
+            'rest',
+            'sau tap',
+            'chay',
+            'tap luyen',
+          ]) =>
+        ' · giả định nhịp tim nghỉ ngơi',
+      _ => '',
+    };
     final ruleCtx = switch (type) {
       HealthMetricType.bloodPressure => {
           ...adultCtx,
@@ -872,7 +893,8 @@ class LocalHolisticCoachEngine implements HealthCoachStrategy {
     };
 
     return (
-      line: '• ${type.label}: ${record.displayValue}$extra (${status.label}).',
+      line:
+          '• ${type.label}: ${record.displayValue}$extra (${status.label}$assumptionNote).',
       chunks: chunks.take(1).toList(),
       action: action,
     );
@@ -965,8 +987,14 @@ class LocalHolisticCoachEngine implements HealthCoachStrategy {
   static bool _containsAny(String paddedWords, List<String> keywords) =>
       keywords.any((k) => paddedWords.contains(' $k '));
 
-  /// Tạo bản tóm tắt ẩn danh (không tên/email) gửi cho CloudLlmEnhancer khi bật.
-  static String buildSummaryForPrompt(CoachContext context) {
+  /// Tạo bản tóm tắt ẩn danh (không tên/email) kèm tối đa 3 đoạn RAG ngắn
+  /// (≤ 1.500 ký tự) và danh sách mã nguồn thực sự đã được đưa vào prompt.
+  static ({String summary, List<String> sourceIds})
+      buildGroundedSummaryForPrompt(
+    CoachContext context, {
+    int maxChunks = 3,
+    int maxRagChars = 1500,
+  }) {
     final snap = context.holistic;
     final legacy = HealthCoach(
       metrics: context.metrics,
@@ -998,6 +1026,107 @@ class LocalHolisticCoachEngine implements HealthCoachStrategy {
         'Ràng buộc: ưu tiên ít đường, giàu chất xơ.',
       );
     }
-    return buf.toString();
+
+    final ragChunks = _collectRagChunksForPrompt(context, maxChunks: maxChunks);
+    final includedSources = <String>[];
+    if (ragChunks.isNotEmpty) {
+      final ragBuf = StringBuffer();
+      for (final chunk in ragChunks) {
+        final line = '- [${chunk.sourceId} · ${chunk.document}] ${chunk.text}';
+        final nextLen = ragBuf.length + line.length + 1;
+        if (nextLen > maxRagChars) break;
+        ragBuf.writeln(line);
+        if (!includedSources.contains(chunk.sourceId)) {
+          includedSources.add(chunk.sourceId);
+        }
+      }
+      if (includedSources.isNotEmpty) {
+        buf.writeln('\nNgữ cảnh y khoa tham chiếu:');
+        buf.write(ragBuf.toString().trimRight());
+      }
+    }
+
+    return (
+      summary: buf.toString(),
+      sourceIds: List.unmodifiable(includedSources),
+    );
   }
+
+  static List<HealthKnowledgeChunk> _collectRagChunksForPrompt(
+    CoachContext context, {
+    required int maxChunks,
+  }) {
+    final engine = context.ruleEngine;
+    final rag = context.ragService;
+    if (engine == null || rag == null) return const [];
+
+    final userAge = context.user?.age ?? 25;
+    final adultCtx = <String, Object?>{
+      'age_years': userAge >= 18 ? userAge : 25,
+      'pregnant': false,
+      'adult_asian': true,
+    };
+
+    final candidates = <HealthKnowledgeChunk>[];
+    void addFor(
+      String metricName,
+      double value, {
+      double? valueSecondary,
+      required Map<String, Object?> ruleCtx,
+    }) {
+      if (candidates.length >= maxChunks) return;
+      final result = engine.evaluate(
+        metric: metricName,
+        value: value,
+        valueSecondary: valueSecondary,
+        context: ruleCtx,
+      );
+      final chunks = rag.retrieve(
+        metric: metricName,
+        result: result,
+        engine: engine,
+      );
+      if (chunks.isNotEmpty) {
+        final top = chunks.first;
+        if (!candidates.any((c) => c.id == top.id)) {
+          candidates.add(top);
+        }
+      }
+    }
+
+    final bp = _latest(context.metrics, HealthMetricType.bloodPressure);
+    if (bp != null) {
+      addFor(
+        HealthMetricType.bloodPressure.storeName,
+        bp.value,
+        valueSecondary: bp.valueSecondary,
+        ruleCtx: {...adultCtx, 'measurement_setting': 'clinic'},
+      );
+    }
+    final glu = _latest(context.metrics, HealthMetricType.bloodGlucose);
+    if (glu != null) {
+      addFor(
+        HealthMetricType.bloodGlucose.storeName,
+        glu.value,
+        ruleCtx: {...adultCtx, 'glucose_context': 'fasting_venous_plasma'},
+      );
+    }
+    final bmi = context.holistic.nutritionConstraints.bmiValue;
+    if (bmi != null && bmi > 0) {
+      addFor('bmi', bmi, ruleCtx: adultCtx);
+    }
+    final hr = _latest(context.metrics, HealthMetricType.heartRate);
+    if (hr != null) {
+      addFor(
+        HealthMetricType.heartRate.storeName,
+        hr.value,
+        ruleCtx: {...adultCtx, 'resting': true},
+      );
+    }
+    return candidates;
+  }
+
+  /// Tạo bản tóm tắt ẩn danh (không tên/email) gửi cho CloudLlmEnhancer khi bật.
+  static String buildSummaryForPrompt(CoachContext context) =>
+      buildGroundedSummaryForPrompt(context).summary;
 }

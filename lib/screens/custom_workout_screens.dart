@@ -108,15 +108,18 @@ class CustomWorkoutListScreen extends StatelessWidget {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Colors.black),
+          icon: Icon(
+            Icons.arrow_back_rounded,
+            color: AppTheme.textPrimaryOf(context),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'CHƯƠNG TRÌNH TỰ TẠO',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Colors.black,
+            color: AppTheme.textPrimaryOf(context),
             letterSpacing: 0.4,
           ),
         ),
@@ -386,14 +389,20 @@ class CustomWorkoutDetailScreen extends StatelessWidget {
             elevation: 0,
             surfaceTintColor: Colors.transparent,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_rounded, color: Colors.black),
+              icon: Icon(
+                Icons.arrow_back_rounded,
+                color: AppTheme.textPrimaryOf(context),
+              ),
               onPressed: () => Navigator.pop(context),
             ),
             actions: [
               if (user != null)
                 PopupMenuButton<String>(
-                  color: Colors.white,
-                  icon: const Icon(Icons.more_vert, color: Colors.black),
+                  color: AppTheme.surfaceOf(context),
+                  icon: Icon(
+                    Icons.more_vert,
+                    color: AppTheme.textPrimaryOf(context),
+                  ),
                   onSelected: (value) async {
                     if (value == 'rename') {
                       await _rename(context, plan, user.id);
@@ -488,10 +497,10 @@ class CustomWorkoutDetailScreen extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 plan.name,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.black,
+                                  color: AppTheme.textPrimaryOf(context),
                                 ),
                               ),
                             ),
@@ -607,10 +616,10 @@ class CustomWorkoutDetailScreen extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 plan.name,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 25,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.black,
+                                  color: AppTheme.textPrimaryOf(context),
                                 ),
                               ),
                             ),
@@ -1188,15 +1197,18 @@ class _EditCustomWorkoutScreenState extends State<EditCustomWorkoutScreen> {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Colors.black),
+          icon: Icon(
+            Icons.arrow_back_rounded,
+            color: AppTheme.textPrimaryOf(context),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'THIẾT KẾ CHƯƠNG TRÌNH',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Colors.black,
+            color: AppTheme.textPrimaryOf(context),
           ),
         ),
       ),

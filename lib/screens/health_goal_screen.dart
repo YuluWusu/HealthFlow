@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'
     show FilteringTextInputFormatter, LengthLimitingTextInputFormatter;
 
+import '../data/app_scope.dart';
 import '../data/auth_scope.dart';
 import '../models/nutrition_goals.dart';
 import '../models/user.dart';
@@ -89,7 +90,7 @@ class _HealthGoalScreenState extends State<HealthGoalScreen> {
     _showMessage('Đã gợi ý $recommended kcal/ngày theo BMR & mức vận động.');
   }
 
-  void _save() {
+  Future<void> _save() async {
     final height = double.tryParse(_heightController.text.trim());
     final weight = double.tryParse(_weightController.text.trim());
     final goal = int.tryParse(_goalController.text.trim());
@@ -108,7 +109,13 @@ class _HealthGoalScreenState extends State<HealthGoalScreen> {
     }
 
     final auth = AuthScope.of(context, listen: false);
-    auth.updateProfile(
+    final app = AppScope.of(context);
+    final prevUser = auth.currentUser;
+    final bodyChanged = prevUser == null ||
+        prevUser.heightCm != height ||
+        prevUser.weightKg != weight;
+
+    await auth.updateProfile(
       heightCm: height,
       weightKg: weight,
       dailyCalorieGoal: goal,
@@ -116,6 +123,13 @@ class _HealthGoalScreenState extends State<HealthGoalScreen> {
       activityLevel: _selectedActivity,
     );
 
+    final updatedUser = auth.currentUser;
+    if (bodyChanged && updatedUser != null) {
+      await app.health.recalculateAllBmi(updatedUser.id, heightCm: height);
+      await app.health.load(updatedUser.id, heightCm: height);
+    }
+
+    if (!mounted) return;
     setState(() {
       _isEditing = false;
       _originalHeight = _heightController.text.trim();

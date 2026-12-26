@@ -65,8 +65,8 @@ class SqfliteHealthStore implements HealthStore {
     await _db.update(
       table,
       _row(metric),
-      where: '$kColId = ?',
-      whereArgs: [metric.id],
+      where: '$kColId = ? AND $kColUserId = ?',
+      whereArgs: [metric.id, metric.userId],
     );
   }
 
@@ -80,13 +80,19 @@ class SqfliteHealthStore implements HealthStore {
         whereArgs: [id],
         limit: 1,
       );
-      await txn.delete(table, where: '$kColId = ?', whereArgs: [id]);
-      if (rows.isEmpty || isDerivedId(id)) return;
+      if (rows.isEmpty) return;
+      final ownerId = rows.first[kColUserId] as String;
+      await txn.delete(
+        table,
+        where: '$kColId = ? AND $kColUserId = ?',
+        whereArgs: [id, ownerId],
+      );
+      if (isDerivedId(id)) return;
       await txn.insert(
         deletions,
         {
           kColId: id,
-          kColUserId: rows.first[kColUserId],
+          kColUserId: ownerId,
           'deleted_at': nowEpochMs(),
         },
         conflictAlgorithm: ConflictAlgorithm.replace,

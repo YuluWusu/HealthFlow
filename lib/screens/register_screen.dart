@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../data/auth_repository.dart';
@@ -133,19 +134,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       onPressed: _isSubmitting ? null : _handleGoogleSignUp,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: SocialButton(
-                      label: 'Apple',
-                      icon: Icons.apple_rounded,
-                      iconColor: textPrimary,
-                      onPressed: _isSubmitting
-                          ? null
-                          : () => _showMessage(
-                                'Đăng ký Apple chỉ hỗ trợ trên thiết bị iOS/macOS.',
-                              ),
+                  if (!kIsWeb &&
+                      (defaultTargetPlatform == TargetPlatform.iOS ||
+                          defaultTargetPlatform == TargetPlatform.macOS)) ...[
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: SocialButton(
+                        label: 'Apple',
+                        icon: Icons.apple_rounded,
+                        iconColor: textPrimary,
+                        onPressed: _isSubmitting
+                            ? null
+                            : () => _showMessage(
+                                  'Đăng ký Apple chỉ hỗ trợ trên thiết bị iOS/macOS.',
+                                ),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
               const SizedBox(height: 18),
@@ -512,6 +517,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     if (!mounted) return;
+    if (!AuthRepository.isDemoAuthAllowed) {
+      setState(() {
+        _serverError =
+            'Đăng ký Google hiện chưa khả dụng trên bản dựng này. Vui lòng đăng ký bằng Email và mật khẩu.';
+      });
+      return;
+    }
     final picked = await showGoogleAccountPickerDialog(
       context,
       initialEmail: _emailController.text.trim(),

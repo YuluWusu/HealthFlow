@@ -128,8 +128,8 @@ class RemoteCoachService {
         if (viaWorker != null) return viaWorker;
       }
 
-      // 2. Gọi trực tiếp Gemini REST API nếu máy dev đã nạp GEMINI_API_KEY qua .env.local.json.
-      final directKey = ApiConfig.geminiApiKey;
+      // 2. Chỉ cho phép gọi trực tiếp Gemini REST API trong bản debug (dev cục bộ).
+      final directKey = kDebugMode ? ApiConfig.geminiApiKey : null;
       if (directKey != null) {
         return await _askDirectGemini(
           httpClient: httpClient,
@@ -160,7 +160,9 @@ class RemoteCoachService {
   }) async {
     final token = await (idTokenProvider ?? _defaultIdTokenProvider)();
     if (token == null || token.trim().isEmpty) {
-      debugPrint('RemoteCoachService: chưa có Firebase ID token hợp lệ.');
+      if (kDebugMode) {
+        debugPrint('RemoteCoachService: chưa có Firebase ID token hợp lệ.');
+      }
       return null;
     }
 
@@ -189,7 +191,9 @@ class RemoteCoachService {
           .timeout(const Duration(seconds: 30));
 
       if (response.statusCode != 200) {
-        debugPrint('RemoteCoachService: Worker HTTP ${response.statusCode}');
+        if (kDebugMode) {
+          debugPrint('RemoteCoachService: Worker HTTP ${response.statusCode}');
+        }
         return null;
       }
 
@@ -200,7 +204,9 @@ class RemoteCoachService {
       final cleaned = text.trim();
       return cleaned.isEmpty ? null : cleaned;
     } catch (e) {
-      debugPrint('RemoteCoachService lỗi kết nối proxy: ${e.runtimeType}');
+      if (kDebugMode) {
+        debugPrint('RemoteCoachService lỗi kết nối proxy: ${e.runtimeType}');
+      }
       return null;
     }
   }
@@ -262,15 +268,19 @@ class RemoteCoachService {
             .timeout(const Duration(seconds: 25));
 
         if (response.statusCode == 429 || response.statusCode == 404) {
-          debugPrint(
-            'RemoteCoachService: Gemini $model HTTP ${response.statusCode}, thử model dự phòng.',
-          );
+          if (kDebugMode) {
+            debugPrint(
+              'RemoteCoachService: Gemini $model HTTP ${response.statusCode}, thử model dự phòng.',
+            );
+          }
           continue;
         }
         if (response.statusCode != 200) {
-          debugPrint(
-            'RemoteCoachService: Gemini $model HTTP ${response.statusCode}',
-          );
+          if (kDebugMode) {
+            debugPrint(
+              'RemoteCoachService: Gemini $model HTTP ${response.statusCode}',
+            );
+          }
           return null;
         }
 
@@ -294,9 +304,11 @@ class RemoteCoachService {
         final cleaned = _normalizeText(buffer.toString());
         if (cleaned.isNotEmpty) return cleaned;
       } catch (e) {
-        debugPrint(
-          'RemoteCoachService lỗi gọi Gemini trực tiếp ($model): ${e.runtimeType}',
-        );
+        if (kDebugMode) {
+          debugPrint(
+            'RemoteCoachService lỗi gọi Gemini trực tiếp ($model): ${e.runtimeType}',
+          );
+        }
       }
     }
     return null;

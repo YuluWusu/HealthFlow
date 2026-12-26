@@ -131,7 +131,9 @@ class SyncService extends ChangeNotifier {
       }
       return true;
     } catch (e) {
-      debugPrint('SyncService.pushUserProfile error: $e');
+      if (kDebugMode) {
+        debugPrint('SyncService.pushUserProfile error: ${e.runtimeType}');
+      }
       return false;
     }
   }
@@ -154,7 +156,9 @@ class SyncService extends ChangeNotifier {
         existingAvatarPath: existingAvatarPath,
       );
     } catch (e) {
-      debugPrint('SyncService.pullUserProfile error: $e');
+      if (kDebugMode) {
+        debugPrint('SyncService.pullUserProfile error: ${e.runtimeType}');
+      }
       return null;
     }
   }
@@ -198,7 +202,9 @@ class SyncService extends ChangeNotifier {
       }
       return true;
     } catch (e) {
-      debugPrint('SyncService.pushRecord error ($collection/$docId): $e');
+      if (kDebugMode) {
+        debugPrint('SyncService.pushRecord error ($collection): ${e.runtimeType}');
+      }
       return false;
     }
   }
@@ -223,7 +229,9 @@ class SyncService extends ChangeNotifier {
           .delete();
       return true;
     } catch (e) {
-      debugPrint('SyncService.deleteRecord error ($collection/$docId): $e');
+      if (kDebugMode) {
+        debugPrint('SyncService.deleteRecord error ($collection): ${e.runtimeType}');
+      }
       return false;
     }
   }
@@ -249,7 +257,9 @@ class SyncService extends ChangeNotifier {
           .map((d) => <String, Object?>{'id': d.id, ...d.data()})
           .toList();
     } catch (e) {
-      debugPrint('SyncService.pullCollection error ($collection): $e');
+      if (kDebugMode) {
+        debugPrint('SyncService.pullCollection error ($collection): ${e.runtimeType}');
+      }
       return const [];
     }
   }
@@ -325,13 +335,20 @@ class SyncService extends ChangeNotifier {
             }
           }
         }
-        for (final meal in mealList.take(150)) {
-          batch.set(
-            userDoc.collection('meal_entries').doc(meal.id),
-            {...meal.toCloudMap(), 'updated_at': nowEpochMs()},
-            SetOptions(merge: true),
-          );
-          batchOps++;
+        if (nutrition != null) {
+          // Đẩy đầy đủ hàng đợi offline của Dinh dưỡng (bữa ăn ngày cũ, combo,
+          // nước uống, nutrition_kv, food_items của user và tombstones).
+          final pushedPending = await nutrition.syncPending(user.id);
+          if (pushedPending == 0) {
+            for (final meal in mealList.take(150)) {
+              batch.set(
+                userDoc.collection('meal_entries').doc(meal.id),
+                {...meal.toCloudMap(), 'updated_at': nowEpochMs()},
+                SetOptions(merge: true),
+              );
+              batchOps++;
+            }
+          }
         }
 
         if (batchOps > 0) {
@@ -536,6 +553,46 @@ class SyncService extends ChangeNotifier {
     } finally {
       _isSyncing = false;
       notifyListeners();
+    }
+  }
+
+  /// Xóa toàn bộ dữ liệu subcollection của [uid] trên Cloud Firestore theo batch
+  /// trước khi xóa tài khoản (xử lý an toàn nếu thiết bị đang ngoại tuyến).
+  Future<void> purgeCloudUserData(String uid) async {
+    final firestore = FirebaseBootstrap.firestore;
+    if (firestore == null || uid.trim().isEmpty) return;
+
+    const subcollections = [
+      'health_metrics',
+      'workout_logs',
+      'custom_workout_plans',
+      'workout_kv',
+      'food_items',
+      'meal_entries',
+      'meal_combos',
+      'water_logs',
+      'nutrition_kv',
+      'meta',
+    ];
+
+    final userDoc = firestore.collection('users').doc(uid);
+    for (final col in subcollections) {
+      try {
+        while (true) {
+          final snap = await userDoc.collection(col).limit(400).get();
+          if (snap.docs.isEmpty) break;
+          final batch = firestore.batch();
+          for (final doc in snap.docs) {
+            batch.delete(doc.reference);
+          }
+          await batch.commit();
+          if (snap.docs.length < 400) break;
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('SyncService.purgeCloudUserData ($col): ${e.runtimeType}');
+        }
+      }
     }
   }
 

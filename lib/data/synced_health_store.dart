@@ -156,6 +156,7 @@ class SyncedHealthStore implements HealthStore, HealthSyncable {
           valueSecondary: m.valueSecondary,
           recordedAt: m.recordedAt,
           note: m.note,
+          source: m.source,
         );
         if (await _local.mergeRemote(mine, item.updatedAt)) changed++;
       }

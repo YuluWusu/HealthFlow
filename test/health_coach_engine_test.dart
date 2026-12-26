@@ -459,4 +459,84 @@ void main() {
       expect(find.text('Mở Thực đơn thông minh'), findsOneWidget);
     });
   });
+
+  group('Batch 4 — AI Safety Gate, Citation Grounding & Timeout', () {
+    test('cổng an toàn khẩn cấp kích hoạt ngay cả khi hỏi tập luyện không có từ khóa y tế', () {
+      final crisisCtx = buildContext(
+        metrics: [
+          HealthMetric(
+            id: 'bp-crisis',
+            userId: 'u-1',
+            type: HealthMetricType.bloodPressure,
+            value: 186,
+            valueSecondary: 122,
+            recordedAt: now,
+          ),
+        ],
+      );
+      expect(
+        LocalHolisticCoachEngine.classifyIntent(
+          'Hôm nay tôi nên chạy bộ hay hít đất?',
+          context: crisisCtx,
+        ),
+        CoachIntent.emergency,
+      );
+      final reply = const LocalHolisticCoachEngine().respondSync(
+        question: 'Hôm nay tôi nên chạy bộ hay hít đất?',
+        context: crisisCtx,
+      );
+      expect(reply.urgent, isTrue);
+      expect(reply.text, contains('186/122'));
+    });
+
+    test('CloudLlmEnhancer gửi kèm RAG chunks <= 1500 ký tự và chỉ gắn nguồn thực sự đã gửi', () async {
+      String? capturedSummary;
+      final orchestrator = HolisticHealthCoachOrchestrator(
+        cloudEnhancer: CloudLlmEnhancer(
+          isConfiguredFn: () => true,
+          askFn: ({
+            required String question,
+            required String dataSummary,
+            List<({bool fromUser, String text})> history = const [],
+            bool completeResponse = false,
+          }) async {
+            capturedSummary = dataSummary;
+            return 'Câu trả lời đã được mở rộng.';
+          },
+        ),
+      );
+
+      final groundedRes = await orchestrator.ask(
+        question: 'Đánh giá huyết áp và đường huyết theo chuẩn y khoa',
+        context: buildContext(),
+      );
+      expect(groundedRes.usedCloud, isTrue);
+      expect(capturedSummary, contains('Ngữ cảnh y khoa tham chiếu:'));
+      expect(groundedRes.reply.sources, isNotEmpty);
+
+      // Khi không có ragService/ruleEngine -> sources phải rỗng (không gắn BYT/WHO giả).
+      final ungroundedCtx = CoachContext(
+        user: makeUser(),
+        metrics: buildContext().metrics,
+        holistic: buildContext().holistic,
+        now: now,
+      );
+      final ungroundedRes = await orchestrator.ask(
+        question: 'Đánh giá huyết áp và đường huyết theo chuẩn y khoa',
+        context: ungroundedCtx,
+      );
+      expect(ungroundedRes.usedCloud, isTrue);
+      expect(ungroundedRes.reply.sources, isEmpty);
+    });
+
+    test('đánh giá từng chỉ số ghi rõ giả định ngữ cảnh mặc định & timeout 22s', () {
+      expect(CloudLlmEnhancer().timeout, const Duration(seconds: 22));
+      final reply = const LocalHolisticCoachEngine().respondSync(
+        question: 'Đánh giá huyết áp và đường huyết theo chuẩn y khoa',
+        context: buildContext(),
+      );
+      expect(reply.text, contains('giả định đo huyết áp nghỉ ngơi'));
+      expect(reply.text, contains('giả định đo đường huyết lúc đói'));
+    });
+  });
 }

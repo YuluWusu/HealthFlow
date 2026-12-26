@@ -283,22 +283,23 @@ void main() {
         throwsA(isA<AuthException>()),
       );
 
-      // Email đã đăng ký -> xác minh thành công và cho đặt mật khẩu mới
+      // Email đã đăng ký -> xác minh thành công
       final verified =
           await auth.verifyRegisteredEmail(InMemoryAccountStore.demoEmail);
       expect(verified.email, InMemoryAccountStore.demoEmail);
 
-      await auth.resetPasswordForVerifiedEmail(
-        email: InMemoryAccountStore.demoEmail,
-        newPassword: 'newpass999',
-        confirmPassword: 'newpass999',
+      // Khi ngoại tuyến (không có Firebase Auth), không được sinh OTP cục bộ hay cho đặt lại mật khẩu
+      expect(
+        () => auth.sendPasswordResetLink(InMemoryAccountStore.demoEmail),
+        throwsA(isA<AuthException>()),
       );
-
-      await auth.login(
-        email: InMemoryAccountStore.demoEmail,
-        password: 'newpass999',
+      expect(
+        () => auth.verifyPasswordResetToken(
+          email: InMemoryAccountStore.demoEmail,
+          linkOrCode: '123456',
+        ),
+        throwsA(isA<AuthException>()),
       );
-      expect(auth.isLoggedIn, isTrue);
     });
 
     test('đăng nhập Google ở chế độ dùng thử và xóa tài khoản', () async {
@@ -417,7 +418,7 @@ void main() {
       );
     });
 
-    test('chặn spam gửi liên kết liên tục và bắt buộc xác minh mã trước khi đổi MK',
+    test('từ chối gửi liên kết đặt lại & xác minh mã khi không có Firebase Auth (offline)',
         () async {
       final auth = AuthRepository(
         accountStore: accountStore,
@@ -425,16 +426,18 @@ void main() {
       );
       await accountStore.ensureDemoSeeded();
 
-      final msg = await auth.sendPasswordResetLink(InMemoryAccountStore.demoEmail);
-      expect(msg, isNotEmpty);
-
-      // Gửi spam liên tiếp trong 45 giây phải bị chặn ngay
+      // Ngoại tuyến không được sinh OTP từ timestamp
       expect(
         () => auth.sendPasswordResetLink(InMemoryAccountStore.demoEmail),
-        throwsA(isA<AuthException>()),
+        throwsA(
+          isA<AuthException>().having(
+            (e) => e.message,
+            'message',
+            contains('kết nối mạng'),
+          ),
+        ),
       );
 
-      // Mã sai không được mở khóa đổi mật khẩu
       expect(
         () => auth.verifyPasswordResetToken(
           email: InMemoryAccountStore.demoEmail,
@@ -443,24 +446,15 @@ void main() {
         throwsA(isA<AuthException>()),
       );
 
-      final realCode =
-          auth.debugOfflineResetCodeFor(InMemoryAccountStore.demoEmail)!;
-      final verifiedToken = await auth.verifyPasswordResetToken(
-        email: InMemoryAccountStore.demoEmail,
-        linkOrCode: realCode,
+      expect(
+        () => auth.confirmPasswordResetWithToken(
+          email: InMemoryAccountStore.demoEmail,
+          oobCode: '123456',
+          newPassword: 'securePassword2026',
+          confirmPassword: 'securePassword2026',
+        ),
+        throwsA(isA<AuthException>()),
       );
-      await auth.confirmPasswordResetWithToken(
-        email: InMemoryAccountStore.demoEmail,
-        oobCode: verifiedToken,
-        newPassword: 'securePassword2026',
-        confirmPassword: 'securePassword2026',
-      );
-
-      await auth.login(
-        email: InMemoryAccountStore.demoEmail,
-        password: 'securePassword2026',
-      );
-      expect(auth.isLoggedIn, isTrue);
     });
 
     test('DirectMailService gửi góp ý trực tiếp qua HTTPS không cần mở app Gmail',

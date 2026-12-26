@@ -57,6 +57,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
       _busy = true;
       _message = null;
     });
+    final userId = AuthScope.of(context, listen: false).currentUser?.id;
     HapticFeedback.mediumImpact();
     try {
       await _controller.stop();
@@ -66,12 +67,15 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
     String? error;
     try {
       // Sản phẩm đã tự nhập trước đó thì dùng luôn, không cần mạng.
-      product = await LocalBarcodeStore.find(code) ?? await _service.lookup(code);
+      product = await LocalBarcodeStore.find(code, userId: userId) ??
+          await _service.lookup(code);
       if (product == null && mounted) {
         product = await Navigator.of(context).push<BarcodeProduct>(
           MaterialPageRoute(builder: (_) => ProductEntryScreen(code: code)),
         );
-        if (product != null) await LocalBarcodeStore.save(product);
+        if (product != null) {
+          await LocalBarcodeStore.save(product, userId: userId);
+        }
       }
     } on OpenFoodFactsException catch (e) {
       error = e.message;

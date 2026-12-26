@@ -92,6 +92,65 @@ class AppDatabase {
   ) async {
     // Mọi bảng đều dùng CREATE TABLE IF NOT EXISTS nên an toàn khi chạy lại.
     await createAllTables(db);
+    if (oldVersion < 5) {
+      await NutritionTables.migrateToV5(db);
+      await HealthTables.create(db);
+    }
+  }
+
+  /// Xóa sạch toàn bộ dữ liệu thuộc [userId] trên tất cả các bảng SQLite
+  /// trong một transaction duy nhất (KHÔNG xóa dữ liệu seed/hệ thống dùng chung).
+  static Future<void> purgeUserData(Database db, String userId) async {
+    final uid = userId.trim();
+    if (uid.isEmpty) return;
+
+    await db.transaction((txn) async {
+      // Các bảng lọc trực tiếp theo cột user_id
+      const userIdTables = [
+        CoreTables.tableAppSettings,
+        CoreTables.tableSyncLogs,
+        HealthTables.tableHealthMetrics,
+        HealthTables.tableHealthDeletions,
+        NutritionTables.tableMealEntries,
+        NutritionTables.tableMealCombos,
+        NutritionTables.tableWaterLogs,
+        NutritionTables.tableDeletions,
+        WorkoutTables.tableWorkoutLogs,
+        WorkoutTables.tableCustomPlans,
+        WorkoutTables.tableWorkoutDeletions,
+        WorkoutTables.tableWorkoutKv,
+      ];
+      for (final table in userIdTables) {
+        await txn.delete(table, where: 'user_id = ?', whereArgs: [uid]);
+      }
+
+      // Khóa dinh dưỡng gắn hậu tố _v1_<userId> (không đụng khóa hệ thống/người khác)
+      await txn.delete(
+        NutritionTables.tableKv,
+        where: 'k LIKE ?',
+        whereArgs: ['%_v1_$uid'],
+      );
+
+      // Nếu bảng food_items đã có cột user_id (migration v4 -> v5), chỉ xóa món
+      // do chính user này tạo (tuyệt đối KHÔNG xóa dữ liệu seed có user_id = '').
+      final foodCols =
+          await txn.rawQuery('PRAGMA table_info(${NutritionTables.tableFoodItems})');
+      final hasFoodUserId = foodCols.any((c) => c['name'] == 'user_id');
+      if (hasFoodUserId) {
+        await txn.delete(
+          NutritionTables.tableFoodItems,
+          where: 'user_id = ?',
+          whereArgs: [uid],
+        );
+      }
+
+      // Cuối cùng xóa bản ghi tài khoản ở bảng users
+      await txn.delete(
+        CoreTables.tableUsers,
+        where: 'id = ?',
+        whereArgs: [uid],
+      );
+    });
   }
 
   Future<void> close() async {

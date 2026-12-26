@@ -85,6 +85,64 @@ class SmartHealthCadenceService extends ChangeNotifier {
 
   SharedPreferences? _prefs;
   bool _loaded = false;
+  String? _userId;
+
+  String _scopedKey(String base) {
+    final uid = _userId?.trim();
+    if (uid == null || uid.isEmpty) return base;
+    return '${base}_$uid';
+  }
+
+  /// Đọc khóa theo tài khoản; nếu chưa từng lưu thì fallback đọc khóa cũ 1 lần
+  /// để giữ nguyên cài đặt đang có khi nâng cấp.
+  int? _getInt(SharedPreferences p, String base) {
+    final scoped = _scopedKey(base);
+    if (p.containsKey(scoped)) return p.getInt(scoped);
+    return scoped == base ? null : p.getInt(base);
+  }
+
+  bool? _getBool(SharedPreferences p, String base) {
+    final scoped = _scopedKey(base);
+    if (p.containsKey(scoped)) return p.getBool(scoped);
+    return scoped == base ? null : p.getBool(base);
+  }
+
+  String? _getString(SharedPreferences p, String base) {
+    final scoped = _scopedKey(base);
+    if (p.containsKey(scoped)) return p.getString(scoped);
+    return scoped == base ? null : p.getString(base);
+  }
+
+  double? _getDouble(SharedPreferences p, String base) {
+    final scoped = _scopedKey(base);
+    if (p.containsKey(scoped)) return p.getDouble(scoped);
+    return scoped == base ? null : p.getDouble(base);
+  }
+
+  void _reloadFromPrefs(SharedPreferences p) {
+    _bedHour = _getInt(p, _kBedHour) ?? 23;
+    _bedMinute = _getInt(p, _kBedMinute) ?? 0;
+    _wakeHour = _getInt(p, _kWakeHour) ?? 6;
+    _wakeMinute = _getInt(p, _kWakeMinute) ?? 30;
+    _remindersEnabled = _getBool(p, _kReminderEnabled) ?? false;
+    _confirmedSleepDay = _getString(p, _kConfirmedSleepDay);
+    _autoSleepDay = _getString(p, _kAutoSleepDay);
+    _autoSleepHours = _getDouble(p, _kAutoSleepHours);
+  }
+
+  /// Chuyển phạm vi lưu trữ theo tài khoản đang đăng nhập (`null` khi đăng xuất).
+  Future<void> setUser(String? userId) async {
+    final normalized = (userId == null || userId.trim().isEmpty)
+        ? null
+        : userId.trim();
+    if (_userId == normalized && _loaded) return;
+    _userId = normalized;
+    final p = _prefs ?? await SharedPreferences.getInstance();
+    _prefs = p;
+    _reloadFromPrefs(p);
+    _loaded = true;
+    notifyListeners();
+  }
 
   int _bedHour = 23;
   int _bedMinute = 0;
@@ -104,17 +162,12 @@ class SmartHealthCadenceService extends ChangeNotifier {
   String _dayKey(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  Future<void> init([SharedPreferences? prefs]) async {
+  Future<void> init([SharedPreferences? prefs, String? userId]) async {
     _prefs = prefs ?? await SharedPreferences.getInstance();
-    final p = _prefs!;
-    _bedHour = p.getInt(_kBedHour) ?? 23;
-    _bedMinute = p.getInt(_kBedMinute) ?? 0;
-    _wakeHour = p.getInt(_kWakeHour) ?? 6;
-    _wakeMinute = p.getInt(_kWakeMinute) ?? 30;
-    _remindersEnabled = p.getBool(_kReminderEnabled) ?? false;
-    _confirmedSleepDay = p.getString(_kConfirmedSleepDay);
-    _autoSleepDay = p.getString(_kAutoSleepDay);
-    _autoSleepHours = p.getDouble(_kAutoSleepHours);
+    if (userId != null) {
+      _userId = userId.trim().isEmpty ? null : userId.trim();
+    }
+    _reloadFromPrefs(_prefs!);
     _loaded = true;
     notifyListeners();
   }
@@ -126,7 +179,7 @@ class SmartHealthCadenceService extends ChangeNotifier {
     final t = now ?? DateTime.now();
     // Chỉ lưu mốc nghỉ tối/đêm (19:00 → 04:00) để không ghi đè khi chuyển app ban ngày.
     if (t.hour >= 19 || t.hour <= 4) {
-      await p.setInt(_kPausedAtMs, t.millisecondsSinceEpoch);
+      await p.setInt(_scopedKey(_kPausedAtMs), t.millisecondsSinceEpoch);
     }
   }
 
@@ -138,7 +191,8 @@ class SmartHealthCadenceService extends ChangeNotifier {
     if (!_loaded) await init(p);
 
     final t = now ?? DateTime.now();
-    final pausedMs = p.getInt(_kPausedAtMs);
+    final pausedKey = _scopedKey(_kPausedAtMs);
+    final pausedMs = _getInt(p, _kPausedAtMs);
     if (pausedMs == null) return;
 
     final pausedAt = DateTime.fromMillisecondsSinceEpoch(pausedMs);
@@ -155,9 +209,9 @@ class SmartHealthCadenceService extends ChangeNotifier {
       _bedMinute = pausedAt.minute;
       _wakeHour = t.hour;
       _wakeMinute = t.minute;
-      await p.setString(_kAutoSleepDay, today);
-      await p.setDouble(_kAutoSleepHours, _autoSleepHours!);
-      await p.remove(_kPausedAtMs);
+      await p.setString(_scopedKey(_kAutoSleepDay), today);
+      await p.setDouble(_scopedKey(_kAutoSleepHours), _autoSleepHours!);
+      await p.remove(pausedKey);
       notifyListeners();
     }
   }
@@ -208,7 +262,7 @@ class SmartHealthCadenceService extends ChangeNotifier {
     _confirmedSleepDay = today;
     final p = _prefs ?? await SharedPreferences.getInstance();
     _prefs = p;
-    await p.setString(_kConfirmedSleepDay, today);
+    await p.setString(_scopedKey(_kConfirmedSleepDay), today);
     notifyListeners();
   }
 
@@ -224,10 +278,10 @@ class SmartHealthCadenceService extends ChangeNotifier {
     _wakeMinute = wakeMinute;
     final p = _prefs ?? await SharedPreferences.getInstance();
     _prefs = p;
-    await p.setInt(_kBedHour, bedHour);
-    await p.setInt(_kBedMinute, bedMinute);
-    await p.setInt(_kWakeHour, wakeHour);
-    await p.setInt(_kWakeMinute, wakeMinute);
+    await p.setInt(_scopedKey(_kBedHour), bedHour);
+    await p.setInt(_scopedKey(_kBedMinute), bedMinute);
+    await p.setInt(_scopedKey(_kWakeHour), wakeHour);
+    await p.setInt(_scopedKey(_kWakeMinute), wakeMinute);
     if (_remindersEnabled) {
       await _applyReminders();
     }
@@ -238,7 +292,7 @@ class SmartHealthCadenceService extends ChangeNotifier {
     _remindersEnabled = enabled;
     final p = _prefs ?? await SharedPreferences.getInstance();
     _prefs = p;
-    await p.setBool(_kReminderEnabled, enabled);
+    await p.setBool(_scopedKey(_kReminderEnabled), enabled);
     if (enabled) {
       await NotificationService().requestPermission();
       await _applyReminders();

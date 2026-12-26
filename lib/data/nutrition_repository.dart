@@ -160,6 +160,8 @@ class NutritionRepository extends ChangeNotifier {
   List<FoodItem> _catalog = const [];
   List<MealEntry> _todayEntries = const [];
   NutritionSummary _summary = NutritionSummary.empty;
+  NutritionSummary _todaySummary = NutritionSummary.empty;
+  int _todayWaterMl = 0;
 
   // Ngày đang xem trên tab "Hôm nay" (chỉ lấy phần ngày, bỏ giờ).
   DateTime _selectedDay = _dateOnly(DateTime.now());
@@ -185,7 +187,13 @@ class NutritionRepository extends ChangeNotifier {
   List<FoodItem> get catalog => _catalog;
   List<Ingredient> get ingredients => _ingredients;
   List<MealEntry> get todayEntries => _todayEntries;
+  /// Tổng hợp dinh dưỡng của ngày đang chọn (`_selectedDay`).
   NutritionSummary get summary => _summary;
+
+  /// Tổng hợp dinh dưỡng & nước uống **luôn thuộc hôm nay**, tách biệt khỏi
+  /// ngày lịch sử đang xem trên tab Dinh dưỡng (`summary`, `waterMl`).
+  NutritionSummary get todaySummary => _todaySummary;
+  int get todayWaterMl => _todayWaterMl;
   bool get usdaConfigured => _usda.isConfigured;
 
   List<PortionedFood> get cart => List.unmodifiable(_cart);
@@ -405,6 +413,9 @@ class NutritionRepository extends ChangeNotifier {
     final userId = _userId;
     if (userId != null) {
       _summary = _buildSummary(_todayEntries, _calorieGoal);
+      if (isToday) {
+        _todaySummary = _summary;
+      }
     }
     notifyListeners();
   }
@@ -436,6 +447,7 @@ class NutritionRepository extends ChangeNotifier {
     _todayEntries = await _store.entriesByDay(userId, _selectedDay);
     _summary = _buildSummary(_todayEntries, calorieGoal);
     _waterMl = await _store.waterMl(userId, _selectedDay);
+    await _refreshTodayCache(userId, calorieGoal);
     _cupMl = await _store.waterCupMl(userId) ?? defaultCupMl;
     _combos = await _store.combos(userId);
     _customWaterGoalMl = int.tryParse(_read(_waterGoalKey(userId)) ?? '');
@@ -647,6 +659,7 @@ class NutritionRepository extends ChangeNotifier {
     // ghi xuống kho.
     _todayEntries = _todayEntries.where((e) => e.id != entryId).toList();
     _summary = _buildSummary(_todayEntries, calorieGoal);
+    if (isToday) _todaySummary = _summary;
     notifyListeners();
     await _store.deleteEntry(entryId);
     // Xóa đồ uống thì trừ lại lượng nước đã cộng khi thêm.
@@ -871,6 +884,21 @@ class NutritionRepository extends ChangeNotifier {
     }
     notifyListeners();
     await _store.setWaterMl(userId, _selectedDay, _waterMl);
+    if (isToday) {
+      _todayWaterMl = _waterMl;
+    }
+  }
+
+  Future<void> _refreshTodayCache(String userId, int calorieGoal) async {
+    final today = _dateOnly(DateTime.now());
+    if (_selectedDay == today) {
+      _todaySummary = _summary;
+      _todayWaterMl = _waterMl;
+      return;
+    }
+    final realTodayEntries = await _store.entriesByDay(userId, today);
+    _todaySummary = _buildSummary(realTodayEntries, calorieGoal);
+    _todayWaterMl = await _store.waterMl(userId, today);
   }
 
   /// Hoàn tác lần thêm/bớt nước gần nhất. Trả về số ml đã hoàn tác (có dấu).
@@ -880,6 +908,7 @@ class NutritionRepository extends ChangeNotifier {
     _waterMl = (_waterMl - last).clamp(0, 10000).toInt();
     notifyListeners();
     await _store.setWaterMl(userId, _selectedDay, _waterMl);
+    if (isToday) _todayWaterMl = _waterMl;
     return last;
   }
 
@@ -1534,6 +1563,7 @@ class NutritionRepository extends ChangeNotifier {
     if (_calorieGoal != targetCal) {
       _calorieGoal = targetCal;
       _summary = _buildSummary(_todayEntries, _calorieGoal);
+      if (isToday) _todaySummary = _summary;
       changed = true;
     }
     if (dietModeOverride != null && _dietModeOverride != dietModeOverride) {
@@ -1549,6 +1579,8 @@ class NutritionRepository extends ChangeNotifier {
   void clear() {
     _todayEntries = const [];
     _summary = NutritionSummary.empty;
+    _todaySummary = NutritionSummary.empty;
+    _todayWaterMl = 0;
     _cart.clear();
     _prevDayEntries = const [];
     _frequentFoods = const [];
