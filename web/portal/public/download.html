@@ -72,6 +72,8 @@
       border: 1px solid var(--border);
       color: var(--text);
       background: var(--bg);
+      cursor: pointer;
+      font-family: inherit;
     }
     .btn-primary {
       background: var(--primary);
@@ -80,6 +82,41 @@
     }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn.disabled { opacity: 0.5; pointer-events: none; }
+    .inapp-guide {
+      background: rgba(35, 134, 91, 0.08);
+      border: 1px solid rgba(35, 134, 91, 0.28);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      text-align: left;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text);
+    }
+    .inapp-guide strong { color: var(--primary-dark); }
+    @media (prefers-color-scheme: dark) {
+      .inapp-guide { background: rgba(35, 134, 91, 0.16); border-color: rgba(83, 196, 146, 0.32); }
+      .inapp-guide strong { color: #7ae0b1; }
+    }
+    .inapp-guide ol { padding-left: 18px; margin-top: 6px; }
+    .copy-fallback {
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-family: inherit;
+    }
+    .manual-details {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .manual-details summary { cursor: pointer; list-style: none; padding: 4px 0; }
+    .manual-details .actions { margin-top: 10px; }
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: 16px; margin-bottom: 0; }
   </style>
 </head>
@@ -88,9 +125,24 @@
     <img src="./images/brand/logo.png" alt="HealthFlow" class="logo" />
     <h1 id="title">Đang chuẩn bị tải HealthFlow</h1>
     <p id="status">Hệ thống đang tự nhận diện thiết bị của bạn…</p>
-    <div class="actions">
+    <div id="inAppGuide" class="inapp-guide" hidden>
+      <strong>Cách mở bằng trình duyệt ngoài:</strong>
+      <ol id="inAppSteps"></ol>
+    </div>
+    <div class="actions" id="inAppActions" hidden>
+      <button id="copyLinkBtn" type="button" class="btn btn-primary">Sao chép link tải</button>
+      <a id="openExternalBtn" class="btn" href="#" hidden>Mở bằng trình duyệt ngoài</a>
+      <input id="copyFallbackInput" class="copy-fallback" type="text" readonly aria-label="Link tải HealthFlow" hidden />
+    </div>
+    <div class="actions" id="downloadActions">
       <a id="androidBtn" class="btn disabled" aria-disabled="true" href="#">Android (.apk) — chưa có bản phát hành</a>
       <a id="iosBtn" class="btn disabled" aria-disabled="true" href="#">iOS (.ipa) — chưa có bản phát hành</a>
+    </div>
+    <details id="manualDetails" class="manual-details" hidden>
+      <summary>Tải trực tiếp (nếu đã ở trình duyệt ngoài)</summary>
+      <div class="actions" id="manualActions"></div>
+    </details>
+    <div class="actions" style="margin-top: 10px;">
       <a class="btn" href="./">Xem trang chủ HealthFlow</a>
     </div>
     <p class="hint" id="hint">Nếu trình duyệt chưa tự tải, vui lòng chọn trực tiếp nút ở trên.</p>
@@ -106,8 +158,62 @@
       const apkUrl = isHttps(cfg.apkDownloadUrl) ? cfg.apkDownloadUrl : null;
       const ipaUrl = isHttps(cfg.ipaDownloadUrl) ? cfg.ipaDownloadUrl : null;
 
+      const detectInAppBrowser = (userAgent) => {
+        if (/zalo/i.test(userAgent)) return "Zalo";
+        if (/fban|fbav|fb_iab|messenger/i.test(userAgent)) return "Facebook";
+        if (/instagram/i.test(userAgent)) return "Instagram";
+        if (/tiktok|bytedancewebview|musical_ly/i.test(userAgent)) return "TikTok";
+        if (/micromessenger/i.test(userAgent)) return "WeChat";
+        if (/line\//i.test(userAgent)) return "LINE";
+        if (/;\s*wv\)/i.test(userAgent)) return "ứng dụng";
+        return null;
+      };
+
+      const buildAndroidIntentUrl = (httpsUrl) => {
+        if (!isHttps(httpsUrl)) return null;
+        const cleanUrl = httpsUrl.split("#", 1)[0];
+        const withoutScheme = cleanUrl.slice("https://".length);
+        const fallback = encodeURIComponent(cleanUrl);
+        return `intent://${withoutScheme}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=${fallback};end`;
+      };
+
+      const copyText = async (text) => {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (_) {
+            // Fall through to execCommand fallback for restricted WebViews.
+          }
+        }
+        try {
+          const area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "");
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          area.setSelectionRange(0, text.length);
+          const ok = document.execCommand("copy");
+          document.body.removeChild(area);
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      };
+
       const androidBtn = document.getElementById("androidBtn");
       const iosBtn = document.getElementById("iosBtn");
+      const downloadActions = document.getElementById("downloadActions");
+      const inAppGuide = document.getElementById("inAppGuide");
+      const inAppSteps = document.getElementById("inAppSteps");
+      const inAppActions = document.getElementById("inAppActions");
+      const copyLinkBtn = document.getElementById("copyLinkBtn");
+      const openExternalBtn = document.getElementById("openExternalBtn");
+      const copyFallbackInput = document.getElementById("copyFallbackInput");
+      const manualDetails = document.getElementById("manualDetails");
+      const manualActions = document.getElementById("manualActions");
       const title = document.getElementById("title");
       const status = document.getElementById("status");
       const hint = document.getElementById("hint");
@@ -120,15 +226,84 @@
         if (primary) btn.classList.add("btn-primary");
       };
 
+      const addStep = (text) => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        inAppSteps.appendChild(li);
+      };
+
       const ua = navigator.userAgent || "";
       const isAndroid = /android/i.test(ua);
       const isIOS =
         /iphone|ipad|ipod/i.test(ua) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const inAppName = detectInAppBrowser(ua);
 
       const verText = version ? ` v${version}` : "";
       if (apkUrl) enableBtn(androidBtn, apkUrl, `Tải cho Android (.apk)${verText}`, isAndroid || !isIOS);
       if (ipaUrl) enableBtn(iosBtn, ipaUrl, `Tải cho iOS (.ipa unsigned)${verText}`, isIOS);
+
+      if (isAndroid && !apkUrl) {
+        title.textContent = "Bản Android chưa sẵn sàng";
+        status.textContent = "Hiện chưa có file APK phát hành mới nhất.";
+        return;
+      }
+
+      if (isIOS && !ipaUrl) {
+        title.textContent = "Bản iOS chưa sẵn sàng";
+        status.textContent = "Hiện chưa có file IPA phát hành mới nhất.";
+        return;
+      }
+
+      if (inAppName && (apkUrl || ipaUrl)) {
+        const shareUrl = isHttps(cfg.downloadPageUrl) ? cfg.downloadPageUrl : window.location.href;
+        const targetExt = isIOS ? ".ipa" : ".apk";
+        const browserName = isIOS ? "Safari" : "Chrome / trình duyệt";
+
+        title.textContent = `Mở bằng ${browserName} để tải${verText}`;
+        status.textContent =
+          `Trình duyệt tích hợp của ${inAppName} không hỗ trợ tải file ${targetExt} trực tiếp (thường báo "Định dạng không được hỗ trợ").`;
+
+        if (isIOS) {
+          addStep("Bấm biểu tượng ⋯ (hoặc nút Chia sẻ) ở góc màn hình.");
+          addStep("Chọn \"Mở bằng Safari\" — hoặc bấm Sao chép link tải rồi dán vào Safari.");
+        } else {
+          addStep("Bấm biểu tượng ⋮ (hoặc ⋯) ở góc trên bên phải.");
+          addStep("Chọn \"Mở bằng trình duyệt\" (Chrome) — hoặc dán link đã sao chép vào Chrome.");
+        }
+
+        inAppGuide.hidden = false;
+        inAppActions.hidden = false;
+        downloadActions.hidden = true;
+        manualActions.appendChild(androidBtn);
+        manualActions.appendChild(iosBtn);
+        manualDetails.hidden = false;
+
+        copyLinkBtn.addEventListener("click", async () => {
+          const copied = await copyText(shareUrl);
+          if (copied) {
+            copyLinkBtn.textContent = `Đã sao chép — dán vào ${browserName}`;
+          } else {
+            copyFallbackInput.value = shareUrl;
+            copyFallbackInput.hidden = false;
+            copyFallbackInput.focus();
+            copyFallbackInput.select();
+            copyLinkBtn.textContent = "Nhấn giữ ô link bên dưới để sao chép";
+          }
+        });
+
+        const intentUrl = isAndroid ? buildAndroidIntentUrl(shareUrl) : null;
+        if (intentUrl) {
+          openExternalBtn.href = intentUrl;
+          openExternalBtn.hidden = false;
+          hint.textContent = "Nếu nút mở trình duyệt ngoài bị chặn, hãy dùng menu ⋮ hoặc nút Sao chép link tải ở trên.";
+        } else {
+          hint.textContent = isIOS
+            ? "Sau khi mở bằng Safari, file IPA (unsigned) sẽ tự tải — cài bằng Sideloadly / AltStore / TrollStore."
+            : "Sau khi mở bằng trình duyệt ngoài, file cài đặt sẽ tự động tải về.";
+        }
+        return;
+      }
 
       if (isAndroid && apkUrl) {
         title.textContent = `Đang tải HealthFlow${verText}`;
@@ -142,18 +317,6 @@
         status.textContent = "Phát hiện thiết bị iOS. Bản IPA (unsigned) đang bắt đầu tải về…";
         hint.textContent = "Cài file IPA unsigned bằng Sideloadly / AltStore hoặc TrollStore.";
         window.location.replace(ipaUrl);
-        return;
-      }
-
-      if (isAndroid && !apkUrl) {
-        title.textContent = "Bản Android chưa sẵn sàng";
-        status.textContent = "Hiện chưa có file APK phát hành mới nhất.";
-        return;
-      }
-
-      if (isIOS && !ipaUrl) {
-        title.textContent = "Bản iOS chưa sẵn sàng";
-        status.textContent = "Hiện chưa có file IPA phát hành mới nhất.";
         return;
       }
 
