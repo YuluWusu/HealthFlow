@@ -126,12 +126,11 @@
     <h1 id="title">Đang chuẩn bị tải HealthFlow</h1>
     <p id="status">Hệ thống đang tự nhận diện thiết bị của bạn…</p>
     <div id="inAppGuide" class="inapp-guide" hidden>
-      <strong>Cách mở bằng trình duyệt ngoài:</strong>
-      <ol id="inAppSteps"></ol>
+      <ol id="inAppSteps" style="margin-top: 0;"></ol>
     </div>
     <div class="actions" id="inAppActions" hidden>
-      <button id="copyLinkBtn" type="button" class="btn btn-primary">Sao chép link tải</button>
-      <a id="openExternalBtn" class="btn" href="#" hidden>Mở bằng trình duyệt ngoài</a>
+      <button id="copyLinkBtn" type="button" class="btn btn-primary">Sao chép link</button>
+      <a id="openExternalBtn" class="btn" href="#" hidden>Mở trình duyệt ngoài</a>
       <input id="copyFallbackInput" class="copy-fallback" type="text" readonly aria-label="Link tải HealthFlow" hidden />
     </div>
     <div class="actions" id="downloadActions">
@@ -139,13 +138,13 @@
       <a id="iosBtn" class="btn disabled" aria-disabled="true" href="#">iOS (.ipa) — chưa có bản phát hành</a>
     </div>
     <details id="manualDetails" class="manual-details" hidden>
-      <summary>Tải trực tiếp (nếu đã ở trình duyệt ngoài)</summary>
+      <summary>Tải trực tiếp</summary>
       <div class="actions" id="manualActions"></div>
     </details>
     <div class="actions" style="margin-top: 10px;">
-      <a class="btn" href="./">Xem trang chủ HealthFlow</a>
+      <a class="btn" href="./">Trang chủ HealthFlow</a>
     </div>
-    <p class="hint" id="hint">Nếu trình duyệt chưa tự tải, vui lòng chọn trực tiếp nút ở trên.</p>
+    <p class="hint" id="hint">Nếu chưa tự tải, bấm nút ở trên.</p>
   </main>
 
   <script src="./config.js"></script>
@@ -257,19 +256,17 @@
 
       if (inAppName && (apkUrl || ipaUrl)) {
         const shareUrl = isHttps(cfg.downloadPageUrl) ? cfg.downloadPageUrl : window.location.href;
-        const targetExt = isIOS ? ".ipa" : ".apk";
-        const browserName = isIOS ? "Safari" : "Chrome / trình duyệt";
+        const browserName = isIOS ? "Safari" : "trình duyệt";
 
-        title.textContent = `Mở bằng ${browserName} để tải${verText}`;
-        status.textContent =
-          `Trình duyệt tích hợp của ${inAppName} không hỗ trợ tải file ${targetExt} trực tiếp (thường báo "Định dạng không được hỗ trợ").`;
+        title.textContent = `Mở bằng ${browserName} để tải`;
+        status.textContent = `${inAppName} không hỗ trợ tải trực tiếp từ đây.`;
 
         if (isIOS) {
-          addStep("Bấm biểu tượng ⋯ (hoặc nút Chia sẻ) ở góc màn hình.");
-          addStep("Chọn \"Mở bằng Safari\" — hoặc bấm Sao chép link tải rồi dán vào Safari.");
+          addStep("Bấm ⋯ ở góc màn hình");
+          addStep("Chọn Mở bằng Safari");
         } else {
-          addStep("Bấm biểu tượng ⋮ (hoặc ⋯) ở góc trên bên phải.");
-          addStep("Chọn \"Mở bằng trình duyệt\" (Chrome) — hoặc dán link đã sao chép vào Chrome.");
+          addStep("Bấm ⋮ ở góc trên phải");
+          addStep("Chọn Mở bằng trình duyệt");
         }
 
         inAppGuide.hidden = false;
@@ -282,13 +279,13 @@
         copyLinkBtn.addEventListener("click", async () => {
           const copied = await copyText(shareUrl);
           if (copied) {
-            copyLinkBtn.textContent = `Đã sao chép — dán vào ${browserName}`;
+            copyLinkBtn.textContent = "Đã sao chép";
           } else {
             copyFallbackInput.value = shareUrl;
             copyFallbackInput.hidden = false;
             copyFallbackInput.focus();
             copyFallbackInput.select();
-            copyLinkBtn.textContent = "Nhấn giữ ô link bên dưới để sao chép";
+            copyLinkBtn.textContent = "Nhấn giữ ô dưới để sao chép";
           }
         });
 
@@ -296,11 +293,9 @@
         if (intentUrl) {
           openExternalBtn.href = intentUrl;
           openExternalBtn.hidden = false;
-          hint.textContent = "Nếu nút mở trình duyệt ngoài bị chặn, hãy dùng menu ⋮ hoặc nút Sao chép link tải ở trên.";
+          hint.textContent = `Nếu bị chặn, dán link vào Chrome.`;
         } else {
-          hint.textContent = isIOS
-            ? "Sau khi mở bằng Safari, file IPA (unsigned) sẽ tự tải — cài bằng Sideloadly / AltStore / TrollStore."
-            : "Sau khi mở bằng trình duyệt ngoài, file cài đặt sẽ tự động tải về.";
+          hint.hidden = true;
         }
         return;
       }
