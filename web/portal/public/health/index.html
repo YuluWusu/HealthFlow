@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="vi" data-bs-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sức khỏe · HealthFlow</title>
+    <meta
+      name="description"
+      content="Tìm hiểu cách HealthFlow theo dõi 7 chỉ số sức khỏe, phân tích tín hiệu và tra cứu kiến thức."
+    />
+    <link rel="icon" type="image/png" href="../images/brand/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="./health.css" />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-xl sticky-top hf-navbar">
+      <div class="container">
+        <a class="navbar-brand hf-brand d-flex align-items-center gap-2" href="../#top">
+          <img src="../images/brand/logo.png" alt="Logo HealthFlow" class="hf-logo" width="38" height="38" />
+          <span>HealthFlow</span>
+        </a>
+        <button
+          class="navbar-toggler border-0"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#mainNav"
+          aria-controls="mainNav"
+          aria-expanded="false"
+          aria-label="Mở menu điều hướng"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav mx-auto mb-2 mb-xl-0 gap-xl-1">
+            <li class="nav-item"><a class="nav-link" href="../#features">Tính năng</a></li>
+            <li class="nav-item"><a class="nav-link" href="#top" aria-current="page">Sức khỏe</a></li>
+            <li class="nav-item"><a class="nav-link" href="../nutrition/">Dinh dưỡng</a></li>
+            <li class="nav-item"><a class="nav-link" href="../#catalog">Bài tập</a></li>
+            <li class="nav-item"><a class="nav-link" href="../#progressions">Lộ trình Skill</a></li>
+            <li class="nav-item"><a class="nav-link" href="../#tech">Công nghệ</a></li>
+            <li class="nav-item"><a class="nav-link" href="../#download">Tải ứng dụng</a></li>
+          </ul>
+          <div class="d-flex align-items-center gap-2">
+            <button
+              id="themeToggle"
+              class="btn btn-sm hf-btn-ghost"
+              type="button"
+              aria-label="Đổi giao diện sáng hoặc tối"
+            >
+              Giao diện tối
+            </button>
+            <a class="btn btn-sm hf-btn-primary px-3" href="../#download">Tải APK</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <header id="top" class="hf-hero">
+      <div class="container">
+        <div class="row align-items-center gy-5 gx-lg-5">
+          <div class="col-lg-6">
+            <h1 class="hf-hero-title mb-3">
+              Thấu hiểu cơ thể<br />
+              <span class="hf-accent-text">qua từng chỉ số.</span>
+            </h1>
+            <p class="hf-hero-lead mb-4">
+              HealthFlow kết nối dữ liệu về giấc ngủ, vận động và nhịp tim để bạn thấy những thay đổi qua từng
+              ngày.
+            </p>
+            <div class="d-flex flex-wrap gap-2 gap-sm-3 mb-sm-4">
+              <a class="btn hf-btn-primary btn-lg px-4" href="#tong-quan">Tổng quan</a>
+              <a class="btn hf-btn-soft btn-lg px-4" href="#thuat-toan">Thuật toán</a>
+            </div>
+            <div class="hf-hero-meta d-none d-sm-flex flex-wrap gap-3 small">
+              <span>Ghi nhận hằng ngày</span><span>·</span><span>Phân tích xu hướng</span><span>·</span
+              ><span>Báo cáo PDF</span>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <figure class="hf-collage-main mb-0">
+              <img
+                class="w-100 h-100 object-fit-cover"
+                src="../images/brand/hero_health.jpg"
+                alt="Người tập xem đồng hồ trên cổ tay"
+              />
+              <figcaption class="hf-float-tag">
+                <span class="hf-dot hf-dot-green"></span>Theo dõi sức khỏe hằng ngày
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="hf-stats-strip mt-5">
+          <div class="row g-3 text-center">
+            <div class="col-6 col-md-3 hf-stat-item">
+              <div class="hf-stat-value">7</div>
+              <div class="hf-stat-label">Chỉ số sức khỏe</div>
+            </div>
+            <div class="col-6 col-md-3 hf-stat-item">
+              <div class="hf-stat-value">46</div>
+              <div class="hf-stat-label">Mục kiến thức</div>
+            </div>
+            <div class="col-6 col-md-3 hf-stat-item">
+              <div class="hf-stat-value">32</div>
+              <div class="hf-stat-label">Quy tắc đánh giá</div>
+            </div>
+            <div class="col-6 col-md-3 hf-stat-item">
+              <div class="hf-stat-value">20</div>
+              <div class="hf-stat-label">Nguồn tham khảo</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <nav
+      id="healthTabs"
+      class="container nav hf-pills justify-content-center gap-2 mb-5"
+      aria-label="Nội dung sức khỏe"
+    >
+      <a class="nav-link" href="#tong-quan">Tổng quan</a><a class="nav-link" href="#du-lieu">Dữ liệu</a
+      ><a class="nav-link" href="#thuat-toan">Thuật toán</a><a class="nav-link" href="#tro-ly-ai">Trợ lý AI</a
+      ><a class="nav-link" href="#kiem-thu">Kiểm thử</a>
+    </nav>
+    <main class="container health-content mb-5">
+      <section id="tong-quan">
+        <div class="hf-section-head text-center mx-auto mb-5">
+          <h2 tabindex="-1" class="hf-section-title mb-3">Từ ghi nhận đến phân tích</h2>
+          <p class="hf-section-sub mb-0">
+            Trên ứng dụng di động, mỗi lần ghi nhận bổ sung một điểm dữ liệu vào lịch sử sức khỏe cá nhân.
+          </p>
+        </div>
+        <div class="grid">
+          <article class="hf-card p-4">
+            <div class="ico data">
+              <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
+                <path
+                  d="M3 6a9 3.5 0 1 1 18 0 9 3.5 0 1 1-18 0v12a9 3.5 0 0 0 18 0V6 M3 12a9 3.5 0 0 0 18 0"
+                />
+              </svg>
+            </div>
+            <h3 class="h5 fw-bold mb-0">Ghi nhận hằng ngày</h3>
+            <p>
+              Nhập chỉ số bằng tay hoặc giọng nói. Theo dõi số bước từ cảm biến và tính BMI từ chiều cao, cân
+              nặng.
+            </p>
+            <a class="btn hf-btn-soft btn-sm px-3" href="#du-lieu">Xem 7 chỉ số →</a>
+          </article>
+          <article class="hf-card p-4">
+            <div class="ico heart">
+              <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
+                <path
+                  d="M20.8 4.6a5.4 5.4 0 0 0-7.6 0L12 5.8l-1.2-1.2a5.4 5.4 0 1 0-7.6 7.7L12 21l8.8-8.7a5.4 5.4 0 0 0 0-7.7 M3 12h5l2-3 3 6 2-3h6"
+                />
+              </svg>
+            </div>
+            <h3 class="h5 fw-bold mb-0">Đo nhịp tim qua camera</h3>
+            <p>
+              Camera ghi lại thay đổi ánh sáng ở đầu ngón tay. Ứng dụng lọc nhiễu và kiểm tra tín hiệu trước
+              khi hiển thị kết quả.
+            </p>
+            <a class="btn hf-btn-soft btn-sm px-3" href="#thuat-toan">Tìm hiểu PPG →</a>
+          </article>
+          <article class="hf-card p-4">
+            <div class="ico chart">
+              <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
+                <path d="M3 3v18h18M7 15l5-6 4 3 5-7" />
+              </svg>
+            </div>
+            <h3 class="h5 fw-bold mb-0">Theo dõi xu hướng</h3>
+            <p>
+              So sánh giấc ngủ với nhịp tim, xem biến động cân nặng và tìm hiểu cách ứng dụng tính điểm sức
+              khỏe.
+            </p>
+            <a class="btn hf-btn-soft btn-sm px-3" href="#thuat-toan">Xem cách phân tích →</a>
+          </article>
+          <article class="hf-card p-4">
+            <div class="ico doc">
+              <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
+                <path d="M5 2h10l4 4v16H5z M14 2v6h5 M9 12h6m-6 4h6" />
+              </svg>
+            </div>
+            <h3 class="h5 fw-bold mb-0">Tra cứu cơ sở đánh giá</h3>
+            <p>Mỗi mục kiến thức có mã nguồn và vị trí tham chiếu để người đọc tra lại tài liệu.</p>
+            <a class="btn hf-btn-soft btn-sm px-3" href="#du-lieu">Xem nguồn →</a>
+          </article>
+          <article class="hf-card p-4">
+            <div class="ico bot">
+              <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
+                <path d="M4 18V7h16v11H9l-5 3zM12 7V3h-2M8 11v2m8-2v2M2 11v3m20-3v3" />
+              </svg>
+            </div>
+            <h3 class="h5 fw-bold mb-0">Hỏi trợ lý sức khỏe</h3>
+            <p>Trợ lý có thể trả lời trên thiết bị và dùng Gemini để diễn đạt thêm khi đủ điều kiện.</p>
+            <a class="btn hf-btn-soft btn-sm px-3" href="#tro-ly-ai">Xem quy trình →</a>
+          </article>
+          <article class="hf-card p-4">
+            <div class="ico test">
+              <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
+                <path d="M8 4H4v17h16V4h-4M8 2h8v5H8zM8 13l3 3 5-6" />
+              </svg>
+            </div>
+            <h3 class="h5 fw-bold mb-0">Báo cáo theo tháng</h3>
+            <p>Xuất PDF khổ A4 để xem lại dữ liệu sức khỏe, dinh dưỡng và tập luyện trong cùng một tháng.</p>
+            <a
+              class="btn hf-btn-soft btn-sm px-3"
+              href="https://github.com/YuluWusu/HealthFlow/blob/ccafd8a6ad18d9e2d163cc41fa2e29351c625140/lib/screens/health_report_sheet.dart"
+              >Xem mã xuất PDF →</a
+            >
+          </article>
+        </div>
+      </section>
+      <section id="du-lieu">
+        <div class="hf-section-head text-center mx-auto mb-5">
+          <h2 tabindex="-1" class="hf-section-title mb-3">Bảy chỉ số, hai cách theo dõi</h2>
+          <p class="hf-section-sub mb-0">
+            Ứng dụng có quy tắc đánh giá cho 5 chỉ số. Cân nặng và bước chân chỉ được theo dõi theo thời gian
+            trong bộ quy tắc này.
+          </p>
+        </div>
+        <div class="box hf-card">
+          <table class="table hf-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Chỉ số</th>
+                <th>Mục kiến thức</th>
+                <th>Quy tắc</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">BMI</th>
+                <td><i style="--n: 5"></i>5</td>
+                <td><i style="--n: 5"></i>5</td>
+              </tr>
+              <tr>
+                <th scope="row">Huyết áp</th>
+                <td><i style="--n: 9"></i>9</td>
+                <td><i style="--n: 11"></i>11</td>
+              </tr>
+              <tr>
+                <th scope="row">Đường huyết</th>
+                <td><i style="--n: 9"></i>9</td>
+                <td><i style="--n: 5"></i>5</td>
+              </tr>
+              <tr>
+                <th scope="row">Nhịp tim</th>
+                <td><i style="--n: 6"></i>6</td>
+                <td><i style="--n: 3"></i>3</td>
+              </tr>
+              <tr>
+                <th scope="row">Giấc ngủ</th>
+                <td><i style="--n: 7"></i>7</td>
+                <td><i style="--n: 8"></i>8</td>
+              </tr>
+              <tr>
+                <th scope="row">Cân nặng</th>
+                <td><i style="--n: 2"></i>2</td>
+                <td><i style="--n: 0"></i>0</td>
+              </tr>
+              <tr>
+                <th scope="row">Bước chân</th>
+                <td><i style="--n: 8"></i>8</td>
+                <td><i style="--n: 0"></i>0</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th>Tổng</th>
+                <td>46</td>
+                <td>32</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="refs">
+          <a
+            class="ref"
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://github.com/YuluWusu/HealthFlow/blob/ccafd8a6ad18d9e2d163cc41fa2e29351c625140/assets/health/health_knowledge.json"
+            >Kho kiến thức ↗</a
+          ><a
+            class="ref"
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://github.com/YuluWusu/HealthFlow/blob/ccafd8a6ad18d9e2d163cc41fa2e29351c625140/assets/health/health_rules.json"
+            >Bộ quy tắc ↗</a
+          >
+        </p>
+        <h3 class="h5 fw-bold mb-0">20 nguồn từ 5 tổ chức</h3>
+        <p>
+          Kho kiến thức đang ở bản dự thảo, chưa được thẩm định lâm sàng. Ba văn bản Bộ Y tế dẫn đến bản đăng
+          lại cần đối chiếu với bản gốc.
+        </p>
+        <details class="hf-card mt-3 p-3">
+          <summary>Bộ Y tế Việt Nam (4)</summary>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-1983-QD-BYT-2026-Huong-dan-kiem-soat-nguoi-mac-benh-khong-lay-nhiem-tai-cong-dong-713082.aspx"
+              >BYT-06 · Quyết định 1983/QĐ-BYT – Hướng dẫn kiểm soát yếu tố nguy cơ, người có yếu tố nguy cơ,
+              người mắc bệnh không lây nhiễm tại cộng đồng ↗</a
+            >
+            (bản đăng lại)
+          </p>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-2892-QD-BYT-2022-tai-lieu-Huong-dan-chan-doan-va-dieu-tri-benh-beo-phi-533849.aspx"
+              >BYT-01 · Quyết định 2892/QĐ-BYT – Hướng dẫn chẩn đoán và điều trị bệnh béo phì ↗</a
+            >
+            (bản đăng lại)
+          </p>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://thuvienphapluat.vn/van-ban/the-thao-y-te/Quyet-dinh-5904-QD-BYT-2019-tai-lieu-Huong-dan-chan-doan-benh-khong-lay-nhiem-tai-tram-y-te-xa-433174.aspx"
+              >BYT-02 · Quyết định 5904/QĐ-BYT – Hướng dẫn chẩn đoán, điều trị và quản lý một số bệnh không
+              lây nhiễm tại trạm y tế xã ↗</a
+            >
+            (bản đăng lại)
+          </p>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://kcb.vn/van-ban/huong-dan-chan-doan-va-dieu-tri-tang-huyet-ap.html"
+              >BYT-05 · Quyết định 3192/QĐ-BYT – Hướng dẫn chẩn đoán và điều trị tăng huyết áp ↗</a
+            >
+          </p>
+        </details>
+        <details class="hf-card mt-3 p-3">
+          <summary>Tổ chức Y tế Thế giới (5)</summary>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://www.who.int/news-room/fact-sheets/detail/hypertension"
+              >WHO-01 · Hypertension ↗</a
+            >
+          </p>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight"
+              >WHO-03 · Obesity and overweight ↗</a
+            >
+          </p>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://www.who.int/news-room/fact-sheets/detail/physical-activity/"
+              >WHO-04 · Physical activity ↗</a
+            >
+          </p>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://www.who.int/publications/i/item/9789240014886"
+              >WHO-02 · WHO guidelines on physical activity and sedentary behaviour: at a glance ↗</a
+            >
+          </p>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://www.who.int/news-room/fact-sheets/detail/diabetes"
+              >WHO-05 · Diabetes ↗</a
+            >
+          </p>
+        </details>
+        <details class="hf-card mt-3 p-3">
+          <summary>Hiệp hội Đái tháo đường Hoa Kỳ (2)</summary>
+          <p>
+            <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.2337/dc26-s002"
+              >ADA-01 · 2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes—2026 ↗</a
+            >
+          </p>
+          <p>
+            <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.2337/dc26-s006"
+              >ADA-02 · 6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in
+              Diabetes—2026 ↗</a
+            >
+          </p>
+        </details>
+        <details class="hf-card mt-3 p-3">
+          <summary>Hiệp hội Tim mạch Hoa Kỳ (4)</summary>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse"
+              >AHA-01 · All About Heart Rate ↗</a
+            >
+          </p>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/low-blood-pressure-when-blood-pressure-is-too-low/"
+              >AHA-02 · Low Blood Pressure – When Blood Pressure Is Too Low ↗</a
+            >
+          </p>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings"
+              >AHA-03 · Understanding Blood Pressure Readings ↗</a
+            >
+          </p>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/monitoring-your-blood-pressure-at-home"
+              >AHA-04 · Monitoring Your Blood Pressure at Home ↗</a
+            >
+          </p>
+        </details>
+        <details class="hf-card mt-3 p-3">
+          <summary>Trung tâm Kiểm soát và Phòng ngừa Dịch bệnh Hoa Kỳ (5)</summary>
+          <p>
+            <a target="_blank" rel="noopener noreferrer" href="https://www.cdc.gov/sleep/about/"
+              >CDC-01 · About Sleep ↗</a
+            >
+          </p>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://www.cdc.gov/high-blood-pressure/prevention/"
+              >CDC-02 · Prevent High Blood Pressure ↗</a
+            >
+          </p>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://www.cdc.gov/physical-activity-basics/guidelines/adults.html"
+              >CDC-03 · Adult Activity: An Overview ↗</a
+            >
+          </p>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://www.cdc.gov/healthy-weight-growth/assessing/index.html"
+              >CDC-05 · Assessing Your Weight ↗</a
+            >
+          </p>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://www.cdc.gov/diabetes/diabetes-testing/index.html"
+              >CDC-06 · Diabetes Testing ↗</a
+            >
+          </p>
+        </details>
+      </section>
+      <section id="thuat-toan">
+        <div class="hf-section-head text-center mx-auto mb-5">
+          <h2 tabindex="-1" class="hf-section-title mb-3">Ứng dụng tính toán thế nào?</h2>
+          <p class="hf-section-sub mb-0">
+            Sáu phương pháp dưới đây được dùng trong ứng dụng di động. Chọn liên kết ở từng mục để xem cách
+            triển khai trong mã Dart.
+          </p>
+        </div>
+        <div class="grid two">
+          <article class="hf-card p-4">
+            <div class="ico heart">
+              <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
+                <path
+                  d="M20.8 4.6a5.4 5.4 0 0 0-7.6 0L12 5.8l-1.2-1.2a5.4 5.4 0 1 0-7.6 7.7L12 21l8.8-8.7a5.4 5.4 0 0 0 0-7.7 M3 12h5l2-3 3 6 2-3h6"
+                />
+              </svg>
+            </div>
+            <h3 class="h5 fw-bold mb-0">Nhịp tim qua camera · PPG</h3>
+            <p>
+              <b class="formula">BPM = 60 000 / khoảng nhịp trung bình (ms)</b>Ứng dụng nội suy tín hiệu về 30
+              Hz, lọc nhiễu, dùng tự tương quan để tìm chu kỳ, dò đỉnh rồi loại các khoảng nhịp bất thường.
+            </p>
+            <a
+              class="ref"
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://github.com/YuluWusu/HealthFlow/blob/ccafd8a6ad18d9e2d163cc41fa2e29351c625140/lib/utils/ppg_analyzer.dart"
+              >Xem mã nguồn ↗</a
+            >
+          </article>
+          <article class="hf-card p-4">
+            <div class="ico pulse">
+              <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
+                <path d="M2 12h5l3-9 4 18 3-9h5" />
+              </svg>
+            </div>
+            <h3 class="h5 fw-bold mb-0">Biến thiên nhịp tim · HRV</h3>
+            <p>
+              <b class="formula">RMSSD = √ trung bình của (Δt)²</b>Δt là chênh lệch giữa hai khoảng nhịp liên
+              tiếp. Ứng dụng chỉ đánh dấu HRV đủ tin cậy khi có RMSSD, độ tuần hoàn ≥ 0,75 và chất lượng ≥
+              0,6.
+            </p>
+            <a
+              class="ref"
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://github.com/YuluWusu/HealthFlow/blob/ccafd8a6ad18d9e2d163cc41fa2e29351c625140/lib/utils/ppg_analyzer.dart"
+              >Xem mã nguồn ↗</a
+            >
+          </article>
+          <article class="hf-card p-4">
+            <div class="ico data">
+              <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
+                <path
+                  d="M3 6a9 3.5 0 1 1 18 0 9 3.5 0 1 1-18 0v12a9 3.5 0 0 0 18 0V6 M3 12a9 3.5 0 0 0 18 0"
+                />
+              </svg>
+            </div>
+            <h3 class="h5 fw-bold mb-0">Chỉ số khối cơ thể</h3>
+            <p>
+              <b class="formula">BMI = cân nặng (kg) / chiều cao² (m²)</b>Ứng dụng đổi chiều cao từ cm sang m
+              trước khi tính. Bộ quy tắc có bảng tham chiếu cho người trưởng thành châu Á.
+            </p>
+            <a
+              class="ref"
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://github.com/YuluWusu/HealthFlow/blob/ccafd8a6ad18d9e2d163cc41fa2e29351c625140/lib/utils/health_assessor.dart"
+              >Xem mã nguồn ↗</a
+            >
+          </article>
+          <article class="hf-card p-4">
+            <div class="ico chart">
+              <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
+                <path d="M3 3v18h18M7 15l5-6 4 3 5-7" />
+              </svg>
+            </div>
+            <h3 class="h5 fw-bold mb-0">Tương quan Pearson</h3>
+            <p>
+              <b class="formula">r = Σ(x − x̄)(y − ȳ) / √[Σ(x − x̄)² Σ(y − ȳ)²]</b>Ứng dụng xét 60 ngày, cần từ
+              7 cặp dữ liệu, |r| ≥ 0,4 và đạt ngưỡng ý nghĩa xấp xỉ 5%. Tương quan không chứng minh quan hệ
+              nhân quả.
+            </p>
+            <a
+              class="ref"
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://github.com/YuluWusu/HealthFlow/blob/ccafd8a6ad18d9e2d163cc41fa2e29351c625140/lib/utils/health_correlations.dart"
+              >Xem mã nguồn ↗</a
+            >
+          </article>
+          <article class="hf-card p-4">
+            <div class="ico chart">
+              <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
+                <path d="M3 3v18h18M7 15l5-6 4 3 5-7" />
+              </svg>
+            </div>
+            <h3 class="h5 fw-bold mb-0">Xu hướng cân nặng</h3>
+            <p>
+              <b class="formula">Cân nặng ước tính = a × ngày + b</b>Hồi quy tuyến tính tìm đường thẳng khớp
+              nhất theo bình phương tối thiểu với các lần cân trong 42 ngày gần nhất. Các lần cân phải trải
+              dài ít nhất 5 ngày.
+            </p>
+            <a
+              class="ref"
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://github.com/YuluWusu/HealthFlow/blob/ccafd8a6ad18d9e2d163cc41fa2e29351c625140/lib/utils/weight_forecast.dart"
+              >Xem mã nguồn ↗</a
+            >
+          </article>
+          <article class="hf-card p-4">
+            <div class="ico test">
+              <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
+                <path d="M8 4H4v17h16V4h-4M8 2h8v5H8zM8 13l3 3 5-6" />
+              </svg>
+            </div>
+            <h3 class="h5 fw-bold mb-0">Điểm sức khỏe</h3>
+            <p>
+              <b class="formula">Điểm tham khảo = 100 − tổng điểm trừ</b>Trọng số gồm huyết áp 25, BMI 20,
+              đường huyết 20, nhịp tim 10, giấc ngủ 10 và thói quen ghi nhận 15. Cần ít nhất 3 trong 5 chỉ số
+              cơ thể trong 30 ngày. Trọng số được điều chỉnh khi thiếu dữ liệu.
+            </p>
+            <a
+              class="ref"
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://github.com/YuluWusu/HealthFlow/blob/ccafd8a6ad18d9e2d163cc41fa2e29351c625140/lib/utils/health_score.dart"
+              >Xem mã nguồn ↗</a
+            >
+          </article>
+        </div>
+        <details class="hf-card mt-3 p-3">
+          <summary>Ứng dụng so sánh 5 cặp dữ liệu nào?</summary>
+          <p>
+            Giấc ngủ được ghép với nhịp tim và huyết áp tâm thu cùng ngày. Số bước hôm trước được ghép với
+            giấc ngủ đêm sau, huyết áp tâm thu và đường huyết hôm sau. Ứng dụng hiển thị tối đa 3 mối liên hệ
+            mạnh nhất theo cấu hình mặc định.
+          </p>
+        </details>
+      </section>
+      <section id="tro-ly-ai">
+        <div class="hf-section-head text-center mx-auto mb-5">
+          <h2 tabindex="-1" class="hf-section-title mb-3">Trợ lý sức khỏe trả lời ra sao?</h2>
+          <p class="hf-section-sub mb-0">
+            Ví dụ, người dùng hỏi “Giấc ngủ và nhịp tim của tôi có liên quan với nhau không?” Trợ lý xử lý câu
+            hỏi trên thiết bị trước khi cân nhắc gọi Gemini.
+          </p>
+        </div>
+        <div class="steps">
+          <article class="hf-card p-4">
+            <strong>01</strong>
+            <div>
+              <h3 class="h5 fw-bold mb-0">Nhận diện câu hỏi</h3>
+              <p>
+                Trợ lý cục bộ nhận diện ý định và chọn dữ liệu phù hợp. Với câu hỏi trên, ứng dụng tìm các
+                ngày có đủ cả thời lượng ngủ và nhịp tim.
+              </p>
+              <a
+                class="ref"
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://github.com/YuluWusu/HealthFlow/blob/ccafd8a6ad18d9e2d163cc41fa2e29351c625140/lib/services/health_coach_engine.dart"
+                >Xem mã nguồn ↗</a
+              >
+            </div>
+          </article>
+          <article class="hf-card p-4">
+            <strong>02</strong>
+            <div>
+              <h3 class="h5 fw-bold mb-0">Đối chiếu dữ liệu và kiến thức</h3>
+              <p>
+                Với câu hỏi về tương quan, ứng dụng dùng kết quả Pearson. Khi cần giải thích quy tắc đánh giá,
+                bộ truy xuất tìm thông tin theo loại chỉ số, mã quy tắc và nguồn trong kho 46 mục.
+              </p>
+              <a
+                class="ref"
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://github.com/YuluWusu/HealthFlow/blob/ccafd8a6ad18d9e2d163cc41fa2e29351c625140/lib/services/health_rag_service.dart"
+                >Xem mã nguồn ↗</a
+              >
+            </div>
+          </article>
+          <article class="hf-card p-4">
+            <strong>03</strong>
+            <div>
+              <h3 class="h5 fw-bold mb-0">Chọn cách phản hồi</h3>
+              <p>
+                Ứng dụng trả lời trực tiếp trên thiết bị khi ngoại tuyến, khi chưa cấu hình dịch vụ hoặc khi
+                phát hiện tình huống khẩn cấp. Khi đủ điều kiện, Gemini có thể hỗ trợ diễn đạt câu trả lời.
+              </p>
+              <a
+                class="ref"
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://github.com/YuluWusu/HealthFlow/blob/ccafd8a6ad18d9e2d163cc41fa2e29351c625140/lib/services/remote_coach_service.dart"
+                >Xem mã nguồn ↗</a
+              >
+            </div>
+          </article>
+          <article class="hf-card p-4">
+            <strong>04</strong>
+            <div>
+              <h3 class="h5 fw-bold mb-0">Xử lý khi mất kết nối</h3>
+              <p>
+                Nếu yêu cầu lên đám mây lỗi, quá thời gian hoặc không có nội dung, trợ lý dùng lại phản hồi đã
+                tạo trên thiết bị.
+              </p>
+              <a
+                class="ref"
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://github.com/YuluWusu/HealthFlow/blob/ccafd8a6ad18d9e2d163cc41fa2e29351c625140/lib/services/health_coach_engine.dart"
+                >Xem mã nguồn ↗</a
+              >
+            </div>
+          </article>
+        </div>
+      </section>
+      <section id="kiem-thu">
+        <div class="hf-section-head text-center mx-auto mb-5">
+          <h2 tabindex="-1" class="hf-section-title mb-3">12 kịch bản kiểm thử tín hiệu PPG</h2>
+          <p class="hf-section-sub mb-0">
+            Nhóm dùng tín hiệu giả lập để kiểm tra cách thuật toán xử lý nhịp đều, nhiễu và các tình huống
+            thiếu dữ liệu.
+          </p>
+        </div>
+        <aside>
+          <b>Cách đọc bảng</b><br />Đây là điều kiện để bài kiểm thử đạt yêu cầu. Báo cáo chưa có số đo đối
+          chiếu camera trên người thật với thiết bị tham chiếu như ECG.
+        </aside>
+        <div class="box hf-card">
+          <table class="table hf-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Tín hiệu giả lập</th>
+                <th>Điều kiện cần đạt</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>48 BPM</td>
+                <td>Sai số tối đa 2 BPM</td>
+              </tr>
+              <tr>
+                <td>60 BPM</td>
+                <td>Sai số tối đa 2 BPM</td>
+              </tr>
+              <tr>
+                <td>72 BPM</td>
+                <td>Sai số tối đa 2 BPM</td>
+              </tr>
+              <tr>
+                <td>85 BPM</td>
+                <td>Sai số tối đa 2 BPM</td>
+              </tr>
+              <tr>
+                <td>100 BPM</td>
+                <td>Sai số tối đa 2 BPM</td>
+              </tr>
+              <tr>
+                <td>120 BPM</td>
+                <td>Sai số tối đa 2 BPM</td>
+              </tr>
+              <tr>
+                <td>150 BPM</td>
+                <td>Sai số tối đa 2 BPM</td>
+              </tr>
+              <tr>
+                <td>75 BPM, nhiễu lớn</td>
+                <td>Sai số tối đa 3 BPM</td>
+              </tr>
+              <tr>
+                <td>Nhịp đều và nhịp biến thiên</td>
+                <td>RMSSD của nhịp biến thiên cao hơn</td>
+              </tr>
+              <tr>
+                <td>Nhiễu thuần</td>
+                <td>Không trả kết quả</td>
+              </tr>
+              <tr>
+                <td>Tín hiệu phẳng</td>
+                <td>Không trả kết quả</td>
+              </tr>
+              <tr>
+                <td>Dữ liệu quá ngắn</td>
+                <td>Không trả kết quả</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="refs">
+          <a
+            class="ref"
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://github.com/YuluWusu/HealthFlow/blob/ccafd8a6ad18d9e2d163cc41fa2e29351c625140/test/ppg_analyzer_test.dart"
+            >Mã kiểm thử ↗</a
+          ><a
+            class="ref"
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://github.com/YuluWusu/HealthFlow/blob/ccafd8a6ad18d9e2d163cc41fa2e29351c625140/docs/experiments/02-technical-evaluation.md"
+            >Đánh giá kỹ thuật ↗</a
+          ><a
+            class="ref"
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://github.com/YuluWusu/HealthFlow/blob/ccafd8a6ad18d9e2d163cc41fa2e29351c625140/docs/health-knowledge-source-audit.md"
+            >Đối chiếu kho kiến thức ↗</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer class="hf-footer">
+      <div class="container">
+        <div class="row g-4 align-items-center">
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-3">
+              <img
+                src="../images/brand/logo.png"
+                alt="Logo HealthFlow"
+                width="40"
+                height="40"
+                class="hf-logo"
+              />
+              <div>
+                <div class="fw-bold">HealthFlow</div>
+                <div class="small hf-muted">Đồng hành cùng CLB HUIT Calisthenics · SSIIC 2026</div>
+              </div>
+              <img
+                src="../images/brand/huit_logo.png"
+                alt="Logo HUIT Calisthenics Club"
+                width="38"
+                height="38"
+                class="hf-club-logo ms-2"
+              />
+            </div>
+          </div>
+          <div class="col-md-6 text-md-end small hf-muted">
+            Thông tin sức khỏe trong ứng dụng mang tính tham khảo giáo dục, không thay thế tư vấn bác sĩ.
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="./health.js"></script>
+  </body>
+</html>
