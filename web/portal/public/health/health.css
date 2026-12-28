@@ -1,0 +1,184 @@
+/* Keep navigation, typography, buttons and color tokens in the shared portal stylesheet. */
+#top {
+  scroll-margin-top: 5rem;
+}
+.hf-navbar [aria-current="page"] {
+  background: var(--hf-green-tint);
+  color: var(--hf-primary-dark);
+}
+.health-content {
+  --link: var(--hf-primary-dark);
+}
+[data-bs-theme="dark"] :is(.health-content, .hf-navbar [aria-current="page"]) {
+  --link: #85dfb4;
+}
+[data-bs-theme="dark"] .hf-navbar [aria-current="page"] {
+  color: var(--link);
+}
+.health-content a:not(.btn) {
+  color: var(--link);
+  font-weight: 600;
+  text-underline-offset: 0.18em;
+}
+.health-content h2:focus {
+  outline: none;
+}
+.health-content :is(p, td) {
+  color: var(--hf-muted);
+}
+.health-content .grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+.health-content .two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.health-content article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+.health-content article p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.health-content article a {
+  margin-top: auto;
+  font-size: 0.88rem;
+}
+.ico {
+  color: var(--hf-primary);
+  background: var(--hf-green-tint);
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--hf-radius-sm);
+}
+.ico .icon {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ico.heart {
+  color: var(--hf-pink);
+  background: var(--hf-pink-tint);
+}
+.ico.chart,
+.ico.test {
+  color: var(--hf-blue);
+  background: var(--hf-blue-tint);
+}
+.ico.bot {
+  color: var(--hf-purple);
+  background: var(--hf-purple-tint);
+}
+.ico.doc {
+  color: var(--hf-orange);
+  background: var(--hf-orange-tint);
+}
+.health-content :is(.box, aside) {
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.health-content td i {
+  display: inline-block;
+  width: calc(var(--n) * 6%);
+  height: 10px;
+  margin-right: 0.65rem;
+  background: var(--hf-primary);
+  border-radius: 5px;
+}
+.health-content td + td i {
+  background: var(--hf-blue);
+}
+.health-content tfoot {
+  font-weight: 700;
+}
+.refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  font-size: 0.9rem;
+  margin: 1rem 0 2.25rem;
+}
+.health-content summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.health-content details p,
+.health-content h3 + p,
+.steps article p {
+  margin: 0.8rem 0;
+}
+.formula {
+  display: block;
+  margin-bottom: 0.8rem;
+  color: var(--link);
+}
+.steps {
+  display: grid;
+  gap: 1rem;
+}
+.steps article {
+  flex-direction: row;
+  gap: 1.25rem;
+}
+.steps strong {
+  color: var(--link);
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.health-content aside {
+  background: var(--hf-green-tint);
+  border-radius: var(--hf-radius);
+}
+@media (max-width: 991.98px) {
+  .health-content .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767.98px) {
+  .health-content .grid {
+    grid-template-columns: 1fr;
+  }
+  .health-content .box {
+    padding: 0.4rem;
+  }
+  .health-content :is(td, th) {
+    font-size: 0.81rem;
+    padding: 0.7rem 0.25rem;
+  }
+  .health-content td i {
+    width: calc(var(--n) * 3%);
+    margin-right: 0.3rem;
+  }
+  #healthTabs .nav-link {
+    font-size: 0.83rem;
+    padding: 0.47rem 0.78rem;
+  }
+  .steps article {
+    gap: 0.7rem;
+  }
+  .steps strong {
+    font-size: 1.2rem;
+  }
+  .health-content article {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 575.98px) {
+  .hf-hero .btn-lg {
+    font-size: 1rem;
+    padding-inline: 1rem !important;
+  }
+  .hf-hero-title {
+    font-size: clamp(1.8rem, 8.6vw, 2.1rem);
+  }
+}
