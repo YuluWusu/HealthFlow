@@ -1,22 +1,27 @@
 <!doctype html>
 <html lang="vi">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Dinh dưỡng Việt — HealthFlow</title>
-    <link rel="icon" href="../images/brand/logo.png" />
-    <link rel="stylesheet" href="../styles.css" />
-    <link rel="stylesheet" href="nutrition.css" />
-  </head>
-  <body>
-    <header id="bar"></header>
-    <main id="main"><p>Đang mở thư viện món Việt…</p></main>
-    <dialog aria-labelledby="caption"></dialog>
-    <div id="notice" role="status"></div>
-    <footer>
-      HealthFlow &nbsp; / &nbsp; Dinh dưỡng Việt &nbsp; · &nbsp; Dữ liệu lưu
-      trên trình duyệt này. <button data-act="settings">Quản lý dữ liệu</button>
-    </footer>
-    <script type="module" src="nutrition.js"></script>
-  </body>
-</html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dinh dưỡng Việt | HealthFlow</title>
+<link rel="icon" href="../images/brand/logo.png">
+<link rel="stylesheet" href="showcase.css">
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="../"><img src="../images/brand/logo.png" alt=""> HealthFlow</a><nav><a href="#features">Tính năng</a><a href="#catalog">Món Việt</a><a href="#technology">Công nghệ</a></nav><a class="cta" href="../#download">Tải ứng dụng</a></div></header>
+<main>
+<section class="hero"><div class="wrap"><p class="eyebrow">HEALTHFLOW · DINH DƯỠNG VIỆT</p><h1>Khám phá dinh dưỡng<br>trong từng món Việt.</h1><p>Gặp gỡ thư viện món Việt và những công cụ hỗ trợ theo dõi dinh dưỡng trên ứng dụng HealthFlow.</p><a class="cta" href="#catalog">Khám phá món ăn ↓</a> <a class="ghost" href="#features">Xem tính năng</a></div></section>
+<section id="features" class="wrap section"><p class="eyebrow">TRÊN ỨNG DỤNG</p><h2>Tính năng Dinh dưỡng</h2><div id="features-grid" class="features"></div></section>
+<section id="catalog" class="catalog"><div class="wrap section"><p class="eyebrow">THƯ VIỆN</p><h2>1.000 món Việt</h2><p>Tìm món theo tên hoặc nhóm và xem thông tin dinh dưỡng trong thư viện.</p>
+<div class="filters"><label>Tìm món <input id="search" type="search" placeholder="Ví dụ phở, cơm, bánh…"></label><label>Nhóm món <select id="group"><option value="">Tất cả nhóm</option></select></label><label class="check"><input id="veg" type="checkbox"> Món chay</label></div>
+<p id="count" role="status"></p><div id="cards" class="cards"></div><button id="more" class="cta">Xem thêm món</button></div></section>
+<section id="technology" class="wrap section"><p class="eyebrow">CÔNG NGHỆ</p><h2>HealthFlow sử dụng gì?</h2><div class="features">
+<article><h3>Flutter &amp; Dart</h3><p>Giao diện ứng dụng đa nền tảng và các luồng theo dõi dinh dưỡng.</p></article>
+<article><h3>EfficientNet-Lite0 · TensorFlow Lite</h3><p>Mô hình gợi ý tên trong 30 lớp món Việt từ ảnh trên thiết bị. Người dùng kiểm tra lại kết quả.</p></article>
+<article><h3>USDA &amp; Open Food Facts</h3><p>Tra cứu dữ liệu thực phẩm quốc tế và sản phẩm đóng gói. USDA được truy cập qua backend proxy khi đã cấu hình.</p></article>
+<article><h3>Smart Meal Planner</h3><p>Lập thực đơn theo sở thích, ngân sách và nguyên liệu có sẵn, kèm danh sách đi chợ.</p></article>
+</div></section>
+</main><dialog id="detail"><button id="close" aria-label="Đóng">×</button><div id="detail-body"></div></dialog>
+<footer>HealthFlow · Dinh dưỡng Việt · <a href="../">Trang chủ</a></footer>
+<script type="module" src="showcase.js"></script>
+</body></html>
