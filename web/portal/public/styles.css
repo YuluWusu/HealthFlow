@@ -214,18 +214,6 @@ body {
   padding: 4.25rem 0 3.5rem;
 }
 
-.hf-pill {
-  display: inline-block;
-  padding: 0.4rem 0.95rem;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  background-color: var(--hf-surface);
-  color: var(--hf-primary);
-  border: 1px solid rgba(35, 134, 91, 0.22);
-  box-shadow: 0 4px 14px rgba(35, 134, 91, 0.08);
-}
-
 .hf-hero-title {
   font-size: clamp(2.1rem, 4.4vw, 3.35rem);
   font-weight: 800;
