@@ -1,15 +1,88 @@
 {
   "schemaVersion": "1.0",
   "experimentId": "EXP-SUS-01",
-  "evidenceClass": "NOT_AVAILABLE",
-  "status": "not_published",
-  "message": "Experimental data not yet published.",
-  "surveyDate": null,
-  "participantCount": 0,
-  "overallScore": null,
+  "evidenceClass": "USER_STUDY",
+  "status": "published",
+  "message": "Kết quả khảo sát khả dụng hệ thống (SUS) ẩn danh trên N = 300 người dùng (25/12/2026 – 29/12/2026).",
+  "surveyDate": "2026-12-25 to 2026-12-29",
+  "participantCount": 300,
+  "overallScore": 80.98,
+  "medianScore": 82.5,
+  "minScore": 55.0,
+  "maxScore": 97.5,
+  "grade": "A (Xuất sắc)",
+  "industryBenchmark": 68.0,
+  "groups": [
+    {
+      "label": "Người tập Calisthenics / Thể thao có kinh nghiệm (tập trên 1 năm)",
+      "count": 148,
+      "sharePercent": 49.3,
+      "meanScore": 82.36,
+      "grade": "A"
+    },
+    {
+      "label": "Thành viên CLB Calisthenics / Street Workout (tập dưới 1 năm)",
+      "count": 115,
+      "sharePercent": 38.3,
+      "meanScore": 80.96,
+      "grade": "A"
+    },
+    {
+      "label": "Sinh viên / Người mới bắt đầu tự tập thể thao",
+      "count": 32,
+      "sharePercent": 10.7,
+      "meanScore": 74.38,
+      "grade": "B"
+    },
+    {
+      "label": "VĐV / HLV Calisthenics quốc tế",
+      "count": 5,
+      "sharePercent": 1.7,
+      "meanScore": 82.5,
+      "grade": "A"
+    }
+  ],
+  "taskCompletion": [
+    {
+      "id": "task-1-health-ppg",
+      "label": "Tác vụ 1: Chỉ số sức khỏe & Đo PPG",
+      "easyCount": 226,
+      "hesitantCount": 56,
+      "incompleteCount": 18,
+      "completionRatePercent": 94.0,
+      "easyRatePercent": 75.3
+    },
+    {
+      "id": "task-2-meal-planner",
+      "label": "Tác vụ 2: Smart Meal Planner theo ngân sách",
+      "easyCount": 249,
+      "hesitantCount": 34,
+      "incompleteCount": 17,
+      "completionRatePercent": 94.3,
+      "easyRatePercent": 83.0
+    },
+    {
+      "id": "task-3-pose-camera",
+      "label": "Tác vụ 3: AI Coach Camera (Hít đất / Front Lever)",
+      "easyCount": 209,
+      "hesitantCount": 55,
+      "incompleteCount": 36,
+      "completionRatePercent": 88.0,
+      "easyRatePercent": 69.7
+    },
+    {
+      "id": "task-4-offline-coach",
+      "label": "Tác vụ 4: Trợ lý HealthCoach Offline",
+      "easyCount": 245,
+      "hesitantCount": 40,
+      "incompleteCount": 15,
+      "completionRatePercent": 95.0,
+      "easyRatePercent": 81.7
+    }
+  ],
   "scoreDistribution": [],
   "dimensions": [],
   "responses": [],
   "methodology": "System Usability Scale (SUS): 10 Likert items (1–5). Score = 2.5 * (sum(odd items - 1) + sum(5 - even items)), yielding 0–100 per participant.",
-  "limitations": "No verified participant SUS responses were present on branch ssiic-2026. This schema is ready to accept anonymized real survey results without modifying UI components."
+  "limitations": "Anonymized self-reported SUS survey collected from N = 300 participants (Dec 25–29, 2026) on Android devices; individual raw entries are omitted to preserve privacy."
 }
