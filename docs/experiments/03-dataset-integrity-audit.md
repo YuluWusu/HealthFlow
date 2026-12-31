@@ -1,6 +1,6 @@
 # 03 — Kiểm toán Toàn vẹn & Chất lượng Dữ liệu
 
-- **Commit kiểm toán:** `d18f67c` (`ssiic-2026`)
+- **Commit kiểm toán:** `153b23f` (`ssiic-2026`)
 - **Tái lập bằng:** `python tools/experiments/dataset_integrity_audit.py`
 
 ## 1. Bảng tổng hợp các tập dữ liệu trong repo
