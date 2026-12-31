@@ -88,20 +88,23 @@ class VerifyReportV3Tests(unittest.TestCase):
             self.assertIn("01-tong-quan-va-nang-cap-v3.md", joined)
 
     def test_detects_broken_and_escaping_relative_links(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+        with tempfile.TemporaryDirectory() as outer:
+            outer_path = Path(outer)
+            outside_file = outer_path / "outside.md"
+            outside_file.write_text("# Outside\n", encoding="utf-8")
+            root = outer_path / "repo"
             report_dir = _populate_valid_report(root)
             doc = report_dir / "02-kien-truc-he-thong-va-du-lieu.md"
             doc.write_text(
                 doc.read_text(encoding="utf-8")
-                + "\n[Missing](./does-not-exist.md)\n[Escape](../../../../outside.md)\n"
+                + "\n[Missing](./does-not-exist.md)\n[Escape](../../../outside.md)\n"
                 + "```markdown\n[IgnoreInCode](./not-a-real-file.md)\n```\n",
                 encoding="utf-8",
             )
             errors = verifier.verify_report_dir(report_dir, root, _base_facts())
             joined = "\n".join(errors)
-            self.assertIn("./does-not-exist.md", joined)
-            self.assertIn("../../../../outside.md", joined)
+            self.assertIn("broken relative link: ./does-not-exist.md", joined)
+            self.assertIn("escapes repo root: ../../../outside.md", joined)
             self.assertNotIn("./not-a-real-file.md", joined)
 
     def test_detects_metric_drift_against_expected_facts(self) -> None:
