@@ -1,5 +1,7 @@
 import '../models/calisthenics_models.dart';
 import '../models/workout.dart';
+import 'exercise_catalog_source.dart';
+import 'leverage_progression_graph.dart';
 
 /// Helper ngắn gọn tạo `ConfiguredExercise` dùng chung cho giáo án ngày & bổ trợ.
 ConfiguredExercise _drill(
@@ -379,6 +381,7 @@ class CalisthenicsCatalog {
               muscleGroup: 'Ngực',
               met: 9.2,
             ),
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
           ],
         ),
         // Biến thể nâng cấp Planche
@@ -395,6 +398,12 @@ class CalisthenicsCatalog {
           exerciseId: 'planche_airplane_hold',
           formCues: ['Mở tay rộng hơn vai giống cánh máy bay khi giữ thân ngang.'],
           commonMistake: 'Cong khuỷu tay khi tăng góc mở.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('rto_support_hold', 'Giữ trụ xoay ngửa vòng 45°', '00:20', 'Ngực', met: 7.2),
+            _drill('planche_airplane_hold', 'Giữ Planche Airplane', '00:05', 'Ngực', met: 9.8),
+            _drill('straddle_planche', 'Straddle Planche hồi lực', '00:08', 'Ngực', met: 9.2),
+          ],
         ),
         SkillProgressionStep(
           id: 'planche_m2_maltese',
@@ -409,6 +418,12 @@ class CalisthenicsCatalog {
           exerciseId: 'maltese_hold',
           formCues: ['Đặt tay rộng ngang hông trên vòng/sàn, khóa thẳng khuỷu tay.'],
           commonMistake: 'Chùng gân nhị đầu.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('rto_support_hold', 'Giữ trụ vòng RTO khóa khuỷu', '00:25', 'Ngực', met: 7.2),
+            _drill('maltese_hold', 'Giữ Maltese Planche', '00:05', 'Ngực', met: 9.8),
+            _drill('full_planche', 'Full Planche bổ trợ', '00:06', 'Ngực', met: 9.6),
+          ],
         ),
         SkillProgressionStep(
           id: 'planche_m3_one_arm',
@@ -423,6 +438,12 @@ class CalisthenicsCatalog {
           exerciseId: 'one_arm_planche_hold',
           formCues: ['Dồn trọng tâm chuẩn qua tâm bàn tay trụ, giữ thân ổn định.'],
           commonMistake: 'Xoắn lệch hông quá nhiều.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('planche_lean_hold', 'Planche Lean khóa bả vai', '00:25', 'Ngực', met: 6.8),
+            _drill('one_arm_planche_hold', 'One-Arm Planche mỗi tay', '00:04', 'Ngực', met: 9.9),
+            _drill('straddle_planche', 'Straddle Planche giữ trục', '00:08', 'Ngực', met: 9.2),
+          ],
         ),
       ],
     ),
@@ -625,6 +646,7 @@ class CalisthenicsCatalog {
               muscleGroup: 'Vai & Lưng',
               met: 9.0,
             ),
+            _drill('active_scapular_hang', 'Treo kích hoạt bả vai', 'x10', 'Vai & Lưng', met: 4.5),
           ],
         ),
         SkillProgressionStep(
@@ -656,6 +678,7 @@ class CalisthenicsCatalog {
               muscleGroup: 'Vai & Lưng',
               met: 9.4,
             ),
+            _drill('active_scapular_hang', 'Treo kích hoạt bả vai', 'x10', 'Vai & Lưng', met: 4.5),
           ],
         ),
         // Biến thể nâng cấp Front Lever
@@ -672,6 +695,12 @@ class CalisthenicsCatalog {
           exerciseId: 'front_lever_pullup',
           formCues: ['Giữ nguyên thân nằm ngang trong suốt pha kéo lên chạm xà.'],
           commonMistake: 'Gập hông tụt chân khi kéo.',
+          dailyCoreDrills: [
+            _drill('active_scapular_hang', 'Treo kích hoạt hạ bả vai', 'x10', 'Vai & Lưng', met: 4.5),
+            _drill('front_lever_pullup', 'Front Lever Pull-Up', 'x4', 'Vai & Lưng', met: 9.6),
+            _drill('tuck_front_lever_row', 'Tuck Front Lever Row', 'x6', 'Vai & Lưng', met: 8.4),
+            _drill('hollow_body_hold', 'Giữ bụng thuyền', '00:35', 'Bụng', met: 5.8),
+          ],
         ),
         SkillProgressionStep(
           id: 'fl_m2_touch',
@@ -686,6 +715,12 @@ class CalisthenicsCatalog {
           exerciseId: 'front_lever_touch',
           formCues: ['Kéo bụng chạm sát xà rồi khóa tĩnh thân nằm ngang.'],
           commonMistake: 'Rơi thân rời khỏi thanh xà.',
+          dailyCoreDrills: [
+            _drill('active_scapular_hang', 'Treo kích hoạt hạ bả vai', 'x10', 'Vai & Lưng', met: 4.5),
+            _drill('front_lever_touch', 'Front Lever Touch', '00:05', 'Vai & Lưng', met: 9.8),
+            _drill('front_lever_pullup', 'Front Lever Pull-Up', 'x3', 'Vai & Lưng', met: 9.6),
+            _drill('dragon_flag', 'Dragon Flag siết trục', 'x6', 'Bụng', met: 8.6),
+          ],
         ),
         SkillProgressionStep(
           id: 'fl_m3_sat',
@@ -700,6 +735,12 @@ class CalisthenicsCatalog {
           exerciseId: 'sat_hold',
           formCues: ['Cầm ngửa lòng bàn tay, kéo bụng chạm xà giữ thẳng thân ngang.'],
           commonMistake: 'Xoắn cổ tay hoặc sụp vai.',
+          dailyCoreDrills: [
+            _drill('active_scapular_hang', 'Treo kích hoạt hạ bả vai', 'x10', 'Vai & Lưng', met: 4.5),
+            _drill('sat_hold', 'Supinated Arm Touch (SAT)', '00:05', 'Vai & Lưng', met: 9.9),
+            _drill('front_lever_touch', 'Front Lever Touch', '00:05', 'Vai & Lưng', met: 9.8),
+            _drill('full_front_lever', 'Full Front Lever giữ tĩnh', '00:08', 'Vai & Lưng', met: 9.2),
+          ],
         ),
       ],
     ),
@@ -746,6 +787,7 @@ class CalisthenicsCatalog {
               muscleGroup: 'Bụng',
               met: 5.5,
             ),
+            _drill('active_scapular_hang', 'Treo kích hoạt bả vai', 'x10', 'Vai & Lưng', met: 4.5),
           ],
         ),
         SkillProgressionStep(
@@ -777,6 +819,7 @@ class CalisthenicsCatalog {
               muscleGroup: 'Vai & Lưng',
               met: 6.8,
             ),
+            _drill('active_scapular_hang', 'Treo kích hoạt bả vai', 'x10', 'Vai & Lưng', met: 4.5),
           ],
         ),
         SkillProgressionStep(
@@ -791,6 +834,12 @@ class CalisthenicsCatalog {
           exerciseId: 'tuck_back_lever',
           formCues: ['Duỗi 1 chân thẳng ra sau, giữ vai mở vững.'],
           commonMistake: 'Võng thắt lưng.',
+          dailyCoreDrills: [
+            _drill('skin_the_cat', 'Skin the Cat mở vai', 'x5', 'Vai & Lưng', met: 6.2),
+            _drill('adv_tuck_back_lever', 'Adv. Tuck Back Lever', '00:15', 'Vai & Lưng', met: 7.6),
+            _drill('german_hang', 'Giữ German Hang', '00:25', 'Vai & Lưng', met: 5.0),
+            _drill('hollow_body_hold', 'Hollow Body Hold', '00:35', 'Bụng', met: 5.6),
+          ],
         ),
         SkillProgressionStep(
           id: 'bl_4_straddle',
@@ -804,6 +853,12 @@ class CalisthenicsCatalog {
           exerciseId: 'full_back_lever',
           formCues: ['Tách chân thẳng gối, siết mông giữ thẳng trục ngang.'],
           commonMistake: 'Chùng vai hoặc nín thở.',
+          dailyCoreDrills: [
+            _drill('german_hang', 'German Hang mở vai trước', '00:25', 'Vai & Lưng', met: 5.0),
+            _drill('straddle_back_lever', 'Straddle Back Lever', '00:12', 'Vai & Lưng', met: 8.2),
+            _drill('adv_tuck_back_lever', 'Adv. Tuck Back Lever', '00:15', 'Vai & Lưng', met: 7.6),
+            _drill('korean_dip', 'Korean Dip bổ trợ vai sau', 'x8', 'Ngực', met: 7.6),
+          ],
         ),
         SkillProgressionStep(
           id: 'bl_5_full',
@@ -817,6 +872,12 @@ class CalisthenicsCatalog {
           exerciseId: 'full_back_lever',
           formCues: ['Khép sát hai chân, siết mông bụng tạo đường thẳng nằm ngang.'],
           commonMistake: 'Võng lưng dưới.',
+          dailyCoreDrills: [
+            _drill('skin_the_cat', 'Skin the Cat kiểm soát', 'x4', 'Vai & Lưng', met: 6.2),
+            _drill('full_back_lever', 'Full Back Lever', '00:10', 'Vai & Lưng', met: 8.8),
+            _drill('straddle_back_lever', 'Straddle Back Lever', '00:12', 'Vai & Lưng', met: 8.2),
+            _drill('rto_support_hold', 'Trụ vòng RTO gia cố gân', '00:25', 'Ngực', met: 7.2),
+          ],
         ),
         SkillProgressionStep(
           id: 'bl_m1_hefesto',
@@ -831,6 +892,12 @@ class CalisthenicsCatalog {
           exerciseId: 'korean_dip',
           formCues: ['Từ German Hang cuộn nhị đầu kéo người lên thành Korean Dip.'],
           commonMistake: 'Giật vai khi chưa đủ khỏe gân nhị đầu.',
+          dailyCoreDrills: [
+            _drill('german_hang', 'German Hang khởi động', '00:25', 'Vai & Lưng', met: 5.0),
+            _drill('hefesto_prep', 'Cuộn tay sau ngược (Hefesto Prep)', 'x5', 'Cánh tay', met: 8.4),
+            _drill('korean_dip', 'Korean Dip kiểm soát', 'x8', 'Ngực', met: 7.8),
+            _drill('chin_up', 'Kéo xà ngửa tay', 'x10', 'Cánh tay', met: 7.8),
+          ],
         ),
       ],
     ),
@@ -877,6 +944,7 @@ class CalisthenicsCatalog {
               muscleGroup: 'Vai & Lưng',
               met: 6.6,
             ),
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
           ],
         ),
         SkillProgressionStep(
@@ -891,6 +959,12 @@ class CalisthenicsCatalog {
           exerciseId: 'wall_handstand_hold',
           formCues: ['Bụng hướng tường, siết bụng kéo xương sườn vào trong.'],
           commonMistake: 'Ưỡn cong thắt lưng.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('thoracic_bridge_prep', 'Mở ngực & lưng trên', 'x8 mỗi bên', 'Toàn thân', met: 3.8),
+            _drill('wall_handstand_hold', 'Trồng chuối áp ngực tường', '00:40', 'Vai & Lưng', met: 6.8),
+            _drill('shoulder_taps', 'Chạm vai giữ trục', 'x16', 'Vai & Lưng', met: 5.8),
+          ],
         ),
         SkillProgressionStep(
           id: 'hs_3_freestanding',
@@ -904,6 +978,12 @@ class CalisthenicsCatalog {
           exerciseId: 'freestanding_handstand',
           formCues: ['Bấu đầu ngón tay hãm đà ngả lưng, ấn lòng bàn tay hãm đà gập bụng.'],
           commonMistake: 'Cong lưng kiểu chuối.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('freestanding_handstand', 'Giữ Handstand tự do', '00:25', 'Vai & Lưng', met: 7.5),
+            _drill('wall_handstand_hold', 'Tựa tường chỉnh trục thẳng', '00:40', 'Vai & Lưng', met: 6.8),
+            _drill('hollow_body_hold', 'Hollow Body Hold', '00:35', 'Bụng', met: 5.6),
+          ],
         ),
         SkillProgressionStep(
           id: 'hs_4_hspu',
@@ -917,6 +997,12 @@ class CalisthenicsCatalog {
           exerciseId: 'handstand_pushup',
           formCues: ['Khép khuỷu tay vào 45°, đẩy thẳng vai lên trần.'],
           commonMistake: 'Đập mạnh đỉnh đầu xuống sàn.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('wall_hspu', 'Hít đất trồng chuối tường', 'x6', 'Vai & Lưng', met: 8.6),
+            _drill('elevated_pike_pushup', 'Pike Push-Up kê chân cao', 'x10', 'Vai & Lưng', met: 7.4),
+            _drill('freestanding_handstand', 'Giữ Handstand kiểm soát', '00:25', 'Vai & Lưng', met: 7.5),
+          ],
         ),
         SkillProgressionStep(
           id: 'hs_m1_90deg',
@@ -931,6 +1017,12 @@ class CalisthenicsCatalog {
           exerciseId: 'handstand_pushup',
           formCues: ['Hạ từ Handstand xuống bent-arm Planche rồi đẩy ngược lên.'],
           commonMistake: 'Rơi chân mất kiểm soát lúc hạ.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('ninety_degree_pushup', '90-Degree Push-Up', 'x3', 'Vai & Lưng', met: 9.6),
+            _drill('ninety_degree_hold', 'Giữ tĩnh góc 90 độ', '00:08', 'Vai & Lưng', met: 8.8),
+            _drill('freestanding_hspu', 'Freestanding HSPU', 'x4', 'Vai & Lưng', met: 9.2),
+          ],
         ),
         SkillProgressionStep(
           id: 'hs_m2_one_arm',
@@ -945,6 +1037,12 @@ class CalisthenicsCatalog {
           exerciseId: 'freestanding_handstand',
           formCues: ['Dịch hông thẳng qua vai tay trụ trước khi nhấc tay còn lại.'],
           commonMistake: 'Sập bả vai bên trụ.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('freestanding_handstand', 'Handstand dịch vai 1 bên', '00:30', 'Vai & Lưng', met: 7.8),
+            _drill('wall_handstand_hold', 'Tựa tường 1 tay chạm nhẹ', '00:30', 'Vai & Lưng', met: 7.4),
+            _drill('scapular_pushup', 'Hít đất bả vai ổn định', 'x12', 'Ngực', met: 4.2),
+          ],
         ),
       ],
     ),
@@ -973,6 +1071,12 @@ class CalisthenicsCatalog {
           exerciseId: 'strict_pullup',
           formCues: ['Xuống hết tay, kéo cằm qua xà gọn không giật chân.'],
           commonMistake: 'Nhấp nửa biên độ.',
+          dailyCoreDrills: [
+            _drill('active_scapular_hang', 'Treo kích hoạt bả vai', 'x12', 'Vai & Lưng', met: 4.5),
+            _drill('strict_pullup', 'Kéo xà đơn chuẩn', 'x10', 'Vai & Lưng', met: 8.0),
+            _drill('tuck_lsit', 'Tuck L-Sit trên sàn/ghế', '00:20', 'Bụng', met: 6.2),
+            _drill('deep_dip', 'Nhún xà kép biên độ sâu', 'x10', 'Ngực', met: 8.2),
+          ],
         ),
         SkillProgressionStep(
           id: 'mu_2_sb_dip',
@@ -986,6 +1090,12 @@ class CalisthenicsCatalog {
           exerciseId: 'straight_bar_dip',
           formCues: ['Hạ ngực chạm xà trên rồi đẩy thẳng tay, L-Sit duỗi thẳng gối.'],
           commonMistake: 'Banh khuỷu tay.',
+          dailyCoreDrills: [
+            _drill('dead_hang', 'Treo xà giải nén vai', '00:40', 'Cẳng tay', met: 3.2),
+            _drill('straight_bar_dip', 'Straight Bar Dip', 'x12', 'Ngực', met: 7.8),
+            _drill('lsit_hold', 'Giữ chữ L (L-Sit Hold)', '00:20', 'Bụng', met: 7.4),
+            _drill('chest_to_bar_pullup', 'Kéo xà chạm ngực', 'x6', 'Vai & Lưng', met: 8.6),
+          ],
         ),
         SkillProgressionStep(
           id: 'mu_3_high_pull',
@@ -999,6 +1109,12 @@ class CalisthenicsCatalog {
           exerciseId: 'explosive_chest_pullup',
           formCues: ['Đạp hông nhẹ tạo đường cong chữ C kéo xà ngang bụng trên.'],
           commonMistake: 'Kéo thẳng đứng làm ngực vướng vào thanh xà.',
+          dailyCoreDrills: [
+            _drill('active_scapular_hang', 'Treo kích hoạt bả vai', 'x10', 'Vai & Lưng', met: 4.5),
+            _drill('explosive_chest_pullup', 'Kéo xà bùng nổ chạm ngực', 'x6', 'Vai & Lưng', met: 8.5),
+            _drill('straight_bar_dip', 'Straight Bar Dip nhanh', 'x10', 'Ngực', met: 7.8),
+            _drill('hanging_leg_raise', 'Nâng chân chạm xà', 'x10', 'Bụng', met: 6.8),
+          ],
         ),
         SkillProgressionStep(
           id: 'mu_4_clean',
@@ -1012,6 +1128,12 @@ class CalisthenicsCatalog {
           exerciseId: 'bar_muscle_up',
           formCues: ['Lật đồng thời cả hai khuỷu tay qua thanh xà dứt khoát.'],
           commonMistake: 'Lên lệch từng tay một.',
+          dailyCoreDrills: [
+            _drill('active_scapular_hang', 'Treo kích hoạt bả vai', 'x10', 'Vai & Lưng', met: 4.5),
+            _drill('bar_muscle_up', 'Clean Bar Muscle-Up', 'x4', 'Toàn thân', met: 9.4),
+            _drill('explosive_chest_pullup', 'High Pull-Up bổ trợ', 'x6', 'Vai & Lưng', met: 8.5),
+            _drill('straight_bar_dip', 'Straight Bar Dip kiểm soát', 'x10', 'Ngực', met: 7.8),
+          ],
         ),
         SkillProgressionStep(
           id: 'mu_m1_nodip',
@@ -1026,6 +1148,12 @@ class CalisthenicsCatalog {
           exerciseId: 'bar_muscle_up',
           formCues: ['Kéo cao tới tận rốn để lên đỉnh xà với tay gần như thẳng.'],
           commonMistake: 'Phụ thuộc lực vung chân.',
+          dailyCoreDrills: [
+            _drill('active_scapular_hang', 'Treo kích hoạt bả vai', 'x10', 'Vai & Lưng', met: 4.5),
+            _drill('bar_muscle_up', 'Slow / No-Dip Muscle-Up', 'x3', 'Toàn thân', met: 9.6),
+            _drill('lsit_pullup', 'L-Sit Pull-Up', 'x6', 'Vai & Lưng', met: 8.8),
+            _drill('vsit_hold', 'V-Sit Hold lực nén', '00:10', 'Bụng', met: 8.6),
+          ],
         ),
       ],
     ),
@@ -1054,6 +1182,12 @@ class CalisthenicsCatalog {
           exerciseId: 'human_flag_hold',
           formCues: ['Tay trên kéo, tay dưới đẩy thẳng khóa khuỷu giữ chân hướng lên trên.'],
           commonMistake: 'Gập khuỷu tay dưới.',
+          dailyCoreDrills: [
+            _drill('active_scapular_hang', 'Treo kích hoạt vai kéo', 'x10', 'Vai & Lưng', met: 4.5),
+            _drill('human_flag_hold', 'Vertical Flag Prep mỗi bên', '00:15', 'Toàn thân', met: 7.4),
+            _drill('windshield_wiper', 'Quạt chân liên sườn', 'x10', 'Bụng', met: 7.6),
+            _drill('wall_handstand_hold', 'Handstand đẩy khỏe vai', '00:35', 'Vai & Lưng', met: 6.8),
+          ],
         ),
         SkillProgressionStep(
           id: 'hf_2_tuck',
@@ -1067,6 +1201,12 @@ class CalisthenicsCatalog {
           exerciseId: 'human_flag_hold',
           formCues: ['Thu gọn gối ngang hông, mặt hướng về phía trước.'],
           commonMistake: 'Để người xoay úp xuống đất.',
+          dailyCoreDrills: [
+            _drill('dead_hang', 'Khởi động vai & lực kẹp', '00:40', 'Cẳng tay', met: 3.2),
+            _drill('human_flag_hold', 'Tuck Human Flag mỗi bên', '00:12', 'Toàn thân', met: 8.2),
+            _drill('windshield_wiper', 'Quạt chân liên sườn', 'x10', 'Bụng', met: 7.6),
+            _drill('strict_pullup', 'Kéo xà đơn giữ trục', 'x10', 'Vai & Lưng', met: 8.0),
+          ],
         ),
         SkillProgressionStep(
           id: 'hf_3_straddle',
@@ -1080,6 +1220,12 @@ class CalisthenicsCatalog {
           exerciseId: 'human_flag_hold',
           formCues: ['Mở hai chân rộng chữ V, siết chặt liên sườn giữ thân ngang.'],
           commonMistake: 'Chân trên rơi thấp hơn trục ngang.',
+          dailyCoreDrills: [
+            _drill('active_scapular_hang', 'Khởi động vai & bả vai', 'x10', 'Vai & Lưng', met: 4.5),
+            _drill('human_flag_hold', 'Straddle Human Flag mỗi bên', '00:10', 'Toàn thân', met: 8.8),
+            _drill('straddle_dragon_flag', 'Straddle Dragon Flag', 'x6', 'Bụng', met: 8.4),
+            _drill('elevated_pike_pushup', 'Pike Push-Up đẩy vai dưới', 'x10', 'Vai & Lưng', met: 7.4),
+          ],
         ),
         SkillProgressionStep(
           id: 'hf_4_full',
@@ -1093,6 +1239,12 @@ class CalisthenicsCatalog {
           exerciseId: 'human_flag_hold',
           formCues: ['Khép sát hai chân thẳng tắp song song mặt sàn.'],
           commonMistake: 'Co gối hoặc gãy hông.',
+          dailyCoreDrills: [
+            _drill('active_scapular_hang', 'Treo kích hoạt bả vai', 'x10', 'Vai & Lưng', met: 4.5),
+            _drill('human_flag_hold', 'Full Human Flag mỗi bên', '00:08', 'Toàn thân', met: 9.2),
+            _drill('dragon_flag', 'Full Dragon Flag', 'x5', 'Bụng', met: 8.8),
+            _drill('windshield_wiper', 'Quạt chân liên sườn', 'x10', 'Bụng', met: 7.6),
+          ],
         ),
         SkillProgressionStep(
           id: 'hf_m1_pullup',
@@ -1107,6 +1259,12 @@ class CalisthenicsCatalog {
           exerciseId: 'human_flag_hold',
           formCues: ['Giữ ngang thân người và thực hiện kéo hông lên cao trên cột.'],
           commonMistake: 'Rơi chân lúc hạ xuống.',
+          dailyCoreDrills: [
+            _drill('active_scapular_hang', 'Treo kích hoạt bả vai', 'x10', 'Vai & Lưng', met: 4.5),
+            _drill('human_flag_hold', 'Human Flag Pull-Up', 'x4', 'Toàn thân', met: 9.6),
+            _drill('archer_pullup', 'Archer Pull-Up đơn bên', 'x5 mỗi bên', 'Vai & Lưng', met: 8.6),
+            _drill('dragon_flag', 'Full Dragon Flag', 'x6', 'Bụng', met: 8.8),
+          ],
         ),
       ],
     ),
@@ -1135,6 +1293,12 @@ class CalisthenicsCatalog {
           exerciseId: 'iron_cross_hold',
           formCues: ['Xoay vòng ra ngoài 45°, giữ thẳng tay trên vòng treo.'],
           commonMistake: 'Vòng rung lắc chạm bắp tay.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('ring_support_hold', 'Ring Support Hold', '00:30', 'Ngực', met: 5.8),
+            _drill('rto_support_hold', 'RTO Support Hold 45°', '00:25', 'Ngực', met: 7.2),
+            _drill('ring_pushup', 'Ring Push-Up khóa vai', 'x12', 'Ngực', met: 7.6),
+          ],
         ),
         SkillProgressionStep(
           id: 're_2_cross',
@@ -1148,6 +1312,12 @@ class CalisthenicsCatalog {
           exerciseId: 'iron_cross_hold',
           formCues: ['Mở thẳng hai tay ngang vai, ấn vòng xuống dưới ổn định.'],
           commonMistake: 'Không khóa hết khuỷu tay.',
+          dailyCoreDrills: [
+            _drill('rto_support_hold', 'Khởi động trụ vòng RTO', '00:25', 'Ngực', met: 7.2),
+            _drill('iron_cross_hold', 'Iron Cross Hold', '00:05', 'Ngực', met: 9.6),
+            _drill('ring_dip', 'Strict Ring Dip', 'x8', 'Ngực', met: 8.6),
+            _drill('ring_support_hold', 'Giữ trụ ổn định gân', '00:30', 'Ngực', met: 5.8),
+          ],
         ),
         SkillProgressionStep(
           id: 're_3_tuck_vic',
@@ -1161,6 +1331,12 @@ class CalisthenicsCatalog {
           exerciseId: 'victorian_hold',
           formCues: ['Nằm ngửa thẳng tay trên không gian giữa hai vòng, gối thu gọn.'],
           commonMistake: 'Đẩy hông lên cao hơn vai.',
+          dailyCoreDrills: [
+            _drill('german_hang', 'German Hang mở vai sau', '00:25', 'Vai & Lưng', met: 5.0),
+            _drill('victorian_hold', 'Tuck Victorian Hold', '00:06', 'Vai & Lưng', met: 9.4),
+            _drill('tuck_front_lever', 'Tuck Front Lever ngang', '00:18', 'Vai & Lưng', met: 7.4),
+            _drill('rto_support_hold', 'RTO Support khóa khuỷu', '00:25', 'Ngực', met: 7.2),
+          ],
         ),
         SkillProgressionStep(
           id: 're_4_full_vic',
@@ -1174,6 +1350,12 @@ class CalisthenicsCatalog {
           exerciseId: 'victorian_hold',
           formCues: ['Duỗi thẳng toàn thân nằm ngang ngửa trên hai vòng treo.'],
           commonMistake: 'Chùng vai sau.',
+          dailyCoreDrills: [
+            _drill('german_hang', 'German Hang mở vai sau', '00:25', 'Vai & Lưng', met: 5.0),
+            _drill('victorian_hold', 'Full Victorian Hold', '00:05', 'Vai & Lưng', met: 9.8),
+            _drill('full_front_lever', 'Full Front Lever', '00:08', 'Vai & Lưng', met: 9.2),
+            _drill('iron_cross_hold', 'Iron Cross giữ thẳng tay', '00:05', 'Ngực', met: 9.6),
+          ],
         ),
         SkillProgressionStep(
           id: 're_m1_cross_maltese',
@@ -1188,6 +1370,766 @@ class CalisthenicsCatalog {
           exerciseId: 'maltese_hold',
           formCues: ['Chuyển từ thế Chữ thập về thế Maltese không co khuỷu tay.'],
           commonMistake: 'Chùng khuỷu khi chuyển góc tay.',
+          dailyCoreDrills: [
+            _drill('rto_support_hold', 'RTO Support khởi động gân', '00:25', 'Ngực', met: 7.2),
+            _drill('iron_cross_hold', 'Iron Cross Hold', '00:05', 'Ngực', met: 9.6),
+            _drill('maltese_hold', 'Maltese Planche', '00:05', 'Ngực', met: 9.8),
+            _drill('ring_dip', 'Strict Ring Dip sâu', 'x8', 'Ngực', met: 8.6),
+          ],
+        ),
+      ],
+    ),
+
+    // 8. ĐẨY VAI DỌC → HSPU & 90° PUSH-UP
+    CalisthenicsSkillTree(
+      id: 'hspu_90deg',
+      name: 'HSPU & 90° Push-Up',
+      vietnameseTitle: 'Đẩy vai thẳng đứng',
+      focusTag: 'Vai trước · Tay sau · Thăng bằng',
+      imageAsset: resolveMovementImage('hspu_90deg'),
+      bannerAsset: 'assets/images/exercise/bg_skill_mastery.png',
+      accentColorValue: 0xFFF59E0B,
+      prKey: 'handstand',
+      summary:
+          'Từ Pike Push-Up → Kê chân cao → Wall HSPU → Freestanding HSPU → 90° Push-Up.',
+      steps: [
+        SkillProgressionStep(
+          id: 'hspu_1_pike',
+          level: 1,
+          name: 'Pike Push-Up chuẩn trục',
+          englishName: 'Pike Push-Up',
+          targetStandard: '3×12 reps sạch',
+          targetValue: 12,
+          isHold: false,
+          met: 6.4,
+          exerciseId: 'pike_pushups',
+          grade: LeverageGrade.aPlus,
+          baseLdi: 18,
+          prerequisiteExerciseIds: ['pushups', 'wrist_mobility_flow'],
+          biomechanicsNote: 'Gập hông chữ V chuyển khoảng 55–65% trọng lượng lên vai trước.',
+          jointPrepNote: 'Làm ấm cổ tay và mở khớp vai 3 phút trước khi đẩy.',
+          formCues: ['Đưa đỉnh đầu xuống trước hai bàn tay tạo hình tam giác đều.'],
+          commonMistake: 'Xòe khuỷu tay quá rộng ra hai bên.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('pike_pushups', 'Pike Push-Up chuẩn trục', 'x12', 'Vai & Lưng', met: 6.4),
+            _drill('decline_pushup', 'Hít đất chân kê cao', 'x12', 'Ngực', met: 7.4),
+            _drill('hollow_body_hold', 'Hollow Body Hold', '00:35', 'Bụng', met: 5.5),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'hspu_2_elevated',
+          level: 2,
+          name: 'Elevated Pike Push-Up',
+          englishName: 'Elevated Pike Push-Up',
+          targetStandard: '3×10 reps kê ghế',
+          targetValue: 10,
+          isHold: false,
+          met: 7.4,
+          exerciseId: 'elevated_pike_pushup',
+          grade: LeverageGrade.b,
+          baseLdi: 25,
+          prerequisiteExerciseIds: ['pike_pushups'],
+          biomechanicsNote: 'Dựng thẳng lưng trên ghế tăng tải vai tiệm cận HSPU tường.',
+          formCues: ['Giữ cổ trung tính, siết bụng tránh võng lưng khi đẩy lên.'],
+          commonMistake: 'Gập lưng giữa thay vì giữ thân thẳng trục vai-hông.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('elevated_pike_pushup', 'Elevated Pike Push-Up', 'x10', 'Vai & Lưng', met: 7.4),
+            _drill('crow_pose_hold', 'Thế Con Quạ thăng bằng', '00:30', 'Vai & Lưng', met: 5.4),
+            _drill('shoulder_taps', 'Chạm vai giữ trục', 'x16', 'Vai & Lưng', met: 5.8),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'hspu_3_neg',
+          level: 3,
+          name: 'Negative Wall HSPU',
+          englishName: 'Negative Wall HSPU',
+          targetStandard: '4×5 reps hạ chậm 4s',
+          targetValue: 5,
+          isHold: false,
+          met: 7.8,
+          exerciseId: 'wall_hspu_negative',
+          grade: LeverageGrade.bPlus,
+          baseLdi: 32,
+          prerequisiteExerciseIds: ['elevated_pike_pushup', 'wall_handstand_hold'],
+          biomechanicsNote: 'Pha hạ lệch tâm giúp vai chịu toàn bộ 100% trọng lượng cơ thể an toàn.',
+          formCues: ['Ngực hướng tường, hạ đầu chậm đều tiến nhẹ về trước hai tay.'],
+          commonMistake: 'Thả rơi nhanh ở nửa biên độ cuối.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('wall_hspu_negative', 'Hạ chậm Wall HSPU 4s', 'x5', 'Vai & Lưng', met: 7.8),
+            _drill('wall_handstand_hold', 'Handstand áp ngực tường', '00:40', 'Vai & Lưng', met: 6.8),
+            _drill('elevated_pike_pushup', 'Elevated Pike Push-Up', 'x8', 'Vai & Lưng', met: 7.4),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'hspu_4_wall',
+          level: 4,
+          name: 'Chest-to-Wall HSPU',
+          englishName: 'Wall HSPU',
+          targetStandard: '3×6 reps toàn biên độ',
+          targetValue: 6,
+          isHold: false,
+          met: 8.6,
+          exerciseId: 'wall_hspu',
+          grade: LeverageGrade.c,
+          baseLdi: 42,
+          prerequisiteExerciseIds: ['wall_hspu_negative'],
+          biomechanicsNote: 'Đẩy trọn khối lượng cơ thể theo phương thẳng đứng, nhạy với cân nặng.',
+          formCues: ['Chạm nhẹ đỉnh đầu xuống thảm rồi khóa thẳng vai đẩy sát tai.'],
+          commonMistake: 'Võng thắt lưng chạm bụng vào tường.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('wall_hspu', 'Chest-to-Wall HSPU', 'x6', 'Vai & Lưng', met: 8.6),
+            _drill('deficit_hspu', 'Deficit HSPU biên độ sâu', 'x5', 'Vai & Lưng', met: 9.0),
+            _drill('hollow_body_hold', 'Hollow Body Hold', '00:40', 'Bụng', met: 5.5),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'hspu_5_free',
+          level: 5,
+          name: 'Freestanding HSPU',
+          englishName: 'Freestanding HSPU',
+          targetStandard: '3×4 reps tự do',
+          targetValue: 4,
+          isHold: false,
+          met: 9.2,
+          exerciseId: 'freestanding_hspu',
+          grade: LeverageGrade.d,
+          baseLdi: 62,
+          prerequisiteExerciseIds: ['wall_hspu', 'freestanding_handstand'],
+          biomechanicsNote: 'Phối hợp đồng thời sức mạnh đẩy vai và điều chỉnh trọng tâm bằng cổ tay.',
+          formCues: ['Chồm vai nhẹ về trước khi hạ để luôn giữ khối tâm trên lòng bàn tay.'],
+          commonMistake: 'Hạ thẳng đứng khiến mất thăng bằng ngã về sau.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('freestanding_hspu', 'Freestanding HSPU', 'x4', 'Vai & Lưng', met: 9.2),
+            _drill('freestanding_handstand', 'Handstand tự do giữ trục', '00:30', 'Vai & Lưng', met: 7.5),
+            _drill('wall_hspu', 'Wall HSPU tích lũy lực', 'x6', 'Vai & Lưng', met: 8.6),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'hspu_m1_90deg',
+          level: 6,
+          name: '90-Degree Push-Up',
+          englishName: '90-Degree Push-Up',
+          targetStandard: '3×3 reps liền mạch',
+          targetValue: 3,
+          isHold: false,
+          met: 9.6,
+          isMasterUpgrade: true,
+          exerciseId: 'ninety_degree_pushup',
+          grade: LeverageGrade.e,
+          baseLdi: 85,
+          prerequisiteExerciseIds: ['freestanding_hspu', 'ninety_degree_hold'],
+          biomechanicsNote: 'Kết hợp mô-men gập tay nằm ngang (gần Planche) với lực đẩy vai dọc.',
+          formCues: ['Khóa chặt hông-chân thẳng hàng khi hạ qua điểm ngang 90°.'],
+          commonMistake: 'Tụt hông thấp hơn vai lúc đẩy lên.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('ninety_degree_hold', 'Giữ tĩnh góc 90 độ', '00:08', 'Vai & Lưng', met: 8.8),
+            _drill('ninety_degree_pushup', '90-Degree Push-Up', 'x3', 'Vai & Lưng', met: 9.6),
+            _drill('pseudo_planche_pushup', 'Pseudo Planche Push-Up', 'x10', 'Ngực', met: 8.2),
+          ],
+        ),
+      ],
+    ),
+
+    // 9. KÉO XÀ 1 TAY (VERTICAL PULL → ONE-ARM PULL-UP)
+    CalisthenicsSkillTree(
+      id: 'one_arm_pullup_tree',
+      name: 'One-Arm Pull-Up',
+      vietnameseTitle: 'Kéo xà một tay (OAP)',
+      focusTag: 'Cơ xô · Nhị đầu · Lực kẹp',
+      imageAsset: resolveMovementImage('one_arm_pullup_tree'),
+      bannerAsset: 'assets/images/exercise/bg_skill_mastery.png',
+      accentColorValue: 0xFF0D9488,
+      prKey: 'pullup',
+      summary:
+          'Từ Active Hang & Hạ chậm → Pull-Up chuẩn → Archer/Typewriter → Assisted OAP → OAP.',
+      steps: [
+        SkillProgressionStep(
+          id: 'oap_1_neg',
+          level: 1,
+          name: 'Active Hang & Negative Pull-Up',
+          englishName: 'Eccentric Pull-Up',
+          targetStandard: '4×5 reps hạ chậm 5s',
+          targetValue: 5,
+          isHold: false,
+          met: 6.8,
+          exerciseId: 'negative_pullup',
+          grade: LeverageGrade.aPlus,
+          baseLdi: 18,
+          prerequisiteExerciseIds: ['dead_hang', 'active_scapular_hang'],
+          biomechanicsNote: 'Xây lực ghìm bả vai và sức chịu tải gân nhị đầu trước khi kéo đơn tay.',
+          formCues: ['Kiểm soát chậm đều suốt 5 giây xuống thẳng hết khuỷu tay.'],
+          commonMistake: 'Thả rơi tự do nửa dưới biên độ.',
+          dailyCoreDrills: [
+            _drill('dead_hang', 'Treo xà giải nén vai', '00:45', 'Cẳng tay', met: 3.2),
+            _drill('active_scapular_hang', 'Kích hoạt hạ bả vai', 'x12', 'Vai & Lưng', met: 4.5),
+            _drill('negative_pullup', 'Hạ chậm Pull-Up 5 giây', 'x5', 'Vai & Lưng', met: 6.8),
+            _drill('australian_pullup', 'Kéo xà ngang bổ trợ', 'x14', 'Vai & Lưng', met: 6.2),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'oap_2_strict',
+          level: 2,
+          name: 'Strict Pull-Up & L-Sit Pull-Up',
+          englishName: 'Strict Pull-Up',
+          targetStandard: '3×10 reps sạch',
+          targetValue: 10,
+          isHold: false,
+          met: 8.0,
+          exerciseId: 'strict_pullup',
+          grade: LeverageGrade.b,
+          baseLdi: 24,
+          prerequisiteExerciseIds: ['negative_pullup'],
+          biomechanicsNote: 'Tải trọng kéo tỉ lệ thuận trực tiếp với khối lượng cơ thể + tạ đeo thêm.',
+          formCues: ['Mở ngực kéo cằm vượt xà, không đung đưa chân.'],
+          commonMistake: 'Không duỗi hết tay ở vị trí đáy.',
+          dailyCoreDrills: [
+            _drill('active_scapular_hang', 'Kích hoạt hạ bả vai', 'x10', 'Vai & Lưng', met: 4.5),
+            _drill('strict_pullup', 'Strict Pull-Up chuẩn form', 'x10', 'Vai & Lưng', met: 8.0),
+            _drill('lsit_pullup', 'L-Sit Pull-Up', 'x6', 'Vai & Lưng', met: 8.8),
+            _drill('elevated_inverted_row', 'Kéo xà ngang kê chân', 'x12', 'Vai & Lưng', met: 6.8),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'oap_3_archer',
+          level: 3,
+          name: 'Archer Pull-Up',
+          englishName: 'Archer Pull-Up',
+          targetStandard: '3×5 reps mỗi bên',
+          targetValue: 5,
+          isHold: false,
+          met: 8.6,
+          exerciseId: 'archer_pullup',
+          grade: LeverageGrade.cPlus,
+          baseLdi: 48,
+          prerequisiteExerciseIds: ['strict_pullup', 'archer_row'],
+          biomechanicsNote: 'Chuyển khoảng 75% tải trọng sang một tay kéo chính.',
+          formCues: ['Giữ tay phụ duỗi thẳng hỗ trợ nhẹ bên xà.'],
+          commonMistake: 'Gập cả hai tay như kéo xà rộng thông thường.',
+          dailyCoreDrills: [
+            _drill('active_scapular_hang', 'Kích hoạt hạ bả vai', 'x10', 'Vai & Lưng', met: 4.5),
+            _drill('archer_pullup', 'Archer Pull-Up mỗi bên', 'x5 mỗi bên', 'Vai & Lưng', met: 8.6),
+            _drill('archer_row', 'Archer Body Row mỗi bên', 'x8 mỗi bên', 'Vai & Lưng', met: 7.4),
+            _drill('wide_pullup', 'Kéo xà tay rộng', 'x8', 'Vai & Lưng', met: 7.6),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'oap_4_typewriter',
+          level: 4,
+          name: 'Typewriter Pull-Up',
+          englishName: 'Typewriter Pull-Up',
+          targetStandard: '3×6 lượt ngang',
+          targetValue: 6,
+          isHold: false,
+          met: 8.6,
+          exerciseId: 'typewriter_pullup',
+          grade: LeverageGrade.cPlus,
+          baseLdi: 50,
+          prerequisiteExerciseIds: ['archer_pullup'],
+          biomechanicsNote: 'Tăng sức giữ đẳng trường đỉnh xà nơi cánh tay đòn khuỷu khó nhất.',
+          formCues: ['Giữ cằm luôn ngang trên thanh xà khi dịch chuyển ngang.'],
+          commonMistake: 'Rớt người xuống giữa hai lượt trượt.',
+          dailyCoreDrills: [
+            _drill('active_scapular_hang', 'Kích hoạt hạ bả vai', 'x10', 'Vai & Lưng', met: 4.5),
+            _drill('typewriter_pullup', 'Typewriter Pull-Up', 'x6', 'Vai & Lưng', met: 8.6),
+            _drill('archer_pullup', 'Archer Pull-Up mỗi bên', 'x5 mỗi bên', 'Vai & Lưng', met: 8.6),
+            _drill('chest_to_bar_pullup', 'Chest-to-Bar Pull-Up', 'x6', 'Vai & Lưng', met: 8.6),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'oap_5_assisted',
+          level: 5,
+          name: 'Assisted One-Arm Pull-Up',
+          englishName: 'Towel-Assisted OAP',
+          targetStandard: '4×4 reps mỗi tay',
+          targetValue: 4,
+          isHold: false,
+          met: 9.0,
+          exerciseId: 'assisted_oap',
+          grade: LeverageGrade.d,
+          baseLdi: 63,
+          prerequisiteExerciseIds: ['typewriter_pullup'],
+          biomechanicsNote: 'Giảm dần lực hỗ trợ tay phụ theo độ dài khăn vắt xà.',
+          jointPrepNote: 'Nghỉ tối thiểu 48h giữa các buổi kéo đơn tay nặng.',
+          formCues: ['Khóa bả vai tay trụ ngay từ đầu trước khi phát lực kéo.'],
+          commonMistake: 'Kéo lệch cổ bằng lực tay nắm khăn.',
+          dailyCoreDrills: [
+            _drill('dead_hang', 'Treo xà làm nóng gân', '00:40', 'Cẳng tay', met: 3.2),
+            _drill('assisted_oap', 'Kéo xà 1 tay hỗ trợ khăn', 'x4 mỗi bên', 'Vai & Lưng', met: 9.0),
+            _drill('typewriter_pullup', 'Typewriter Pull-Up', 'x6', 'Vai & Lưng', met: 8.6),
+            _drill('lsit_pullup', 'L-Sit Pull-Up khóa bụng', 'x6', 'Vai & Lưng', met: 8.8),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'oap_6_full',
+          level: 6,
+          name: 'Strict One-Arm Pull-Up',
+          englishName: 'One-Arm Pull-Up',
+          targetStandard: '3×2 reps mỗi tay',
+          targetValue: 2,
+          isHold: false,
+          met: 9.6,
+          isMasterUpgrade: true,
+          exerciseId: 'one_arm_pullup',
+          grade: LeverageGrade.e,
+          baseLdi: 86,
+          prerequisiteExerciseIds: ['assisted_oap'],
+          biomechanicsNote: 'Một tay gánh 100% tải trọng + mô-men chống xoay toàn thân.',
+          formCues: ['Siết bụng giữ thân ít xoay nhất có thể, cằm vượt ngang xà.'],
+          commonMistake: 'Giật đà từ hông gây áp lực mạnh lên gân mặt trong khuỷu.',
+          dailyCoreDrills: [
+            _drill('active_scapular_hang', 'Treo kích hoạt vai trụ', 'x10', 'Vai & Lưng', met: 4.5),
+            _drill('one_arm_pullup', 'Strict One-Arm Pull-Up', 'x2 mỗi bên', 'Vai & Lưng', met: 9.6),
+            _drill('assisted_oap', 'Assisted OAP giảm hỗ trợ', 'x4 mỗi bên', 'Vai & Lưng', met: 9.0),
+            _drill('hanging_leg_raise', 'Treo xà nâng chân', 'x10', 'Bụng', met: 6.8),
+          ],
+        ),
+      ],
+    ),
+
+    // 10. LỰC NÉN HÔNG: L-SIT → V-SIT → MANNA
+    CalisthenicsSkillTree(
+      id: 'compression_manna',
+      name: 'L-Sit → V-Sit → Manna',
+      vietnameseTitle: 'Lực nén hông & Vai sau',
+      focusTag: 'Cơ gập hông · Bụng dưới · Vai sau',
+      imageAsset: resolveMovementImage('compression_manna'),
+      bannerAsset: 'assets/images/exercise/bg_skill_mastery.png',
+      accentColorValue: 0xFF6366F1,
+      prKey: 'lsit',
+      summary:
+          'Từ Pike Compression → Tuck L-Sit → 1-Leg → Full L-Sit → V-Sit → Manna.',
+      steps: [
+        SkillProgressionStep(
+          id: 'manna_1_pike',
+          level: 1,
+          name: 'Seated Pike Compression',
+          englishName: 'Seated Pike Leg Lift',
+          targetStandard: '3×12 reps nâng chân',
+          targetValue: 12,
+          isHold: false,
+          met: 5.2,
+          exerciseId: 'seated_pike_compression',
+          grade: LeverageGrade.aPlus,
+          baseLdi: 18,
+          prerequisiteExerciseIds: ['active_pike_stretch'],
+          biomechanicsNote: 'Tạo sức nén chủ động cơ gập hông kết hợp khóa thẳng khớp gối.',
+          formCues: ['Giữ ngực mở thẳng, không ngả người ra sau khi nhấc gót chân.'],
+          commonMistake: 'Chùng gối khi nâng hai chân khỏi sàn.',
+          dailyCoreDrills: [
+            _drill('active_pike_stretch', 'Ép gập hông chủ động', '00:40', 'Bụng', met: 3.0),
+            _drill('seated_pike_compression', 'Seated Pike Leg Lift', 'x12', 'Bụng', met: 5.2),
+            _drill('dead_bug', 'Dead Bug kiểm soát lưng', 'x12 mỗi bên', 'Bụng', met: 3.6),
+            _drill('hollow_body_hold', 'Hollow Body Hold', '00:35', 'Bụng', met: 5.5),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'manna_2_tuck',
+          level: 2,
+          name: 'Tuck L-Sit Hold',
+          englishName: 'Tuck L-Sit',
+          targetStandard: '3×20 giây vững vai',
+          targetValue: 20,
+          isHold: true,
+          met: 6.2,
+          exerciseId: 'tuck_lsit',
+          grade: LeverageGrade.aPlus,
+          baseLdi: 19,
+          prerequisiteExerciseIds: ['seated_pike_compression'],
+          biomechanicsNote: 'Thu ngắn cánh tay đòn chân để tập trung vào lực ấn hạ bả vai.',
+          formCues: ['Đẩy mạnh tay xuống sàn giữ cổ dài, xa tai.'],
+          commonMistake: 'Rụt vai lên gần tai khi mệt.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('tuck_lsit', 'Tuck L-Sit Hold', '00:20', 'Bụng', met: 6.2),
+            _drill('seated_pike_compression', 'Seated Pike Leg Lift', 'x12', 'Bụng', met: 5.2),
+            _drill('active_pike_stretch', 'Ép gập hông giãn gân kheo', '00:40', 'Bụng', met: 3.0),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'manna_3_oneleg',
+          level: 3,
+          name: 'One-Leg L-Sit',
+          englishName: 'One-Leg L-Sit',
+          targetStandard: '3×15 giây mỗi bên',
+          targetValue: 15,
+          isHold: true,
+          met: 6.8,
+          exerciseId: 'one_leg_lsit',
+          grade: LeverageGrade.b,
+          baseLdi: 24,
+          prerequisiteExerciseIds: ['tuck_lsit'],
+          biomechanicsNote: 'Tăng gấp đôi mô-men gập hông ở 1 bên để tiến dần tới Full L-Sit.',
+          formCues: ['Chân duỗi thẳng ngang hông, đổi chân sau mỗi hiệp.'],
+          commonMistake: 'Chân duỗi bị hạ thấp dưới mặt ghế.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('one_leg_lsit', 'One-Leg L-Sit mỗi bên', '00:15', 'Bụng', met: 6.8),
+            _drill('tuck_lsit', 'Tuck L-Sit giữ chắc vai', '00:20', 'Bụng', met: 6.2),
+            _drill('hanging_leg_raise', 'Treo xà nâng chân', 'x10', 'Bụng', met: 6.8),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'manna_4_full',
+          level: 4,
+          name: 'Full L-Sit Hold',
+          englishName: 'Full L-Sit',
+          targetStandard: '3×20 giây thẳng gối',
+          targetValue: 20,
+          isHold: true,
+          met: 7.4,
+          exerciseId: 'lsit_hold',
+          grade: LeverageGrade.b,
+          baseLdi: 26,
+          prerequisiteExerciseIds: ['one_leg_lsit', 'hanging_leg_raise'],
+          biomechanicsNote: 'Chiều dài chân càng lớn càng đòi hỏi lực nén hông và tay ấn cao hơn.',
+          formCues: ['Duỗi mũi chân, ép chặt hai đùi sát vào nhau.'],
+          commonMistake: 'Cong gập đầu gối để giữ chân cao.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('lsit_hold', 'Full L-Sit Hold', '00:20', 'Bụng', met: 7.4),
+            _drill('seated_pike_compression', 'Nén hông Pike khép chân', 'x14', 'Bụng', met: 5.4),
+            _drill('active_pike_stretch', 'Ép gập hông chủ động', '00:40', 'Bụng', met: 3.0),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'manna_5_vsit',
+          level: 5,
+          name: 'V-Sit Hold (45°–75°)',
+          englishName: 'V-Sit Hold',
+          targetStandard: '3×12 giây nâng cao',
+          targetValue: 12,
+          isHold: true,
+          met: 8.6,
+          exerciseId: 'vsit_hold',
+          grade: LeverageGrade.dPlus,
+          baseLdi: 72,
+          prerequisiteExerciseIds: ['lsit_hold', 'active_pike_stretch'],
+          biomechanicsNote: 'Huy động đồng thời vai sau duỗi sâu và lực nén đùi sát ngực.',
+          formCues: ['Đẩy nhẹ hông về trước bàn tay khi nâng chân lên góc chữ V.'],
+          commonMistake: 'Ngả lưng quá xa khiến không nâng được hông.',
+          dailyCoreDrills: [
+            _drill('active_pike_stretch', 'Ép gập hông sâu', '00:45', 'Bụng', met: 3.0),
+            _drill('vsit_hold', 'V-Sit Hold (45°–75°)', '00:12', 'Bụng', met: 8.6),
+            _drill('lsit_hold', 'Full L-Sit nâng hông', '00:20', 'Bụng', met: 7.4),
+            _drill('german_hang', 'German Hang mở vai sau', '00:25', 'Vai & Lưng', met: 5.0),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'manna_m1_full',
+          level: 6,
+          name: 'Manna Hold',
+          englishName: 'Manna',
+          targetStandard: '3×5 giây ngang vai',
+          targetValue: 5,
+          isHold: true,
+          met: 9.6,
+          isMasterUpgrade: true,
+          exerciseId: 'manna_hold',
+          grade: LeverageGrade.h,
+          baseLdi: 175,
+          prerequisiteExerciseIds: ['vsit_hold'],
+          biomechanicsNote: 'Cực hạn về lực nén hông và biên độ duỗi vai sau trong Calisthenics.',
+          formCues: ['Xoay bàn tay hướng ra sau và giữ khuỷu khóa thẳng.'],
+          commonMistake: 'Ép vai sau đột ngột khi chưa đủ độ dẻo.',
+          dailyCoreDrills: [
+            _drill('german_hang', 'German Hang mở vai sau', '00:25', 'Vai & Lưng', met: 5.0),
+            _drill('manna_hold', 'Manna Hold', '00:05', 'Bụng', met: 9.6),
+            _drill('vsit_hold', 'V-Sit Hold đỉnh cao', '00:12', 'Bụng', met: 8.6),
+            _drill('active_pike_stretch', 'Ép gập hông chủ động', '00:45', 'Bụng', met: 3.0),
+          ],
+        ),
+      ],
+    ),
+
+    // 11. TRỤC LÕI CHỐNG DUỖI: HOLLOW → DRAGON FLAG
+    CalisthenicsSkillTree(
+      id: 'dragon_flag_core',
+      name: 'Dragon Flag',
+      vietnameseTitle: 'Trục lõi chống duỗi',
+      focusTag: 'Bụng toàn phần · Cơ xô · Lưng dưới',
+      imageAsset: resolveMovementImage('dragon_flag_core'),
+      bannerAsset: 'assets/images/exercise/bg_skill_mastery.png',
+      accentColorValue: 0xFF14B8A6,
+      prKey: 'lsit',
+      summary:
+          'Từ Hollow Body Hold → Tuck → Hạ chậm thẳng thân → Straddle → Full Dragon Flag.',
+      steps: [
+        SkillProgressionStep(
+          id: 'dflag_1_hollow',
+          level: 1,
+          name: 'Hollow Body Hold',
+          englishName: 'Hollow Hold',
+          targetStandard: '3×40 giây dán lưng dưới',
+          targetValue: 40,
+          isHold: true,
+          met: 5.5,
+          exerciseId: 'hollow_body_hold',
+          grade: LeverageGrade.aPlus,
+          baseLdi: 17,
+          prerequisiteExerciseIds: ['dead_bug', 'plank'],
+          biomechanicsNote: 'Nền tảng cuộn xương chậu sau để không gãy hông trong các bài lever.',
+          formCues: ['Dán chặt thắt lưng xuống thảm suốt thời gian giữ.'],
+          commonMistake: 'Nhấc hở thắt lưng khỏi sàn.',
+          dailyCoreDrills: [
+            _drill('dead_bug', 'Dead Bug dán lưng dưới', 'x12 mỗi bên', 'Bụng', met: 3.6),
+            _drill('hollow_body_hold', 'Hollow Body Hold', '00:40', 'Bụng', met: 5.5),
+            _drill('plank', 'Plank khóa trục thân', '00:45', 'Bụng', met: 4.8),
+            _drill('leg_raises', 'Nằm nâng thẳng chân', 'x14', 'Bụng', met: 5.2),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'dflag_2_tuck',
+          level: 2,
+          name: 'Tuck Dragon Flag',
+          englishName: 'Tuck Dragon Flag',
+          targetStandard: '3×8 reps kiểm soát',
+          targetValue: 8,
+          isHold: false,
+          met: 7.4,
+          exerciseId: 'tuck_dragon_flag',
+          grade: LeverageGrade.b,
+          baseLdi: 25,
+          prerequisiteExerciseIds: ['hollow_body_hold'],
+          biomechanicsNote: 'Đòn bẩy ngắn giúp điểm tựa bả vai thích nghi tải trọng an toàn.',
+          formCues: ['Tựa trên bả vai, tuyệt đối không đè lên đốt sống cổ.'],
+          commonMistake: 'Rơi nhanh khi hạ hông về ghế.',
+          dailyCoreDrills: [
+            _drill('hollow_body_hold', 'Hollow Body khởi động', '00:35', 'Bụng', met: 5.5),
+            _drill('tuck_dragon_flag', 'Tuck Dragon Flag', 'x8', 'Bụng', met: 7.4),
+            _drill('hanging_leg_raise', 'Treo xà nâng chân', 'x10', 'Bụng', met: 6.8),
+            _drill('dead_bug', 'Dead Bug thả lỏng kiểm soát', 'x10 mỗi bên', 'Bụng', met: 3.6),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'dflag_3_neg',
+          level: 3,
+          name: 'Negative Dragon Flag',
+          englishName: 'Eccentric Dragon Flag',
+          targetStandard: '3×5 reps hạ chậm 4s',
+          targetValue: 5,
+          isHold: false,
+          met: 8.2,
+          exerciseId: 'dragon_flag_negative',
+          grade: LeverageGrade.bPlus,
+          baseLdi: 33,
+          prerequisiteExerciseIds: ['tuck_dragon_flag'],
+          biomechanicsNote: 'Đòn bẩy thẳng tối đa ở pha hạ lệch tâm giúp bụng khỏe rất nhanh.',
+          formCues: ['Siết chặt mông và đùi để thân thẳng như tấm ván.'],
+          commonMistake: 'Gãy góc hông khi hạ xuống gần sàn.',
+          dailyCoreDrills: [
+            _drill('hollow_body_hold', 'Hollow Body Hold', '00:35', 'Bụng', met: 5.5),
+            _drill('dragon_flag_negative', 'Hạ chậm Dragon Flag 4s', 'x5', 'Bụng', met: 8.2),
+            _drill('tuck_dragon_flag', 'Tuck Dragon Flag bổ trợ', 'x8', 'Bụng', met: 7.4),
+            _drill('plank', 'Plank siết mông bụng', '00:45', 'Bụng', met: 4.8),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'dflag_4_straddle',
+          level: 4,
+          name: 'Straddle Dragon Flag',
+          englishName: 'Straddle Dragon Flag',
+          targetStandard: '3×6 reps sạch',
+          targetValue: 6,
+          isHold: false,
+          met: 8.4,
+          exerciseId: 'straddle_dragon_flag',
+          grade: LeverageGrade.c,
+          baseLdi: 39,
+          prerequisiteExerciseIds: ['dragon_flag_negative'],
+          biomechanicsNote: 'Tách chân rút gọn cánh tay đòn để dễ dàng kéo ngược cả thân lên.',
+          formCues: ['Khóa thẳng gối suốt cả pha hạ và pha kéo lên.'],
+          commonMistake: 'Rút gối co lại để giảm tải.',
+          dailyCoreDrills: [
+            _drill('hollow_body_hold', 'Hollow Body Hold', '00:35', 'Bụng', met: 5.5),
+            _drill('straddle_dragon_flag', 'Straddle Dragon Flag', 'x6', 'Bụng', met: 8.4),
+            _drill('dragon_flag_negative', 'Hạ chậm thẳng thân', 'x5', 'Bụng', met: 8.2),
+            _drill('windshield_wiper', 'Quạt chân liên sườn', 'x10', 'Bụng', met: 7.6),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'dflag_4_full',
+          level: 5,
+          name: 'Full Dragon Flag',
+          englishName: 'Full Dragon Flag',
+          targetStandard: '3×5 reps chuẩn form',
+          targetValue: 5,
+          isHold: false,
+          met: 8.8,
+          isMasterUpgrade: true,
+          exerciseId: 'dragon_flag',
+          grade: LeverageGrade.c,
+          baseLdi: 44,
+          prerequisiteExerciseIds: ['straddle_dragon_flag'],
+          biomechanicsNote: 'Cánh tay đòn dài nhất từ bả vai tới mũi chân, nhạy với chiều cao người tập.',
+          formCues: ['Khép sát hai chân, hạ sát ghế rồi kéo thẳng về đỉnh nến.'],
+          commonMistake: 'Võng lưng dưới lúc đổi chiều ở điểm thấp.',
+          dailyCoreDrills: [
+            _drill('hollow_body_hold', 'Hollow Body Hold', '00:35', 'Bụng', met: 5.5),
+            _drill('dragon_flag', 'Full Dragon Flag', 'x5', 'Bụng', met: 8.8),
+            _drill('straddle_dragon_flag', 'Straddle Dragon Flag', 'x6', 'Bụng', met: 8.4),
+            _drill('lsit_hold', 'Full L-Sit siết bụng dưới', '00:20', 'Bụng', met: 7.4),
+          ],
+        ),
+      ],
+    ),
+
+    // 12. CHÂN ĐƠN & GÂN KHEO TẠI NHÀ: PISTOL · SHRIMP · NORDIC · DRAGON
+    CalisthenicsSkillTree(
+      id: 'unilateral_legs',
+      name: 'Pistol · Nordic · Dragon',
+      vietnameseTitle: 'Chân đơn & Gân kheo tại nhà',
+      focusTag: 'Đùi trước · Gân kheo · Khớp gối',
+      imageAsset: resolveMovementImage('unilateral_legs'),
+      bannerAsset: 'assets/images/exercise/bg_skill_mastery.png',
+      accentColorValue: 0xFF16865B,
+      prKey: 'pushup',
+      summary:
+          'Từ Cossack & Split Squat → Assisted Pistol → Pistol → Shrimp → Nordic Curl → Dragon Squat.',
+      steps: [
+        SkillProgressionStep(
+          id: 'legs_1_cossack',
+          level: 1,
+          name: 'Cossack & Split Squat',
+          englishName: 'Cossack Squat',
+          targetStandard: '3×10 reps mỗi bên',
+          targetValue: 10,
+          isHold: false,
+          met: 5.4,
+          exerciseId: 'cossack_squat',
+          grade: LeverageGrade.aPlus,
+          baseLdi: 17,
+          prerequisiteExerciseIds: ['squat'],
+          biomechanicsNote: 'Mở biên độ cổ chân và háng nền tảng cho mọi biến thể squat 1 chân.',
+          formCues: ['Giữ gót chân trụ bám chắc sàn nhà.'],
+          commonMistake: 'Gù lưng hoặc sụp gối vào trong.',
+          dailyCoreDrills: [
+            _drill('cossack_squat', 'Cossack Squat mở khớp háng', 'x10 mỗi bên', 'Chân', met: 5.4),
+            _drill('squat', 'Squat sâu chuẩn form', 'x20', 'Chân', met: 6.0),
+            _drill('bulgarian_split_squat', 'Bulgarian Split Squat', 'x10 mỗi bên', 'Chân', met: 6.6),
+            _drill('glute_bridge', 'Nâng mông kích hoạt sau đùi', 'x15', 'Mông', met: 4.2),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'legs_2_assisted',
+          level: 2,
+          name: 'Assisted Pistol Squat',
+          englishName: 'Assisted Pistol Squat',
+          targetStandard: '3×8 reps mỗi chân',
+          targetValue: 8,
+          isHold: false,
+          met: 6.8,
+          exerciseId: 'assisted_pistol_squat',
+          grade: LeverageGrade.aPlus,
+          baseLdi: 19,
+          prerequisiteExerciseIds: ['cossack_squat', 'bulgarian_split_squat'],
+          biomechanicsNote: 'Giảm dần lực kéo tay vào điểm tựa để làm quen thăng bằng 1 chân.',
+          formCues: ['Ngồi sâu hết biên độ hông, đạp bằng toàn bộ bàn chân trụ.'],
+          commonMistake: 'Dùng tay kéo quá nhiều ở đáy.',
+          dailyCoreDrills: [
+            _drill('cossack_squat', 'Cossack Squat khởi động háng', 'x8 mỗi bên', 'Chân', met: 5.4),
+            _drill('assisted_pistol_squat', 'Assisted Pistol Squat', 'x8 mỗi bên', 'Chân', met: 6.8),
+            _drill('bulgarian_split_squat', 'Bulgarian Split Squat', 'x12 mỗi bên', 'Chân', met: 6.6),
+            _drill('calf_raises', 'Nhón bắp chân kiểm soát', 'x18', 'Chân', met: 4.5),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'legs_3_pistol',
+          level: 3,
+          name: 'Full Pistol Squat',
+          englishName: 'Pistol Squat',
+          targetStandard: '3×6 reps mỗi chân',
+          targetValue: 6,
+          isHold: false,
+          met: 7.8,
+          exerciseId: 'pistol_squat',
+          grade: LeverageGrade.b,
+          baseLdi: 25,
+          prerequisiteExerciseIds: ['assisted_pistol_squat'],
+          biomechanicsNote: 'Chịu trọn 100% tải trọng cơ thể trên 1 chân kèm lực nén giữ chân trước.',
+          formCues: ['Duỗi thẳng chân không trụ, giữ mũi chân hướng lên nhẹ.'],
+          commonMistake: 'Nhấc gót chân trụ khỏi sàn.',
+          dailyCoreDrills: [
+            _drill('cossack_squat', 'Cossack Squat mở cổ chân', 'x8 mỗi bên', 'Chân', met: 5.4),
+            _drill('pistol_squat', 'Full Pistol Squat', 'x6 mỗi bên', 'Chân', met: 7.8),
+            _drill('reverse_nordic_curl', 'Reverse Nordic bảo vệ gối', 'x8', 'Chân', met: 5.8),
+            _drill('nordic_hamstring_negative', 'Hạ chậm Nordic tại nhà', 'x6', 'Chân', met: 6.4),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'legs_4_shrimp',
+          level: 4,
+          name: 'Shrimp Squat',
+          englishName: 'Shrimp Squat',
+          targetStandard: '3×6 reps mỗi chân',
+          targetValue: 6,
+          isHold: false,
+          met: 8.2,
+          exerciseId: 'shrimp_squat',
+          grade: LeverageGrade.c,
+          baseLdi: 39,
+          prerequisiteExerciseIds: ['pistol_squat'],
+          biomechanicsNote: 'Đưa tải lùi sâu về gót và đùi trước, tăng sức mạnh gối bền bỉ.',
+          formCues: ['Chạm nhẹ đầu gối sau xuống thảm êm rồi đứng thẳng.'],
+          commonMistake: 'Đập mạnh đầu gối sau xuống nền cứng.',
+          dailyCoreDrills: [
+            _drill('cossack_squat', 'Cossack Squat khởi động', 'x8 mỗi bên', 'Chân', met: 5.4),
+            _drill('shrimp_squat', 'Shrimp Squat mỗi chân', 'x6 mỗi bên', 'Chân', met: 8.2),
+            _drill('sissy_squat', 'Sissy Squat cô lập đùi trước', 'x8', 'Chân', met: 6.8),
+            _drill('nordic_hamstring_negative', 'Hạ chậm Nordic', 'x6', 'Chân', met: 6.4),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'legs_5_nordic',
+          level: 5,
+          name: 'Nordic Hamstring Curl',
+          englishName: 'Nordic Curl',
+          targetStandard: '3×5 reps không dùng tay',
+          targetValue: 5,
+          isHold: false,
+          met: 7.8,
+          exerciseId: 'nordic_hamstring_curl',
+          grade: LeverageGrade.d,
+          baseLdi: 60,
+          prerequisiteExerciseIds: ['nordic_hamstring_negative'],
+          biomechanicsNote: 'Đòn bẩy gân kheo dài từ gối giúp gia cố toàn diện chuỗi cơ sau tại nhà.',
+          formCues: ['Giữ thẳng hông từ gối tới vai, không gập gãy thắt lưng.'],
+          commonMistake: 'Lùi mông ra sau khi kéo lên.',
+          dailyCoreDrills: [
+            _drill('glute_bridge', 'Glute Bridge kích hoạt gân kheo', 'x15', 'Mông', met: 4.2),
+            _drill('nordic_hamstring_curl', 'Full Nordic Hamstring Curl', 'x5', 'Chân', met: 7.8),
+            _drill('single_leg_glute_bridge', 'Nâng mông 1 chân', 'x12 mỗi bên', 'Mông', met: 4.8),
+            _drill('pistol_squat', 'Pistol Squat giữ cân bằng', 'x6 mỗi bên', 'Chân', met: 7.8),
+          ],
+        ),
+        SkillProgressionStep(
+          id: 'legs_6_dragon',
+          level: 6,
+          name: 'Dragon Squat',
+          englishName: 'Dragon Squat',
+          targetStandard: '3×5 reps mỗi chân',
+          targetValue: 5,
+          isHold: false,
+          met: 8.6,
+          isMasterUpgrade: true,
+          exerciseId: 'dragon_squat',
+          grade: LeverageGrade.dPlus,
+          baseLdi: 72,
+          prerequisiteExerciseIds: ['shrimp_squat', 'cossack_squat'],
+          biomechanicsNote: 'Kết hợp sức mạnh chân đơn với độ linh hoạt xoay hông và cổ chân tối đa.',
+          formCues: ['Giữ gối trụ hướng theo mũi chân khi luồn chân sau chéo xuống sâu.'],
+          commonMistake: 'Sụp gối trụ vào trong gây xoắn khớp gối.',
+          dailyCoreDrills: [
+            _drill('cossack_squat', 'Cossack Squat mở háng sâu', 'x10 mỗi bên', 'Chân', met: 5.4),
+            _drill('dragon_squat', 'Dragon Squat mỗi chân', 'x5 mỗi bên', 'Chân', met: 8.6),
+            _drill('shrimp_squat', 'Shrimp Squat bổ trợ', 'x6 mỗi bên', 'Chân', met: 8.2),
+            _drill('nordic_hamstring_curl', 'Nordic Hamstring Curl', 'x5', 'Chân', met: 7.8),
+          ],
         ),
       ],
     ),
@@ -1259,6 +2201,12 @@ class CalisthenicsCatalog {
           exerciseId: 'tap_swing',
           formCues: ['Đợi đúng đỉnh không trọng lực cuối pha văng mới mở nhẹ lòng bàn tay.'],
           commonMistake: 'Nhảy tay lúc lực kéo xuống đang mạnh nhất.',
+          dailyCoreDrills: [
+            _drill('dead_hang', 'Treo xà làm nóng lực kẹp', '00:40', 'Cẳng tay', met: 3.2),
+            _drill('tap_swing', 'Bar Re-Grip & Pop Swing', 'x8', 'Vai & Lưng', met: 7.4),
+            _drill('explosive_chest_pullup', 'Kéo xà bùng nổ', 'x6', 'Vai & Lưng', met: 8.5),
+            _drill('hollow_body_hold', 'Hollow Body Hold', '00:35', 'Bụng', met: 5.5),
+          ],
         ),
         SkillProgressionStep(
           id: 'dy_sw_3_180',
@@ -1272,6 +2220,12 @@ class CalisthenicsCatalog {
           exerciseId: 'swing_180',
           formCues: ['Kéo vai lên cao trước khi xoay hông 180° bắt lại thanh xà.'],
           commonMistake: 'Xoay đầu khi cơ thể đã bắt đầu rơi thấp.',
+          dailyCoreDrills: [
+            _drill('tap_swing', 'Tap Swing lấy đà', 'x8', 'Vai & Lưng', met: 6.5),
+            _drill('swing_180', 'Swing 180 mỗi bên', 'x6', 'Vai & Lưng', met: 7.8),
+            _drill('active_scapular_hang', 'Kích hoạt hạ bả vai', 'x10', 'Vai & Lưng', met: 4.5),
+            _drill('windshield_wiper', 'Quạt chân kiểm soát xoay', 'x10', 'Bụng', met: 7.6),
+          ],
         ),
         SkillProgressionStep(
           id: 'dy_sw_4_360',
@@ -1285,6 +2239,12 @@ class CalisthenicsCatalog {
           exerciseId: 'swing_360',
           formCues: ['Khép tay gần thân để tăng tốc độ xoay tròn 360° quanh trục đứng.'],
           commonMistake: 'Vung chân sang ngang gây xoắn lệch khi bắt xà.',
+          dailyCoreDrills: [
+            _drill('tap_swing', 'High Tap Swing', 'x8', 'Vai & Lưng', met: 7.0),
+            _drill('swing_360', 'Swing 360 xoay tròn', 'x4', 'Toàn thân', met: 9.0),
+            _drill('swing_180', 'Swing 180 giữ cảm giác bắt xà', 'x6', 'Vai & Lưng', met: 7.8),
+            _drill('hollow_body_hold', 'Hollow Body siết lõi', '00:35', 'Bụng', met: 5.5),
+          ],
         ),
         SkillProgressionStep(
           id: 'dy_sw_m1_tornado',
@@ -1299,6 +2259,12 @@ class CalisthenicsCatalog {
           exerciseId: 'tornado_360',
           formCues: ['Tạo đỉnh cao vượt xà trước khi khóa góc xoay 360°/540°.'],
           commonMistake: 'Mất điểm nhìn xà lúc xoay nửa vòng cuối.',
+          dailyCoreDrills: [
+            _drill('tap_swing', 'High Tap Swing khởi động', 'x8', 'Vai & Lưng', met: 7.0),
+            _drill('tornado_360', 'Tornado 360 xoay kép', 'x3', 'Toàn thân', met: 9.3),
+            _drill('swing_360', 'Swing 360 giữ nhịp', 'x4', 'Toàn thân', met: 9.0),
+            _drill('hanging_leg_raise', 'Nâng chân chạm xà', 'x10', 'Bụng', met: 6.8),
+          ],
         ),
       ],
     ),
@@ -1328,6 +2294,12 @@ class CalisthenicsCatalog {
           exerciseId: 'straight_bar_dip',
           formCues: ['Hạ ngực gần xà rồi đẩy bùng nổ nhấc nhẹ lòng bàn tay khỏi thanh xà.'],
           commonMistake: 'Chồm người quá xa về trước mất cân bằng.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('straight_bar_dip', 'Explosive Straight Bar Dip', 'x10', 'Ngực', met: 7.6),
+            _drill('parallel_bar_dip', 'Chống xà kép bùng nổ', 'x12', 'Ngực', met: 8.0),
+            _drill('explosive_clap_pushup', 'Hít đất bật vỗ tay', 'x10', 'Ngực', met: 8.2),
+          ],
         ),
         SkillProgressionStep(
           id: 'dy_ol_2_hop',
@@ -1341,6 +2313,12 @@ class CalisthenicsCatalog {
           exerciseId: 'cali_ollie',
           formCues: ['Đánh nhẹ gối lấy nhịp hông kết hợp đẩy vai bật lên trên xà.'],
           commonMistake: 'Khóa cứng khuỷu tay khi hạ đáp lại.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('cali_ollie', 'Hip Pop & Small Bar Hop', 'x8', 'Toàn thân', met: 7.8),
+            _drill('straight_bar_dip', 'Straight Bar Dip', 'x10', 'Ngực', met: 7.6),
+            _drill('hollow_body_hold', 'Hollow Body Hold', '00:35', 'Bụng', met: 5.5),
+          ],
         ),
         SkillProgressionStep(
           id: 'dy_ol_3_clap',
@@ -1354,6 +2332,12 @@ class CalisthenicsCatalog {
           exerciseId: 'cali_ollie',
           formCues: ['Giữ trọng tâm hơi đổ trước thanh xà khi thu tay và đặt lại nhanh.'],
           commonMistake: 'Ngả lưng ra sau làm trượt tay khỏi xà.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('cali_ollie', 'Bar Re-grip & P-Bar Hop', 'x6', 'Toàn thân', met: 8.2),
+            _drill('explosive_clap_pushup', 'Hít đất bật vỗ tay', 'x10', 'Ngực', met: 8.2),
+            _drill('hanging_leg_raise', 'Nâng chân lấy nhịp hông', 'x10', 'Bụng', met: 6.8),
+          ],
         ),
         SkillProgressionStep(
           id: 'dy_ol_4_ollie',
@@ -1367,6 +2351,12 @@ class CalisthenicsCatalog {
           exerciseId: 'cali_ollie',
           formCues: ['Bật thẳng lên không ngang đùi/gối, thu chân gọn rồi tiếp xà êm.'],
           commonMistake: 'Không giữ được độ êm cổ tay khi tiếp xà.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('cali_ollie', 'Full Calisthenics Ollie', 'x5', 'Toàn thân', met: 8.6),
+            _drill('straight_bar_dip', 'Straight Bar Dip cao', 'x10', 'Ngực', met: 7.8),
+            _drill('deep_dip', 'Deep Dip khóa khớp vai', 'x10', 'Ngực', met: 8.2),
+          ],
         ),
         SkillProgressionStep(
           id: 'dy_ol_m1_switch',
@@ -1381,6 +2371,12 @@ class CalisthenicsCatalog {
           exerciseId: 'cali_ollie',
           formCues: ['Kết hợp Ollie cao và xoay hông đổi mặt qua thanh xà dứt khoát.'],
           commonMistake: 'Thiếu độ cao khi xoay hông.',
+          dailyCoreDrills: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('cali_ollie', 'Switchblade / Over-Bar Hop', 'x3', 'Toàn thân', met: 9.0),
+            _drill('swing_180', 'Swing 180 rèn phản xạ xoay', 'x6', 'Vai & Lưng', met: 7.8),
+            _drill('windshield_wiper', 'Quạt chân liên sườn', 'x10', 'Bụng', met: 7.6),
+          ],
         ),
       ],
     ),
@@ -1410,6 +2406,12 @@ class CalisthenicsCatalog {
           exerciseId: 'tap_swing',
           formCues: ['Chống thẳng tay trên xà, đẩy hông tách ra sau tạo không gian văng.'],
           commonMistake: 'Gập bụng quá nhiều làm mất sức bật thẳng thân.',
+          dailyCoreDrills: [
+            _drill('dead_hang', 'Treo xà giải nén vai', '00:40', 'Cẳng tay', met: 3.2),
+            _drill('tap_swing', 'Support Hold & Cast Back', 'x8', 'Vai & Lưng', met: 6.8),
+            _drill('straight_bar_dip', 'Chống giữ trên xà đơn', 'x10', 'Ngực', met: 7.4),
+            _drill('hollow_body_hold', 'Hollow Body Hold', '00:35', 'Bụng', met: 5.5),
+          ],
         ),
         SkillProgressionStep(
           id: 'dy_bg_2_hip',
@@ -1423,6 +2425,12 @@ class CalisthenicsCatalog {
           exerciseId: 'baby_giant',
           formCues: ['Áp sát hông vào xà, ngả vai sau để gót chân dẫn vòng quay quanh xà.'],
           commonMistake: 'Tách hông ra xa thanh xà giữa vòng quay.',
+          dailyCoreDrills: [
+            _drill('tap_swing', 'Tap Swing khởi động', 'x8', 'Vai & Lưng', met: 6.5),
+            _drill('baby_giant', 'Back Hip Circle', 'x5', 'Vai & Lưng', met: 7.6),
+            _drill('hanging_leg_raise', 'Nâng chân chạm xà', 'x10', 'Bụng', met: 6.8),
+            _drill('strict_pullup', 'Kéo xà kiểm soát', 'x8', 'Vai & Lưng', met: 8.0),
+          ],
         ),
         SkillProgressionStep(
           id: 'dy_bg_3_baby',
@@ -1436,6 +2444,12 @@ class CalisthenicsCatalog {
           exerciseId: 'baby_giant',
           formCues: ['Giữ tay thẳng lúc đổ sau, quét mạnh qua đáy và đẩy cổ tay lật lên đỉnh.'],
           commonMistake: 'Kéo sớm ở đáy vòng khiến mất đà đi lên.',
+          dailyCoreDrills: [
+            _drill('tap_swing', 'Tap Swing cao', 'x8', 'Vai & Lưng', met: 6.8),
+            _drill('baby_giant', 'Baby Giant quay vòng', 'x5', 'Vai & Lưng', met: 8.4),
+            _drill('straight_bar_dip', 'Đẩy cổ tay lật đỉnh xà', 'x10', 'Ngực', met: 7.6),
+            _drill('hollow_body_hold', 'Hollow Body Hold', '00:35', 'Bụng', met: 5.5),
+          ],
         ),
         SkillProgressionStep(
           id: 'dy_bg_4_clear',
@@ -1449,6 +2463,12 @@ class CalisthenicsCatalog {
           exerciseId: 'baby_giant',
           formCues: ['Đổ người về sau với hông tách xà, đẩy vai vào Handstand cuối vòng.'],
           commonMistake: 'Chạm đùi vào xà giữa chừng.',
+          dailyCoreDrills: [
+            _drill('tap_swing', 'High Tap Swing', 'x8', 'Vai & Lưng', met: 7.0),
+            _drill('baby_giant', 'Clear Hip Circle', 'x4', 'Vai & Lưng', met: 8.8),
+            _drill('wall_handstand_hold', 'Handstand giữ trục vai', '00:35', 'Vai & Lưng', met: 6.8),
+            _drill('tuck_front_lever', 'Tuck Front Lever', '00:15', 'Vai & Lưng', met: 7.4),
+          ],
         ),
         SkillProgressionStep(
           id: 'dy_bg_m1_giant',
@@ -1463,6 +2483,12 @@ class CalisthenicsCatalog {
           exerciseId: 'giant_circle',
           formCues: ['Duỗi thẳng toàn thân quay tròn hoàn chỉnh qua đỉnh Handstand.'],
           commonMistake: 'Chùng khuỷu tay hoặc ngẩng đầu nhìn xuống.',
+          dailyCoreDrills: [
+            _drill('tap_swing', 'Tap Swing biên độ lớn', 'x8', 'Vai & Lưng', met: 7.2),
+            _drill('giant_circle', 'Giant Swing (Straps an toàn)', 'x4', 'Toàn thân', met: 9.2),
+            _drill('freestanding_handstand', 'Handstand cảm giác đỉnh', '00:25', 'Vai & Lưng', met: 7.5),
+            _drill('active_scapular_hang', 'Treo kích hoạt vai', 'x10', 'Vai & Lưng', met: 4.5),
+          ],
         ),
       ],
     ),
@@ -1492,6 +2518,12 @@ class CalisthenicsCatalog {
           exerciseId: 'tap_swing',
           formCues: ['Chờ chân đi qua dưới đáy mới quất ngược mũi chân hướng lên trần.'],
           commonMistake: 'Đá chân lên quá sớm làm thân văng ngang chứ không bay lên.',
+          dailyCoreDrills: [
+            _drill('dead_hang', 'Treo xà làm nóng vai', '00:40', 'Cẳng tay', met: 3.2),
+            _drill('tap_swing', 'High Tap Swing & Late Whip', 'x8', 'Vai & Lưng', met: 7.4),
+            _drill('hanging_leg_raise', 'Toes-to-Bar bật hông', 'x10', 'Bụng', met: 6.8),
+            _drill('hollow_body_hold', 'Hollow Body Hold', '00:35', 'Bụng', met: 5.5),
+          ],
         ),
         SkillProgressionStep(
           id: 'dy_ge_2_flyaway',
@@ -1505,6 +2537,12 @@ class CalisthenicsCatalog {
           exerciseId: 'geinger_flip',
           formCues: ['Chỉ tập trên nệm dày / hố mút. Thả xà khi thân văng hướng chéo 60° lên cao.'],
           commonMistake: 'Thả tay quá muộn khi đã quay qua đỉnh.',
+          dailyCoreDrills: [
+            _drill('tap_swing', 'High Tap Swing', 'x8', 'Vai & Lưng', met: 7.2),
+            _drill('geinger_flip', 'Flyaway Tuck (trên nệm dày)', 'x5', 'Toàn thân', met: 8.2),
+            _drill('tuck_dragon_flag', 'Tuck Dragon Flag cuộn hông', 'x8', 'Bụng', met: 7.4),
+            _drill('active_scapular_hang', 'Treo kích hoạt vai', 'x10', 'Vai & Lưng', met: 4.5),
+          ],
         ),
         SkillProgressionStep(
           id: 'dy_ge_3_halfturn',
@@ -1518,6 +2556,12 @@ class CalisthenicsCatalog {
           exerciseId: 'swing_180',
           formCues: ['Tạo khoảng cách an toàn phía trước xà trước khi xoay hông tìm điểm bắt.'],
           commonMistake: 'Ngả cổ ra sau làm mất định hướng không gian.',
+          dailyCoreDrills: [
+            _drill('tap_swing', 'High Tap Swing', 'x8', 'Vai & Lưng', met: 7.2),
+            _drill('swing_180', 'Half-Turn Layout Swing', 'x5', 'Vai & Lưng', met: 8.6),
+            _drill('explosive_chest_pullup', 'Kéo xà bùng nổ', 'x6', 'Vai & Lưng', met: 8.5),
+            _drill('hollow_body_hold', 'Hollow Body Hold', '00:35', 'Bụng', met: 5.5),
+          ],
         ),
         SkillProgressionStep(
           id: 'dy_ge_4_geinger',
@@ -1531,6 +2575,12 @@ class CalisthenicsCatalog {
           exerciseId: 'geinger_flip',
           formCues: ['Đẩy thẳng thân cao hơn thanh xà, gập xoay 180° và bám lại thanh xà bằng 2 tay.'],
           commonMistake: 'Quay vòng salto quá xa khiến tay không với tới xà.',
+          dailyCoreDrills: [
+            _drill('tap_swing', 'High Tap Swing', 'x8', 'Vai & Lưng', met: 7.4),
+            _drill('geinger_flip', 'Geinger lộn bắt xà (có nệm)', 'x3', 'Toàn thân', met: 9.5),
+            _drill('swing_180', 'Half-Turn Release bổ trợ', 'x5', 'Vai & Lưng', met: 8.6),
+            _drill('front_lever_raise', 'Front Lever Raises', 'x6', 'Vai & Lưng', met: 8.2),
+          ],
         ),
         SkillProgressionStep(
           id: 'dy_ge_m1_shrimp',
@@ -1545,6 +2595,12 @@ class CalisthenicsCatalog {
           exerciseId: 'geinger_flip',
           formCues: ['Gập ngược hông lộn trong tầm xà cực gọn và bắt xà ở thế thuận.'],
           commonMistake: 'Thiếu kiểm soát vòng xoay khi chưa có người đỡ.',
+          dailyCoreDrills: [
+            _drill('tap_swing', 'High Tap Swing', 'x8', 'Vai & Lưng', met: 7.4),
+            _drill('geinger_flip', 'Shrimp Flip & 360 Geinger', 'x2', 'Toàn thân', met: 9.8),
+            _drill('swing_360', 'Swing 360 phản xạ bắt xà', 'x4', 'Toàn thân', met: 9.0),
+            _drill('dragon_flag', 'Dragon Flag siết trục', 'x6', 'Bụng', met: 8.8),
+          ],
         ),
       ],
     ),
@@ -1611,6 +2667,37 @@ class CalisthenicsCatalog {
             _drill('jump_squats', 'Squat bật nhảy bùng nổ', 'x15', 'Chân', met: 8.0),
             _drill('assisted_pistol_squat', 'Pistol Squat hỗ trợ', 'x8 mỗi bên', 'Chân', met: 6.8),
             _drill('pistol_squat', 'Pistol Squat một chân', 'x6 mỗi bên', 'Chân', met: 7.8),
+          ],
+        ),
+        CalisthenicsPresetWorkout(
+          id: 'home-zero-equip-foundation',
+          title: 'Nền tảng Tại Nhà (Không dụng cụ)',
+          subtitle: 'Khởi động khớp → Hít đất → Vai Pike → Chân đơn → Siết lõi',
+          category: 'Toàn thân',
+          intensity: WorkoutIntensity.light,
+          restSeconds: 45,
+          exercises: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('scapular_pushup', 'Hít đất bả vai', 'x12', 'Ngực', met: 4.2),
+            _drill('pushups', 'Hít đất chuẩn', 'x12', 'Ngực', met: 7.2),
+            _drill('pike_pushups', 'Pike Push-Up', 'x10', 'Vai & Lưng', met: 6.4),
+            _drill('cossack_squat', 'Cossack Squat mở háng', 'x8 mỗi bên', 'Chân', met: 5.4),
+            _drill('dead_bug', 'Bọ chết kiểm soát lưng dưới', 'x10 mỗi bên', 'Bụng', met: 3.6),
+          ],
+        ),
+        CalisthenicsPresetWorkout(
+          id: 'home-minimal-pull-push',
+          title: 'Thân trên Tại Nhà (Khung cửa & Ghế)',
+          subtitle: 'Kéo lưng với khăn, Dip ghế, Hít đất dốc & Lực nén hông',
+          category: 'Hít đất & Dip (Push)',
+          intensity: WorkoutIntensity.moderate,
+          restSeconds: 50,
+          exercises: [
+            _drill('dead_hang', 'Treo thả lỏng vai', '00:35', 'Cẳng tay', met: 3.2),
+            _drill('doorframe_row', 'Kéo lưng khung cửa / khăn', 'x14', 'Vai & Lưng', met: 4.5),
+            _drill('bench_dip', 'Nhún tay sau trên ghế', 'x14', 'Cánh tay', met: 4.8),
+            _drill('decline_pushup', 'Hít đất chân kê cao', 'x12', 'Ngực', met: 7.4),
+            _drill('seated_pike_compression', 'Ngồi nâng chân nén hông', 'x12', 'Bụng', met: 5.2),
           ],
         ),
       ];
@@ -1697,6 +2784,40 @@ class CalisthenicsCatalog {
             _drill('explosive_chest_pullup', 'Kéo xà cao chạm ngực', 'x6', 'Vai & Lưng', met: 8.5),
             _drill('human_flag_hold', 'Giữ thế Human Flag', '00:10', 'Toàn thân', met: 9.0),
             _drill('iron_cross_hold', 'RTO & Iron Cross Prep', '00:08', 'Ngực', met: 9.2),
+          ],
+        ),
+        CalisthenicsPresetWorkout(
+          id: 'supp-home-knee-hamstring',
+          title: 'Gia cố Gối & Gân kheo tại nhà',
+          subtitle: 'Cossack, Reverse Nordic, Assisted Pistol & Nordic Negative',
+          category: 'Tập chân (Legs)',
+          isSupplementary: true,
+          targetSkillName: 'Pistol · Nordic · Dragon',
+          intensity: WorkoutIntensity.moderate,
+          restSeconds: 50,
+          exercises: [
+            _drill('cossack_squat', 'Cossack Squat mở khớp háng', 'x10 mỗi bên', 'Chân', met: 5.4),
+            _drill('reverse_nordic_curl', 'Ngả sau gia cố đùi trước', 'x8', 'Chân', met: 5.8),
+            _drill('assisted_pistol_squat', 'Pistol Squat hỗ trợ', 'x8 mỗi bên', 'Chân', met: 6.8),
+            _drill('nordic_hamstring_negative', 'Hạ chậm Nordic tại nhà', 'x6', 'Chân', met: 6.4),
+            _drill('calf_raises', 'Nhón bắp chân kiểm soát', 'x18', 'Chân', met: 4.5),
+          ],
+        ),
+        CalisthenicsPresetWorkout(
+          id: 'supp-joint-prep-straight-arm',
+          title: 'Chuẩn bị Cổ tay, Bả vai & Tay thẳng',
+          subtitle: 'Wrist Flow, Scapular Push-Up, Active Hang, German Hang & Pike Stretch',
+          category: 'Thư giãn',
+          isSupplementary: true,
+          targetSkillName: 'Planche · Lever · Handstand',
+          intensity: WorkoutIntensity.light,
+          restSeconds: 30,
+          exercises: [
+            _drill('wrist_mobility_flow', 'Khởi động cổ tay 4 hướng', '01:00', 'Cẳng tay', met: 2.8),
+            _drill('scapular_pushup', 'Hít đất bả vai', 'x15', 'Ngực', met: 4.2),
+            _drill('active_scapular_hang', 'Treo kích hoạt bả vai', 'x12', 'Vai & Lưng', met: 4.5),
+            _drill('thoracic_bridge_prep', 'Mở ngực & lưng trên', 'x8 mỗi bên', 'Toàn thân', met: 3.8),
+            _drill('active_pike_stretch', 'Ép gập hông chủ động', '00:40', 'Bụng', met: 3.0),
           ],
         ),
       ];
@@ -1797,4 +2918,186 @@ class CalisthenicsCatalog {
           ],
         ),
       ];
+
+  /// Ánh xạ từng cây kỹ năng sang 1 trong 4 trụ cột (`Đẩy`, `Kéo`, `Lõi`, `Chân`).
+  static LeveragePillar pillarForTree(String treeId) {
+    switch (treeId) {
+      case 'planche':
+      case 'handstand':
+      case 'hspu_90deg':
+      case 'rings_elite':
+        return LeveragePillar.push;
+      case 'front_lever':
+      case 'back_lever':
+      case 'muscle_up':
+      case 'one_arm_pullup_tree':
+      case 'swing_360_tree':
+      case 'ollie_bar_hop':
+      case 'baby_giant_tree':
+      case 'geinger_flip_tree':
+        return LeveragePillar.pull;
+      case 'compression_manna':
+      case 'dragon_flag_core':
+      case 'human_flag':
+        return LeveragePillar.core;
+      case 'unilateral_legs':
+        return LeveragePillar.legs;
+      default:
+        return LeveragePillar.push;
+    }
+  }
+
+  /// Tìm `CalisthenicsPresetWorkout` theo mã (bao gồm cả buổi tập sinh theo mốc cá nhân).
+  static CalisthenicsPresetWorkout? findPresetById(
+    String id, {
+    CalisthenicsRecords? records,
+  }) {
+    final pool = <CalisthenicsPresetWorkout>[
+      if (records != null) ...personalLevelWorkoutsFor(records),
+      ...basicWorkouts,
+      ...supplementaryWorkouts,
+    ];
+    return pool.where((p) => p.id == id).firstOrNull;
+  }
+
+  /// Sinh 4 buổi tập thực chiến bám sát đúng 4 mốc cấp độ hiện tại của người dùng.
+  /// Mỗi khi người dùng đổi mốc ở `Chọn mốc kỹ năng`, các buổi tập này tự động thay đổi!
+  static List<CalisthenicsPresetWorkout> personalLevelWorkoutsFor(
+    CalisthenicsRecords records,
+  ) {
+    CalisthenicsPresetWorkout buildPair({
+      required String id,
+      required String title,
+      required String subtitle,
+      required String category,
+      required List<String> warmupIds,
+      required List<(LeveragePillar, String)> primarySpecs,
+    }) {
+      final drills = <ConfiguredExercise>[];
+      final seen = <String>{};
+
+      void addEx(String exId, {String? fallbackName, String? reps}) {
+        if (!seen.add(exId)) return;
+        final ex = ExerciseCatalogSource.instance.byId(exId);
+        if (ex == null) return;
+        final meta = LeverageProgressionGraph.metaFor(ex);
+        drills.add(
+          ConfiguredExercise(
+            exerciseId: ex.id,
+            name: fallbackName ?? ex.name,
+            reps: reps ?? (ex.defaultReps.isNotEmpty ? ex.defaultReps : meta.targetStandard),
+            imageAsset: ex.imageAsset,
+            muscleGroup: ex.muscleGroup,
+            met: ex.met,
+          ),
+        );
+      }
+
+      for (final wid in warmupIds) {
+        addEx(wid);
+      }
+      for (final (pillar, preferredChainId) in primarySpecs) {
+        final grade = records.effectiveGradeFor(pillar);
+        final chain = LeverageProgressionGraph.chains
+            .where((c) => c.id == preferredChainId)
+            .firstOrNull;
+        ExerciseItem? target;
+        if (chain != null) {
+          for (final cid in chain.exerciseIds) {
+            final ex = ExerciseCatalogSource.instance.byId(cid);
+            if (ex == null) continue;
+            if (LeverageProgressionGraph.metaFor(ex).grade.index > grade.index) {
+              target = ex;
+              break;
+            }
+          }
+          target ??= ExerciseCatalogSource.instance.byId(chain.exerciseIds.last);
+        } else {
+          target = LeverageProgressionGraph.recommendedNextFor(pillar, grade);
+        }
+        if (target != null) {
+          addEx(target.id);
+          final reg = LeverageProgressionGraph.regressionOf(target.id);
+          if (reg != null && drills.length < 5) {
+            addEx(reg.id);
+          }
+        }
+      }
+
+      final avgIdx = primarySpecs
+          .map((e) => records.effectiveGradeFor(e.$1).index)
+          .fold<int>(0, (a, b) => a + b) ~/
+          primarySpecs.length;
+      final intensity = avgIdx >= LeverageGrade.cPlus.index
+          ? WorkoutIntensity.intense
+          : avgIdx >= LeverageGrade.b.index
+              ? WorkoutIntensity.moderate
+              : WorkoutIntensity.light;
+
+      return CalisthenicsPresetWorkout(
+        id: id,
+        title: title,
+        subtitle: subtitle,
+        category: category,
+        intensity: intensity,
+        restSeconds: intensity == WorkoutIntensity.intense ? 60 : 45,
+        exercises: drills.take(5).toList(),
+      );
+    }
+
+    final pushG = records.effectiveGradeFor(LeveragePillar.push);
+    final pullG = records.effectiveGradeFor(LeveragePillar.pull);
+    final coreG = records.effectiveGradeFor(LeveragePillar.core);
+    final legsG = records.effectiveGradeFor(LeveragePillar.legs);
+    final overallG = records.overallLeverageGrade;
+
+    return [
+      buildPair(
+        id: 'level-plan-fullbody',
+        title: 'Toàn thân theo mốc (${overallG.label})',
+        subtitle: '4 bài chính sát mốc Đẩy · Kéo · Lõi · Chân',
+        category: 'Toàn thân',
+        warmupIds: ['wrist_mobility_flow'],
+        primarySpecs: [
+          (LeveragePillar.push, 'chain_horizontal_push_planche'),
+          (LeveragePillar.pull, 'chain_pull_muscleup_oap'),
+          (LeveragePillar.core, 'chain_core_compression_manna'),
+          (LeveragePillar.legs, 'chain_legs_unilateral_nordic'),
+        ],
+      ),
+      buildPair(
+        id: 'level-plan-push',
+        title: 'Ngày Đẩy theo mốc (${pushG.label})',
+        subtitle: 'Đẩy ngang & Đẩy dọc vừa tầm',
+        category: 'Hít đất & Dip (Push)',
+        warmupIds: ['wrist_mobility_flow'],
+        primarySpecs: [
+          (LeveragePillar.push, 'chain_horizontal_push_planche'),
+          (LeveragePillar.push, 'chain_vertical_push_hspu'),
+        ],
+      ),
+      buildPair(
+        id: 'level-plan-pull',
+        title: 'Ngày Kéo theo mốc (${pullG.label})',
+        subtitle: 'Kéo dọc & Lever vừa tầm',
+        category: 'Kéo xà (Pull)',
+        warmupIds: ['active_scapular_hang'],
+        primarySpecs: [
+          (LeveragePillar.pull, 'chain_pull_muscleup_oap'),
+          (LeveragePillar.pull, 'chain_levers_front_back'),
+        ],
+      ),
+      buildPair(
+        id: 'level-plan-legs-core',
+        title: 'Chân & Lõi theo mốc (${legsG.label}/${coreG.label})',
+        subtitle: 'Chân đơn, gân kheo & lực nén',
+        category: 'Tập chân (Legs)',
+        warmupIds: ['cossack_squat'],
+        primarySpecs: [
+          (LeveragePillar.legs, 'chain_legs_unilateral_nordic'),
+          (LeveragePillar.core, 'chain_core_compression_manna'),
+        ],
+      ),
+    ];
+  }
 }

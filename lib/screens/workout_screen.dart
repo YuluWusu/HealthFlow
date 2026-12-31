@@ -7,6 +7,7 @@ import '../data/calisthenics_catalog.dart';
 import '../data/exercise_catalog_source.dart';
 import '../data/workout_repository.dart';
 import '../design_system/design_system.dart';
+import '../models/calisthenics_models.dart';
 import '../models/workout.dart';
 import '../services/audio_service.dart';
 import '../services/workout_reminder_service.dart';
@@ -20,9 +21,11 @@ import '../widgets/workout_dashboard/workout_category_strip.dart';
 import '../widgets/workout_dashboard/workout_hero_header.dart';
 import '../widgets/workout_dashboard/workout_quick_actions.dart';
 import 'active_workout_screen.dart';
+import 'calisthenics_level_test_sheet.dart';
 import 'calisthenics_skill_screen.dart';
 import 'custom_workout_screens.dart';
 import 'exercise_detail_sheet.dart';
+import 'leverage_roadmap_screen.dart';
 import 'workout_history_sheet.dart';
 import 'workout_report_tab.dart';
 
@@ -89,11 +92,21 @@ class _OverviewTabState extends State<_OverviewTab> {
 
   void _startRecommended() {
     final user = AuthScope.of(context, listen: false).currentUser;
-    final w = widget.workout.catalog.isNotEmpty
-        ? widget.workout.catalog.first
-        : CalisthenicsCatalog.basicWorkouts.first
-            .toWorkout(weightKg: user?.weightKg);
-    _openWorkoutDetail(context, widget.workout, w);
+    final personal = CalisthenicsCatalog.personalLevelWorkoutsFor(
+      widget.workout.calisthenicsRecords,
+    );
+    final w = personal.isNotEmpty
+        ? personal.first.toWorkout(weightKg: user?.weightKg)
+        : widget.workout.catalog.isNotEmpty
+            ? widget.workout.catalog.first
+            : CalisthenicsCatalog.basicWorkouts.first
+                .toWorkout(weightKg: user?.weightKg);
+    _openWorkoutDetail(
+      context,
+      widget.workout,
+      w,
+      presetExercises: personal.isNotEmpty ? personal.first.exercises : null,
+    );
   }
 
   @override
@@ -280,12 +293,14 @@ class _WeeklyGoalSheetState extends State<_WeeklyGoalSheet> {
                 height: boxSize,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isSelected ? AppTheme.primary : Colors.white,
+                  color: isSelected
+                      ? AppTheme.primary
+                      : AppTheme.surfaceOf(context),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: isSelected
                         ? AppTheme.primary
-                        : AppTheme.textSecondary.withValues(alpha: 0.2),
+                        : HFColors.borderOf(context),
                   ),
                 ),
                 child: Text(
@@ -293,7 +308,9 @@ class _WeeklyGoalSheetState extends State<_WeeklyGoalSheet> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: isSelected ? Colors.white : Colors.black,
+                    color: isSelected
+                        ? Colors.white
+                        : AppTheme.textPrimaryOf(context),
                   ),
                 ),
               ),
@@ -370,10 +387,11 @@ class _WeeklyGoalSheetState extends State<_WeeklyGoalSheet> {
             child: DropdownButton<int>(
               value: _firstDayOfWeek,
               isExpanded: true,
-              style: const TextStyle(
+              dropdownColor: AppTheme.surfaceOf(context),
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
-                color: Colors.black,
+                color: AppTheme.textPrimaryOf(context),
               ),
               items: const [
                 DropdownMenuItem(
@@ -419,23 +437,26 @@ class _WeeklyGoalSheetState extends State<_WeeklyGoalSheet> {
   Widget build(BuildContext context) {
     final isLandscape = AdaptiveLayout.isLandscape(context);
 
+    final bg = AppTheme.backgroundOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: bg,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Colors.black),
+          icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: isLandscape
-            ? const Text(
+            ? Text(
                 'Cài đặt mục tiêu tập luyện',
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
+                  color: textPrimary,
                 ),
               )
             : null,
@@ -468,7 +489,7 @@ class _WeeklyGoalSheetState extends State<_WeeklyGoalSheet> {
                             children: [
                               _buildDaysSelector(),
                               const SizedBox(height: 22),
-                              const Divider(color: Colors.black12),
+                              Divider(color: HFColors.borderOf(context)),
                               const SizedBox(height: 16),
                             ],
                           ),
@@ -1010,6 +1031,8 @@ class _SkillAndDrillSectionState extends State<_SkillAndDrillSection> {
         const SizedBox(height: 10),
         const AiPoseCoachBannerCard(),
         const SizedBox(height: 10),
+        _LeverageHubCard(workout: widget.workout),
+        const SizedBox(height: 10),
         Row(
           children: [
             for (var i = 0; i < tabs.length; i++) ...[
@@ -1065,6 +1088,205 @@ class _SkillAndDrillSectionState extends State<_SkillAndDrillSection> {
         else
           UnifiedSupplementaryWorkoutsList(workout: widget.workout),
       ],
+    );
+  }
+}
+
+/// Thẻ định vị cấp độ 4 trụ cột (`A` → `H+`) & mở nhanh Sơ đồ Chuỗi Tiến Trình.
+class _LeverageHubCard extends StatelessWidget {
+  const _LeverageHubCard({required this.workout});
+
+  final WorkoutRepository workout;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = HFColors.isDark(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+    final surface = AppTheme.surfaceOf(context);
+
+    return ListenableBuilder(
+      listenable: workout,
+      builder: (context, _) {
+        final records = workout.calisthenicsRecords;
+        final overall = records.overallLeverageGrade;
+        final overallColor = Color(overall.colorValue);
+
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: HFColors.glassGradientColorsOf(context),
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: HFColors.primary.withValues(alpha: isDark ? 0.30 : 0.18),
+            ),
+            boxShadow: HFShadows.soft(isDark: isDark),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: overallColor,
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Text(
+                      overall.label,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Cây kỹ năng & Mốc hiện tại',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800,
+                            color: textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          records.hasCompletedLevelTest
+                              ? 'Hạng ${overall.label} · Đã đồng bộ giáo án'
+                              : 'Chọn mốc để mở khóa bài vừa sức',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.8,
+                            color: textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  for (final p in LeveragePillar.values)
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          right: p == LeveragePillar.legs ? 0 : 6,
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          decoration: BoxDecoration(
+                            color: surface.withValues(alpha: isDark ? 0.55 : 0.78),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Column(
+                            children: [
+                              Text(
+                                p.shortLabelVi,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  color: textSecondary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                records.effectiveGradeFor(p).label,
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(
+                                    records.effectiveGradeFor(p).colorValue,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const ValueKey('open_level_test_btn'),
+                      onPressed: () {
+                        AudioService().playTap();
+                        showCalisthenicsLevelTestSheet(context, workout);
+                      },
+                      icon: const Icon(Icons.tune_rounded, size: 16),
+                      label: const Text(
+                        'Chọn mốc',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: HFColors.primaryOf(context),
+                        side: BorderSide(
+                          color: HFColors.primary.withValues(alpha: 0.35),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      key: const ValueKey('open_leverage_roadmap_btn'),
+                      onPressed: () =>
+                          openLeverageRoadmapScreen(context, workout),
+                      icon: const Icon(Icons.account_tree_rounded, size: 16),
+                      label: const Text(
+                        'Sơ đồ cây',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: HFColors.primary,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -1148,12 +1370,13 @@ class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
               ),
       ];
     }
-    final matchingBasic = CalisthenicsCatalog.basicWorkouts
-        .where((b) => b.id == widget.workout.id)
-        .firstOrNull;
-    if (matchingBasic != null) {
+    final matchingPreset = CalisthenicsCatalog.findPresetById(
+      widget.workout.id,
+      records: widget.repository.calisthenicsRecords,
+    );
+    if (matchingPreset != null) {
       return [
-        for (final ce in matchingBasic.exercises)
+        for (final ce in matchingPreset.exercises)
           ExerciseCatalogSource.instance.findByNameOrId(ce.exerciseId) ??
               ExerciseItem(
                 id: ce.exerciseId,
@@ -1236,7 +1459,7 @@ class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
     final chosen = await showDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: AppTheme.surfaceOf(ctx),
         title: const Text('Thời gian nghỉ giữa các bài'),
         content: StatefulBuilder(
           builder: (_, setD) => Row(
@@ -1484,24 +1707,26 @@ class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
         );
 
     if (isLandscape) {
+      final bg = AppTheme.backgroundOf(context);
+      final textPrimary = AppTheme.textPrimaryOf(context);
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: bg,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: bg,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.black),
+            icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
             onPressed: () => Navigator.pop(context),
           ),
           title: Text(
             widget.workout.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
+              color: textPrimary,
             ),
           ),
           actions: [
@@ -1510,7 +1735,7 @@ class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
               onPressed: _pickRestTime,
               icon: const Icon(Icons.tune_rounded, color: AppTheme.primary),
             ),
-            _buildMoreMenu(iconColor: Colors.black87),
+            _buildMoreMenu(iconColor: textPrimary),
           ],
         ),
         body: SafeArea(
@@ -1663,7 +1888,7 @@ class _WorkoutDetailScreenState extends State<_WorkoutDetailScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.backgroundOf(context),
       body: CustomScrollView(
         slivers: [
           SliverAppBar(

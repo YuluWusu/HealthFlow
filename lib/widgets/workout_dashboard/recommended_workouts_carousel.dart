@@ -31,7 +31,14 @@ class RecommendedWorkoutsCarousel extends StatelessWidget {
   final VoidCallback onQuickLog;
 
   List<Workout> _buildFilteredList() {
+    final personal = [
+      for (final p in CalisthenicsCatalog.personalLevelWorkoutsFor(
+        workout.calisthenicsRecords,
+      ))
+        p.toWorkout(weightKg: user?.weightKg),
+    ];
     final all = <Workout>[
+      ...personal,
       ...workout.catalog,
       for (final b in CalisthenicsCatalog.basicWorkouts)
         b.toWorkout(weightKg: user?.weightKg),
@@ -73,6 +80,7 @@ class RecommendedWorkoutsCarousel extends StatelessWidget {
 
   String? _badgeFor(Workout item, int index) {
     if (workout.isCompletedToday(item.id)) return 'Đã tập hôm nay';
+    if (item.id.startsWith('level-plan-')) return 'Theo mốc của bạn';
     final goal = (user?.healthGoal ?? '').toLowerCase();
     if (goal.contains('giảm') &&
         (item.category == 'Đốt mỡ' || item.category == 'Tim mạch')) {

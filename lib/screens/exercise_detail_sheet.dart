@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../data/app_scope.dart';
+import '../data/auth_scope.dart';
 import '../data/exercise_catalog_source.dart';
+import '../data/leverage_progression_graph.dart';
+import '../design_system/design_system.dart';
+import '../models/calisthenics_models.dart';
 import '../models/workout.dart';
 import '../theme/app_theme.dart';
 import '../utils/workout_calculator.dart';
@@ -244,6 +250,212 @@ class _ExerciseDetailSheet extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 18),
+
+                    // Hồ sơ đòn bẩy, cấp độ A-H+ & liên kết chuỗi tiến trình
+                    Builder(
+                      builder: (context) {
+                        final user =
+                            AuthScope.maybeOf(context, listen: false)?.currentUser;
+                        final appData = AppScope.maybeOf(context, listen: false);
+                        final meta = LeverageProgressionGraph.metaFor(exercise);
+                        final userPillarGrade = appData
+                                ?.workout.calisthenicsRecords
+                                .effectiveGradeFor(meta.pillar) ??
+                            LeverageGrade.a;
+                        final readiness =
+                            LeverageBiomechanics.evaluateReadiness(
+                          exerciseGrade: meta.grade,
+                          userPillarGrade: userPillarGrade,
+                        );
+                        final gradeColor = Color(meta.grade.colorValue);
+                        final readinessColor = Color(readiness.colorValue);
+                        final prereqs =
+                            LeverageProgressionGraph.prerequisitesOf(exercise.id);
+                        final regression =
+                            LeverageProgressionGraph.regressionOf(exercise.id);
+                        final progression =
+                            LeverageProgressionGraph.progressionOf(exercise.id);
+                        final isDark = AppTheme.isDark(context);
+
+                        void openLinked(ExerciseItem target) {
+                          HapticFeedback.selectionClick();
+                          final nav = Navigator.of(context);
+                          nav.pop();
+                          showExerciseDetailSheet(
+                            nav.context,
+                            exercise: target,
+                            userWeightKg: userWeightKg ?? user?.weightKg,
+                          );
+                        }
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? gradeColor.withValues(alpha: 0.12)
+                                    : gradeColor.withValues(alpha: 0.06),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: gradeColor.withValues(alpha: 0.25),
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 9,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: gradeColor,
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                        child: Text(
+                                          'Hạng ${meta.grade.label}',
+                                          style: const TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w900,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      if (meta.targetStandard.isNotEmpty)
+                                        Expanded(
+                                          child: Text(
+                                            meta.targetStandard,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                              color:
+                                                  AppTheme.textPrimaryOf(context),
+                                            ),
+                                          ),
+                                        )
+                                      else
+                                        const Spacer(),
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: readinessColor
+                                              .withValues(alpha: 0.14),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                        child: Text(
+                                          readiness.labelVi,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            color: readinessColor,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    meta.biomechanicsCue,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12.2,
+                                      height: 1.35,
+                                      color: AppTheme.textSecondaryOf(context),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (prereqs.isNotEmpty) ...[
+                              const SizedBox(height: 10),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  for (final p in prereqs)
+                                    ActionChip(
+                                      visualDensity: VisualDensity.compact,
+                                      avatar: ClipRRect(
+                                        borderRadius: BorderRadius.circular(6),
+                                        child: Image.asset(
+                                          p.imageAsset,
+                                          width: 20,
+                                          height: 20,
+                                          cacheWidth: 64,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                      label: Text(
+                                        p.name,
+                                        style: TextStyle(
+                                          fontSize: 11.2,
+                                          fontWeight: FontWeight.w600,
+                                          color:
+                                              AppTheme.textPrimaryOf(context),
+                                        ),
+                                      ),
+                                      backgroundColor:
+                                          AppTheme.backgroundOf(context),
+                                      side: BorderSide(
+                                        color: HFColors.borderOf(context),
+                                      ),
+                                      onPressed: () => openLinked(p),
+                                    ),
+                                ],
+                              ),
+                            ],
+                            if (regression != null || progression != null) ...[
+                              const SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  if (regression != null)
+                                    Expanded(
+                                      child: _chainNavButton(
+                                        context,
+                                        label: 'Bước dễ hơn',
+                                        title: regression.name,
+                                        imageAsset: regression.imageAsset,
+                                        icon: Icons.arrow_back_rounded,
+                                        color: HFColors.hydrationDeep,
+                                        onTap: () => openLinked(regression),
+                                      ),
+                                    ),
+                                  if (regression != null && progression != null)
+                                    const SizedBox(width: 8),
+                                  if (progression != null)
+                                    Expanded(
+                                      child: _chainNavButton(
+                                        context,
+                                        label: 'Bước nâng cấp',
+                                        title: progression.name,
+                                        imageAsset: progression.imageAsset,
+                                        icon: Icons.arrow_forward_rounded,
+                                        color: HFColors.primary,
+                                        onTap: () => openLinked(progression),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
+                            const SizedBox(height: 14),
+                          ],
+                        );
+                      },
+                    ),
 
                     // Ước tính năng lượng tiêu hao theo cân nặng
                     Container(
@@ -499,6 +711,80 @@ class _ExerciseDetailSheet extends StatelessWidget {
           style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
         ),
       ],
+    );
+  }
+
+  Widget _chainNavButton(
+    BuildContext context, {
+    required String label,
+    required String title,
+    required String imageAsset,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.09),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: color.withValues(alpha: 0.25)),
+        ),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: Image.asset(
+                imageAsset,
+                width: 36,
+                height: 36,
+                cacheWidth: 100,
+                fit: BoxFit.cover,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(icon, size: 12, color: color),
+                      const SizedBox(width: 3),
+                      Flexible(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: color,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.8,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimaryOf(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

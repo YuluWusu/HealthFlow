@@ -1,6 +1,253 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'workout.dart';
+
+/// 4 trụ cột thực lực Calisthenics theo phương pháp định vị cấp độ Leverage.
+enum LeveragePillar {
+  push('push', 'Đẩy (Push)', 'Đẩy'),
+  pull('pull', 'Kéo (Pull)', 'Kéo'),
+  core('core', 'Lõi & Nén (Core)', 'Lõi'),
+  legs('legs', 'Chân đơn & Gân kheo (Legs)', 'Chân');
+
+  const LeveragePillar(this.id, this.labelVi, this.shortLabelVi);
+
+  final String id;
+  final String labelVi;
+  final String shortLabelVi;
+}
+
+/// Mẫu chuyển động sinh cơ học chính của một động tác Calisthenics.
+enum MovementPattern {
+  horizontalPush('horizontal_push', 'Đẩy ngang', LeveragePillar.push, false),
+  verticalPush('vertical_push', 'Đẩy dọc', LeveragePillar.push, false),
+  horizontalPull('horizontal_pull', 'Kéo ngang', LeveragePillar.pull, true),
+  verticalPull('vertical_pull', 'Kéo dọc', LeveragePillar.pull, false),
+  coreCompression('core_compression', 'Lõi & Nén hông', LeveragePillar.core, true),
+  lowerBody('lower_body', 'Chân & Gân kheo', LeveragePillar.legs, false),
+  ringsAndMixed('rings_mixed', 'Vòng treo & Tay thẳng', LeveragePillar.push, true);
+
+  const MovementPattern(
+    this.id,
+    this.labelVi,
+    this.pillar,
+    this.isLeverLengthSensitive,
+  );
+
+  final String id;
+  final String labelVi;
+  final LeveragePillar pillar;
+  final bool isLeverLengthSensitive;
+}
+
+/// Hệ thống phân hạng độ khó Calisthenics 15 bậc (`A` → `H+`) lấy cảm hứng từ Leverage.
+/// Full Planche được chuẩn hóa làm mốc tham chiếu `LDI = 100` (Hạng `F`).
+enum LeverageGrade {
+  a('A', 'Nhập môn', 12, 0xFF10B981),
+  aPlus('A+', 'Nhập môn+', 17, 0xFF059669),
+  b('B', 'Nền tảng', 23, 0xFF14B8A6),
+  bPlus('B+', 'Nền tảng+', 31, 0xFF0D9488),
+  c('C', 'Trung cấp', 40, 0xFF0EA5E9),
+  cPlus('C+', 'Trung cấp+', 50, 0xFF0284C7),
+  d('D', 'Khá giỏi', 61, 0xFF6366F1),
+  dPlus('D+', 'Khá giỏi+', 73, 0xFF4F46E5),
+  e('E', 'Thành thạo', 84, 0xFFF59E0B),
+  ePlus('E+', 'Thành thạo+', 92, 0xFFD97706),
+  f('F', 'Chuyên sâu', 100, 0xFFEA580C),
+  fPlus('F+', 'Chuyên sâu+', 118, 0xFFDC2626),
+  g('G', 'Đỉnh cao', 142, 0xFFB91C1C),
+  h('H', 'Siêu đẳng', 175, 0xFF9333EA),
+  hPlus('H+', 'Huyền thoại', 215, 0xFF7E22CE);
+
+  const LeverageGrade(
+    this.label,
+    this.tierTitleVi,
+    this.baseLdi,
+    this.colorValue,
+  );
+
+  final String label;
+  final String tierTitleVi;
+  final int baseLdi;
+  final int colorValue;
+
+  static LeverageGrade fromLdi(int ldi) {
+    LeverageGrade best = LeverageGrade.a;
+    var bestDiff = (ldi - best.baseLdi).abs();
+    for (final g in LeverageGrade.values) {
+      final diff = (ldi - g.baseLdi).abs();
+      if (diff <= bestDiff) {
+        best = g;
+        bestDiff = diff;
+      }
+    }
+    return best;
+  }
+
+  static LeverageGrade? tryParse(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    final clean = raw.trim().toUpperCase();
+    for (final g in LeverageGrade.values) {
+      if (g.label == clean || g.name.toUpperCase() == clean) return g;
+    }
+    return null;
+  }
+}
+
+/// Trạng thái sẵn sàng của người dùng đối với một động tác / cấp độ kỹ năng.
+enum ProgressionReadiness {
+  mastered('Đã trong tầm', 0xFF16865B),
+  nextMilestone('Mục tiêu kế tiếp', 0xFFF59E0B),
+  needsFoundation('Cần nền tảng trước', 0xFFE46F75);
+
+  const ProgressionReadiness(this.labelVi, this.colorValue);
+
+  final String labelVi;
+  final int colorValue;
+}
+
+/// Kết quả hiệu chỉnh chỉ số độ khó đòn bẩy (LDI) theo nhân trắc học cá nhân.
+class PersonalLeverageAssessment {
+  const PersonalLeverageAssessment({
+    required this.baseLdi,
+    required this.effectiveLdi,
+    required this.baseGrade,
+    required this.effectiveGrade,
+    required this.torqueDeltaPercent,
+    required this.bodyScalingNoteVi,
+  });
+
+  final int baseLdi;
+  final int effectiveLdi;
+  final LeverageGrade baseGrade;
+  final LeverageGrade effectiveGrade;
+  final int torqueDeltaPercent;
+  final String bodyScalingNoteVi;
+
+  String get formattedDelta =>
+      torqueDeltaPercent >= 0 ? '+$torqueDeltaPercent%' : '$torqueDeltaPercent%';
+}
+
+/// Bộ tính toán sinh cơ học đòn bẩy Calisthenics (chiều cao, cân nặng & tạ đeo thêm).
+class LeverageBiomechanics {
+  LeverageBiomechanics._();
+
+  static const double referenceHeightCm = 172.0;
+  static const double referenceWeightKg = 68.0;
+
+  static PersonalLeverageAssessment computePersonalLdi({
+    required int baseLdi,
+    required MovementPattern pattern,
+    required bool isStraightArmOrHorizontalLever,
+    double? heightCm,
+    double? weightKg,
+    double addedWeightKg = 0.0,
+  }) {
+    final safeBase = baseLdi.clamp(6, 260);
+    final h = (heightCm != null && heightCm > 120 && heightCm < 230)
+        ? heightCm
+        : referenceHeightCm;
+    final w = (weightKg != null && weightKg > 30 && weightKg < 200)
+        ? weightKg
+        : referenceWeightKg;
+    final totalW = (w + addedWeightKg.clamp(0.0, 120.0));
+
+    final isLeverHeavy =
+        isStraightArmOrHorizontalLever || pattern.isLeverLengthSensitive;
+
+    final double rawFactor;
+    if (isLeverHeavy) {
+      rawFactor = math.pow(h / referenceHeightCm, 1.65).toDouble() *
+          math.pow(totalW / referenceWeightKg, 0.45).toDouble();
+    } else {
+      rawFactor = math.pow(totalW / referenceWeightKg, 0.70).toDouble() *
+          math.pow(h / referenceHeightCm, 0.25).toDouble();
+    }
+
+    final clampedFactor = rawFactor.clamp(0.78, 1.48);
+    final effectiveLdi = (safeBase * clampedFactor).round().clamp(6, 280);
+    final torqueDelta = ((clampedFactor - 1.0) * 100).round();
+
+    final hasProfile = heightCm != null && weightKg != null;
+    final String note;
+    if (!hasProfile) {
+      note =
+          'Đang dùng chuẩn tham chiếu ${referenceHeightCm.round()} cm · ${referenceWeightKg.round()} kg. Cập nhật chiều cao & cân nặng để tính mô-men lực chính xác.';
+    } else if (isLeverHeavy) {
+      if (torqueDelta >= 5) {
+        note =
+            'Đòn bẩy ngang nhạy với chiều cao ${h.round()} cm (${w.round()} kg) · mô-men lực vai/lõi tăng $torqueDelta% so với chuẩn.';
+      } else if (torqueDelta <= -5) {
+        note =
+            'Cánh tay đòn gọn (${h.round()} cm · ${w.round()} kg) giúp giảm khoảng ${torqueDelta.abs()}% mô-men lực ở tư thế giữ ngang.';
+      } else {
+        note =
+            'Tỷ lệ cơ thể (${h.round()} cm · ${w.round()} kg) gần mốc tham chiếu chuẩn cho đòn bẩy tay thẳng.';
+      }
+    } else {
+      if (torqueDelta >= 5) {
+        final extraTxt = addedWeightKg > 0
+            ? ' + ${addedWeightKg.round()} kg tạ'
+            : '';
+        note =
+            'Tải trọng đẩy/kéo (${w.round()} kg$extraTxt) tăng lực cản khoảng $torqueDelta% so với mốc 68 kg.';
+      } else if (torqueDelta <= -5) {
+        note =
+            'Trọng lượng cơ thể (${w.round()} kg) nhẹ hơn mốc 68 kg, giảm tải tương đối khoảng ${torqueDelta.abs()}%.';
+      } else {
+        note =
+            'Tải trọng cơ thể (${w.round()} kg) cân bằng gần mốc chuẩn của bài tập.';
+      }
+    }
+
+    return PersonalLeverageAssessment(
+      baseLdi: safeBase,
+      effectiveLdi: effectiveLdi,
+      baseGrade: LeverageGrade.fromLdi(safeBase),
+      effectiveGrade: LeverageGrade.fromLdi(effectiveLdi),
+      torqueDeltaPercent: torqueDelta,
+      bodyScalingNoteVi: note,
+    );
+  }
+
+  /// So sánh cấp độ bài tập với trình độ hiện tại của người dùng trên cùng trụ cột.
+  static ProgressionReadiness evaluateReadiness({
+    required LeverageGrade exerciseGrade,
+    required LeverageGrade userPillarGrade,
+  }) {
+    final gap = exerciseGrade.index - userPillarGrade.index;
+    if (gap <= 0) return ProgressionReadiness.mastered;
+    if (gap <= 2) return ProgressionReadiness.nextMilestone;
+    return ProgressionReadiness.needsFoundation;
+  }
+
+  /// Tóm tắt nhanh ảnh hưởng nhân trắc học tổng quát trên hồ sơ người dùng.
+  static String profileScalingSummary({
+    double? heightCm,
+    double? weightKg,
+  }) {
+    if (heightCm == null || weightKg == null) {
+      return 'Đang dùng mốc chuẩn 172 cm · 68 kg — cập nhật hồ sơ để cá nhân hóa chỉ số đòn bẩy.';
+    }
+    final h = heightCm.round();
+    final w = weightKg.round();
+    final leverDelta =
+        ((math.pow(heightCm / referenceHeightCm, 1.65) - 1.0) * 100).round();
+    final loadDelta =
+        ((math.pow(weightKg / referenceWeightKg, 0.70) - 1.0) * 100).round();
+    final leverText = leverDelta >= 4
+        ? 'đòn bẩy ngang nặng hơn ~$leverDelta%'
+        : leverDelta <= -4
+            ? 'đòn bẩy ngang lợi hơn ~${leverDelta.abs()}%'
+            : 'đòn bẩy ngang cân bằng';
+    final loadText = loadDelta >= 4
+        ? 'tải đẩy/kéo nặng hơn ~$loadDelta%'
+        : loadDelta <= -4
+            ? 'tải đẩy/kéo nhẹ hơn ~${loadDelta.abs()}%'
+            : 'tải đẩy/kéo chuẩn';
+    return '$h cm · $w kg — $leverText, $loadText so với mốc chuẩn.';
+  }
+}
 
 /// 5 chế độ bấm giờ tập luyện phổ biến.
 enum CalisthenicsMode {
@@ -86,6 +333,11 @@ class SkillProgressionStep {
   final int requiredDays;
   final bool isMasterUpgrade;
   final List<ConfiguredExercise> dailyCoreDrills;
+  final LeverageGrade? grade;
+  final int? baseLdi;
+  final List<String> prerequisiteExerciseIds;
+  final String biomechanicsNote;
+  final String jointPrepNote;
 
   const SkillProgressionStep({
     required this.id,
@@ -102,6 +354,11 @@ class SkillProgressionStep {
     this.requiredDays = 14,
     this.isMasterUpgrade = false,
     this.dailyCoreDrills = const [],
+    this.grade,
+    this.baseLdi,
+    this.prerequisiteExerciseIds = const [],
+    this.biomechanicsNote = '',
+    this.jointPrepNote = '',
   });
 
   /// Sinh lịch tập cụ thể cho từng ngày `dayNumber` (1..[requiredDays]):
@@ -361,13 +618,131 @@ class CalisthenicsRecords {
   final Map<String, int> maxHoldSeconds;
   final Set<String> unlockedSteps;
   final Map<String, Set<int>> stepCompletedDays;
+  final Map<String, String> pillarGrades;
+  final DateTime? levelTestedAt;
 
   const CalisthenicsRecords({
     this.maxReps = const {},
     this.maxHoldSeconds = const {},
     this.unlockedSteps = const {},
     this.stepCompletedDays = const {},
+    this.pillarGrades = const {},
+    this.levelTestedAt,
   });
+
+  /// Cấp độ đã lưu từ bài kiểm tra thực lực; trả `null` nếu người dùng chưa làm test.
+  LeverageGrade? testedGradeFor(LeveragePillar pillar) =>
+      LeverageGrade.tryParse(pillarGrades[pillar.id]);
+
+  bool get hasCompletedLevelTest =>
+      LeveragePillar.values.any((p) => testedGradeFor(p) != null);
+
+  /// Cấp độ hiệu lực của 1 trụ cột: ưu tiên kết quả Level Test; nếu chưa test thì
+  /// suy luận thông minh từ kỷ lục PR & các bậc kỹ năng đã mở khóa.
+  LeverageGrade effectiveGradeFor(LeveragePillar pillar) {
+    final tested = testedGradeFor(pillar);
+    if (tested != null) return tested;
+
+    switch (pillar) {
+      case LeveragePillar.push:
+        final pushup = maxReps['pushup'] ?? 0;
+        final dip = maxReps['dip'] ?? 0;
+        final planche = maxHoldSeconds['planche'] ?? 0;
+        final hs = maxHoldSeconds['handstand'] ?? 0;
+        if (planche >= 10 || unlockedSteps.contains('planche_6_full')) {
+          return LeverageGrade.f;
+        }
+        if (planche >= 6 || unlockedSteps.contains('planche_4_straddle')) {
+          return LeverageGrade.e;
+        }
+        if (hs >= 30 || dip >= 25 || unlockedSteps.contains('planche_2_advtuck')) {
+          return LeverageGrade.cPlus;
+        }
+        if (dip >= 15 || pushup >= 35 || unlockedSteps.contains('planche_1_tuck')) {
+          return LeverageGrade.c;
+        }
+        if (dip >= 8 || pushup >= 20) return LeverageGrade.b;
+        if (pushup >= 10) return LeverageGrade.aPlus;
+        return LeverageGrade.a;
+
+      case LeveragePillar.pull:
+        final pullup = maxReps['pullup'] ?? 0;
+        final mu = maxReps['muscleup'] ?? 0;
+        final fl = maxHoldSeconds['front_lever'] ?? 0;
+        if (fl >= 10 || unlockedSteps.contains('fl_5_full')) {
+          return LeverageGrade.e;
+        }
+        if (fl >= 5 || unlockedSteps.contains('fl_3_straddle')) {
+          return LeverageGrade.d;
+        }
+        if (mu >= 5 || unlockedSteps.contains('mu_3_strict')) {
+          return LeverageGrade.cPlus;
+        }
+        if (mu >= 1 || pullup >= 14) return LeverageGrade.c;
+        if (pullup >= 8) return LeverageGrade.b;
+        if (pullup >= 3) return LeverageGrade.aPlus;
+        return LeverageGrade.a;
+
+      case LeveragePillar.core:
+        final lsit = maxHoldSeconds['lsit'] ?? 0;
+        if (lsit >= 25 || unlockedSteps.contains('manna_5_vsit')) {
+          return LeverageGrade.d;
+        }
+        if (lsit >= 15 || unlockedSteps.contains('dflag_4_full')) {
+          return LeverageGrade.c;
+        }
+        if (lsit >= 8 || unlockedSteps.contains('dflag_2_tuck')) {
+          return LeverageGrade.b;
+        }
+        if (lsit >= 4) return LeverageGrade.aPlus;
+        return LeverageGrade.a;
+
+      case LeveragePillar.legs:
+        if (unlockedSteps.contains('legs_6_dragon')) {
+          return LeverageGrade.dPlus;
+        }
+        if (unlockedSteps.contains('legs_5_nordic')) {
+          return LeverageGrade.d;
+        }
+        if (unlockedSteps.contains('legs_4_shrimp')) {
+          return LeverageGrade.c;
+        }
+        if (unlockedSteps.contains('legs_3_pistol')) {
+          return LeverageGrade.b;
+        }
+        if (unlockedSteps.contains('legs_2_assisted')) {
+          return LeverageGrade.aPlus;
+        }
+        return LeverageGrade.a;
+    }
+  }
+
+  /// Cấp độ tổng thể trung bình từ 4 trụ cột Đẩy · Kéo · Lõi · Chân.
+  LeverageGrade get overallLeverageGrade {
+    final indices = [
+      for (final p in LeveragePillar.values) effectiveGradeFor(p).index,
+    ];
+    final avg = (indices.reduce((a, b) => a + b) / indices.length).round();
+    return LeverageGrade.values[avg.clamp(0, LeverageGrade.values.length - 1)];
+  }
+
+  CalisthenicsRecords withLevelTestGrades(
+    Map<LeveragePillar, LeverageGrade> grades, {
+    DateTime? testedAt,
+  }) {
+    final next = Map<String, String>.from(pillarGrades);
+    for (final entry in grades.entries) {
+      next[entry.key.id] = entry.value.label;
+    }
+    return CalisthenicsRecords(
+      maxReps: maxReps,
+      maxHoldSeconds: maxHoldSeconds,
+      unlockedSteps: unlockedSteps,
+      stepCompletedDays: stepCompletedDays,
+      pillarGrades: next,
+      levelTestedAt: testedAt ?? DateTime.now(),
+    );
+  }
 
   int valueOf(String key, {required bool isHold}) =>
       isHold ? (maxHoldSeconds[key] ?? 0) : (maxReps[key] ?? 0);
@@ -428,6 +803,8 @@ class CalisthenicsRecords {
       maxHoldSeconds: maxHoldSeconds,
       unlockedSteps: next,
       stepCompletedDays: stepCompletedDays,
+      pillarGrades: pillarGrades,
+      levelTestedAt: levelTestedAt,
     );
   }
 
@@ -455,6 +832,8 @@ class CalisthenicsRecords {
       maxHoldSeconds: maxHoldSeconds,
       unlockedSteps: nextUnlocked,
       stepCompletedDays: nextDaysMap,
+      pillarGrades: pillarGrades,
+      levelTestedAt: levelTestedAt,
     );
   }
 
@@ -472,6 +851,8 @@ class CalisthenicsRecords {
         maxHoldSeconds: next,
         unlockedSteps: unlockedSteps,
         stepCompletedDays: stepCompletedDays,
+        pillarGrades: pillarGrades,
+        levelTestedAt: levelTestedAt,
       );
     } else {
       final next = Map<String, int>.from(maxReps);
@@ -481,6 +862,8 @@ class CalisthenicsRecords {
         maxHoldSeconds: maxHoldSeconds,
         unlockedSteps: unlockedSteps,
         stepCompletedDays: stepCompletedDays,
+        pillarGrades: pillarGrades,
+        levelTestedAt: levelTestedAt,
       );
     }
   }
@@ -555,6 +938,9 @@ class CalisthenicsRecords {
         for (final e in stepCompletedDays.entries)
           e.key: (e.value.toList()..sort()),
       },
+      if (pillarGrades.isNotEmpty) 'pillar_grades': pillarGrades,
+      if (levelTestedAt != null)
+        'level_tested_at': levelTestedAt!.toIso8601String(),
     });
   }
 
@@ -567,6 +953,8 @@ class CalisthenicsRecords {
       final holdsRaw = decoded['max_holds'];
       final stepsRaw = decoded['unlocked_steps'];
       final daysRaw = decoded['step_days'];
+      final gradesRaw = decoded['pillar_grades'];
+      final testedAtRaw = decoded['level_tested_at']?.toString();
 
       final parsedDays = <String, Set<int>>{};
       if (daysRaw is Map) {
@@ -576,6 +964,16 @@ class CalisthenicsRecords {
               for (final d in entry.value as List)
                 if (d is num) d.toInt(),
             };
+          }
+        }
+      }
+
+      final parsedGrades = <String, String>{};
+      if (gradesRaw is Map) {
+        for (final entry in gradesRaw.entries) {
+          final parsed = LeverageGrade.tryParse(entry.value?.toString());
+          if (parsed != null) {
+            parsedGrades[entry.key.toString()] = parsed.label;
           }
         }
       }
@@ -597,6 +995,9 @@ class CalisthenicsRecords {
             ? {for (final item in stepsRaw) item.toString()}
             : const {},
         stepCompletedDays: parsedDays,
+        pillarGrades: parsedGrades,
+        levelTestedAt:
+            testedAtRaw != null ? DateTime.tryParse(testedAtRaw) : null,
       );
     } catch (_) {
       return const CalisthenicsRecords();

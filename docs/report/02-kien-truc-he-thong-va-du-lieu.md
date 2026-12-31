@@ -6,7 +6,7 @@ Mọi thao tác đọc/ghi dữ liệu của người dùng đi xuống **SQLite
 
 ```mermaid
 flowchart TD
-  UI["Flutter UI Layer (51 screens, 12 design_system files)"] --> SVC["Services & Engines (28 services)"]
+  UI["Flutter UI Layer (53 screens, 12 design_system files)"] --> SVC["Services & Engines (28 services)"]
   SVC --> REPO["Repositories (Health, Nutrition, Workout, Auth)"]
   REPO --> SQL["SQLite Offline-First (healthflow.db v5)"]
   SVC --> AI["On-device AI (TFLite + ML Kit)"]
@@ -21,7 +21,7 @@ flowchart TD
 
 | Thư mục | Số tệp Dart | Vai trò chính |
 |---|---:|---|
-| `lib/screens/` | `51` | Màn hình chính, phân hệ Sức khỏe, Tập luyện, Dinh dưỡng, Cài đặt, Tour |
+| `lib/screens/` | `53` | Màn hình chính, phân hệ Sức khỏe, Tập luyện, Dinh dưỡng, Cài đặt, Tour |
 | `lib/services/` | `28` | `ApiConfig`, `SyncService`, `RemoteCoachService`, `HealthCoachEngine`, `HealthRagService`, `VietnameseFoodClassifier`, `SmartHealthCadenceService`, `WorkoutReminderService` |
 | `lib/design_system/` | `12` | Emerald Glassmorphism components, theme tokens, charts (`hf_charts.dart`, `hf_backdrop.dart`) |
 | `lib/data/` | — | `AppDatabase`, SQLite stores, repositories, USDA/Open Food Facts services, Calisthenics catalog |

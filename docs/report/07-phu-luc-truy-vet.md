@@ -53,4 +53,4 @@ npm test --prefix tests/firestore-rules
 - [ ] **Không** mô tả `vn_food_lite0_v1.tflite` là công cụ ước lượng calo hay khẩu phần (mô hình chỉ gợi ý **tên món** trong `30` lớp).
 - [ ] **Không** khẳng định kho tri thức sức khỏe `2.0-draft` đã qua thẩm định lâm sàng hoặc thay thế bác sĩ.
 - [ ] **Không** nêu số liệu khảo sát SUS (nằm ngoài phạm vi hồ sơ này).
-- [ ] Luôn nêu rõ **giới hạn runtime** khi viện dẫn `573` bài test tĩnh (chỉ khẳng định kết quả runtime khi có log chạy thật trên môi trường Flutter/Node).
+- [ ] Luôn nêu rõ **giới hạn runtime** khi viện dẫn `587` bài test tĩnh (chỉ khẳng định kết quả runtime khi có log chạy thật trên môi trường Flutter/Node).

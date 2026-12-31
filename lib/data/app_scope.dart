@@ -87,4 +87,11 @@ class AppScope extends InheritedNotifier<AppData> {
     assert(scope != null, 'Không tìm thấy AppScope phía trên widget này.');
     return scope!.notifier!;
   }
+
+  static AppData? maybeOf(BuildContext context, {bool listen = false}) {
+    final scope = listen
+        ? context.dependOnInheritedWidgetOfExactType<AppScope>()
+        : context.getInheritedWidgetOfExactType<AppScope>();
+    return scope?.notifier;
+  }
 }

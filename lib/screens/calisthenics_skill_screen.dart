@@ -3,7 +3,10 @@ import 'package:flutter/services.dart';
 
 import '../data/auth_scope.dart';
 import '../data/calisthenics_catalog.dart';
+import '../data/exercise_catalog_source.dart';
+import '../data/leverage_progression_graph.dart';
 import '../data/workout_repository.dart';
+import '../design_system/design_system.dart';
 import '../models/calisthenics_models.dart';
 import '../models/workout.dart';
 import '../services/audio_service.dart';
@@ -11,6 +14,7 @@ import '../theme/app_theme.dart';
 import '../widgets/adaptive_layout.dart';
 import 'active_workout_screen.dart';
 import 'calisthenics_timer_screen.dart';
+import 'exercise_detail_sheet.dart';
 
 /// Màn hình lộ trình Kỹ năng theo bậc & chu kỳ 14 ngày/level + Biến thể nâng cấp.
 class CalisthenicsSkillScreen extends StatefulWidget {
@@ -431,40 +435,51 @@ class _ProgressionStepCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.asset(
+                          resolveMovementImage(step.exerciseId),
+                          width: 44,
+                          height: 44,
+                          cacheWidth: 120,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
                       Container(
-                        width: 30,
-                        height: 30,
+                        width: 24,
+                        height: 24,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: unlocked
                               ? accent
                               : playable
                                   ? accent.withValues(alpha: 0.14)
-                                  : Colors.black12,
+                                  : HFColors.borderOf(context),
                           shape: BoxShape.circle,
                         ),
                         child: unlocked
                             ? const Icon(
                                 Icons.check_rounded,
                                 color: Colors.white,
-                                size: 17,
+                                size: 14,
                               )
                             : !playable
-                                ? const Icon(
+                                ? Icon(
                                     Icons.lock_outline_rounded,
-                                    color: Colors.black45,
-                                    size: 16,
+                                    color: AppTheme.textSecondaryOf(context),
+                                    size: 13,
                                   )
                                 : Text(
                                     '${step.level}',
                                     style: TextStyle(
                                       color: accent,
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 13,
+                                      fontSize: 11.5,
                                     ),
                                   ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -493,6 +508,34 @@ class _ProgressionStepCard extends StatelessWidget {
                             ),
                           ],
                         ),
+                      ),
+                      Builder(
+                        builder: (context) {
+                          final meta =
+                              LeverageProgressionGraph.metaForId(step.exerciseId);
+                          final stepGrade = step.grade ?? meta?.grade;
+                          if (stepGrade == null) return const SizedBox.shrink();
+                          final color = Color(stepGrade.colorValue);
+                          return Container(
+                            margin: const EdgeInsets.only(right: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: color.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              stepGrade.label,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w900,
+                                color: color,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                       if (step.isMasterUpgrade)
                         Container(
@@ -537,7 +580,7 @@ class _ProgressionStepCard extends StatelessWidget {
             ),
           ),
           if (isExpanded) ...[
-            const Divider(height: 1, color: Colors.black12),
+            Divider(height: 1, color: HFColors.borderOf(context)),
             Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
@@ -591,7 +634,7 @@ class _ProgressionStepCard extends StatelessWidget {
                                         ? accent
                                         : isDone
                                             ? accent.withValues(alpha: 0.45)
-                                            : Colors.black12,
+                                            : HFColors.borderOf(context),
                                   ),
                                 ),
                                 child: Text(
@@ -633,36 +676,60 @@ class _ProgressionStepCard extends StatelessWidget {
                         const SizedBox(height: 6),
                         for (final drill in dayPlan.exercises)
                           Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 2),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.circle,
-                                  size: 6,
-                                  color: accent,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    drill.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      color: AppTheme.textPrimaryOf(context),
-                                      fontWeight: FontWeight.w500,
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(10),
+                              onTap: () {
+                                final ex = ExerciseCatalogSource.instance
+                                    .byId(drill.exerciseId);
+                                if (ex != null) {
+                                  final user = AuthScope.maybeOf(
+                                    context,
+                                    listen: false,
+                                  )?.currentUser;
+                                  showExerciseDetailSheet(
+                                    context,
+                                    exercise: ex,
+                                    userWeightKg: user?.weightKg,
+                                  );
+                                }
+                              },
+                              child: Row(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Image.asset(
+                                      drill.imageAsset,
+                                      width: 36,
+                                      height: 36,
+                                      cacheWidth: 100,
+                                      fit: BoxFit.cover,
                                     ),
                                   ),
-                                ),
-                                Text(
-                                  drill.reps,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: accent,
+                                  const SizedBox(width: 9),
+                                  Expanded(
+                                    child: Text(
+                                      drill.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        color: AppTheme.textPrimaryOf(context),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    drill.reps,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: accent,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                       ],

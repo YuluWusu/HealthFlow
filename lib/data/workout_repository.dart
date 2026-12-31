@@ -3,7 +3,9 @@ import 'package:flutter/foundation.dart';
 import '../models/calisthenics_models.dart';
 import '../models/workout.dart';
 import '../utils/workout_calculator.dart';
+import 'calisthenics_catalog.dart';
 import 'exercise_catalog_source.dart';
+import 'leverage_progression_graph.dart';
 import 'synced_workout_store.dart';
 import 'workout_store.dart';
 
@@ -430,6 +432,50 @@ class WorkoutRepository extends ChangeNotifier {
     );
     notifyListeners();
     return !wasUnlocked && _calisthenicsRecords.isUnlocked(step.id);
+  }
+
+  /// Lưu kết quả chọn mốc cấp độ 4 trụ cột (`A` → `H+`) VÀ đồng bộ ngay
+  /// trạng thái mở khóa các bậc tương ứng trên toàn bộ 12 cây kỹ năng tĩnh.
+  Future<void> saveCalisthenicsLevelTest(
+    String userId,
+    Map<LeveragePillar, LeverageGrade> grades,
+  ) async {
+    final nextUnlocked = Set<String>.from(_calisthenicsRecords.unlockedSteps);
+
+    for (final tree in CalisthenicsCatalog.staticSkillTrees) {
+      final pillar = CalisthenicsCatalog.pillarForTree(tree.id);
+      final chosen = grades[pillar];
+      if (chosen == null) continue;
+      for (final step in tree.coreSteps) {
+        final stepGrade = step.grade ??
+            LeverageProgressionGraph.metaForId(step.exerciseId)?.grade;
+        if (stepGrade == null) continue;
+        if (stepGrade.index <= chosen.index) {
+          nextUnlocked.add(step.id);
+        } else if (_calisthenicsRecords.completedDayCount(step.id) <
+            step.requiredDays) {
+          nextUnlocked.remove(step.id);
+        }
+      }
+    }
+
+    _calisthenicsRecords = CalisthenicsRecords(
+      maxReps: _calisthenicsRecords.maxReps,
+      maxHoldSeconds: _calisthenicsRecords.maxHoldSeconds,
+      unlockedSteps: nextUnlocked,
+      stepCompletedDays: _calisthenicsRecords.stepCompletedDays,
+      pillarGrades: {
+        for (final e in _calisthenicsRecords.pillarGrades.entries) e.key: e.value,
+        for (final e in grades.entries) e.key.id: e.value.label,
+      },
+      levelTestedAt: DateTime.now(),
+    );
+    await _store.setSetting(
+      userId,
+      keyCalisthenicsRecords,
+      _calisthenicsRecords.encode(),
+    );
+    notifyListeners();
   }
 
   /// Cập nhật kỷ lục cá nhân (Max Reps hoặc Max Hold giây).

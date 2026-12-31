@@ -25,4 +25,11 @@ class AuthScope extends InheritedNotifier<AuthRepository> {
     assert(scope != null, 'Không tìm thấy AuthScope phía trên widget này.');
     return scope!.notifier!;
   }
+
+  static AuthRepository? maybeOf(BuildContext context, {bool listen = false}) {
+    final scope = listen
+        ? context.dependOnInheritedWidgetOfExactType<AuthScope>()
+        : context.getInheritedWidgetOfExactType<AuthScope>();
+    return scope?.notifier;
+  }
 }

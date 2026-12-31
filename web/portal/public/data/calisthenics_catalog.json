@@ -3,27 +3,27 @@
   "sourceNote": "Application exercise catalogue exported reproducibly from lib/data/exercise_catalog_source.dart and lib/data/calisthenics_catalog.dart. This is NOT a labelled machine-learning / computer-vision training dataset.",
   "isMlTrainingDataset": false,
   "summary": {
-    "totalExercises": 109,
-    "staticSkillCount": 7,
+    "totalExercises": 166,
+    "staticSkillCount": 12,
     "dynamicSkillCount": 4,
-    "totalProgressionSteps": 66,
-    "basicWorkoutCount": 4,
-    "supplementaryWorkoutCount": 5,
+    "totalProgressionSteps": 95,
+    "basicWorkoutCount": 6,
+    "supplementaryWorkoutCount": 7,
     "specificImageCount": 86,
     "muscleGroupCounts": {
-      "Bụng": 11,
-      "Chân": 10,
-      "Cánh tay": 8,
-      "Cẳng tay": 6,
+      "Bụng": 21,
+      "Chân": 16,
+      "Cánh tay": 10,
+      "Cẳng tay": 8,
       "Mông": 6,
-      "Ngực": 18,
-      "Toàn thân": 13,
-      "Vai & Lưng": 37
+      "Ngực": 29,
+      "Toàn thân": 14,
+      "Vai & Lưng": 62
     },
     "difficultyCounts": {
-      "advanced": 49,
-      "beginner": 28,
-      "intermediate": 32
+      "advanced": 78,
+      "beginner": 41,
+      "intermediate": 47
     },
     "unresolvedStepExerciseRefs": 0
   },
@@ -2565,6 +2565,1318 @@
       ],
       "breathingTip": "Thở gọn khi hoàn tất điểm bắt xà.",
       "commonMistake": "Mất trục hông khi chuẩn bị vào vòng xoay."
+    },
+    {
+      "id": "wrist_mobility_flow",
+      "name": "Khởi động & gia cố cổ tay 4 hướng",
+      "englishName": "Wrist Prep Flow",
+      "muscleGroup": "Cẳng tay",
+      "secondaryMuscles": [
+        "Cổ tay",
+        "Cẳng tay trước",
+        "Vai"
+      ],
+      "defaultReps": "01:00",
+      "met": 2.8,
+      "difficulty": "beginner",
+      "difficultyLabel": "Cơ bản",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Quỳ bốn điểm trên thảm, lần lượt xoay mũi bàn tay hướng trước, ngang, về phía gối và úp mu bàn tay.",
+        "Đung đưa trọng tâm nhẹ nhàng qua lại theo từng hướng khoảng 10–15 giây mỗi góc.",
+        "Kết thúc bằng 10 lần nâng gót bàn tay (Wrist Push-Up) bằng đầu ngón tay."
+      ],
+      "breathingTip": "Thở chậm và sâu, thả lỏng cổ vai.",
+      "commonMistake": "Dồn trọng lượng quá nhanh khi gân cổ tay chưa ấm."
+    },
+    {
+      "id": "scapular_pushup",
+      "name": "Hít đất bả vai (Scapular Push-Up)",
+      "englishName": "Scapular Protraction Push-Up",
+      "muscleGroup": "Ngực",
+      "secondaryMuscles": [
+        "Cơ răng cưa trước",
+        "Vai trước",
+        "Bụng"
+      ],
+      "defaultReps": "x15",
+      "met": 4.2,
+      "difficulty": "beginner",
+      "difficultyLabel": "Cơ bản",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Giữ tư thế plank tay thẳng, khóa chặt khuỷu tay suốt bài tập.",
+        "Chậm rãi khép hai bả vai sát lại nhau mà không cong lưng dưới.",
+        "Đẩy mạnh mặt sàn để hai bả vai tách xa và lưng trên gù nhẹ (protraction)."
+      ],
+      "breathingTip": "Thở ra khi đẩy gù vai trên, hít vào khi hạ bả vai.",
+      "commonMistake": "Chùng khuỷu tay hoặc võng thắt lưng để ăn gian biên độ."
+    },
+    {
+      "id": "dead_hang",
+      "name": "Treo xà thả lỏng giải nén vai",
+      "englishName": "Passive Dead Hang",
+      "muscleGroup": "Cẳng tay",
+      "secondaryMuscles": [
+        "Vai",
+        "Cột sống",
+        "Cơ xô"
+      ],
+      "defaultReps": "00:45",
+      "met": 3.2,
+      "difficulty": "beginner",
+      "difficultyLabel": "Cơ bản",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Nắm chắc thanh xà rộng hơn vai, giữ lòng bàn tay hướng ra trước.",
+        "Thả lỏng có kiểm soát phần vai và thân dưới để giãn nhẹ cột sống và gân vai."
+      ],
+      "breathingTip": "Thở đều bằng mũi, không gồng cứng cổ.",
+      "commonMistake": "Nhún vai bất ngờ hoặc buông rơi mạnh khi hết giờ."
+    },
+    {
+      "id": "active_scapular_hang",
+      "name": "Treo xà kích hoạt hạ bả vai",
+      "englishName": "Active Scapular Hang",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cơ xô",
+        "Cầu vai dưới",
+        "Cẳng tay"
+      ],
+      "defaultReps": "x12",
+      "met": 4.5,
+      "difficulty": "beginner",
+      "difficultyLabel": "Cơ bản",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Từ tư thế Dead Hang tay thẳng, kéo hạ hai bả vai xa khỏi tai mà không gập khuỷu tay.",
+        "Giữ 2 giây ở đỉnh kích hoạt xô rồi thả chậm về vị trí ban đầu."
+      ],
+      "breathingTip": "Thở ra khi ghìm bả vai xuống, hít vào khi trả về.",
+      "commonMistake": "Gập khuỷu tay biến bài tập thành nửa nhịp kéo xà."
+    },
+    {
+      "id": "german_hang",
+      "name": "Treo mở vai sau (German Hang)",
+      "englishName": "German Hang",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Gân nhị đầu",
+        "Ngực"
+      ],
+      "defaultReps": "00:25",
+      "met": 5.0,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Treo trên vòng hoặc xà, cuộn hai chân qua giữa hai tay ra phía sau thân.",
+        "Hạ chậm thân xuống trong giới hạn khớp vai thoải mái, giữ thẳng khuỷu tay."
+      ],
+      "breathingTip": "Hít thở chậm sâu để gân vai và ngực trước thích nghi.",
+      "commonMistake": "Ép duỗi sâu quá mức khi khớp vai chưa đủ linh hoạt."
+    },
+    {
+      "id": "active_pike_stretch",
+      "name": "Ép gập hông chủ động (Pike Stretch)",
+      "englishName": "Active Pike Compression Stretch",
+      "muscleGroup": "Bụng",
+      "secondaryMuscles": [
+        "Gân kheo",
+        "Cơ gập hông",
+        "Lưng dưới"
+      ],
+      "defaultReps": "00:40",
+      "met": 3.0,
+      "difficulty": "beginner",
+      "difficultyLabel": "Cơ bản",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Đứng hoặc ngồi thẳng hai chân khép sát, giữ đầu gối khóa thẳng.",
+        "Gập hông từ xương chậu kéo bụng áp sát đùi trước, chủ động gồng đùi trước."
+      ],
+      "breathingTip": "Thở ra dài khi ép sâu thêm mỗi 5 giây.",
+      "commonMistake": "Cong tròn lưng dưới thay vì gập từ bản lề hông."
+    },
+    {
+      "id": "thoracic_bridge_prep",
+      "name": "Mở ngực & lưng trên (Thoracic Bridge)",
+      "englishName": "Thoracic Bridge Reach",
+      "muscleGroup": "Toàn thân",
+      "secondaryMuscles": [
+        "Lưng trên",
+        "Vai",
+        "Cơ gập hông"
+      ],
+      "defaultReps": "x8 mỗi bên",
+      "met": 3.8,
+      "difficulty": "beginner",
+      "difficultyLabel": "Cơ bản",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Ngồi xổm thấp đặt một tay chống sau lưng, siết mông đẩy hông lên cao.",
+        "Vươn tay còn lại qua đầu mở rộng lồng ngực hướng lên trần nhà."
+      ],
+      "breathingTip": "Hít sâu khi mở ngực, thở ra khi hạ hông về sàn.",
+      "commonMistake": "Ưỡn gãy vùng thắt lưng thay vì xoay mở lưng trên."
+    },
+    {
+      "id": "bench_dip",
+      "name": "Nhún tay sau trên ghế tại nhà",
+      "englishName": "Bench / Chair Dip",
+      "muscleGroup": "Cánh tay",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Ngực dưới"
+      ],
+      "defaultReps": "x14",
+      "met": 4.8,
+      "difficulty": "beginner",
+      "difficultyLabel": "Cơ bản",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Chống hai tay ra sau mép ghế vững, khép hai khuỷu tay hướng thẳng về sau.",
+        "Hạ hông sát mép ghế tới khi khuỷu tay gập 90 độ rồi đẩy mạnh thẳng tay."
+      ],
+      "breathingTip": "Hít vào khi hạ người, thở ra khi đẩy lên.",
+      "commonMistake": "Trượt vai lên sát tai hoặc hạ quá sâu gây áp lực vai trước."
+    },
+    {
+      "id": "deep_dip",
+      "name": "Nhún xà kép biên độ sâu (Deep Dip)",
+      "englishName": "Deep Parallel Bar Dip",
+      "muscleGroup": "Ngực",
+      "secondaryMuscles": [
+        "Tay sau",
+        "Vai trước",
+        "Ngực dưới"
+      ],
+      "defaultReps": "x10",
+      "met": 8.2,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Chống thẳng tay khóa vai trên xà kép, chồm nhẹ thân trên về trước 15 độ.",
+        "Hạ sâu có kiểm soát tới khi vai thấp hơn khuỷu tay một chút rồi đẩy bùng nổ lên đỉnh."
+      ],
+      "breathingTip": "Hít sâu nén nhẹ lõi lúc hạ, thở mạnh khi khóa thẳng tay.",
+      "commonMistake": "Rơi tự do xuống đáy làm giật bao khớp vai."
+    },
+    {
+      "id": "ring_support_hold",
+      "name": "Giữ trụ thẳng tay trên vòng treo",
+      "englishName": "Ring Support Hold",
+      "muscleGroup": "Ngực",
+      "secondaryMuscles": [
+        "Vai",
+        "Tay sau",
+        "Cơ ổn định lõi"
+      ],
+      "defaultReps": "00:30",
+      "met": 5.8,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Nhún người lên vị trí chống trên vòng treo, ép sát dây vào thân và khóa thẳng khuỷu tay.",
+        "Ghìm thấp hai bả vai xa tai, giữ thân đứng thẳng yên lặng không rung lắc."
+      ],
+      "breathingTip": "Thở nông và đều, giữ chặt bụng mông.",
+      "commonMistake": "Để khuỷu tay chùng nhẹ hoặc vai nhún sát tai."
+    },
+    {
+      "id": "rto_support_hold",
+      "name": "Giữ trụ xoay ngửa vòng 45° (RTO)",
+      "englishName": "Rings Turned Out Support Hold",
+      "muscleGroup": "Ngực",
+      "secondaryMuscles": [
+        "Gân nhị đầu",
+        "Vai trước",
+        "Ngực"
+      ],
+      "defaultReps": "00:25",
+      "met": 7.2,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Từ Ring Support Hold, xoay dần hai lòng bàn tay hướng ra ngoài 45 độ trở lên.",
+        "Khóa cứng khuỷu tay và ghìm vai xuống thấp để gia cố gân nhị đầu trước các kỹ năng vòng."
+      ],
+      "breathingTip": "Thở ngắn đều, giữ cơ bụng khóa chắc.",
+      "commonMistake": "Bật thẳng góc xoay quá mạnh khi gân khuỷu tay chưa quen."
+    },
+    {
+      "id": "ring_pushup",
+      "name": "Hít đất trên vòng treo (Ring Push-Up)",
+      "englishName": "Ring Push-Up",
+      "muscleGroup": "Ngực",
+      "secondaryMuscles": [
+        "Cơ răng cưa",
+        "Tay sau",
+        "Lõi"
+      ],
+      "defaultReps": "x12",
+      "met": 7.6,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Chỉnh vòng cách sàn 20–30 cm, giữ thân thẳng từ đầu đến gót chân.",
+        "Hạ ngực sâu qua mặt vòng rồi đẩy lên và xoay nhẹ vòng ra ngoài ở đỉnh."
+      ],
+      "breathingTip": "Hít vào khi hạ sâu, thở ra khi đẩy khóa vai.",
+      "commonMistake": "Để hông võng xuống hoặc hai vòng tách quá xa thân."
+    },
+    {
+      "id": "ring_dip",
+      "name": "Nhún xà vòng treo (Strict Ring Dip)",
+      "englishName": "Strict Ring Dip",
+      "muscleGroup": "Ngực",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Tay sau",
+        "Cơ ổn định"
+      ],
+      "defaultReps": "x8",
+      "met": 8.6,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Bắt đầu từ trụ RTO vững chắc trên vòng, từ từ hạ ngực sâu sát ngón tay cái.",
+        "Đẩy thẳng tay lên lại và xoay ngửa vòng 45 độ khóa chặt ở đỉnh."
+      ],
+      "breathingTip": "Hít vào nén bụng khi hạ, thở mạnh khi đẩy lên đỉnh.",
+      "commonMistake": "Tựa cẳng tay vào dây vòng để giảm độ rung."
+    },
+    {
+      "id": "tuck_planche_hold",
+      "name": "Giữ Tuck Planche tĩnh",
+      "englishName": "Tuck Planche Hold",
+      "muscleGroup": "Ngực",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Cơ răng cưa",
+        "Lõi"
+      ],
+      "defaultReps": "00:15",
+      "met": 7.8,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Đẩy gù mạnh bả vai (protraction), khóa thẳng hoàn toàn khuỷu tay và chồm vai qua cổ tay.",
+        "Nhấc hai đầu gối thu gọn sát ngực, giữ lưng nằm ngang song song sàn nhà."
+      ],
+      "breathingTip": "Hít thở nhịp ngắn bằng ngực trên, duy trì siết lõi.",
+      "commonMistake": "Gập nhẹ khuỷu tay hoặc chổng hông lên cao hơn vai."
+    },
+    {
+      "id": "adv_tuck_planche_hold",
+      "name": "Giữ Advanced Tuck Planche mở hông",
+      "englishName": "Advanced Tuck Planche",
+      "muscleGroup": "Ngực",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Lưng trên",
+        "Lõi sâu"
+      ],
+      "defaultReps": "00:12",
+      "met": 8.4,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Từ Tuck Planche, đẩy nhẹ hông ra sau và mở rộng góc đùi tạo lưng phẳng song song sàn.",
+        "Chồm vai tiến xa hơn về trước để giữ trọng tâm trên tâm bàn tay."
+      ],
+      "breathingTip": "Giữ hơi ngắn đều, không gồng cứng hàm.",
+      "commonMistake": "Võng thắt lưng khiến mô-men lực mất kiểm soát."
+    },
+    {
+      "id": "one_leg_planche_hold",
+      "name": "Giữ Planche duỗi 1 chân (One-Leg Planche)",
+      "englishName": "One-Leg Planche Hold",
+      "muscleGroup": "Ngực",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Mông",
+        "Lõi"
+      ],
+      "defaultReps": "00:10 mỗi bên",
+      "met": 8.8,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Từ Advanced Tuck Planche, duỗi thẳng một chân ra phía sau ngang tầm hông.",
+        "Siết chặt mông bên chân duỗi, đổi chân đều qua từng hiệp để tránh lệch trục."
+      ],
+      "breathingTip": "Thở nông kiểm soát, khóa chắc khuỷu tay.",
+      "commonMistake": "Xoắn hông lệch sang một bên."
+    },
+    {
+      "id": "straddle_planche",
+      "name": "Giữ Straddle Planche tách chân",
+      "englishName": "Straddle Planche",
+      "muscleGroup": "Ngực",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Cơ mông",
+        "Lưng dưới"
+      ],
+      "defaultReps": "00:08",
+      "met": 9.2,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Mở rộng tối đa hai chân thẳng sang ngang (Straddle) để rút ngắn cánh tay đòn hiệu dụng.",
+        "Khóa cứng khuỷu tay, đẩy đầy bả vai và giữ toàn thân nằm ngang song song sàn."
+      ],
+      "breathingTip": "Nén hơi nhẹ lúc nâng thân, thở đều ngắn nhịp.",
+      "commonMistake": "Chùng nhẹ khuỷu tay hoặc rớt hông thấp dưới vai."
+    },
+    {
+      "id": "half_lay_planche",
+      "name": "Giữ Half-Lay Planche",
+      "englishName": "Half-Lay Planche",
+      "muscleGroup": "Ngực",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Gân nhị đầu",
+        "Toàn bộ lõi"
+      ],
+      "defaultReps": "00:06",
+      "met": 9.5,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Khép thẳng hai đùi song song với thân, chỉ gập nhẹ đầu gối 90 độ ra sau.",
+        "Đẩy chồm vai tối đa, giữ trục từ vai tới hông nằm ngang thẳng tắp."
+      ],
+      "breathingTip": "Giữ áp lực ổ bụng chặt, thở kiểm soát.",
+      "commonMistake": "Chổng đầu gối hướng lên trần thay vì ép hông phẳng."
+    },
+    {
+      "id": "elevated_pike_pushup",
+      "name": "Pike Push-Up kê chân cao trên ghế",
+      "englishName": "Elevated Pike Push-Up",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Tay sau",
+        "Cơ cầu vai"
+      ],
+      "defaultReps": "x8",
+      "met": 7.4,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Đặt hai bàn chân lên ghế vững, đẩy hông dựng cao thẳng trên bàn tay.",
+        "Hạ đầu về phía trước tạo tam giác với hai bàn tay rồi đẩy mạnh thẳng tay về đỉnh."
+      ],
+      "breathingTip": "Hít vào khi hạ đỉnh đầu sát sàn, thở mạnh khi đẩy.",
+      "commonMistake": "Mở khuỷu tay xòe ngang thay vì ép nhẹ 45 độ."
+    },
+    {
+      "id": "crow_pose_hold",
+      "name": "Giữ thế Con Quạ thăng bằng tay",
+      "englishName": "Crow / Crane Pose Hold",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cổ tay",
+        "Bụng sâu",
+        "Tay sau"
+      ],
+      "defaultReps": "00:30",
+      "met": 5.4,
+      "difficulty": "beginner",
+      "difficultyLabel": "Cơ bản",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Đặt hai bàn tay rộng bằng vai trên sàn, gối tì nhẹ lên phía sau bắp tay trên.",
+        "Chồm vai dần về trước cho đến khi hai bàn chân nhấc nhẹ khỏi sàn."
+      ],
+      "breathingTip": "Thở chậm bằng mũi, mắt nhìn chếch về trước 30 cm.",
+      "commonMistake": "Ngẩng nhìn bụng khiến dễ mất trọng tâm ngã sau."
+    },
+    {
+      "id": "wall_hspu_negative",
+      "name": "Hạ chậm trồng chuối dựa tường",
+      "englishName": "Negative Wall HSPU",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Tay sau",
+        "Cơ lõi"
+      ],
+      "defaultReps": "x5 (hạ 4s)",
+      "met": 7.8,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Vào tư thế Handstand ngực hướng tường, siết bụng thẳng trục.",
+        "Hạ đỉnh đầu chậm rãi trong 4 giây về phía trước hai bàn tay tạo hình tam giác."
+      ],
+      "breathingTip": "Hít vào chậm suốt pha hạ kiểm soát.",
+      "commonMistake": "Võng lưng dưới đập ngực vào tường."
+    },
+    {
+      "id": "wall_hspu",
+      "name": "Hít đất trồng chuối dựa tường",
+      "englishName": "Chest-to-Wall HSPU",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Tay sau",
+        "Cầu vai trên",
+        "Lõi"
+      ],
+      "defaultReps": "x6",
+      "met": 8.6,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Từ đỉnh Handstand bụng áp sát tường, gập khuỷu tay đưa đầu tiến nhẹ ra trước hai bàn tay.",
+        "Chạm nhẹ đỉnh đầu xuống thảm rồi đẩy mạnh tay thẳng khóa vai cao."
+      ],
+      "breathingTip": "Hít vào nén bụng khi hạ, thở dứt khoát khi đẩy qua điểm kẹt.",
+      "commonMistake": "Mở khuỷu tay quá rộng làm giảm đòn bẩy lực vai."
+    },
+    {
+      "id": "freestanding_hspu",
+      "name": "Hít đất trồng chuối tự do",
+      "englishName": "Freestanding HSPU",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Tay sau",
+        "Cổ tay",
+        "Cơ lõi"
+      ],
+      "defaultReps": "x4",
+      "met": 9.2,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Giữ Handstand tự do thăng bằng ổn định bằng đầu ngón tay.",
+        "Hạ chậm vai đổ nhẹ về trước khi gập khuỷu tay rồi đẩy thẳng về trục thẳng đứng."
+      ],
+      "breathingTip": "Giữ nhịp thở ngắn ổn định, bấu ngón tay giữ trục.",
+      "commonMistake": "Đổ quá nhanh khi mất trọng tâm cổ tay."
+    },
+    {
+      "id": "deficit_hspu",
+      "name": "HSPU biên độ sâu trên Parallettes",
+      "englishName": "Deficit HSPU",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Ngực trên",
+        "Tay sau"
+      ],
+      "defaultReps": "x5",
+      "met": 9.0,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Đặt hai tay lên bục cao 15–20 cm cạnh tường, giữ thân thẳng.",
+        "Hạ đầu sâu hơn mặt tay 10 cm rồi phát lực đẩy hết biên độ vai."
+      ],
+      "breathingTip": "Hít sâu lúc hạ, thở mạnh khi qua nửa đường đẩy.",
+      "commonMistake": "Đẩy giật bằng cách đánh cong hông."
+    },
+    {
+      "id": "ninety_degree_hold",
+      "name": "Giữ tĩnh góc 90 độ (90-Degree Hold)",
+      "englishName": "90-Degree Bent-Arm Hold",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Tay sau",
+        "Lõi"
+      ],
+      "defaultReps": "00:08",
+      "met": 8.8,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Gập khuỷu tay 90 độ ép sát mạn sườn, đẩy trọng tâm vai chồm về phía trước.",
+        "Nâng thẳng hai chân song song sàn tạo thế lơ lửng ngang mặt đất."
+      ],
+      "breathingTip": "Nén hơi nhẹ khóa cứng vùng lõi.",
+      "commonMistake": "Tì khuỷu tay vào sườn quá sâu làm lệch góc đòn bẩy."
+    },
+    {
+      "id": "ninety_degree_pushup",
+      "name": "Đẩy 90-Degree Push-Up",
+      "englishName": "90-Degree Push-Up",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Tay sau",
+        "Ngực trên"
+      ],
+      "defaultReps": "x3",
+      "met": 9.6,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Từ Handstand hạ chậm xuống thế 90-Degree Hold ngang sàn.",
+        "Khóa cứng hông và đẩy ngược thẳng đứng trở lại đỉnh Handstand."
+      ],
+      "breathingTip": "Hít chậm khi hạ, thở bật hết lực ở pha đẩy thẳng.",
+      "commonMistake": "Võng lưng tách rời hông khỏi trục vai."
+    },
+    {
+      "id": "doorframe_row",
+      "name": "Kéo lưng tại nhà với khung cửa / khăn",
+      "englishName": "Doorframe / Towel Row",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cẳng tay",
+        "Tay trước",
+        "Lưng giữa"
+      ],
+      "defaultReps": "x15",
+      "met": 4.5,
+      "difficulty": "beginner",
+      "difficultyLabel": "Cơ bản",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Buộc chắc khăn dài quanh tay nắm cửa chắc hoặc bám chắc mép khung cửa.",
+        "Ngả người thẳng ra sau, kéo ngực tiến sát điểm bám và ép hai bả vai lại."
+      ],
+      "breathingTip": "Thở ra khi kéo ngực tới, hít vào khi thả chậm.",
+      "commonMistake": "Nhún vai hoặc ưỡn hông lấy đà."
+    },
+    {
+      "id": "elevated_inverted_row",
+      "name": "Kéo xà ngang kê cao chân",
+      "englishName": "Feet-Elevated Australian Row",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cơ xô",
+        "Vai sau",
+        "Lõi"
+      ],
+      "defaultReps": "x12",
+      "met": 6.8,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Kê hai gót chân lên ghế ngang tầm xà thấp để thân song song sàn.",
+        "Kéo ngực chạm sát thanh xà, dừng 1 giây ép chặt lưng giữa rồi hạ chậm."
+      ],
+      "breathingTip": "Thở ra khi kéo chạm xà, hít vào khi duỗi thẳng tay.",
+      "commonMistake": "Chùng hông chạm đất làm giảm đòn bẩy lưng."
+    },
+    {
+      "id": "archer_row",
+      "name": "Kéo xà ngang cung thủ (Archer Row)",
+      "englishName": "Archer Body Row",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Xô đơn bên",
+        "Tay trước",
+        "Liên sườn"
+      ],
+      "defaultReps": "x8 mỗi bên",
+      "met": 7.4,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Bám xà rộng hơn vai, kéo thân nghiêng sang một tay trong khi tay kia duỗi thẳng hỗ trợ.",
+        "Đổi đều hai bên với thân giữ cứng thẳng trục."
+      ],
+      "breathingTip": "Thở ra khi kéo sát vai vào tay trụ.",
+      "commonMistake": "Xoắn hông khi kéo sang bên yếu."
+    },
+    {
+      "id": "negative_pullup",
+      "name": "Hạ chậm trên xà đơn 5 giây",
+      "englishName": "Eccentric Negative Pull-Up",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cơ xô",
+        "Tay trước",
+        "Cẳng tay"
+      ],
+      "defaultReps": "x5 (hạ 5s)",
+      "met": 6.8,
+      "difficulty": "beginner",
+      "difficultyLabel": "Cơ bản",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Bước lên ghế để cằm vượt ngang thanh xà, siết chặt xô và bụng.",
+        "Hạ người cực chậm đều đặn trong 5 giây cho tới khi tay duỗi thẳng hoàn toàn."
+      ],
+      "breathingTip": "Hít thở chậm suốt 5 giây hạ xuống.",
+      "commonMistake": "Thả rơi nhanh ở nửa biên độ dưới cùng."
+    },
+    {
+      "id": "chest_to_bar_pullup",
+      "name": "Kéo xà chạm ngực cao (Chest-to-Bar)",
+      "englishName": "Explosive Chest-to-Bar Pull-Up",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cơ xô",
+        "Vai sau",
+        "Tay trước"
+      ],
+      "defaultReps": "x6",
+      "met": 8.6,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Từ thế treo thẳng chủ động, phát lực kéo xô bùng nổ hướng thanh xà xuống ngang ngực trên.",
+        "Hạ kiểm soát về điểm treo thẳng tay trước khi thực hiện lần tiếp theo."
+      ],
+      "breathingTip": "Thở bật dứt khoát khi kéo ngực chạm xà.",
+      "commonMistake": "Ngửa cổ vươn cằm nhưng vai không đủ cao."
+    },
+    {
+      "id": "lsit_pullup",
+      "name": "Kéo xà giữ chân chữ L (L-Sit Pull-Up)",
+      "englishName": "L-Sit Pull-Up",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cơ xô",
+        "Cơ gập hông",
+        "Bụng dưới"
+      ],
+      "defaultReps": "x6",
+      "met": 8.8,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Treo xà và nâng thẳng hai chân song song sàn tạo góc 90 độ.",
+        "Giữ nguyên góc L-Sit không rung lắc khi kéo cằm vượt qua thanh xà."
+      ],
+      "breathingTip": "Siết lõi đều, thở ra khi kéo lên đỉnh.",
+      "commonMistake": "Đu đưa hông hoặc hạ mũi chân khi mệt."
+    },
+    {
+      "id": "typewriter_pullup",
+      "name": "Kéo xà dịch ngang (Typewriter Pull-Up)",
+      "englishName": "Typewriter Pull-Up",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Tay trước",
+        "Xô",
+        "Vai sau"
+      ],
+      "defaultReps": "x6",
+      "met": 8.6,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Kéo cằm cao ngang thanh xà bằng tay cầm rộng.",
+        "Giữ cao độ đỉnh, lướt ngang thân qua lại từ tay trái sang tay phải như máy đánh chữ."
+      ],
+      "breathingTip": "Thở ngắn đều khi trượt ngang mỗi bên.",
+      "commonMistake": "Hạ thấp cằm xuống dưới xà ở giữa biên độ."
+    },
+    {
+      "id": "assisted_oap",
+      "name": "Kéo xà 1 tay hỗ trợ khăn/dây",
+      "englishName": "Towel-Assisted One-Arm Pull-Up",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cơ xô",
+        "Cẳng tay",
+        "Tay trước"
+      ],
+      "defaultReps": "x4 mỗi bên",
+      "met": 9.0,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Một tay nắm chắc xà, tay kia vắt khăn hoặc dây kháng lực thấp hơn khoảng 30 cm.",
+        "Dồn 75–85% lực kéo vào tay chính, hạ chậm có kiểm soát xuống hết biên độ."
+      ],
+      "breathingTip": "Nén nhẹ bụng ở điểm bắt đầu, thở mạnh khi cằm qua xà.",
+      "commonMistake": "Tay phụ kéo quá mạnh làm tay chính mất kích thích."
+    },
+    {
+      "id": "one_arm_pullup",
+      "name": "Kéo xà một tay chuẩn (Strict OAP)",
+      "englishName": "Strict One-Arm Pull-Up",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cơ xô",
+        "Nhị đầu",
+        "Liên sườn"
+      ],
+      "defaultReps": "x2 mỗi bên",
+      "met": 9.6,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Treo thẳng một tay, kích hoạt ghìm bả vai và khóa chắc cơ lõi chống xoay.",
+        "Kéo thẳng lên cho tới khi cằm vượt ngang thanh xà rồi hạ chậm không buông lỏng vai."
+      ],
+      "breathingTip": "Nén hơi ngắn khi qua góc 90 độ, thở ra ở đỉnh.",
+      "commonMistake": "Lấy đà đạp chân hoặc giật đột ngột gân khuỷu tay."
+    },
+    {
+      "id": "adv_tuck_front_lever",
+      "name": "Giữ Advanced Tuck Front Lever",
+      "englishName": "Advanced Tuck Front Lever",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cơ xô",
+        "Vai sau",
+        "Bụng sâu"
+      ],
+      "defaultReps": "00:15",
+      "met": 7.9,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Từ Tuck Front Lever, mở rộng góc hông và đẩy gối ra xa ngực cho lưng phẳng song song sàn.",
+        "Khóa cứng khuỷu tay và ghìm xô xuống hướng về hông."
+      ],
+      "breathingTip": "Thở nhịp ngắn đều, siết chặt bụng.",
+      "commonMistake": "Chùng khuỷu tay để giữ thân cao."
+    },
+    {
+      "id": "one_leg_front_lever",
+      "name": "Giữ Front Lever 1 chân",
+      "englishName": "One-Leg Front Lever",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cơ xô",
+        "Mông",
+        "Lõi"
+      ],
+      "defaultReps": "00:12 mỗi bên",
+      "met": 8.4,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Từ Advanced Tuck Front Lever, duỗi thẳng một chân ngang vai và thu gọn chân còn lại.",
+        "Giữ hông phẳng không xoay lệch rồi đổi bên đều ở hiệp sau."
+      ],
+      "breathingTip": "Hít thở nông kiểm soát, giữ chắc vai.",
+      "commonMistake": "Hạ hông thấp hơn vai hoặc cong thắt lưng."
+    },
+    {
+      "id": "straddle_front_lever",
+      "name": "Giữ Straddle Front Lever",
+      "englishName": "Straddle Front Lever",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cơ xô",
+        "Bụng",
+        "Cơ mông"
+      ],
+      "defaultReps": "00:10",
+      "met": 8.8,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Mở rộng thẳng hai chân sang ngang, khóa thẳng gối và duỗi mũi chân.",
+        "Ép mạnh thanh xà xuống hông bằng lực cơ xô, giữ thân phẳng ngang tuyệt đối."
+      ],
+      "breathingTip": "Giữ hơi ổn định ở vùng bụng, thở đều.",
+      "commonMistake": "Mông rớt thấp hơn trục vai và cổ chân."
+    },
+    {
+      "id": "half_lay_front_lever",
+      "name": "Giữ Half-Lay Front Lever",
+      "englishName": "Half-Lay Front Lever",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cơ xô",
+        "Bụng sâu",
+        "Cẳng tay"
+      ],
+      "defaultReps": "00:08",
+      "met": 9.1,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Duỗi thẳng đùi cùng trục với thân trên, chỉ gập nhẹ hai cẳng chân 90 độ.",
+        "Giữ vai kéo mở ngực và thẳng tay tuyệt đối song song mặt sàn."
+      ],
+      "breathingTip": "Thở nhịp ngắn kiểm soát.",
+      "commonMistake": "Gập hông khi gồng bụng chưa đủ lực."
+    },
+    {
+      "id": "adv_tuck_back_lever",
+      "name": "Giữ Advanced Tuck Back Lever",
+      "englishName": "Advanced Tuck Back Lever",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Gân nhị đầu",
+        "Lưng dưới"
+      ],
+      "defaultReps": "00:15",
+      "met": 7.5,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Từ Tuck Back Lever, mở hông đưa gối ra xa ngực giữ lưng phẳng nằm ngang.",
+        "Khóa thẳng khuỷu tay và ghìm vai trước ổn định."
+      ],
+      "breathingTip": "Thở đều để tránh tăng áp lực ngực quá mức.",
+      "commonMistake": "Thả lỏng lưng dưới khiến võng sâu."
+    },
+    {
+      "id": "straddle_back_lever",
+      "name": "Giữ Straddle Back Lever",
+      "englishName": "Straddle Back Lever",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Lưng dưới",
+        "Mông"
+      ],
+      "defaultReps": "00:12",
+      "met": 8.2,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Tách rộng thẳng hai chân sang ngang ở tư thế úp mặt song song mặt sàn.",
+        "Siết chặt mông và giữ toàn thân thẳng tắp."
+      ],
+      "breathingTip": "Thở nhịp chậm đều, giữ cổ trung tính.",
+      "commonMistake": "Chùng khuỷu tay khi tải dồn lên gân nhị đầu."
+    },
+    {
+      "id": "hefesto_prep",
+      "name": "Cuộn tay sau ngược (Hefesto Prep)",
+      "englishName": "Reverse Curl / Hefesto Prep",
+      "muscleGroup": "Cánh tay",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Gân nhị đầu",
+        "Cơ lưng"
+      ],
+      "defaultReps": "x5",
+      "met": 8.4,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Nắm ngửa tay (supinated) trên xà thấp ở phía sau hông, hai chân đặt trên sàn hỗ trợ.",
+        "Cuộn thân ngược lên cho hông sát xà rồi duỗi chậm có kiểm soát."
+      ],
+      "breathingTip": "Thở ra khi kéo cuộn lên, hít vào khi hạ chậm.",
+      "commonMistake": "Bật nhanh gây áp lực quá lớn lên gân khuỷu tay."
+    },
+    {
+      "id": "dead_bug",
+      "name": "Bọ chết kiểm soát lưng dưới (Dead Bug)",
+      "englishName": "Dead Bug Core Control",
+      "muscleGroup": "Bụng",
+      "secondaryMuscles": [
+        "Bụng sâu",
+        "Cơ gập hông",
+        "Lưng dưới"
+      ],
+      "defaultReps": "x12 mỗi bên",
+      "met": 3.6,
+      "difficulty": "beginner",
+      "difficultyLabel": "Cơ bản",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Nằm ngửa giơ thẳng hai tay lên trần và gập gối 90 độ trên hông.",
+        "Ấn dán chặt lưng dưới xuống sàn, từ từ duỗi thẳng tay phải và chân trái đối xứng rồi thu về."
+      ],
+      "breathingTip": "Thở ra dài khi duỗi tay chân xa thân để khóa chặt lưng dưới.",
+      "commonMistake": "Lưng dưới võng tạo khe hở khỏi thảm khi hạ chân."
+    },
+    {
+      "id": "seated_pike_compression",
+      "name": "Ngồi sàn nhấc thẳng chân nén hông",
+      "englishName": "Seated Pike Leg Lift",
+      "muscleGroup": "Bụng",
+      "secondaryMuscles": [
+        "Cơ gập hông",
+        "Đùi trước",
+        "Cổ tay"
+      ],
+      "defaultReps": "x12",
+      "met": 5.2,
+      "difficulty": "beginner",
+      "difficultyLabel": "Cơ bản",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Ngồi thẳng hai chân duỗi khép sát phía trước, đặt bàn tay cạnh đùi hoặc đầu gối.",
+        "Khóa thẳng gối và dùng lực gập hông nhấc hai gót chân rời khỏi sàn."
+      ],
+      "breathingTip": "Thở mạnh khi nhấc chân, giữ gồng bụng dưới.",
+      "commonMistake": "Ngả lưng quá nhiều về phía sau để bù lực nén hông."
+    },
+    {
+      "id": "tuck_lsit",
+      "name": "Giữ L-Sit co gối trên sàn/ghế",
+      "englishName": "Tuck L-Sit Hold",
+      "muscleGroup": "Bụng",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Cơ gập hông",
+        "Tay sau"
+      ],
+      "defaultReps": "00:20",
+      "met": 6.2,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Chống thẳng tay xuống sàn hoặc hai ghế vững, ghìm vai xuống thấp xa khỏi tai.",
+        "Nhấc mông và kéo sát hai đầu gối lên ngang ngực giữ yên."
+      ],
+      "breathingTip": "Thở ngắn đều, giữ bả vai ấn mạnh xuống dưới.",
+      "commonMistake": "Nhún vai lên gần tai hoặc để khuỷu tay cong."
+    },
+    {
+      "id": "one_leg_lsit",
+      "name": "Giữ L-Sit duỗi 1 chân",
+      "englishName": "One-Leg L-Sit",
+      "muscleGroup": "Bụng",
+      "secondaryMuscles": [
+        "Cơ gập hông",
+        "Đùi trước",
+        "Vai"
+      ],
+      "defaultReps": "00:15 mỗi bên",
+      "met": 6.8,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Từ Tuck L-Sit, duỗi thẳng hoàn toàn một chân song song sàn nhà.",
+        "Giữ chân còn lại co gọn, siết đùi trước và đổi bên sau mỗi hiệp."
+      ],
+      "breathingTip": "Thở đều không gồng mặt.",
+      "commonMistake": "Chân duỗi bị gập gối hoặc rơi thấp hơn hông."
+    },
+    {
+      "id": "vsit_hold",
+      "name": "Giữ chữ V nâng hông cao (V-Sit)",
+      "englishName": "V-Sit Hold",
+      "muscleGroup": "Bụng",
+      "secondaryMuscles": [
+        "Cơ gập hông",
+        "Vai sau",
+        "Tay sau"
+      ],
+      "defaultReps": "00:12",
+      "met": 8.6,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Từ Full L-Sit, ép mạnh cơ gập hông nâng hai chân thẳng lên tạo góc trên 45 độ so với sàn.",
+        "Đẩy nhẹ hông tiến về trước hai bàn tay, khóa thẳng khuỷu tay."
+      ],
+      "breathingTip": "Thở nhịp ngắn đều ở đỉnh lực nén.",
+      "commonMistake": "Gập gối hoặc ngả ngực ra sau quá xa."
+    },
+    {
+      "id": "manna_hold",
+      "name": "Giữ Manna thăng bằng ngang sau",
+      "englishName": "Manna Hold",
+      "muscleGroup": "Bụng",
+      "secondaryMuscles": [
+        "Vai sau",
+        "Tay sau",
+        "Toàn bộ chuỗi trước"
+      ],
+      "defaultReps": "00:05",
+      "met": 9.6,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Đặt hai tay hướng ra sau, ép gập sâu hông nâng thẳng thân và hai chân lên ngang vai phía trên đầu.",
+        "Đẩy hông tối đa về phía trước khóa chặt trục vai sau và tay sau."
+      ],
+      "breathingTip": "Nén hơi ngắn giữ cân bằng trục.",
+      "commonMistake": "Thiếu độ linh hoạt vai sau khiến hông bị kéo sụp xuống."
+    },
+    {
+      "id": "tuck_dragon_flag",
+      "name": "Dragon Flag co gối (Tuck)",
+      "englishName": "Tuck Dragon Flag",
+      "muscleGroup": "Bụng",
+      "secondaryMuscles": [
+        "Cơ xô",
+        "Bụng dưới",
+        "Lưng dưới"
+      ],
+      "defaultReps": "x8",
+      "met": 7.4,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Nằm ngửa nắm chắc mép ghế hoặc cột sau đầu, cuộn hai gối sát ngực.",
+        "Nâng cả hông và lưng trên rời ghế rồi hạ chậm kiểm soát chỉ tựa trên phần bả vai."
+      ],
+      "breathingTip": "Thở ra khi hạ chậm để giữ thẳng cột sống.",
+      "commonMistake": "Dồn trọng lượng lên đốt sống cổ."
+    },
+    {
+      "id": "dragon_flag_negative",
+      "name": "Hạ chậm Dragon Flag thẳng thân",
+      "englishName": "Eccentric Dragon Flag Negative",
+      "muscleGroup": "Bụng",
+      "secondaryMuscles": [
+        "Bụng toàn phần",
+        "Mông",
+        "Cơ xô"
+      ],
+      "defaultReps": "x5 (hạ 4s)",
+      "met": 8.2,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Bắt đầu ở đỉnh nến thẳng người tựa trên hai bả vai.",
+        "Siết chặt mông và bụng thành một đường thẳng, hạ cực chậm 4 giây gần chạm sàn."
+      ],
+      "breathingTip": "Thở kiểm soát qua răng suốt pha hạ.",
+      "commonMistake": "Gãy hông xuống trước khiến lực dồn vào thắt lưng."
+    },
+    {
+      "id": "straddle_dragon_flag",
+      "name": "Dragon Flag tách chân (Straddle)",
+      "englishName": "Straddle Dragon Flag",
+      "muscleGroup": "Bụng",
+      "secondaryMuscles": [
+        "Bụng sâu",
+        "Cơ xô",
+        "Cơ mông"
+      ],
+      "defaultReps": "x6",
+      "met": 8.4,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Mở rộng hai chân thẳng sang ngang để giảm cánh tay đòn vừa phải.",
+        "Giữ hông phẳng hạ gần chạm sàn rồi kéo thẳng thân trở lại đỉnh."
+      ],
+      "breathingTip": "Hít ngắn ở đỉnh, thở ra đều khi kéo lên.",
+      "commonMistake": "Chùng gối khi nâng người lên."
+    },
+    {
+      "id": "cossack_squat",
+      "name": "Squat ngang mở khớp háng (Cossack Squat)",
+      "englishName": "ATG Cossack Squat",
+      "muscleGroup": "Chân",
+      "secondaryMuscles": [
+        "Đùi trong",
+        "Mông",
+        "Cổ chân"
+      ],
+      "defaultReps": "x10 mỗi bên",
+      "met": 5.4,
+      "difficulty": "beginner",
+      "difficultyLabel": "Cơ bản",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Đứng hai chân mở rộng gấp đôi vai, mũi chân xoay nhẹ ra ngoài.",
+        "Hạ sâu trọng tâm sang chân trái giữ gót chạm sàn, chân phải duỗi thẳng hướng mũi chân lên trần."
+      ],
+      "breathingTip": "Hít vào khi hạ sâu mở háng, thở ra khi đẩy sang bên.",
+      "commonMistake": "Nhấc gót chân trụ hoặc gập gù lưng."
+    },
+    {
+      "id": "reverse_nordic_curl",
+      "name": "Ngả sau gia cố đùi trước (Reverse Nordic)",
+      "englishName": "Reverse Nordic Curl",
+      "muscleGroup": "Chân",
+      "secondaryMuscles": [
+        "Đùi trước",
+        "Gân bánh chè",
+        "Bụng"
+      ],
+      "defaultReps": "x8",
+      "met": 5.8,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Quỳ hai gối trên thảm êm, giữ thẳng trục từ đầu đến gối.",
+        "Siết mông và bụng, từ từ ngả thân thẳng ra sau theo khả năng rồi kéo ngược về vị trí quỳ."
+      ],
+      "breathingTip": "Hít vào khi ngả sau, thở mạnh khi kéo về thẳng đứng.",
+      "commonMistake": "Gập hông lùi mông chạm gót thay vì ngả thẳng cả thân."
+    },
+    {
+      "id": "nordic_hamstring_negative",
+      "name": "Hạ chậm gân kheo Nordic tại nhà",
+      "englishName": "Nordic Hamstring Negative",
+      "muscleGroup": "Chân",
+      "secondaryMuscles": [
+        "Gân kheo",
+        "Mông",
+        "Lưng dưới"
+      ],
+      "defaultReps": "x6 (hạ 4s)",
+      "met": 6.4,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Quỳ trên thảm êm, cố định chặt hai gót chân dưới gầm sofa nặng hoặc nhờ người giữ.",
+        "Giữ hông duỗi thẳng, hạ chậm nhất có thể về trước cho tới gần sàn rồi chống tay đỡ."
+      ],
+      "breathingTip": "Thở đều suốt pha hạ kiểm soát.",
+      "commonMistake": "Bẻ cong hông lùi mông làm mất lực kéo đùi sau."
+    },
+    {
+      "id": "nordic_hamstring_curl",
+      "name": "Cuộn đùi sau Nordic toàn phần",
+      "englishName": "Full Nordic Hamstring Curl",
+      "muscleGroup": "Chân",
+      "secondaryMuscles": [
+        "Gân kheo",
+        "Mông",
+        "Bắp chân"
+      ],
+      "defaultReps": "x5",
+      "met": 7.8,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Quỳ cố định cổ chân, hạ thân thẳng có kiểm soát sát mặt thảm.",
+        "Siết mạnh gân kheo và mông kéo cả thân thẳng ngược lên vị trí quỳ không dùng tay."
+      ],
+      "breathingTip": "Hít vào khi hạ, thở bật hết lực khi kéo lên.",
+      "commonMistake": "Dùng tay đẩy sàn bật người lên quá mạnh."
+    },
+    {
+      "id": "sissy_squat",
+      "name": "Sissy Squat cô lập đùi trước",
+      "englishName": "Sissy Squat",
+      "muscleGroup": "Chân",
+      "secondaryMuscles": [
+        "Đùi trước",
+        "Cơ gập hông",
+        "Cổ chân"
+      ],
+      "defaultReps": "x8",
+      "met": 6.8,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Đứng vịn nhẹ một tay vào cột, kiễng gót và đẩy hai gối trượt sâu về phía trước.",
+        "Giữ hông duỗi thẳng ngả nhẹ lưng trên ra sau rồi đạp gối đứng dậy."
+      ],
+      "breathingTip": "Hít vào khi hạ gối sâu, thở mạnh khi đứng thẳng.",
+      "commonMistake": "Thực hiện quá sâu khi gân bánh chè chưa đủ khỏe."
+    },
+    {
+      "id": "dragon_squat",
+      "name": "Dragon Squat luồn chân chéo sâu",
+      "englishName": "Dragon Squat",
+      "muscleGroup": "Chân",
+      "secondaryMuscles": [
+        "Mông",
+        "Đùi trước",
+        "Độ linh hoạt hông"
+      ],
+      "defaultReps": "x5 mỗi bên",
+      "met": 8.6,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Đứng một chân trụ, luồn chân kia vắt ngang ra phía sau và chéo xuống thấp.",
+        "Ngồi sâu tối đa trên chân trụ giữ lưng thẳng rồi đạp mạnh đứng dậy."
+      ],
+      "breathingTip": "Hít sâu khi hạ xoắn có kiểm soát, thở mạnh khi đứng dậy.",
+      "commonMistake": "Gối trụ đổ sụp vào trong làm vặn khớp gối."
     }
   ],
   "staticSkillTrees": [
@@ -3434,6 +4746,559 @@
           "isMasterUpgrade": true
         }
       ]
+    },
+    {
+      "id": "hspu_90deg",
+      "title": "HSPU & 90° Push-Up",
+      "vietnameseTitle": "Đẩy vai thẳng đứng",
+      "focusTag": "Vai trước · Tay sau · Thăng bằng",
+      "subtitle": "Từ Pike Push-Up → Kê chân cao → Wall HSPU → Freestanding HSPU → 90° Push-Up.",
+      "category": "static",
+      "isStatic": true,
+      "stepCount": 6,
+      "steps": [
+        {
+          "id": "hspu_1_pike",
+          "level": 1,
+          "name": "Pike Push-Up chuẩn trục",
+          "englishName": "Pike Push-Up",
+          "targetStandard": "3×12 reps sạch",
+          "targetValue": 12,
+          "isHold": false,
+          "met": 6.4,
+          "exerciseId": "pike_pushups",
+          "formCues": [
+            "Đưa đỉnh đầu xuống trước hai bàn tay tạo hình tam giác đều."
+          ],
+          "commonMistake": "Xòe khuỷu tay quá rộng ra hai bên.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "hspu_2_elevated",
+          "level": 2,
+          "name": "Elevated Pike Push-Up",
+          "englishName": "Elevated Pike Push-Up",
+          "targetStandard": "3×10 reps kê ghế",
+          "targetValue": 10,
+          "isHold": false,
+          "met": 7.4,
+          "exerciseId": "elevated_pike_pushup",
+          "formCues": [
+            "Giữ cổ trung tính, siết bụng tránh võng lưng khi đẩy lên."
+          ],
+          "commonMistake": "Gập lưng giữa thay vì giữ thân thẳng trục vai-hông.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "hspu_3_neg",
+          "level": 3,
+          "name": "Negative Wall HSPU",
+          "englishName": "Negative Wall HSPU",
+          "targetStandard": "4×5 reps hạ chậm 4s",
+          "targetValue": 5,
+          "isHold": false,
+          "met": 7.8,
+          "exerciseId": "wall_hspu_negative",
+          "formCues": [
+            "Ngực hướng tường, hạ đầu chậm đều tiến nhẹ về trước hai tay."
+          ],
+          "commonMistake": "Thả rơi nhanh ở nửa biên độ cuối.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "hspu_4_wall",
+          "level": 4,
+          "name": "Chest-to-Wall HSPU",
+          "englishName": "Wall HSPU",
+          "targetStandard": "3×6 reps toàn biên độ",
+          "targetValue": 6,
+          "isHold": false,
+          "met": 8.6,
+          "exerciseId": "wall_hspu",
+          "formCues": [
+            "Chạm nhẹ đỉnh đầu xuống thảm rồi khóa thẳng vai đẩy sát tai."
+          ],
+          "commonMistake": "Võng thắt lưng chạm bụng vào tường.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "hspu_5_free",
+          "level": 5,
+          "name": "Freestanding HSPU",
+          "englishName": "Freestanding HSPU",
+          "targetStandard": "3×4 reps tự do",
+          "targetValue": 4,
+          "isHold": false,
+          "met": 9.2,
+          "exerciseId": "freestanding_hspu",
+          "formCues": [
+            "Chồm vai nhẹ về trước khi hạ để luôn giữ khối tâm trên lòng bàn tay."
+          ],
+          "commonMistake": "Hạ thẳng đứng khiến mất thăng bằng ngã về sau.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "hspu_m1_90deg",
+          "level": 6,
+          "name": "90-Degree Push-Up",
+          "englishName": "90-Degree Push-Up",
+          "targetStandard": "3×3 reps liền mạch",
+          "targetValue": 3,
+          "isHold": false,
+          "met": 9.6,
+          "exerciseId": "ninety_degree_pushup",
+          "formCues": [
+            "Khóa chặt hông-chân thẳng hàng khi hạ qua điểm ngang 90°."
+          ],
+          "commonMistake": "Tụt hông thấp hơn vai lúc đẩy lên.",
+          "requiredDays": 14,
+          "isMasterUpgrade": true
+        }
+      ]
+    },
+    {
+      "id": "one_arm_pullup_tree",
+      "title": "One-Arm Pull-Up",
+      "vietnameseTitle": "Kéo xà một tay (OAP)",
+      "focusTag": "Cơ xô · Nhị đầu · Lực kẹp",
+      "subtitle": "Từ Active Hang & Hạ chậm → Pull-Up chuẩn → Archer/Typewriter → Assisted OAP → OAP.",
+      "category": "static",
+      "isStatic": true,
+      "stepCount": 6,
+      "steps": [
+        {
+          "id": "oap_1_neg",
+          "level": 1,
+          "name": "Active Hang & Negative Pull-Up",
+          "englishName": "Eccentric Pull-Up",
+          "targetStandard": "4×5 reps hạ chậm 5s",
+          "targetValue": 5,
+          "isHold": false,
+          "met": 6.8,
+          "exerciseId": "negative_pullup",
+          "formCues": [
+            "Kiểm soát chậm đều suốt 5 giây xuống thẳng hết khuỷu tay."
+          ],
+          "commonMistake": "Thả rơi tự do nửa dưới biên độ.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "oap_2_strict",
+          "level": 2,
+          "name": "Strict Pull-Up & L-Sit Pull-Up",
+          "englishName": "Strict Pull-Up",
+          "targetStandard": "3×10 reps sạch",
+          "targetValue": 10,
+          "isHold": false,
+          "met": 8.0,
+          "exerciseId": "strict_pullup",
+          "formCues": [
+            "Mở ngực kéo cằm vượt xà, không đung đưa chân."
+          ],
+          "commonMistake": "Không duỗi hết tay ở vị trí đáy.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "oap_3_archer",
+          "level": 3,
+          "name": "Archer Pull-Up",
+          "englishName": "Archer Pull-Up",
+          "targetStandard": "3×5 reps mỗi bên",
+          "targetValue": 5,
+          "isHold": false,
+          "met": 8.6,
+          "exerciseId": "archer_pullup",
+          "formCues": [
+            "Giữ tay phụ duỗi thẳng hỗ trợ nhẹ bên xà."
+          ],
+          "commonMistake": "Gập cả hai tay như kéo xà rộng thông thường.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "oap_4_typewriter",
+          "level": 4,
+          "name": "Typewriter Pull-Up",
+          "englishName": "Typewriter Pull-Up",
+          "targetStandard": "3×6 lượt ngang",
+          "targetValue": 6,
+          "isHold": false,
+          "met": 8.6,
+          "exerciseId": "typewriter_pullup",
+          "formCues": [
+            "Giữ cằm luôn ngang trên thanh xà khi dịch chuyển ngang."
+          ],
+          "commonMistake": "Rớt người xuống giữa hai lượt trượt.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "oap_5_assisted",
+          "level": 5,
+          "name": "Assisted One-Arm Pull-Up",
+          "englishName": "Towel-Assisted OAP",
+          "targetStandard": "4×4 reps mỗi tay",
+          "targetValue": 4,
+          "isHold": false,
+          "met": 9.0,
+          "exerciseId": "assisted_oap",
+          "formCues": [
+            "Khóa bả vai tay trụ ngay từ đầu trước khi phát lực kéo."
+          ],
+          "commonMistake": "Kéo lệch cổ bằng lực tay nắm khăn.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "oap_6_full",
+          "level": 6,
+          "name": "Strict One-Arm Pull-Up",
+          "englishName": "One-Arm Pull-Up",
+          "targetStandard": "3×2 reps mỗi tay",
+          "targetValue": 2,
+          "isHold": false,
+          "met": 9.6,
+          "exerciseId": "one_arm_pullup",
+          "formCues": [
+            "Siết bụng giữ thân ít xoay nhất có thể, cằm vượt ngang xà."
+          ],
+          "commonMistake": "Giật đà từ hông gây áp lực mạnh lên gân mặt trong khuỷu.",
+          "requiredDays": 14,
+          "isMasterUpgrade": true
+        }
+      ]
+    },
+    {
+      "id": "compression_manna",
+      "title": "L-Sit → V-Sit → Manna",
+      "vietnameseTitle": "Lực nén hông & Vai sau",
+      "focusTag": "Cơ gập hông · Bụng dưới · Vai sau",
+      "subtitle": "Từ Pike Compression → Tuck L-Sit → 1-Leg → Full L-Sit → V-Sit → Manna.",
+      "category": "static",
+      "isStatic": true,
+      "stepCount": 6,
+      "steps": [
+        {
+          "id": "manna_1_pike",
+          "level": 1,
+          "name": "Seated Pike Compression",
+          "englishName": "Seated Pike Leg Lift",
+          "targetStandard": "3×12 reps nâng chân",
+          "targetValue": 12,
+          "isHold": false,
+          "met": 5.2,
+          "exerciseId": "seated_pike_compression",
+          "formCues": [
+            "Giữ ngực mở thẳng, không ngả người ra sau khi nhấc gót chân."
+          ],
+          "commonMistake": "Chùng gối khi nâng hai chân khỏi sàn.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "manna_2_tuck",
+          "level": 2,
+          "name": "Tuck L-Sit Hold",
+          "englishName": "Tuck L-Sit",
+          "targetStandard": "3×20 giây vững vai",
+          "targetValue": 20,
+          "isHold": true,
+          "met": 6.2,
+          "exerciseId": "tuck_lsit",
+          "formCues": [
+            "Đẩy mạnh tay xuống sàn giữ cổ dài, xa tai."
+          ],
+          "commonMistake": "Rụt vai lên gần tai khi mệt.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "manna_3_oneleg",
+          "level": 3,
+          "name": "One-Leg L-Sit",
+          "englishName": "One-Leg L-Sit",
+          "targetStandard": "3×15 giây mỗi bên",
+          "targetValue": 15,
+          "isHold": true,
+          "met": 6.8,
+          "exerciseId": "one_leg_lsit",
+          "formCues": [
+            "Chân duỗi thẳng ngang hông, đổi chân sau mỗi hiệp."
+          ],
+          "commonMistake": "Chân duỗi bị hạ thấp dưới mặt ghế.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "manna_4_full",
+          "level": 4,
+          "name": "Full L-Sit Hold",
+          "englishName": "Full L-Sit",
+          "targetStandard": "3×20 giây thẳng gối",
+          "targetValue": 20,
+          "isHold": true,
+          "met": 7.4,
+          "exerciseId": "lsit_hold",
+          "formCues": [
+            "Duỗi mũi chân, ép chặt hai đùi sát vào nhau."
+          ],
+          "commonMistake": "Cong gập đầu gối để giữ chân cao.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "manna_5_vsit",
+          "level": 5,
+          "name": "V-Sit Hold (45°–75°)",
+          "englishName": "V-Sit Hold",
+          "targetStandard": "3×12 giây nâng cao",
+          "targetValue": 12,
+          "isHold": true,
+          "met": 8.6,
+          "exerciseId": "vsit_hold",
+          "formCues": [
+            "Đẩy nhẹ hông về trước bàn tay khi nâng chân lên góc chữ V."
+          ],
+          "commonMistake": "Ngả lưng quá xa khiến không nâng được hông.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "manna_m1_full",
+          "level": 6,
+          "name": "Manna Hold",
+          "englishName": "Manna",
+          "targetStandard": "3×5 giây ngang vai",
+          "targetValue": 5,
+          "isHold": true,
+          "met": 9.6,
+          "exerciseId": "manna_hold",
+          "formCues": [
+            "Xoay bàn tay hướng ra sau và giữ khuỷu khóa thẳng."
+          ],
+          "commonMistake": "Ép vai sau đột ngột khi chưa đủ độ dẻo.",
+          "requiredDays": 14,
+          "isMasterUpgrade": true
+        }
+      ]
+    },
+    {
+      "id": "dragon_flag_core",
+      "title": "Dragon Flag",
+      "vietnameseTitle": "Trục lõi chống duỗi",
+      "focusTag": "Bụng toàn phần · Cơ xô · Lưng dưới",
+      "subtitle": "Từ Hollow Body Hold → Tuck → Hạ chậm thẳng thân → Straddle → Full Dragon Flag.",
+      "category": "static",
+      "isStatic": true,
+      "stepCount": 5,
+      "steps": [
+        {
+          "id": "dflag_1_hollow",
+          "level": 1,
+          "name": "Hollow Body Hold",
+          "englishName": "Hollow Hold",
+          "targetStandard": "3×40 giây dán lưng dưới",
+          "targetValue": 40,
+          "isHold": true,
+          "met": 5.5,
+          "exerciseId": "hollow_body_hold",
+          "formCues": [
+            "Dán chặt thắt lưng xuống thảm suốt thời gian giữ."
+          ],
+          "commonMistake": "Nhấc hở thắt lưng khỏi sàn.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "dflag_2_tuck",
+          "level": 2,
+          "name": "Tuck Dragon Flag",
+          "englishName": "Tuck Dragon Flag",
+          "targetStandard": "3×8 reps kiểm soát",
+          "targetValue": 8,
+          "isHold": false,
+          "met": 7.4,
+          "exerciseId": "tuck_dragon_flag",
+          "formCues": [
+            "Tựa trên bả vai, tuyệt đối không đè lên đốt sống cổ."
+          ],
+          "commonMistake": "Rơi nhanh khi hạ hông về ghế.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "dflag_3_neg",
+          "level": 3,
+          "name": "Negative Dragon Flag",
+          "englishName": "Eccentric Dragon Flag",
+          "targetStandard": "3×5 reps hạ chậm 4s",
+          "targetValue": 5,
+          "isHold": false,
+          "met": 8.2,
+          "exerciseId": "dragon_flag_negative",
+          "formCues": [
+            "Siết chặt mông và đùi để thân thẳng như tấm ván."
+          ],
+          "commonMistake": "Gãy góc hông khi hạ xuống gần sàn.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "dflag_4_straddle",
+          "level": 4,
+          "name": "Straddle Dragon Flag",
+          "englishName": "Straddle Dragon Flag",
+          "targetStandard": "3×6 reps sạch",
+          "targetValue": 6,
+          "isHold": false,
+          "met": 8.4,
+          "exerciseId": "straddle_dragon_flag",
+          "formCues": [
+            "Khóa thẳng gối suốt cả pha hạ và pha kéo lên."
+          ],
+          "commonMistake": "Rút gối co lại để giảm tải.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "dflag_4_full",
+          "level": 5,
+          "name": "Full Dragon Flag",
+          "englishName": "Full Dragon Flag",
+          "targetStandard": "3×5 reps chuẩn form",
+          "targetValue": 5,
+          "isHold": false,
+          "met": 8.8,
+          "exerciseId": "dragon_flag",
+          "formCues": [
+            "Khép sát hai chân, hạ sát ghế rồi kéo thẳng về đỉnh nến."
+          ],
+          "commonMistake": "Võng lưng dưới lúc đổi chiều ở điểm thấp.",
+          "requiredDays": 14,
+          "isMasterUpgrade": true
+        }
+      ]
+    },
+    {
+      "id": "unilateral_legs",
+      "title": "Pistol · Nordic · Dragon",
+      "vietnameseTitle": "Chân đơn & Gân kheo tại nhà",
+      "focusTag": "Đùi trước · Gân kheo · Khớp gối",
+      "subtitle": "Từ Cossack & Split Squat → Assisted Pistol → Pistol → Shrimp → Nordic Curl → Dragon Squat.",
+      "category": "static",
+      "isStatic": true,
+      "stepCount": 6,
+      "steps": [
+        {
+          "id": "legs_1_cossack",
+          "level": 1,
+          "name": "Cossack & Split Squat",
+          "englishName": "Cossack Squat",
+          "targetStandard": "3×10 reps mỗi bên",
+          "targetValue": 10,
+          "isHold": false,
+          "met": 5.4,
+          "exerciseId": "cossack_squat",
+          "formCues": [
+            "Giữ gót chân trụ bám chắc sàn nhà."
+          ],
+          "commonMistake": "Gù lưng hoặc sụp gối vào trong.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "legs_2_assisted",
+          "level": 2,
+          "name": "Assisted Pistol Squat",
+          "englishName": "Assisted Pistol Squat",
+          "targetStandard": "3×8 reps mỗi chân",
+          "targetValue": 8,
+          "isHold": false,
+          "met": 6.8,
+          "exerciseId": "assisted_pistol_squat",
+          "formCues": [
+            "Ngồi sâu hết biên độ hông, đạp bằng toàn bộ bàn chân trụ."
+          ],
+          "commonMistake": "Dùng tay kéo quá nhiều ở đáy.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "legs_3_pistol",
+          "level": 3,
+          "name": "Full Pistol Squat",
+          "englishName": "Pistol Squat",
+          "targetStandard": "3×6 reps mỗi chân",
+          "targetValue": 6,
+          "isHold": false,
+          "met": 7.8,
+          "exerciseId": "pistol_squat",
+          "formCues": [
+            "Duỗi thẳng chân không trụ, giữ mũi chân hướng lên nhẹ."
+          ],
+          "commonMistake": "Nhấc gót chân trụ khỏi sàn.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "legs_4_shrimp",
+          "level": 4,
+          "name": "Shrimp Squat",
+          "englishName": "Shrimp Squat",
+          "targetStandard": "3×6 reps mỗi chân",
+          "targetValue": 6,
+          "isHold": false,
+          "met": 8.2,
+          "exerciseId": "shrimp_squat",
+          "formCues": [
+            "Chạm nhẹ đầu gối sau xuống thảm êm rồi đứng thẳng."
+          ],
+          "commonMistake": "Đập mạnh đầu gối sau xuống nền cứng.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "legs_5_nordic",
+          "level": 5,
+          "name": "Nordic Hamstring Curl",
+          "englishName": "Nordic Curl",
+          "targetStandard": "3×5 reps không dùng tay",
+          "targetValue": 5,
+          "isHold": false,
+          "met": 7.8,
+          "exerciseId": "nordic_hamstring_curl",
+          "formCues": [
+            "Giữ thẳng hông từ gối tới vai, không gập gãy thắt lưng."
+          ],
+          "commonMistake": "Lùi mông ra sau khi kéo lên.",
+          "requiredDays": 14,
+          "isMasterUpgrade": false
+        },
+        {
+          "id": "legs_6_dragon",
+          "level": 6,
+          "name": "Dragon Squat",
+          "englishName": "Dragon Squat",
+          "targetStandard": "3×5 reps mỗi chân",
+          "targetValue": 5,
+          "isHold": false,
+          "met": 8.6,
+          "exerciseId": "dragon_squat",
+          "formCues": [
+            "Giữ gối trụ hướng theo mũi chân khi luồn chân sau chéo xuống sâu."
+          ],
+          "commonMistake": "Sụp gối trụ vào trong gây xoắn khớp gối.",
+          "requiredDays": 14,
+          "isMasterUpgrade": true
+        }
+      ]
     }
   ],
   "dynamicSkillTrees": [
@@ -4010,6 +5875,105 @@
           "met": 7.8
         }
       ]
+    },
+    {
+      "id": "home-zero-equip-foundation",
+      "title": "Nền tảng Tại Nhà (Không dụng cụ)",
+      "subtitle": "Khởi động khớp → Hít đất → Vai Pike → Chân đơn → Siết lõi",
+      "category": "basic",
+      "focusCategory": "Toàn thân",
+      "restSeconds": 45,
+      "drillCount": 6,
+      "drills": [
+        {
+          "exerciseId": "wrist_mobility_flow",
+          "name": "Khởi động cổ tay 4 hướng",
+          "reps": "01:00",
+          "muscleGroup": "Cẳng tay",
+          "met": 2.8
+        },
+        {
+          "exerciseId": "scapular_pushup",
+          "name": "Hít đất bả vai",
+          "reps": "x12",
+          "muscleGroup": "Ngực",
+          "met": 4.2
+        },
+        {
+          "exerciseId": "pushups",
+          "name": "Hít đất chuẩn",
+          "reps": "x12",
+          "muscleGroup": "Ngực",
+          "met": 7.2
+        },
+        {
+          "exerciseId": "pike_pushups",
+          "name": "Pike Push-Up",
+          "reps": "x10",
+          "muscleGroup": "Vai & Lưng",
+          "met": 6.4
+        },
+        {
+          "exerciseId": "cossack_squat",
+          "name": "Cossack Squat mở háng",
+          "reps": "x8 mỗi bên",
+          "muscleGroup": "Chân",
+          "met": 5.4
+        },
+        {
+          "exerciseId": "dead_bug",
+          "name": "Bọ chết kiểm soát lưng dưới",
+          "reps": "x10 mỗi bên",
+          "muscleGroup": "Bụng",
+          "met": 3.6
+        }
+      ]
+    },
+    {
+      "id": "home-minimal-pull-push",
+      "title": "Thân trên Tại Nhà (Khung cửa & Ghế)",
+      "subtitle": "Kéo lưng với khăn, Dip ghế, Hít đất dốc & Lực nén hông",
+      "category": "basic",
+      "focusCategory": "Hít đất & Dip (Push)",
+      "restSeconds": 50,
+      "drillCount": 5,
+      "drills": [
+        {
+          "exerciseId": "dead_hang",
+          "name": "Treo thả lỏng vai",
+          "reps": "00:35",
+          "muscleGroup": "Cẳng tay",
+          "met": 3.2
+        },
+        {
+          "exerciseId": "doorframe_row",
+          "name": "Kéo lưng khung cửa / khăn",
+          "reps": "x14",
+          "muscleGroup": "Vai & Lưng",
+          "met": 4.5
+        },
+        {
+          "exerciseId": "bench_dip",
+          "name": "Nhún tay sau trên ghế",
+          "reps": "x14",
+          "muscleGroup": "Cánh tay",
+          "met": 4.8
+        },
+        {
+          "exerciseId": "decline_pushup",
+          "name": "Hít đất chân kê cao",
+          "reps": "x12",
+          "muscleGroup": "Ngực",
+          "met": 7.4
+        },
+        {
+          "exerciseId": "seated_pike_compression",
+          "name": "Ngồi nâng chân nén hông",
+          "reps": "x12",
+          "muscleGroup": "Bụng",
+          "met": 5.2
+        }
+      ]
     }
   ],
   "supplementaryWorkouts": [
@@ -4219,6 +6183,98 @@
           "reps": "00:08",
           "muscleGroup": "Ngực",
           "met": 9.2
+        }
+      ]
+    },
+    {
+      "id": "supp-home-knee-hamstring",
+      "title": "Gia cố Gối & Gân kheo tại nhà",
+      "subtitle": "Cossack, Reverse Nordic, Assisted Pistol & Nordic Negative",
+      "category": "supplementary",
+      "focusCategory": "Tập chân (Legs)",
+      "restSeconds": 50,
+      "drillCount": 5,
+      "drills": [
+        {
+          "exerciseId": "cossack_squat",
+          "name": "Cossack Squat mở khớp háng",
+          "reps": "x10 mỗi bên",
+          "muscleGroup": "Chân",
+          "met": 5.4
+        },
+        {
+          "exerciseId": "reverse_nordic_curl",
+          "name": "Ngả sau gia cố đùi trước",
+          "reps": "x8",
+          "muscleGroup": "Chân",
+          "met": 5.8
+        },
+        {
+          "exerciseId": "assisted_pistol_squat",
+          "name": "Pistol Squat hỗ trợ",
+          "reps": "x8 mỗi bên",
+          "muscleGroup": "Chân",
+          "met": 6.8
+        },
+        {
+          "exerciseId": "nordic_hamstring_negative",
+          "name": "Hạ chậm Nordic tại nhà",
+          "reps": "x6",
+          "muscleGroup": "Chân",
+          "met": 6.4
+        },
+        {
+          "exerciseId": "calf_raises",
+          "name": "Nhón bắp chân kiểm soát",
+          "reps": "x18",
+          "muscleGroup": "Chân",
+          "met": 4.5
+        }
+      ]
+    },
+    {
+      "id": "supp-joint-prep-straight-arm",
+      "title": "Chuẩn bị Cổ tay, Bả vai & Tay thẳng",
+      "subtitle": "Wrist Flow, Scapular Push-Up, Active Hang, German Hang & Pike Stretch",
+      "category": "supplementary",
+      "focusCategory": "Thư giãn",
+      "restSeconds": 30,
+      "drillCount": 5,
+      "drills": [
+        {
+          "exerciseId": "wrist_mobility_flow",
+          "name": "Khởi động cổ tay 4 hướng",
+          "reps": "01:00",
+          "muscleGroup": "Cẳng tay",
+          "met": 2.8
+        },
+        {
+          "exerciseId": "scapular_pushup",
+          "name": "Hít đất bả vai",
+          "reps": "x15",
+          "muscleGroup": "Ngực",
+          "met": 4.2
+        },
+        {
+          "exerciseId": "active_scapular_hang",
+          "name": "Treo kích hoạt bả vai",
+          "reps": "x12",
+          "muscleGroup": "Vai & Lưng",
+          "met": 4.5
+        },
+        {
+          "exerciseId": "thoracic_bridge_prep",
+          "name": "Mở ngực & lưng trên",
+          "reps": "x8 mỗi bên",
+          "muscleGroup": "Toàn thân",
+          "met": 3.8
+        },
+        {
+          "exerciseId": "active_pike_stretch",
+          "name": "Ép gập hông chủ động",
+          "reps": "00:40",
+          "muscleGroup": "Bụng",
+          "met": 3.0
         }
       ]
     }

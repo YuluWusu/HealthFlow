@@ -24,12 +24,12 @@ So với mốc kiểm toán trước (`v2.2.0+8` / `d18f67c`), phiên bản **`3
 | Hạng mục | Giá trị | Nguồn xác minh |
 |---|---|---|
 | Phiên bản ứng dụng / SQLite | `3.0.0+12` / `v5` (`kDbVersion = 5`) | [pubspec.yaml](../../pubspec.yaml), [db_conventions.dart](../../lib/data/db/db_conventions.dart) |
-| Quy mô mã nguồn Flutter | `51` màn hình · `28` service · `12` tệp `lib/design_system/` | Thống kê trực tiếp `lib/` |
+| Quy mô mã nguồn Flutter | `53` màn hình · `28` service · `12` tệp `lib/design_system/` | Thống kê trực tiếp `lib/` |
 | Kho tri thức sức khỏe | `46` chunks · `20` nguồn (`5` tổ chức) · `32` rules | [health_knowledge.json](../../assets/health/health_knowledge.json), [health_rules.json](../../assets/health/health_rules.json), [health_sources.json](../../assets/health/health_sources.json) |
 | Dữ liệu dinh dưỡng offline | `1.000` món Việt · `63` công thức · `57` nguyên liệu · `30` lớp món TFLite | [dataset_integrity_audit.py](../../tools/experiments/dataset_integrity_audit.py) |
-| Danh mục Calisthenics | `109` bài tập · `11` cây kỹ năng (`7` tĩnh + `4` động, `66` bậc) · `9` giáo án | [calisthenics_catalog.json](../../web/portal/public/data/calisthenics_catalog.json) |
+| Danh mục Calisthenics | `166` bài tập · `16` cây kỹ năng (`12` tĩnh + `4` động, `95` bậc) · `13` giáo án | [calisthenics_catalog.json](../../web/portal/public/data/calisthenics_catalog.json) |
 | Mô hình AI trên thiết bị | `vn_food_lite0_v1.tflite` (`13.601.901` B) · `front_lever_form.tflite` (`14.424` B) | Header `TFL3`, SHA-256 trong chương 06 |
-| Kiểm thử tự động (đếm tĩnh) | `60` file Dart (`546` test) + `11` Worker + `7` Firestore rules + `2` proxy Node + `7` Web Portal = **`573` test tĩnh** | Chưa chạy runtime trên host Windows |
+| Kiểm thử tự động (đếm tĩnh) | `61` file Dart (`560` test) + `11` Worker + `7` Firestore rules + `2` proxy Node + `7` Web Portal = **`587` test tĩnh** | Chưa chạy toàn bộ suite trên CI/host |
 
 ---
 
@@ -42,7 +42,7 @@ So với mốc kiểm toán trước (`v2.2.0+8` / `d18f67c`), phiên bản **`3
 | 03 | [03-kien-truc-bao-mat.md](./03-kien-truc-bao-mat.md) | Cloudflare Worker Proxy, `firestore.rules`, bảo mật client, AI safety và Android Release |
 | 04 | [04-kho-tri-thuc-suc-khoe-46-chunks.md](./04-kho-tri-thuc-suc-khoe-46-chunks.md) | Kho tri thức `46` chunks / `20` nguồn / `32` rules, RAG safety gate và giới hạn `2.0-draft` |
 | 05 | [05-web-portal-va-phan-phoi.md](./05-web-portal-va-phan-phoi.md) | Web Portal Bootstrap 5.3, Health/Nutrition showcase, QR `download.html` và CI/CD GitHub Pages |
-| 06 | [06-kiem-thu-thuc-nghiem-va-gioi-han.md](./06-kiem-thu-thuc-nghiem-va-gioi-han.md) | Tổng hợp kiểm toán, 2 mô hình TFLite, `573` test tĩnh, hạn chế và hướng phát triển |
+| 06 | [06-kiem-thu-thuc-nghiem-va-gioi-han.md](./06-kiem-thu-thuc-nghiem-va-gioi-han.md) | Tổng hợp kiểm toán, 2 mô hình TFLite, `587` test tĩnh, hạn chế và hướng phát triển |
 | 07 | [07-phu-luc-truy-vet.md](./07-phu-luc-truy-vet.md) | Bảng truy vết file/commit, lệnh tái lập và checklist chống tuyên bố quá mức |
 
 ---

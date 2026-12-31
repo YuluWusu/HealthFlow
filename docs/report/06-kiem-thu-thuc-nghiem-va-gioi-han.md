@@ -31,18 +31,18 @@ Kết quả chạy [dataset_integrity_audit.py](../../tools/experiments/dataset_
 | `assets/models/vn_dishes.txt` | `30` | `0` | `0` | Không có dòng trống |
 | `assets/health/health_knowledge.json` | `46` | `0` | `page=null` (`46`), `pub_date=null` (`10`) | `2.0-draft`, chưa thẩm định lâm sàng |
 | `assets/health/health_rules.json` / `health_sources.json` | `32` / `20` | `0` lệch URL | `7` nguồn thiếu ngày | `first_match`, `1.1-draft` |
-| `web/portal/public/data/calisthenics_catalog.json` | `109` | `0` lỗi `exerciseId` | `86/109` có ảnh riêng | `11` cây kỹ năng, `66` bậc, `9` giáo án |
+| `web/portal/public/data/calisthenics_catalog.json` | `166` | `0` lỗi `exerciseId` | `86/166` có ảnh riêng | `16` cây kỹ năng, `95` bậc, `13` giáo án |
 
 ## 4. Độ phủ kiểm thử tự động (kiểm đếm tĩnh tại `153b23f`)
 
 | Bộ kiểm thử | Vị trí | Số tệp | Số test tĩnh | Ghi chú chạy runtime |
 |---|---|---:|---:|---|
-| Flutter / Dart unit & widget | `test/*.dart` | `60` | **`546`** | Bao gồm `auth_security_test.dart`, `batch3_data_integrity_test.dart`, `health_coach_engine_test.dart` |
+| Flutter / Dart unit & widget | `test/*.dart` | `61` | **`560`** | Bao gồm `auth_security_test.dart`, `batch3_data_integrity_test.dart`, `health_coach_engine_test.dart`, `leverage_calisthenics_upgrade_test.dart` |
 | Cloudflare Worker Proxy | `workers/healthflow-api/test/worker.test.ts` | `1` | **`11`** | Gồm RS256 JWKS, `email_not_verified` `403`, prompt isolation, USDA telemetry |
 | Firestore Security Rules | `tests/firestore-rules/firestore.rules.test.mjs` | `1` | **`7`** | Emulator owner-only, cấm field auth/secret, default-deny |
 | Local USDA/Proxy Node | `backend/usda.test.mjs` | `1` | **`2`** | Kiểm tra chuyển tiếp & validation |
 | Web Portal Dinh dưỡng | `web/portal/tests/nutrition.test.mjs` | `1` | **`7`** | Planner, exclusions, shopping savings, Vietnamese search, CSV, OCR parser |
-| **Tổng cộng** | — | **`64`** | **`573`** | **Chưa chạy runtime trên host Windows này** (không cài `flutter`/`dart`/`node`/`firebase`) |
+| **Tổng cộng** | — | **`65`** | **`587`** | **Chưa chạy runtime toàn bộ trên host Windows này** (đã chạy targeted `flutter test` cho cụm Tập luyện) |
 
 ## 5. Giới hạn còn tồn tại và hướng phát triển
 
