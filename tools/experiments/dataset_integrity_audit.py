@@ -137,6 +137,7 @@ def audit_tests() -> dict:
         "workers/healthflow-api/test/worker.test.ts",
         "backend/usda.test.mjs",
         "tests/firestore-rules/firestore.rules.test.mjs",
+        "web/portal/tests/nutrition.test.mjs",
     ]:
         fp = ROOT / rel
         if fp.is_file():
