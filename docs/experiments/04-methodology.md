@@ -1,6 +1,6 @@
 # 04 — Phương pháp Kiểm toán & Giới hạn Môi trường
 
-## 1. Quy trình kiểm toán trên `ssiic-2026` (`d18f67c`)
+## 1. Quy trình kiểm toán trên `ssiic-2026` (`153b23f`)
 
 1. **Rà soát cấu trúc & lịch sử Git:** liệt kê toàn bộ file mô hình (`.tflite`), dữ liệu (`.json`, `.txt`), công cụ huấn luyện (`tools/food_model/`), bộ test (`test/`, `tests/`, `workers/`, `backend/`), và commit SHAs (`git log --first-parent origin/ssiic-2026`).
 2. **Xác minh artifact nhị phân:** kiểm tra header `TFL3`, kích thước byte và băm `SHA-256` cho cả 2 mô hình TFLite bằng Python stdlib (`tools/experiments/dataset_integrity_audit.py`).
@@ -22,6 +22,7 @@
   ```bash
   flutter test
   node --test backend/usda.test.mjs workers/healthflow-api/test/worker.test.ts
+  npm test --prefix web/portal
   cd tests/firestore-rules && npm test
   python tools/experiments/dataset_integrity_audit.py
   ```

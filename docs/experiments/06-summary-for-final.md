@@ -1,6 +1,6 @@
 # 06 — Tóm tắt cho Trình bày SSIIC 2026 Final
 
-- **Nhánh & Commit:** `ssiic-2026` (`d18f67c`) · **Phiên bản app:** `2.2.0+8`
+- **Nhánh & Commit:** `ssiic-2026` (`153b23f`) · **Phiên bản app:** `3.0.0+12` (SQLite `v5`)
 
 ## Các con số có thể trình bày trung thực
 
@@ -11,7 +11,7 @@
 | Kho dữ liệu dinh dưỡng offline | `1.000` món Việt · `63` công thức · `57` nguyên liệu | Đã kiểm toán tự động (`1` ngoại lệ `vn-0896`) |
 | Kho tri thức sức khỏe RAG | `46` mục · `32` rule · `20` nguồn (5 tổ chức) | Đã kiểm toán chéo URL (`draft`, cần bác sĩ duyệt) |
 | Danh mục Calisthenics | `109` bài · `11` cây kỹ năng · `66` bậc · `9` giáo án | Tài sản ứng dụng (`0` lỗi `exerciseId`) |
-| Độ phủ kiểm thử tự động (tĩnh) | `57` file Dart (`518` test) + `9` Worker + `7` Firestore rules + `2` proxy Node | Đếm tĩnh (chưa chạy runtime trên host này) |
+| Độ phủ kiểm thử tự động (tĩnh) | `60` file Dart (`546` test) + `11` Worker + `7` Firestore rules + `2` proxy Node + `7` Web Portal = `573` test tĩnh | Đếm tĩnh (chưa chạy runtime trên host này) |
 
 ## Điều **không** nên tuyên bố trên slide
 - Không nêu `accuracy`/`F1`/`FPS` cho `front_lever_form.tflite` hay `PoseAnalyzer` khi chưa có log đo thực tế.

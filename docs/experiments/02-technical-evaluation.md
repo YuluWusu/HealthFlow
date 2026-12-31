@@ -1,6 +1,6 @@
 # 02 — Đánh giá Kỹ thuật Mô hình AI & Thuật toán
 
-- **Commit kiểm toán:** `d18f67c` (`ssiic-2026`)
+- **Commit kiểm toán:** `153b23f` (`ssiic-2026`)
 - **Công cụ kiểm tra:** `python tools/experiments/dataset_integrity_audit.py`
 
 ## 1. Mô hình `vn_food_lite0_v1.tflite` (Nhận diện 30 món Việt)
@@ -29,7 +29,7 @@
 | 5 nhãn đầu ra | `0: correct (Chuẩn form)`, `1: legs_too_high (Chân cao)`, `2: legs_too_low (Chân thấp)`, `3: bent_arms (Cong tay)`, `4: hip_sag (Không gồng bụng)` | `form_evaluator.dart:69-83` |
 | Làm mượt & ngưỡng | Ring buffer `5` frame, `minGoodConfidence = 0.55` (**configuration**) | `form_evaluator.dart:54-56` |
 | Fallback | Tự fallback rule sinh cơ học nếu không nạp được thư viện native TFLite | `form_evaluator.dart:200-226` |
-| Chỉ số accuracy / F1 / dataset | **`not_available`** — không có script train, dataset split, hay log eval trên `ssiic-2026` | Kiểm tra toàn nhánh `d18f67c` |
+| Chỉ số accuracy / F1 / dataset | **`not_available`** — không có script train, dataset split, hay log eval trên `ssiic-2026` | Kiểm tra toàn nhánh `153b23f` |
 
 ## 3. `PoseAnalyzer` (Google ML Kit Pose + Heuristic)
 
@@ -51,5 +51,5 @@ Xác minh trực tiếp từ `lib/features/pose_vision/services/pose_analyzer.da
 
 - `assets/health/health_rules.json`: `32` rule, `evaluation.strategy = "first_match"`, `20` nguồn chính thức/bản đăng lại.
 - `assets/health/health_knowledge.json`: `46` chunk trích dẫn nguồn (`2.0-draft`, khớp `rule_set_version: "1.1-draft"`).
-- Ràng buộc an toàn: `HealthExplanationService.needsImmediateLocalHandling()` chặn gọi LLM đối với `BP-01`, `GLU-01`, `GLU-02`.
+- Ràng buộc an toàn (cập nhật Batch 4 / `6b1fde7`): cổng sinh hiệu nguy cấp trong `health_coach_engine.dart` chạy trước và độc lập với từ khóa (chặn gọi LLM với `BP-01`, `GLU-01`, `GLU-02`); chỉ gửi tối đa `3` đoạn RAG ngắn (`<= 1.500` ký tự) và chỉ gắn trích dẫn `sources` thực sự gửi đi; phía Worker (`gemini.ts`) cô lập `dataSummary` trong thẻ `<user_health_context>` chống prompt injection.
 - Trạng thái thẩm định lâm sàng: **chưa được bác sĩ/chuyên gia y khoa xác nhận** (`draft`).
