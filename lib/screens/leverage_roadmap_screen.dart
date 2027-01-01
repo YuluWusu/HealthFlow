@@ -14,11 +14,13 @@ import 'active_workout_screen.dart';
 import 'calisthenics_level_test_sheet.dart';
 import 'exercise_detail_sheet.dart';
 
-/// Mở màn hình Sơ đồ cây kỹ năng trực quan kèm hình mini.
+/// Mở màn hình Sơ đồ cây kỹ năng trực quan (5 nhánh + Bản đồ 2D Toàn cảnh).
 void openLeverageRoadmapScreen(
   BuildContext context,
   WorkoutRepository workout, {
   LeveragePillar initialPillar = LeveragePillar.push,
+  String? initialTreeId,
+  bool initialFull2d = false,
 }) {
   AudioService().playTap();
   HapticFeedback.selectionClick();
@@ -27,6 +29,8 @@ void openLeverageRoadmapScreen(
       builder: (_) => LeverageRoadmapScreen(
         workout: workout,
         initialPillar: initialPillar,
+        initialTreeId: initialTreeId,
+        initialFull2d: initialFull2d,
       ),
     ),
   );
@@ -37,22 +41,28 @@ class LeverageRoadmapScreen extends StatefulWidget {
     super.key,
     required this.workout,
     this.initialPillar = LeveragePillar.push,
+    this.initialTreeId,
+    this.initialFull2d = false,
   });
 
   final WorkoutRepository workout;
   final LeveragePillar initialPillar;
+  final String? initialTreeId;
+  final bool initialFull2d;
 
   @override
   State<LeverageRoadmapScreen> createState() => _LeverageRoadmapScreenState();
 }
 
 class _LeverageRoadmapScreenState extends State<LeverageRoadmapScreen> {
-  late LeveragePillar _pillar;
+  late String _treeId;
+  late bool _isFull2d;
 
   @override
   void initState() {
     super.initState();
-    _pillar = widget.initialPillar;
+    _treeId = widget.initialTreeId ?? widget.initialPillar.id;
+    _isFull2d = widget.initialFull2d;
   }
 
   void _openNodeSessionSheet(
@@ -324,17 +334,44 @@ class _LeverageRoadmapScreenState extends State<LeverageRoadmapScreen> {
         ),
         iconTheme: IconThemeData(color: textPrimary),
         actions: [
+          // Chuyển đổi giữa "Theo nhánh" (gọn trên điện thoại) & "Toàn cảnh 2D" (mạng lưới chéo như Web)
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: TextButton.icon(
+              key: const ValueKey('toggle_2d_graph_btn'),
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                setState(() => _isFull2d = !_isFull2d);
+              },
+              icon: Icon(
+                _isFull2d ? Icons.view_stream_rounded : Icons.hub_rounded,
+                size: 17,
+              ),
+              label: Text(
+                _isFull2d ? 'Theo nhánh' : 'Toàn cảnh 2D',
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              style: TextButton.styleFrom(
+                foregroundColor: HFColors.primaryOf(context),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+            ),
+          ),
           TextButton.icon(
             key: const ValueKey('roadmap_retest_btn'),
             onPressed: () =>
                 showCalisthenicsLevelTestSheet(context, widget.workout),
-            icon: const Icon(Icons.tune_rounded, size: 17),
+            icon: const Icon(Icons.tune_rounded, size: 16),
             label: const Text(
-              'Chọn mốc',
-              style: TextStyle(fontWeight: FontWeight.w700),
+              'Mốc',
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
             ),
             style: TextButton.styleFrom(
               foregroundColor: HFColors.primaryOf(context),
+              padding: const EdgeInsets.only(left: 4, right: 12),
             ),
           ),
         ],
@@ -343,79 +380,92 @@ class _LeverageRoadmapScreenState extends State<LeverageRoadmapScreen> {
         listenable: widget.workout,
         builder: (context, _) {
           final records = widget.workout.calisthenicsRecords;
-          final tree = LeverageProgressionGraph.visualTreeFor(_pillar);
-          final userGrade = records.effectiveGradeFor(_pillar);
+          final tree = LeverageProgressionGraph.visualTreeById(_treeId);
+          final userGrade = records.effectiveGradeFor(tree.pillar);
 
           return Column(
             children: [
-              // Thanh chọn 4 cây chính gọn nhẹ
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-                child: Row(
-                  children: [
-                    for (final p in LeveragePillar.values)
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.only(
-                            right: p == LeveragePillar.legs ? 0 : 8,
-                          ),
-                          child: InkWell(
-                            key: ValueKey('tree_tab_${p.id}'),
-                            borderRadius: BorderRadius.circular(14),
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              setState(() => _pillar = p);
-                            },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              padding: const EdgeInsets.symmetric(vertical: 9),
-                              decoration: BoxDecoration(
-                                color: _pillar == p
-                                    ? HFColors.primary
-                                    : surface,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: _pillar == p
-                                      ? HFColors.primary
-                                      : HFColors.borderOf(context),
+              if (!_isFull2d)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+                  child: Row(
+                    children: [
+                      for (var idx = 0;
+                          idx < LeverageProgressionGraph.visualTrees.length;
+                          idx++)
+                        Builder(
+                          builder: (context) {
+                            final t = LeverageProgressionGraph.visualTrees[idx];
+                            final selected = _treeId == t.id;
+                            final g = records.effectiveGradeFor(t.pillar);
+                            return Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  right: idx ==
+                                          LeverageProgressionGraph
+                                                  .visualTrees.length -
+                                              1
+                                      ? 0
+                                      : 6,
+                                ),
+                                child: InkWell(
+                                  key: ValueKey('tree_tab_${t.id}'),
+                                  borderRadius: BorderRadius.circular(13),
+                                  onTap: () {
+                                    HapticFeedback.selectionClick();
+                                    setState(() => _treeId = t.id);
+                                  },
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 180),
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          selected ? HFColors.primary : surface,
+                                      borderRadius: BorderRadius.circular(13),
+                                      border: Border.all(
+                                        color: selected
+                                            ? HFColors.primary
+                                            : HFColors.borderOf(context),
+                                      ),
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Text(
+                                          t.tabLabel,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w800,
+                                            color: selected
+                                                ? Colors.white
+                                                : textPrimary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 1),
+                                        Text(
+                                          g.label,
+                                          style: TextStyle(
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: selected
+                                                ? Colors.white
+                                                    .withValues(alpha: 0.9)
+                                                : Color(g.colorValue),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
-                              child: Column(
-                                children: [
-                                  Text(
-                                    p.shortLabelVi,
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: _pillar == p
-                                          ? Colors.white
-                                          : textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 1),
-                                  Text(
-                                    records.effectiveGradeFor(p).label,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                      color: _pillar == p
-                                          ? Colors.white.withValues(alpha: 0.9)
-                                          : Color(
-                                              records
-                                                  .effectiveGradeFor(p)
-                                                  .colorValue,
-                                            ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
+                            );
+                          },
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
 
               // Chú giải gọn 1 hàng
               Padding(
@@ -452,89 +502,294 @@ class _LeverageRoadmapScreenState extends State<LeverageRoadmapScreen> {
                 ),
               ),
 
-              // Sơ đồ cây phân nhánh thật (Bezier branches + mini thumbnails)
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
-                  children: [
-                    for (var i = 0; i < tree.tiers.length; i++) ...[
-                      if (i > 0) ...[
-                        SizedBox(
-                          height: 28,
-                          child: CustomPaint(
-                            painter: _TreeBranchPainter(
-                              fromCount: tree.tiers[i - 1].nodeIds.length,
-                              toCount: tree.tiers[i].nodeIds.length,
-                              activeColor: HFColors.primary,
-                              inactiveColor: isDark
-                                  ? Colors.white.withValues(alpha: 0.16)
-                                  : HFColors.borderOf(context),
-                              leftActive: _isNodeReached(
-                                tree.tiers[i].nodeIds.first,
-                                userGrade,
-                              ),
-                              rightActive: tree.tiers[i].nodeIds.length > 1
-                                  ? _isNodeReached(
-                                      tree.tiers[i].nodeIds.last,
-                                      userGrade,
-                                    )
-                                  : _isNodeReached(
+                child: _isFull2d
+                    ? _buildMaster2dCanvas(context, records, isDark)
+                    : ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
+                        children: [
+                          for (var i = 0; i < tree.tiers.length; i++) ...[
+                            if (i > 0) ...[
+                              SizedBox(
+                                height: 28,
+                                child: CustomPaint(
+                                  painter: _TreeBranchPainter(
+                                    fromCount: tree.tiers[i - 1].nodeIds.length,
+                                    toCount: tree.tiers[i].nodeIds.length,
+                                    activeColor: HFColors.primary,
+                                    inactiveColor: isDark
+                                        ? Colors.white.withValues(alpha: 0.16)
+                                        : HFColors.borderOf(context),
+                                    leftActive: _isNodeReached(
                                       tree.tiers[i].nodeIds.first,
                                       userGrade,
                                     ),
-                            ),
-                          ),
-                        ),
-                        if (tree.tiers[i - 1].nodeIds.length == 1 &&
-                            tree.tiers[i].nodeIds.length == 2)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 6),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Center(
-                                    child: Text(
-                                      tree.leftBranchLabel,
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w800,
-                                        color: HFColors.primaryOf(context),
-                                      ),
-                                    ),
+                                    rightActive: tree.tiers[i].nodeIds.length > 1
+                                        ? _isNodeReached(
+                                            tree.tiers[i].nodeIds.last,
+                                            userGrade,
+                                          )
+                                        : _isNodeReached(
+                                            tree.tiers[i].nodeIds.first,
+                                            userGrade,
+                                          ),
                                   ),
                                 ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Center(
-                                    child: Text(
-                                      tree.rightBranchLabel,
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w800,
-                                        color: isDark
-                                            ? HFColors.emeraldDarkAccent
-                                            : HFColors.tealDeep,
+                              ),
+                              if (tree.tiers[i - 1].nodeIds.length == 1 &&
+                                  tree.tiers[i].nodeIds.length == 2)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 6),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Center(
+                                          child: Text(
+                                            tree.leftBranchLabel,
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w800,
+                                              color:
+                                                  HFColors.primaryOf(context),
+                                            ),
+                                          ),
+                                        ),
                                       ),
-                                    ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Center(
+                                          child: Text(
+                                            tree.rightBranchLabel,
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w800,
+                                              color: isDark
+                                                  ? HFColors.emeraldDarkAccent
+                                                  : HFColors.tealDeep,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ],
+                            ],
+                            _buildTierRow(
+                              context,
+                              tree.tiers[i],
+                              userGrade,
                             ),
-                          ),
-                      ],
-                      _buildTierRow(
-                        context,
-                        tree.tiers[i],
-                        userGrade,
+                          ],
+                        ],
                       ),
-                    ],
-                  ],
-                ),
               ),
             ],
           );
         },
       ),
+    );
+  }
+
+  /// Bản đồ mạng lưới 2D Toàn cảnh có đường nối chéo liên nhánh (thu phóng & kéo tự do).
+  Widget _buildMaster2dCanvas(
+    BuildContext context,
+    CalisthenicsRecords records,
+    bool isDark,
+  ) {
+    const colWidth = 196.0;
+    const rowHeight = 114.0;
+    const nodeWidth = 166.0;
+    const nodeHeight = 72.0;
+    const padX = 28.0;
+    const padTop = 50.0;
+    const canvasW = padX * 2 + colWidth * 6;
+    const canvasH = padTop + rowHeight * 9 + 40;
+
+    const colTitles = [
+      'Đẩy & Planche',
+      'HSPU & Vòng',
+      'Lõi & Cờ',
+      'Kéo & Lever',
+      'Skill Động 360',
+      'Chân & Nordic',
+    ];
+
+    final nodeOffsets = <String, Offset>{};
+    for (final n in LeverageProgressionGraph.master2dNodes) {
+      final cx = padX + n.col * colWidth + nodeWidth / 2;
+      final cy = padTop + n.row * rowHeight + nodeHeight / 2;
+      nodeOffsets[n.exerciseId] = Offset(cx, cy);
+    }
+
+    final surface = AppTheme.surfaceOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+
+    return Column(
+      children: [
+        Expanded(
+          child: InteractiveViewer(
+            key: const ValueKey('master_2d_interactive_viewer'),
+            constrained: false,
+            boundaryMargin: const EdgeInsets.all(100),
+            minScale: 0.38,
+            maxScale: 2.2,
+            child: SizedBox(
+              width: canvasW,
+              height: canvasH,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: _Master2dGraphPainter(
+                        nodeCenters: nodeOffsets,
+                        edges: LeverageProgressionGraph.master2dEdges,
+                        records: records,
+                        isDark: isDark,
+                        nodeHeight: nodeHeight,
+                      ),
+                    ),
+                  ),
+                  // Nhãn 6 cột nhánh
+                  for (var c = 0; c < colTitles.length; c++)
+                    Positioned(
+                      left: padX + c * colWidth,
+                      top: 12,
+                      width: nodeWidth,
+                      child: Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: HFColors.primary.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            colTitles[c],
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              color: HFColors.primaryOf(context),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  // Toàn bộ nút kỹ năng trên canvas 2D
+                  for (final n in LeverageProgressionGraph.master2dNodes)
+                    Builder(
+                      builder: (context) {
+                        final ex =
+                            ExerciseCatalogSource.instance.byId(n.exerciseId);
+                        if (ex == null) return const SizedBox.shrink();
+                        final meta = LeverageProgressionGraph.metaFor(ex);
+                        final ug = records.effectiveGradeFor(meta.pillar);
+                        final readiness =
+                            LeverageBiomechanics.evaluateReadiness(
+                          exerciseGrade: meta.grade,
+                          userPillarGrade: ug,
+                        );
+                        final sc = Color(readiness.colorValue);
+                        return Positioned(
+                          left: padX + n.col * colWidth,
+                          top: padTop + n.row * rowHeight,
+                          width: nodeWidth,
+                          height: nodeHeight,
+                          child: Material(
+                            color: surface,
+                            borderRadius: BorderRadius.circular(15),
+                            child: InkWell(
+                              key: ValueKey('master2d_node_${ex.id}'),
+                              borderRadius: BorderRadius.circular(15),
+                              onTap: () => _openNodeSessionSheet(
+                                context,
+                                ex,
+                                meta,
+                                readiness,
+                              ),
+                              child: Container(
+                                padding: const EdgeInsets.all(7),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                  border: Border.all(
+                                    color: sc.withValues(
+                                      alpha: readiness ==
+                                              ProgressionReadiness.nextMilestone
+                                          ? 0.95
+                                          : 0.40,
+                                    ),
+                                    width: readiness ==
+                                            ProgressionReadiness.nextMilestone
+                                        ? 1.8
+                                        : 1.2,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(9),
+                                      child: Image.asset(
+                                        ex.imageAsset,
+                                        width: 42,
+                                        height: 42,
+                                        cacheWidth: 120,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 7),
+                                    Expanded(
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            meta.grade.label,
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w900,
+                                              color: sc,
+                                            ),
+                                          ),
+                                          Text(
+                                            ex.name,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              height: 1.15,
+                                              fontWeight: FontWeight.w800,
+                                              color: textPrimary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+          child: Text(
+            'Kéo & thu phóng 2 ngón tay · Nét cong nối chéo là kỹ năng bổ trợ liên nhánh',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 11, color: textSecondary),
+          ),
+        ),
+      ],
     );
   }
 
@@ -727,7 +982,7 @@ class _LeverageRoadmapScreenState extends State<LeverageRoadmapScreen> {
   }
 }
 
-/// Vẽ đường nhánh cong Bezier nối giữa các tầng của sơ đồ cây kỹ năng.
+/// Vẽ đường nhánh cong Bezier cho chế độ 1 cây đơn lẻ.
 class _TreeBranchPainter extends CustomPainter {
   const _TreeBranchPainter({
     required this.fromCount,
@@ -792,7 +1047,6 @@ class _TreeBranchPainter extends CustomPainter {
       return;
     }
 
-    // 2 -> 2 parallel vertical branches
     canvas.drawLine(Offset(w * 0.24, 0), Offset(w * 0.24, h), p(leftActive));
     canvas.drawLine(Offset(w * 0.76, 0), Offset(w * 0.76, h), p(rightActive));
   }
@@ -802,7 +1056,63 @@ class _TreeBranchPainter extends CustomPainter {
       old.fromCount != fromCount ||
       old.toCount != toCount ||
       old.leftActive != leftActive ||
-      old.rightActive != rightActive ||
-      old.activeColor != activeColor ||
-      old.inactiveColor != inactiveColor;
+      old.rightActive != rightActive;
+}
+
+/// Vẽ toàn bộ dây tiến trình dọc & dây nối chéo liên nhánh trên Bản đồ 2D Toàn cảnh.
+class _Master2dGraphPainter extends CustomPainter {
+  const _Master2dGraphPainter({
+    required this.nodeCenters,
+    required this.edges,
+    required this.records,
+    required this.isDark,
+    required this.nodeHeight,
+  });
+
+  final Map<String, Offset> nodeCenters;
+  final List<MasterGraphEdge> edges;
+  final CalisthenicsRecords records;
+  final bool isDark;
+  final double nodeHeight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final edge in edges) {
+      final a = nodeCenters[edge.fromId];
+      final b = nodeCenters[edge.toId];
+      if (a == null || b == null) continue;
+
+      final toMeta = LeverageProgressionGraph.metaForId(edge.toId);
+      final reached = toMeta != null &&
+          toMeta.grade.index <=
+              records.effectiveGradeFor(toMeta.pillar).index + 1;
+
+      final start = Offset(a.dx, a.dy + nodeHeight * 0.45);
+      final end = Offset(b.dx, b.dy - nodeHeight * 0.45);
+
+      final color = edge.isCrossBranch
+          ? (reached
+              ? const Color(0xFFF59E0B).withValues(alpha: 0.75)
+              : (isDark ? Colors.white24 : Colors.black12))
+          : (reached
+              ? HFColors.primary
+              : (isDark ? Colors.white24 : const Color(0xFFD0DDD6)));
+
+      final paint = Paint()
+        ..color = color
+        ..strokeWidth = edge.isCrossBranch ? 1.6 : (reached ? 2.4 : 1.7)
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round;
+
+      final midY = (start.dy + end.dy) / 2;
+      final path = Path()
+        ..moveTo(start.dx, start.dy)
+        ..cubicTo(start.dx, midY, end.dx, midY, end.dx, end.dy);
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _Master2dGraphPainter old) =>
+      old.records != records || old.isDark != isDark;
 }

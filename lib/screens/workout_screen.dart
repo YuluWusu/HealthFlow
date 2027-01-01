@@ -7,7 +7,6 @@ import '../data/calisthenics_catalog.dart';
 import '../data/exercise_catalog_source.dart';
 import '../data/workout_repository.dart';
 import '../design_system/design_system.dart';
-import '../models/calisthenics_models.dart';
 import '../models/workout.dart';
 import '../services/audio_service.dart';
 import '../services/workout_reminder_service.dart';
@@ -18,11 +17,14 @@ import '../widgets/calisthenics_hub_sections.dart';
 import '../widgets/workout_dashboard/recommended_workouts_carousel.dart';
 import '../widgets/workout_dashboard/workout_activity_card.dart';
 import '../widgets/workout_dashboard/workout_category_strip.dart';
+import '../widgets/workout_dashboard/workout_drawer.dart';
 import '../widgets/workout_dashboard/workout_hero_header.dart';
 import '../widgets/workout_dashboard/workout_quick_actions.dart';
 import 'active_workout_screen.dart';
+import 'calisthenics_guides_screen.dart';
 import 'calisthenics_level_test_sheet.dart';
 import 'calisthenics_skill_screen.dart';
+import 'calisthenics_toolkit_sheet.dart';
 import 'custom_workout_screens.dart';
 import 'exercise_detail_sheet.dart';
 import 'leverage_roadmap_screen.dart';
@@ -43,6 +45,7 @@ class WorkoutScreen extends StatelessWidget {
         accentColor: HFColors.primary,
         child: Scaffold(
           backgroundColor: Colors.transparent,
+          endDrawer: WorkoutDrawer(workout: app.workout),
           body: Column(
             children: [
               WorkoutHeroHeader(workout: app.workout, user: user),
@@ -1020,17 +1023,42 @@ class _SkillAndDrillSectionState extends State<_SkillAndDrillSection> {
       key: const ValueKey('workout_skill_section'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Kỹ năng',
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.bold,
-            color: textPrimary,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Kỹ năng',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: textPrimary,
+                ),
+              ),
+            ),
+            Builder(
+              builder: (btnCtx) => TextButton.icon(
+                onPressed: () {
+                  AudioService().playTap();
+                  Scaffold.of(btnCtx).openEndDrawer();
+                },
+                icon: const Icon(Icons.tune_rounded, size: 16),
+                label: const Text(
+                  'Công cụ & Cẩm nang',
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
+                style: TextButton.styleFrom(
+                  foregroundColor: HFColors.primaryOf(context),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 10),
-        const AiPoseCoachBannerCard(),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
+        const AiPoseCoachBannerCard(compact: true),
+        const SizedBox(height: 8),
         _LeverageHubCard(workout: widget.workout),
         const SizedBox(height: 10),
         Row(
@@ -1092,7 +1120,8 @@ class _SkillAndDrillSectionState extends State<_SkillAndDrillSection> {
   }
 }
 
-/// Thẻ định vị cấp độ 4 trụ cột (`A` → `H+`) & mở nhanh Sơ đồ Chuỗi Tiến Trình.
+/// Dải nút tắt 1 hàng siêu gọn (Sơ đồ cây · Bản đồ 2D · Chọn mốc · Cẩm nang · Tính 1RM)
+/// thay cho thẻ nhiều tầng trước đây, giúp tiết kiệm tối đa diện tích màn hình chính.
 class _LeverageHubCard extends StatelessWidget {
   const _LeverageHubCard({required this.workout});
 
@@ -1100,188 +1129,108 @@ class _LeverageHubCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = HFColors.isDark(context);
-    final textPrimary = AppTheme.textPrimaryOf(context);
-    final textSecondary = AppTheme.textSecondaryOf(context);
     final surface = AppTheme.surfaceOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final border = HFColors.borderOf(context);
+
+    Widget pill({
+      Key? key,
+      required IconData icon,
+      required String label,
+      required Color color,
+      required VoidCallback onTap,
+      bool filled = false,
+    }) {
+      return Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: Material(
+          color: filled ? color : surface,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            key: key,
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: filled ? color : border),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 15.5, color: filled ? Colors.white : color),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 12.2,
+                      fontWeight: FontWeight.w800,
+                      color: filled ? Colors.white : textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return ListenableBuilder(
       listenable: workout,
       builder: (context, _) {
-        final records = workout.calisthenicsRecords;
-        final overall = records.overallLeverageGrade;
-        final overallColor = Color(overall.colorValue);
-
-        return Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: HFColors.glassGradientColorsOf(context),
-            ),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: HFColors.primary.withValues(alpha: isDark ? 0.30 : 0.18),
-            ),
-            boxShadow: HFShadows.soft(isDark: isDark),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        final overall = workout.calisthenicsRecords.overallLeverageGrade;
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: overallColor,
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: Text(
-                      overall.label,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Cây kỹ năng & Mốc hiện tại',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w800,
-                            color: textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          records.hasCompletedLevelTest
-                              ? 'Hạng ${overall.label} · Đã đồng bộ giáo án'
-                              : 'Chọn mốc để mở khóa bài vừa sức',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11.8,
-                            color: textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              pill(
+                key: const ValueKey('open_leverage_roadmap_btn'),
+                icon: Icons.account_tree_rounded,
+                label: 'Sơ đồ cây (${overall.label})',
+                color: HFColors.primary,
+                filled: true,
+                onTap: () => openLeverageRoadmapScreen(context, workout),
               ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  for (final p in LeveragePillar.values)
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                          right: p == LeveragePillar.legs ? 0 : 6,
-                        ),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          decoration: BoxDecoration(
-                            color: surface.withValues(alpha: isDark ? 0.55 : 0.78),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                p.shortLabelVi,
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  color: textSecondary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Text(
-                                records.effectiveGradeFor(p).label,
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w900,
-                                  color: Color(
-                                    records.effectiveGradeFor(p).colorValue,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+              pill(
+                key: const ValueKey('open_2d_master_graph_btn'),
+                icon: Icons.hub_rounded,
+                label: 'Bản đồ 2D',
+                color: HFColors.tealDeep,
+                onTap: () => openLeverageRoadmapScreen(
+                  context,
+                  workout,
+                  initialFull2d: true,
+                ),
               ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      key: const ValueKey('open_level_test_btn'),
-                      onPressed: () {
-                        AudioService().playTap();
-                        showCalisthenicsLevelTestSheet(context, workout);
-                      },
-                      icon: const Icon(Icons.tune_rounded, size: 16),
-                      label: const Text(
-                        'Chọn mốc',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: HFColors.primaryOf(context),
-                        side: BorderSide(
-                          color: HFColors.primary.withValues(alpha: 0.35),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      key: const ValueKey('open_leverage_roadmap_btn'),
-                      onPressed: () =>
-                          openLeverageRoadmapScreen(context, workout),
-                      icon: const Icon(Icons.account_tree_rounded, size: 16),
-                      label: const Text(
-                        'Sơ đồ cây',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: HFColors.primary,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              pill(
+                key: const ValueKey('open_level_test_btn'),
+                icon: Icons.tune_rounded,
+                label: 'Chọn mốc',
+                color: const Color(0xFFF59E0B),
+                onTap: () {
+                  AudioService().playTap();
+                  showCalisthenicsLevelTestSheet(context, workout);
+                },
+              ),
+              pill(
+                key: const ValueKey('open_guides_btn'),
+                icon: Icons.menu_book_rounded,
+                label: 'Cẩm nang',
+                color: const Color(0xFF6366F1),
+                onTap: () => openCalisthenicsGuidesScreen(context, workout),
+              ),
+              pill(
+                key: const ValueKey('open_toolkit_btn'),
+                icon: Icons.calculate_rounded,
+                label: 'Đòn bẩy & 1RM',
+                color: HFColors.primary,
+                onTap: () {
+                  AudioService().playTap();
+                  showCalisthenicsToolkitSheet(context);
+                },
               ),
             ],
           ),

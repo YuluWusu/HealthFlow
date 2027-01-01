@@ -3,27 +3,27 @@
   "sourceNote": "Application exercise catalogue exported reproducibly from lib/data/exercise_catalog_source.dart and lib/data/calisthenics_catalog.dart. This is NOT a labelled machine-learning / computer-vision training dataset.",
   "isMlTrainingDataset": false,
   "summary": {
-    "totalExercises": 166,
+    "totalExercises": 178,
     "staticSkillCount": 12,
     "dynamicSkillCount": 4,
     "totalProgressionSteps": 95,
     "basicWorkoutCount": 6,
-    "supplementaryWorkoutCount": 7,
+    "supplementaryWorkoutCount": 11,
     "specificImageCount": 86,
     "muscleGroupCounts": {
-      "Bụng": 21,
+      "Bụng": 22,
       "Chân": 16,
-      "Cánh tay": 10,
-      "Cẳng tay": 8,
+      "Cánh tay": 11,
+      "Cẳng tay": 9,
       "Mông": 6,
-      "Ngực": 29,
-      "Toàn thân": 14,
-      "Vai & Lưng": 62
+      "Ngực": 31,
+      "Toàn thân": 16,
+      "Vai & Lưng": 67
     },
     "difficultyCounts": {
-      "advanced": 78,
-      "beginner": 41,
-      "intermediate": 47
+      "advanced": 79,
+      "beginner": 44,
+      "intermediate": 55
     },
     "unresolvedStepExerciseRefs": 0
   },
@@ -3877,6 +3877,282 @@
       ],
       "breathingTip": "Hít sâu khi hạ xoắn có kiểm soát, thở mạnh khi đứng dậy.",
       "commonMistake": "Gối trụ đổ sụp vào trong làm vặn khớp gối."
+    },
+    {
+      "id": "arch_hollow_beat_swing",
+      "name": "Văng nhịp Cánh cung - Thuyền (Beat Swing)",
+      "englishName": "Arch-Hollow Beat Swing",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cơ xô",
+        "Bụng sâu",
+        "Cẳng tay"
+      ],
+      "defaultReps": "x12",
+      "met": 6.2,
+      "difficulty": "beginner",
+      "difficultyLabel": "Cơ bản",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Treo thẳng tay trên xà đơn, mở ngực đẩy nhẹ chân ra sau tạo thế cánh cung (Arch).",
+        "Quất nhanh mũi chân về trước kết hợp ấn xà tạo thế thuyền (Hollow) để sinh lực văng."
+      ],
+      "breathingTip": "Hít vào ở pha mở ngực Arch, thở dứt khoát khi bật Hollow.",
+      "commonMistake": "Gập gối hoặc chùng khuỷu tay làm đứt nhịp truyền lực."
+    },
+    {
+      "id": "hook_grip_hang",
+      "name": "Treo khóa ngón cái chống tuột xà",
+      "englishName": "Hook / Wrap-Thumb Grip Hang",
+      "muscleGroup": "Cẳng tay",
+      "secondaryMuscles": [
+        "Ngón tay",
+        "Cổ tay",
+        "Bả vai"
+      ],
+      "defaultReps": "00:40",
+      "met": 3.8,
+      "difficulty": "beginner",
+      "difficultyLabel": "Cơ bản",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Vòng chặt ngón cái khóa dưới thanh xà đối diện bốn ngón còn lại (绝 đối không dùng suicide grip khi quay vòng).",
+        "Giữ bả vai ghìm chắc và chịu tải nhẹ đung đưa để luyện lực kẹp bắt xà."
+      ],
+      "breathingTip": "Thở đều, giữ cổ tay thẳng trục với cẳng tay.",
+      "commonMistake": "Đặt ngón cái cùng phía bốn ngón dễ trượt văng khi tập 360 hoặc Giant."
+    },
+    {
+      "id": "bar_pop_regrip",
+      "name": "Bật nhẹ đổi tay đỉnh văng (Zero-G Pop)",
+      "englishName": "Zero-G Bar Pop & Re-Grip",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cẳng tay",
+        "Phản xạ bắt xà",
+        "Cơ lõi"
+      ],
+      "defaultReps": "x10",
+      "met": 7.2,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Thực hiện Tap Swing vừa phải, chờ tới cuối pha văng trước khi cơ thể đạt điểm không trọng lực.",
+        "Mở nhẹ cả hai bàn tay nhấc khỏi xà 2–3 cm rồi chụp khóa lại thanh xà ngay lập tức."
+      ],
+      "breathingTip": "Thở ngắn gọn đúng khoảnh khắc chụp lại xà.",
+      "commonMistake": "Buông tay ở đáy vòng văng khi lực ly tâm đang lớn nhất."
+    },
+    {
+      "id": "mixed_grip_switch_swing",
+      "name": "Văng chuyển tay sấp - ngửa 90°",
+      "englishName": "Mixed-Grip Switch Swing",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cẳng tay",
+        "Vai xoay",
+        "Liên sườn"
+      ],
+      "defaultReps": "x8",
+      "met": 7.4,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Ở đỉnh pha văng trước, xoay nhẹ hông 90 độ và lật một tay sang thế cầm ngửa (mixed grip).",
+        "Văng nhịp kế tiếp xoay trả về cầm sấp hai tay, đổi bên đều đặn."
+      ],
+      "breathingTip": "Giữ mắt luôn nhìn vào điểm bám trên thanh xà.",
+      "commonMistake": "Xoay vai nhưng hông giữ cứng khiến thân bị vặn lệch."
+    },
+    {
+      "id": "ground_jump_360_spin",
+      "name": "Bật nhảy xoay 360° định hướng trên sàn",
+      "englishName": "Floor 360 Air-Spin Drill",
+      "muscleGroup": "Toàn thân",
+      "secondaryMuscles": [
+        "Liên sườn",
+        "Tiền đình",
+        "Bắp chân"
+      ],
+      "defaultReps": "x8 mỗi chiều",
+      "met": 6.6,
+      "difficulty": "beginner",
+      "difficultyLabel": "Cơ bản",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Đứng hai chân rộng bằng vai, bật thẳng lên cao đồng thời thu sát hai tay vào ngực.",
+        "Xoay trọn 360 độ quanh trục dọc, mắt tìm điểm chuẩn phía trước và tiếp đất êm bằng mũi chân."
+      ],
+      "breathingTip": "Thở bật khi nhún nhảy, giữ trục lưng thẳng đứng trên không.",
+      "commonMistake": "Vung tay rộng ra xa thân làm giảm tốc độ góc khi xoay."
+    },
+    {
+      "id": "hip_to_bar_explosive_pull",
+      "name": "Kéo xà bùng nổ chạm hông (Hip Pull)",
+      "englishName": "Explosive Hip-to-Bar Pull",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Cơ xô",
+        "Tay sau",
+        "Bụng dưới"
+      ],
+      "defaultReps": "x6",
+      "met": 8.8,
+      "difficulty": "advanced",
+      "difficultyLabel": "Nâng cao",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Lấy nhịp văng nhẹ về trước, ấn mạnh xô kết hợp kéo nhanh thanh xà xuống ngang bụng dưới / hông.",
+        "Tạo khoảng bay cao trên thanh xà để dư thời gian xoay Swing 360."
+      ],
+      "breathingTip": "Thở mạnh bùng nổ suốt pha ấn xà.",
+      "commonMistake": "Co khuỷu tay ôm sát người thay vì ấn xà ra xa theo cung tròn."
+    },
+    {
+      "id": "support_cast_push",
+      "name": "Chống xà đẩy bật hông ra sau (Support Cast)",
+      "englishName": "Bar Support Cast Away",
+      "muscleGroup": "Ngực",
+      "secondaryMuscles": [
+        "Vai trước",
+        "Tay sau",
+        "Cơ lõi"
+      ],
+      "defaultReps": "x8",
+      "met": 7.0,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Từ tư thế chống thẳng tay trên đỉnh xà, hơi gập nhẹ hông rồi duỗi bật chân ra sau góc 30–45 độ.",
+        "Đẩy căng vai tách hông rời khỏi thanh xà rồi hạ êm trả về vị trí chống trụ."
+      ],
+      "breathingTip": "Thở bật khi đẩy thân tách khỏi xà.",
+      "commonMistake": "Thả chùng bả vai khiến bụng đập mạnh lại vào thanh xà."
+    },
+    {
+      "id": "pbar_plyo_hop",
+      "name": "Bật nhảy nhấc tay trên xà kép (Plyo Hop)",
+      "englishName": "Parallel Bar Plyo Hop",
+      "muscleGroup": "Cánh tay",
+      "secondaryMuscles": [
+        "Tay sau",
+        "Vai",
+        "Cổ tay"
+      ],
+      "defaultReps": "x10",
+      "met": 7.6,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Chống trụ trên xà kép, nhún nhẹ khuỷu tay 20 độ rồi đẩy bật cho hai bàn tay nhấc khỏi xà.",
+        "Chụp lại thanh xà với khuỷu hơi mở đàn hồi để hấp thụ chấn động êm ái."
+      ],
+      "breathingTip": "Thở ngắn dứt khoát theo từng nhịp bật.",
+      "commonMistake": "Khóa cứng thẳng đơ khuỷu tay khi đáp lại dễ gây đau khớp."
+    },
+    {
+      "id": "back_hip_pullover",
+      "name": "Cuộn hông lên đỉnh xà (Bar Pullover)",
+      "englishName": "Strict Bar Pullover",
+      "muscleGroup": "Toàn thân",
+      "secondaryMuscles": [
+        "Cơ xô",
+        "Bụng dưới",
+        "Tay trước"
+      ],
+      "defaultReps": "x6",
+      "met": 7.8,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Treo xà kéo cằm kết hợp nâng thẳng hai chân cuộn tròn qua phía trên thanh xà.",
+        "Áp sát hông vào thanh xà xoay người lên thế chống thẳng tay trên đỉnh xà."
+      ],
+      "breathingTip": "Thở ra mạnh khi cuộn hông vượt qua trục xà.",
+      "commonMistake": "Để hông rơi xa thanh xà khiến không lật người lên đỉnh được."
+    },
+    {
+      "id": "candle_whip_swing",
+      "name": "Văng nến quất mũi chân (Candle Late-Whip)",
+      "englishName": "Candle Late-Whip Swing",
+      "muscleGroup": "Vai & Lưng",
+      "secondaryMuscles": [
+        "Bụng dưới",
+        "Cơ xô",
+        "Cẳng tay"
+      ],
+      "defaultReps": "x8",
+      "met": 7.6,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Giữ căng thế Arch khi đi qua điểm thấp nhất dưới đáy xà, sau đó mới quất nhanh mũi chân thẳng lên trần.",
+        "Dừng thân ở góc nến nghiêng 45 độ ngang xà rồi văng trả lại kiểm soát."
+      ],
+      "breathingTip": "Thở bật đúng nhịp quất mũi chân qua đáy.",
+      "commonMistake": "Gập hông quá sớm trước đáy làm thân bay ngang thay vì bay bổng lên cao."
+    },
+    {
+      "id": "wrist_catch_absorption",
+      "name": "Hít đất bật đáp êm giảm chấn cổ tay",
+      "englishName": "Plyo Catch Absorption Drill",
+      "muscleGroup": "Ngực",
+      "secondaryMuscles": [
+        "Cổ tay",
+        "Tay sau",
+        "Vai trước"
+      ],
+      "defaultReps": "x10",
+      "met": 7.2,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Từ tư thế hít đất đẩy bật nhẹ hai tay rời sàn 5–10 cm.",
+        "Tiếp sàn bằng đầu ngón tay chuyển dần xuống lòng bàn tay và gập khuỷu êm không phát tiếng động."
+      ],
+      "breathingTip": "Hít vào khi hạ êm hấp thụ lực, thở bật khi đẩy lên.",
+      "commonMistake": "Đáp thẳng bằng gốc bàn tay cứng gây dội lực lên cổ tay."
+    },
+    {
+      "id": "supine_hip_whip_core",
+      "name": "Bật hông quất bụng tốc độ cao",
+      "englishName": "Explosive Hip-Whip Core Drill",
+      "muscleGroup": "Bụng",
+      "secondaryMuscles": [
+        "Cơ gập hông",
+        "Bụng dưới",
+        "Lưng dưới"
+      ],
+      "defaultReps": "x14",
+      "met": 6.0,
+      "difficulty": "intermediate",
+      "difficultyLabel": "Trung cấp",
+      "image": "images/exercise/workout_unified.png",
+      "hasSpecificImage": false,
+      "steps": [
+        "Nằm ngửa hai tay bám chắc điểm tựa sau đầu, duỗi chân là là mặt thảm rồi quất nhanh mũi chân lên nến.",
+        "Hạ chậm 3 giây trở về không chạm gót xuống sàn để rèn tốc độ cuộn hông cho Geinger & 360."
+      ],
+      "breathingTip": "Thở bật khi quất hông lên cao, hít chậm khi hạ.",
+      "commonMistake": "Đập mạnh thắt lưng xuống sàn ở pha hạ."
     }
   ],
   "staticSkillTrees": [
@@ -6275,6 +6551,190 @@
           "reps": "00:40",
           "muscleGroup": "Bụng",
           "met": 3.0
+        }
+      ]
+    },
+    {
+      "id": "supp-dynamic-swing-360",
+      "title": "Bổ trợ Swing 180 · 360 & Tornado",
+      "subtitle": "Beat Swing, Zero-G Bar Pop, Xoay 360 sàn & Kéo bùng nổ chạm hông",
+      "category": "supplementary",
+      "focusCategory": "Kỹ năng",
+      "restSeconds": 55,
+      "drillCount": 5,
+      "drills": [
+        {
+          "exerciseId": "hook_grip_hang",
+          "name": "Treo khóa ngón cái chống tuột xà",
+          "reps": "00:40",
+          "muscleGroup": "Cẳng tay",
+          "met": 3.8
+        },
+        {
+          "exerciseId": "arch_hollow_beat_swing",
+          "name": "Văng nhịp Cánh cung - Thuyền",
+          "reps": "x12",
+          "muscleGroup": "Vai & Lưng",
+          "met": 6.2
+        },
+        {
+          "exerciseId": "bar_pop_regrip",
+          "name": "Bật nhẹ đổi tay đỉnh văng (Zero-G)",
+          "reps": "x10",
+          "muscleGroup": "Vai & Lưng",
+          "met": 7.2
+        },
+        {
+          "exerciseId": "ground_jump_360_spin",
+          "name": "Bật nhảy xoay 360° trên sàn",
+          "reps": "x8 mỗi chiều",
+          "muscleGroup": "Toàn thân",
+          "met": 6.6
+        },
+        {
+          "exerciseId": "hip_to_bar_explosive_pull",
+          "name": "Kéo xà bùng nổ chạm hông",
+          "reps": "x6",
+          "muscleGroup": "Vai & Lưng",
+          "met": 8.8
+        }
+      ]
+    },
+    {
+      "id": "supp-dynamic-ollie-hops",
+      "title": "Bổ trợ Ollie & Bật nhảy trên xà",
+      "subtitle": "Support Cast, Bật nhảy xà kép, Bar Dip bùng nổ & Giảm chấn cổ tay",
+      "category": "supplementary",
+      "focusCategory": "Kỹ năng",
+      "restSeconds": 50,
+      "drillCount": 5,
+      "drills": [
+        {
+          "exerciseId": "wrist_mobility_flow",
+          "name": "Khởi động cổ tay 4 hướng",
+          "reps": "01:00",
+          "muscleGroup": "Cẳng tay",
+          "met": 2.8
+        },
+        {
+          "exerciseId": "support_cast_push",
+          "name": "Chống xà đẩy bật hông ra sau",
+          "reps": "x8",
+          "muscleGroup": "Ngực",
+          "met": 7.0
+        },
+        {
+          "exerciseId": "pbar_plyo_hop",
+          "name": "Bật nhảy nhấc tay trên xà kép",
+          "reps": "x10",
+          "muscleGroup": "Cánh tay",
+          "met": 7.6
+        },
+        {
+          "exerciseId": "straight_bar_dip",
+          "name": "Straight Bar Dip bùng nổ",
+          "reps": "x10",
+          "muscleGroup": "Ngực",
+          "met": 7.6
+        },
+        {
+          "exerciseId": "wrist_catch_absorption",
+          "name": "Hít đất đáp êm giảm chấn cổ tay",
+          "reps": "x10",
+          "muscleGroup": "Ngực",
+          "met": 7.2
+        }
+      ]
+    },
+    {
+      "id": "supp-dynamic-giant-circle",
+      "title": "Bổ trợ Baby Giant & Đại vòng 360°",
+      "subtitle": "Khóa ngón cái, Cuộn Pullover, Support Cast & Tap Swing biên độ rộng",
+      "category": "supplementary",
+      "focusCategory": "Kỹ năng",
+      "restSeconds": 60,
+      "drillCount": 5,
+      "drills": [
+        {
+          "exerciseId": "hook_grip_hang",
+          "name": "Treo khóa ngón cái chắc chắn",
+          "reps": "00:40",
+          "muscleGroup": "Cẳng tay",
+          "met": 3.8
+        },
+        {
+          "exerciseId": "back_hip_pullover",
+          "name": "Cuộn hông lên đỉnh xà (Pullover)",
+          "reps": "x6",
+          "muscleGroup": "Toàn thân",
+          "met": 7.8
+        },
+        {
+          "exerciseId": "support_cast_push",
+          "name": "Chống xà đẩy bật hông Cast",
+          "reps": "x8",
+          "muscleGroup": "Ngực",
+          "met": 7.0
+        },
+        {
+          "exerciseId": "tap_swing",
+          "name": "Tap Swing lấy đà chuẩn",
+          "reps": "x10",
+          "muscleGroup": "Vai & Lưng",
+          "met": 6.5
+        },
+        {
+          "exerciseId": "hollow_body_hold",
+          "name": "Giữ bụng thuyền khóa trục",
+          "reps": "00:40",
+          "muscleGroup": "Bụng",
+          "met": 5.5
+        }
+      ]
+    },
+    {
+      "id": "supp-dynamic-geinger-release",
+      "title": "Bổ trợ Thoát xà & Geinger an toàn",
+      "subtitle": "Beat Swing, Văng nến quất mũi chân, Quất hông & Bắt xà Zero-G",
+      "category": "supplementary",
+      "focusCategory": "Kỹ năng",
+      "restSeconds": 60,
+      "drillCount": 5,
+      "drills": [
+        {
+          "exerciseId": "arch_hollow_beat_swing",
+          "name": "Văng nhịp Cánh cung - Thuyền",
+          "reps": "x10",
+          "muscleGroup": "Vai & Lưng",
+          "met": 6.2
+        },
+        {
+          "exerciseId": "candle_whip_swing",
+          "name": "Văng nến quất mũi chân qua đáy",
+          "reps": "x8",
+          "muscleGroup": "Vai & Lưng",
+          "met": 7.6
+        },
+        {
+          "exerciseId": "supine_hip_whip_core",
+          "name": "Bật hông quất bụng tốc độ cao",
+          "reps": "x12",
+          "muscleGroup": "Bụng",
+          "met": 6.0
+        },
+        {
+          "exerciseId": "hip_to_bar_explosive_pull",
+          "name": "Kéo xà bùng nổ tạo độ cao",
+          "reps": "x6",
+          "muscleGroup": "Vai & Lưng",
+          "met": 8.8
+        },
+        {
+          "exerciseId": "bar_pop_regrip",
+          "name": "Bật đổi tay tại điểm không trọng lực",
+          "reps": "x8",
+          "muscleGroup": "Vai & Lưng",
+          "met": 7.2
         }
       ]
     }

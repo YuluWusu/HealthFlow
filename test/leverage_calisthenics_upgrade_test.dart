@@ -7,10 +7,13 @@ import 'package:healthcare/data/exercise_catalog_source.dart';
 import 'package:healthcare/data/leverage_progression_graph.dart';
 import 'package:healthcare/data/workout_repository.dart';
 import 'package:healthcare/models/calisthenics_models.dart';
+import 'package:healthcare/screens/calisthenics_guides_screen.dart';
 import 'package:healthcare/screens/calisthenics_level_test_sheet.dart';
+import 'package:healthcare/screens/calisthenics_toolkit_sheet.dart';
 import 'package:healthcare/screens/exercise_detail_sheet.dart';
 import 'package:healthcare/screens/leverage_roadmap_screen.dart';
 import 'package:healthcare/theme/app_theme.dart';
+import 'package:healthcare/widgets/workout_dashboard/workout_drawer.dart';
 
 void main() {
   group('LeverageBiomechanics & Grading (A–H+)', () {
@@ -197,9 +200,9 @@ void main() {
       expect(totalSteps, 95);
     });
 
-    test('All 4 visual branching trees reference valid unique exercises & build 4-drill sessions',
+    test('All 5 visual branching trees & 2D Master Graph reference valid unique exercises',
         () {
-      expect(LeverageProgressionGraph.visualTrees.length, 4);
+      expect(LeverageProgressionGraph.visualTrees.length, 5);
       for (final tree in LeverageProgressionGraph.visualTrees) {
         final seen = <String>{};
         for (final tier in tree.tiers) {
@@ -213,6 +216,32 @@ void main() {
           }
         }
       }
+
+      final nodeIds = <String>{};
+      for (final n in LeverageProgressionGraph.master2dNodes) {
+        expect(nodeIds.add(n.exerciseId), isTrue,
+            reason: 'Duplicate 2D node ${n.exerciseId}');
+        expect(ExerciseCatalogSource.instance.byId(n.exerciseId), isNotNull);
+      }
+      for (final edge in LeverageProgressionGraph.master2dEdges) {
+        expect(nodeIds.contains(edge.fromId), isTrue,
+            reason: 'Missing 2D edge fromId ${edge.fromId}');
+        expect(nodeIds.contains(edge.toId), isTrue,
+            reason: 'Missing 2D edge toId ${edge.toId}');
+      }
+
+      final suppIds = {
+        for (final p in CalisthenicsCatalog.supplementaryWorkouts) p.id,
+      };
+      expect(
+        suppIds,
+        containsAll(<String>[
+          'supp-dynamic-swing-360',
+          'supp-dynamic-ollie-hops',
+          'supp-dynamic-giant-circle',
+          'supp-dynamic-geinger-release',
+        ]),
+      );
     });
 
     test('saveCalisthenicsLevelTest unlocks matching skill steps and builds 4 personal workouts',
@@ -273,7 +302,7 @@ void main() {
   });
 
   group('UI Rendering Smoke Tests (Light & Dark Mode)', () {
-    testWidgets('LeverageRoadmapScreen renders branching visual tree in dark mode',
+    testWidgets('LeverageRoadmapScreen renders 5 tabs & switches to 2D Master Graph',
         (tester) async {
       final repo = WorkoutRepository();
       await tester.pumpWidget(
@@ -285,7 +314,46 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Sơ đồ cây kỹ năng'), findsOneWidget);
       expect(find.byKey(const ValueKey('tree_tab_push')), findsOneWidget);
+      expect(find.byKey(const ValueKey('tree_tab_dynamic')), findsOneWidget);
       expect(find.byKey(const ValueKey('tree_node_wall_pushups')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('tree_tab_dynamic')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('tree_node_hook_grip_hang')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('toggle_2d_graph_btn')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('master_2d_interactive_viewer')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('CalisthenicsGuidesScreen, ToolkitSheet & WorkoutDrawer render cleanly',
+        (tester) async {
+      final repo = WorkoutRepository();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.darkTheme,
+          home: CalisthenicsGuidesScreen(workout: repo),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Cẩm nang Calisthenics'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: const CalisthenicsToolkitSheet(),
+            endDrawer: WorkoutDrawer(workout: repo),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Công cụ Đòn bẩy & Tạ 1RM'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('toolkit_tab_1')));
+      await tester.pumpAndSettle();
+      expect(find.text('1RM Tạ đeo'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

@@ -1546,6 +1546,264 @@ class LeverageProgressionGraph {
       targetStandard: '3×5 reps mỗi chân',
       linkedSkillTreeId: 'unilateral_legs',
     ),
+
+    // ── Dynamic / Freestyle & Supplementary Drills (360, Swing, Ollie, Giant, Geinger) ──
+    'hook_grip_hang': LeverageNodeMeta(
+      exerciseId: 'hook_grip_hang',
+      grade: LeverageGrade.a,
+      baseLdi: 12,
+      pattern: MovementPattern.verticalPull,
+      homeFriendly: true,
+      prerequisiteIds: ['dead_hang'],
+      regressionId: 'dead_hang',
+      progressionId: 'arch_hollow_beat_swing',
+      biomechanicsCue: 'Khóa ngón cái vòng quanh xà chống lực văng ly tâm khi thực hiện mọi bài quay và xoay.',
+      targetStandard: '3×40 giây bám khóa cái',
+      linkedSkillTreeId: 'swing_360_tree',
+    ),
+    'arch_hollow_beat_swing': LeverageNodeMeta(
+      exerciseId: 'arch_hollow_beat_swing',
+      grade: LeverageGrade.aPlus,
+      baseLdi: 18,
+      pattern: MovementPattern.verticalPull,
+      homeFriendly: false,
+      prerequisiteIds: ['hook_grip_hang', 'hollow_body_hold'],
+      regressionId: 'hook_grip_hang',
+      progressionId: 'tap_swing',
+      biomechanicsCue: 'Chuyển năng lượng đàn hồi từ chuỗi trước (Arch) sang chuỗi nén (Hollow) để tích lũy biên độ văng.',
+      targetStandard: '3×12 nhịp mượt thẳng tay',
+      linkedSkillTreeId: 'swing_360_tree',
+    ),
+    'ground_jump_360_spin': LeverageNodeMeta(
+      exerciseId: 'ground_jump_360_spin',
+      grade: LeverageGrade.a,
+      baseLdi: 14,
+      pattern: MovementPattern.lowerBody,
+      homeFriendly: true,
+      progressionId: 'bar_pop_regrip',
+      biomechanicsCue: 'Thu sát tay vào ngực giúp giảm mô-men quán tính để xoay đủ 360° gọn và định hướng mắt.',
+      targetStandard: '3×8 lần mỗi chiều',
+      linkedSkillTreeId: 'swing_360_tree',
+    ),
+    'wrist_catch_absorption': LeverageNodeMeta(
+      exerciseId: 'wrist_catch_absorption',
+      grade: LeverageGrade.aPlus,
+      baseLdi: 19,
+      pattern: MovementPattern.horizontalPush,
+      homeFriendly: true,
+      prerequisiteIds: ['wrist_mobility_flow', 'pushups'],
+      regressionId: 'pushups',
+      progressionId: 'pbar_plyo_hop',
+      biomechanicsCue: 'Rèn phản xạ gập đàn hồi khớp cổ tay - khuỷu để triệt tiêu xung lực khi chụp lại thanh xà.',
+      targetStandard: '3×10 lần đáp êm',
+      linkedSkillTreeId: 'ollie_bar_hop',
+    ),
+    'supine_hip_whip_core': LeverageNodeMeta(
+      exerciseId: 'supine_hip_whip_core',
+      grade: LeverageGrade.b,
+      baseLdi: 23,
+      pattern: MovementPattern.coreCompression,
+      homeFriendly: true,
+      prerequisiteIds: ['hollow_body_hold'],
+      regressionId: 'leg_raises',
+      progressionId: 'candle_whip_swing',
+      biomechanicsCue: 'Phát triển tốc độ quất hông bùng nổ giúp tạo quỹ đạo bay bổng cho Geinger & 360.',
+      targetStandard: '3×12 nhịp nhanh kiểm soát',
+      linkedSkillTreeId: 'geinger_flip_tree',
+    ),
+    'tap_swing': LeverageNodeMeta(
+      exerciseId: 'tap_swing',
+      grade: LeverageGrade.b,
+      baseLdi: 24,
+      pattern: MovementPattern.verticalPull,
+      homeFriendly: false,
+      prerequisiteIds: ['arch_hollow_beat_swing'],
+      regressionId: 'arch_hollow_beat_swing',
+      progressionId: 'bar_pop_regrip',
+      biomechanicsCue: 'Quất mũi chân qua điểm thấp nhất dưới đáy xà giúp chuyển động năng ngang thành độ cao đỉnh văng.',
+      targetStandard: '3×10 nhịp cao ổn định',
+      linkedSkillTreeId: 'swing_360_tree',
+    ),
+    'bar_pop_regrip': LeverageNodeMeta(
+      exerciseId: 'bar_pop_regrip',
+      grade: LeverageGrade.bPlus,
+      baseLdi: 31,
+      pattern: MovementPattern.verticalPull,
+      homeFriendly: false,
+      prerequisiteIds: ['tap_swing', 'ground_jump_360_spin'],
+      regressionId: 'tap_swing',
+      progressionId: 'mixed_grip_switch_swing',
+      biomechanicsCue: 'Chỉ nhấc tay đúng tích tắc đỉnh văng (vận tốc đứng = 0) khi cơ thể ở trạng thái không trọng lực.',
+      targetStandard: '3×10 lần chụp chắc xà',
+      linkedSkillTreeId: 'swing_360_tree',
+    ),
+    'mixed_grip_switch_swing': LeverageNodeMeta(
+      exerciseId: 'mixed_grip_switch_swing',
+      grade: LeverageGrade.bPlus,
+      baseLdi: 34,
+      pattern: MovementPattern.verticalPull,
+      homeFriendly: false,
+      prerequisiteIds: ['bar_pop_regrip'],
+      regressionId: 'bar_pop_regrip',
+      progressionId: 'swing_180',
+      biomechanicsCue: 'Dẫn đầu xoay hông 90° ở đỉnh không trọng lực để mở đường lên Swing 180 an toàn.',
+      targetStandard: '3×8 lần đổi tay mượt',
+      linkedSkillTreeId: 'swing_360_tree',
+    ),
+    'hip_to_bar_explosive_pull': LeverageNodeMeta(
+      exerciseId: 'hip_to_bar_explosive_pull',
+      grade: LeverageGrade.c,
+      baseLdi: 43,
+      pattern: MovementPattern.verticalPull,
+      homeFriendly: false,
+      prerequisiteIds: ['chest_to_bar_pullup', 'tap_swing'],
+      regressionId: 'chest_to_bar_pullup',
+      progressionId: 'swing_360',
+      biomechanicsCue: 'Lực ấn xô tốc độ cao nâng khối tâm vượt thanh xà, tạo khoảng thời gian trên không cho vòng 360°.',
+      targetStandard: '3×6 lần hông chạm tầm xà',
+      linkedSkillTreeId: 'swing_360_tree',
+    ),
+    'swing_180': LeverageNodeMeta(
+      exerciseId: 'swing_180',
+      grade: LeverageGrade.c,
+      baseLdi: 41,
+      pattern: MovementPattern.verticalPull,
+      homeFriendly: false,
+      prerequisiteIds: ['bar_pop_regrip', 'mixed_grip_switch_swing'],
+      regressionId: 'mixed_grip_switch_swing',
+      progressionId: 'swing_360',
+      biomechanicsCue: 'Xoay trục dọc 180° ở cuối pha văng trước và bắt lại xà trước khi cơ thể rơi xuống.',
+      targetStandard: '3×6 lần mỗi chiều',
+      linkedSkillTreeId: 'swing_360_tree',
+    ),
+    'swing_360': LeverageNodeMeta(
+      exerciseId: 'swing_360',
+      grade: LeverageGrade.d,
+      baseLdi: 62,
+      pattern: MovementPattern.verticalPull,
+      homeFriendly: false,
+      prerequisiteIds: ['swing_180', 'hip_to_bar_explosive_pull'],
+      regressionId: 'swing_180',
+      progressionId: 'tornado_360',
+      biomechanicsCue: 'Kết hợp độ cao đỉnh văng với việc khép sát tay quanh trục để xoay trọn 360° và bắt xà hai tay.',
+      targetStandard: '3×4 lần bắt xà chuẩn',
+      linkedSkillTreeId: 'swing_360_tree',
+    ),
+    'tornado_360': LeverageNodeMeta(
+      exerciseId: 'tornado_360',
+      grade: LeverageGrade.dPlus,
+      baseLdi: 74,
+      pattern: MovementPattern.verticalPull,
+      homeFriendly: false,
+      prerequisiteIds: ['swing_360'],
+      regressionId: 'swing_360',
+      progressionId: 'geinger_flip',
+      biomechanicsCue: 'Tạo mô-men xoắn liên hoàn với đỉnh bay vượt ngang xà cho chuỗi xoay kép tốc độ cao.',
+      targetStandard: '3×3 lần mượt',
+      linkedSkillTreeId: 'swing_360_tree',
+    ),
+    'support_cast_push': LeverageNodeMeta(
+      exerciseId: 'support_cast_push',
+      grade: LeverageGrade.b,
+      baseLdi: 26,
+      pattern: MovementPattern.horizontalPush,
+      homeFriendly: false,
+      prerequisiteIds: ['straight_bar_dip'],
+      regressionId: 'straight_bar_dip',
+      progressionId: 'back_hip_pullover',
+      biomechanicsCue: 'Đẩy vai tách hông khỏi xà tạo bán kính quay cần thiết cho Baby Giant và Ollie.',
+      targetStandard: '3×8 lần đẩy tách hông',
+      linkedSkillTreeId: 'baby_giant_tree',
+    ),
+    'pbar_plyo_hop': LeverageNodeMeta(
+      exerciseId: 'pbar_plyo_hop',
+      grade: LeverageGrade.bPlus,
+      baseLdi: 30,
+      pattern: MovementPattern.verticalPush,
+      homeFriendly: false,
+      prerequisiteIds: ['parallel_bar_dip', 'wrist_catch_absorption'],
+      regressionId: 'wrist_catch_absorption',
+      progressionId: 'cali_ollie',
+      biomechanicsCue: 'Phát lực đẩy bật đàn hồi và luyện tiếp xà êm không khóa gắt khớp khuỷu.',
+      targetStandard: '3×10 nhịp bật êm',
+      linkedSkillTreeId: 'ollie_bar_hop',
+    ),
+    'back_hip_pullover': LeverageNodeMeta(
+      exerciseId: 'back_hip_pullover',
+      grade: LeverageGrade.bPlus,
+      baseLdi: 32,
+      pattern: MovementPattern.verticalPull,
+      homeFriendly: false,
+      prerequisiteIds: ['strict_pullup', 'hanging_leg_raise'],
+      regressionId: 'hanging_leg_raise',
+      progressionId: 'baby_giant',
+      biomechanicsCue: 'Giữ khối tâm sát trục thanh xà để cuộn người lên đỉnh tốn ít mô-men cản nhất.',
+      targetStandard: '3×6 vòng cuộn sạch',
+      linkedSkillTreeId: 'baby_giant_tree',
+    ),
+    'cali_ollie': LeverageNodeMeta(
+      exerciseId: 'cali_ollie',
+      grade: LeverageGrade.cPlus,
+      baseLdi: 49,
+      pattern: MovementPattern.horizontalPush,
+      homeFriendly: false,
+      prerequisiteIds: ['support_cast_push', 'pbar_plyo_hop'],
+      regressionId: 'pbar_plyo_hop',
+      progressionId: 'baby_giant',
+      biomechanicsCue: 'Phối hợp quất nhẹ hông và lực đẩy thẳng tay bùng nổ để bay tách hoàn toàn khỏi thanh xà.',
+      targetStandard: '3×5 lần bay êm',
+      linkedSkillTreeId: 'ollie_bar_hop',
+    ),
+    'baby_giant': LeverageNodeMeta(
+      exerciseId: 'baby_giant',
+      grade: LeverageGrade.cPlus,
+      baseLdi: 52,
+      pattern: MovementPattern.verticalPull,
+      homeFriendly: false,
+      prerequisiteIds: ['support_cast_push', 'back_hip_pullover'],
+      regressionId: 'back_hip_pullover',
+      progressionId: 'giant_circle',
+      biomechanicsCue: 'Bảo toàn động năng từ thế chống đổ sau qua đáy xà và lật cổ tay trở lại đỉnh chống trụ.',
+      targetStandard: '3×5 vòng trọn vẹn',
+      linkedSkillTreeId: 'baby_giant_tree',
+    ),
+    'giant_circle': LeverageNodeMeta(
+      exerciseId: 'giant_circle',
+      grade: LeverageGrade.e,
+      baseLdi: 83,
+      pattern: MovementPattern.verticalPull,
+      homeFriendly: false,
+      prerequisiteIds: ['baby_giant', 'freestanding_handstand'],
+      regressionId: 'baby_giant',
+      biomechanicsCue: 'Đại vòng 360° qua Handstand tạo lực ly tâm gấp 3–4 lần trọng lượng cơ thể ở đáy xà (luôn dùng Straps).',
+      targetStandard: '3×4 đại vòng có Straps',
+      linkedSkillTreeId: 'baby_giant_tree',
+    ),
+    'candle_whip_swing': LeverageNodeMeta(
+      exerciseId: 'candle_whip_swing',
+      grade: LeverageGrade.c,
+      baseLdi: 38,
+      pattern: MovementPattern.verticalPull,
+      homeFriendly: false,
+      prerequisiteIds: ['tap_swing', 'supine_hip_whip_core'],
+      regressionId: 'tap_swing',
+      progressionId: 'geinger_flip',
+      biomechanicsCue: 'Quất mũi chân trễ sau đáy xà hướng vectơ vận tốc chếch 60° lên cao thay vì văng xa ngang.',
+      targetStandard: '3×8 nhịp quất cao',
+      linkedSkillTreeId: 'geinger_flip_tree',
+    ),
+    'geinger_flip': LeverageNodeMeta(
+      exerciseId: 'geinger_flip',
+      grade: LeverageGrade.e,
+      baseLdi: 86,
+      pattern: MovementPattern.verticalPull,
+      homeFriendly: false,
+      prerequisiteIds: ['candle_whip_swing', 'swing_180'],
+      regressionId: 'candle_whip_swing',
+      biomechanicsCue: 'Salto lộn sau kèm nửa vòng xoắn 180° trên không để bắt lại thanh xà (chỉ tập trên nệm dày/hố mút).',
+      targetStandard: '3×3 lần trên nệm an toàn',
+      linkedSkillTreeId: 'geinger_flip_tree',
+    ),
   };
 
   /// Lấy siêu dữ liệu đòn bẩy của bất kỳ `ExerciseItem` nào (đảm bảo bao phủ 100% catalog).
@@ -1668,9 +1926,11 @@ class LeverageProgressionGraph {
     return chains.where((c) => c.pillar == pillar).toList();
   }
 
-  /// 4 Sơ đồ cây phân nhánh trực quan (tầng gốc → tách 2 nhánh chuyên sâu song song).
+  /// 5 Sơ đồ cây phân nhánh trực quan (4 trụ cột Tĩnh/Sức mạnh + 1 cây Skill Động Freestyle).
   static const List<VisualSkillTreeDefinition> visualTrees = [
     VisualSkillTreeDefinition(
+      id: 'push',
+      tabLabel: 'Đẩy',
       pillar: LeveragePillar.push,
       title: 'Cây Đẩy',
       leftBranchLabel: 'Ngang & Planche',
@@ -1690,6 +1950,8 @@ class LeverageProgressionGraph {
       ],
     ),
     VisualSkillTreeDefinition(
+      id: 'pull',
+      tabLabel: 'Kéo',
       pillar: LeveragePillar.pull,
       title: 'Cây Kéo',
       leftBranchLabel: 'Muscle-Up & 1 Tay',
@@ -1709,6 +1971,8 @@ class LeverageProgressionGraph {
       ],
     ),
     VisualSkillTreeDefinition(
+      id: 'core',
+      tabLabel: 'Lõi',
       pillar: LeveragePillar.core,
       title: 'Cây Lõi',
       leftBranchLabel: 'L-Sit → Manna',
@@ -1726,6 +1990,8 @@ class LeverageProgressionGraph {
       ],
     ),
     VisualSkillTreeDefinition(
+      id: 'legs',
+      tabLabel: 'Chân',
       pillar: LeveragePillar.legs,
       title: 'Cây Chân',
       leftBranchLabel: 'Squat 1 chân',
@@ -1741,11 +2007,183 @@ class LeverageProgressionGraph {
         VisualTreeTier(['dragon_squat', 'nordic_hamstring_curl']),
       ],
     ),
+    VisualSkillTreeDefinition(
+      id: 'dynamic',
+      tabLabel: 'Động',
+      pillar: LeveragePillar.pull,
+      title: 'Cây Skill Động',
+      leftBranchLabel: 'Xoay 360 & Geinger',
+      rightBranchLabel: 'Ollie & Vòng Giant',
+      tiers: [
+        VisualTreeTier(['hook_grip_hang']),
+        VisualTreeTier(['arch_hollow_beat_swing']),
+        VisualTreeTier(['tap_swing']),
+        VisualTreeTier(['ground_jump_360_spin', 'support_cast_push']),
+        VisualTreeTier(['bar_pop_regrip', 'back_hip_pullover']),
+        VisualTreeTier(['mixed_grip_switch_swing', 'pbar_plyo_hop']),
+        VisualTreeTier(['swing_180', 'cali_ollie']),
+        VisualTreeTier(['hip_to_bar_explosive_pull', 'baby_giant']),
+        VisualTreeTier(['swing_360', 'candle_whip_swing']),
+        VisualTreeTier(['tornado_360', 'giant_circle']),
+        VisualTreeTier(['geinger_flip']),
+      ],
+    ),
   ];
+
+  /// Tìm sơ đồ cây phân nhánh theo mã (`push`, `pull`, `core`, `legs`, `dynamic`).
+  static VisualSkillTreeDefinition visualTreeById(String id) =>
+      visualTrees.firstWhere(
+        (t) => t.id == id,
+        orElse: () => visualTrees.first,
+      );
 
   /// Tìm sơ đồ cây phân nhánh tương ứng với 1 trụ cột.
   static VisualSkillTreeDefinition visualTreeFor(LeveragePillar pillar) =>
       visualTrees.firstWhere((t) => t.pillar == pillar);
+
+  /// Bản đồ mạng lưới 2D Toàn cảnh (DAG đa nhánh có đường nối chéo giống bản web `leverage.fit`).
+  /// Mỗi nút đặt tại cột `col` (0..5) và tầng độ khó `row` (0..9).
+  static const List<MasterGraphNode> master2dNodes = [
+    // Cột 0: Đẩy ngang & Planche
+    MasterGraphNode('pushups', 0, 0),
+    MasterGraphNode('diamond_pushup', 0, 1),
+    MasterGraphNode('planche_lean_hold', 0, 2),
+    MasterGraphNode('pseudo_planche_pushup', 0, 3),
+    MasterGraphNode('tuck_planche_hold', 0, 4),
+    MasterGraphNode('adv_tuck_planche_hold', 0, 5),
+    MasterGraphNode('straddle_planche', 0, 6),
+    MasterGraphNode('full_planche', 0, 7),
+    MasterGraphNode('maltese_hold', 0, 8),
+
+    // Cột 1: Đẩy dọc, Handstand & Rings
+    MasterGraphNode('pike_pushups', 1, 0),
+    MasterGraphNode('parallel_bar_dip', 1, 1),
+    MasterGraphNode('wall_handstand_hold', 1, 2),
+    MasterGraphNode('rto_support_hold', 1, 3),
+    MasterGraphNode('wall_hspu', 1, 4),
+    MasterGraphNode('freestanding_handstand', 1, 5),
+    MasterGraphNode('freestanding_hspu', 1, 6),
+    MasterGraphNode('ninety_degree_pushup', 1, 7),
+    MasterGraphNode('iron_cross_hold', 1, 8),
+
+    // Cột 2: Lõi, Lực nén & Cờ
+    MasterGraphNode('plank', 2, 0),
+    MasterGraphNode('hollow_body_hold', 2, 1),
+    MasterGraphNode('tuck_lsit', 2, 2),
+    MasterGraphNode('lsit_hold', 2, 3),
+    MasterGraphNode('tuck_dragon_flag', 2, 4),
+    MasterGraphNode('dragon_flag', 2, 5),
+    MasterGraphNode('human_flag_hold', 2, 6),
+    MasterGraphNode('vsit_hold', 2, 7),
+    MasterGraphNode('manna_hold', 2, 8),
+
+    // Cột 3: Kéo, Muscle-Up, OAP & Lever
+    MasterGraphNode('australian_pullup', 3, 0),
+    MasterGraphNode('strict_pullup', 3, 1),
+    MasterGraphNode('chest_to_bar_pullup', 3, 2),
+    MasterGraphNode('tuck_front_lever', 3, 3),
+    MasterGraphNode('bar_muscle_up', 3, 4),
+    MasterGraphNode('adv_tuck_front_lever', 3, 5),
+    MasterGraphNode('straddle_front_lever', 3, 6),
+    MasterGraphNode('full_front_lever', 3, 7),
+    MasterGraphNode('one_arm_pullup', 3, 8),
+
+    // Cột 4: Skill Động Freestyle (360, Ollie, Giant, Geinger)
+    MasterGraphNode('arch_hollow_beat_swing', 4, 1),
+    MasterGraphNode('tap_swing', 4, 2),
+    MasterGraphNode('bar_pop_regrip', 4, 3),
+    MasterGraphNode('swing_180', 4, 4),
+    MasterGraphNode('cali_ollie', 4, 5),
+    MasterGraphNode('baby_giant', 4, 6),
+    MasterGraphNode('swing_360', 4, 7),
+    MasterGraphNode('geinger_flip', 4, 8),
+
+    // Cột 5: Chân đơn & Gân kheo
+    MasterGraphNode('squat', 5, 0),
+    MasterGraphNode('cossack_squat', 5, 1),
+    MasterGraphNode('assisted_pistol_squat', 5, 2),
+    MasterGraphNode('pistol_squat', 5, 3),
+    MasterGraphNode('nordic_hamstring_negative', 5, 4),
+    MasterGraphNode('shrimp_squat', 5, 5),
+    MasterGraphNode('nordic_hamstring_curl', 5, 6),
+    MasterGraphNode('dragon_squat', 5, 7),
+  ];
+
+  /// Các cạnh nối tiến trình dọc + cạnh nối chéo liên nhánh tạo nên mạng lưới tổng thể.
+  static const List<MasterGraphEdge> master2dEdges = [
+    // Chuỗi Đẩy ngang -> Planche
+    MasterGraphEdge('pushups', 'diamond_pushup'),
+    MasterGraphEdge('diamond_pushup', 'planche_lean_hold'),
+    MasterGraphEdge('planche_lean_hold', 'pseudo_planche_pushup'),
+    MasterGraphEdge('pseudo_planche_pushup', 'tuck_planche_hold'),
+    MasterGraphEdge('tuck_planche_hold', 'adv_tuck_planche_hold'),
+    MasterGraphEdge('adv_tuck_planche_hold', 'straddle_planche'),
+    MasterGraphEdge('straddle_planche', 'full_planche'),
+    MasterGraphEdge('full_planche', 'maltese_hold'),
+
+    // Chuỗi Đẩy dọc & Vòng
+    MasterGraphEdge('pike_pushups', 'wall_handstand_hold'),
+    MasterGraphEdge('parallel_bar_dip', 'rto_support_hold'),
+    MasterGraphEdge('wall_handstand_hold', 'wall_hspu'),
+    MasterGraphEdge('wall_hspu', 'freestanding_handstand'),
+    MasterGraphEdge('freestanding_handstand', 'freestanding_hspu'),
+    MasterGraphEdge('freestanding_hspu', 'ninety_degree_pushup'),
+    MasterGraphEdge('rto_support_hold', 'iron_cross_hold'),
+
+    // Chuỗi Lõi, Nén & Cờ
+    MasterGraphEdge('plank', 'hollow_body_hold'),
+    MasterGraphEdge('hollow_body_hold', 'tuck_lsit'),
+    MasterGraphEdge('tuck_lsit', 'lsit_hold'),
+    MasterGraphEdge('hollow_body_hold', 'tuck_dragon_flag'),
+    MasterGraphEdge('tuck_dragon_flag', 'dragon_flag'),
+    MasterGraphEdge('dragon_flag', 'human_flag_hold'),
+    MasterGraphEdge('lsit_hold', 'vsit_hold'),
+    MasterGraphEdge('vsit_hold', 'manna_hold'),
+
+    // Chuỗi Kéo & Lever
+    MasterGraphEdge('australian_pullup', 'strict_pullup'),
+    MasterGraphEdge('strict_pullup', 'chest_to_bar_pullup'),
+    MasterGraphEdge('strict_pullup', 'tuck_front_lever'),
+    MasterGraphEdge('chest_to_bar_pullup', 'bar_muscle_up'),
+    MasterGraphEdge('tuck_front_lever', 'adv_tuck_front_lever'),
+    MasterGraphEdge('adv_tuck_front_lever', 'straddle_front_lever'),
+    MasterGraphEdge('straddle_front_lever', 'full_front_lever'),
+    MasterGraphEdge('bar_muscle_up', 'one_arm_pullup'),
+
+    // Chuỗi Skill Động Freestyle
+    MasterGraphEdge('arch_hollow_beat_swing', 'tap_swing'),
+    MasterGraphEdge('tap_swing', 'bar_pop_regrip'),
+    MasterGraphEdge('bar_pop_regrip', 'swing_180'),
+    MasterGraphEdge('tap_swing', 'cali_ollie'),
+    MasterGraphEdge('cali_ollie', 'baby_giant'),
+    MasterGraphEdge('swing_180', 'swing_360'),
+    MasterGraphEdge('swing_360', 'geinger_flip'),
+
+    // Chuỗi Chân đơn
+    MasterGraphEdge('squat', 'cossack_squat'),
+    MasterGraphEdge('cossack_squat', 'assisted_pistol_squat'),
+    MasterGraphEdge('assisted_pistol_squat', 'pistol_squat'),
+    MasterGraphEdge('pistol_squat', 'nordic_hamstring_negative'),
+    MasterGraphEdge('pistol_squat', 'shrimp_squat'),
+    MasterGraphEdge('nordic_hamstring_negative', 'nordic_hamstring_curl'),
+    MasterGraphEdge('shrimp_squat', 'dragon_squat'),
+
+    // ── CÁC ĐƯỜNG NỐI CHÉO LIÊN NHÁNH (Cross-Pillar Dependencies như trên Web) ──
+    MasterGraphEdge('pushups', 'pike_pushups', isCrossBranch: true),
+    MasterGraphEdge('pushups', 'parallel_bar_dip', isCrossBranch: true),
+    MasterGraphEdge('hollow_body_hold', 'planche_lean_hold', isCrossBranch: true),
+    MasterGraphEdge('hollow_body_hold', 'wall_handstand_hold', isCrossBranch: true),
+    MasterGraphEdge('hollow_body_hold', 'tuck_front_lever', isCrossBranch: true),
+    MasterGraphEdge('hollow_body_hold', 'arch_hollow_beat_swing', isCrossBranch: true),
+    MasterGraphEdge('parallel_bar_dip', 'bar_muscle_up', isCrossBranch: true),
+    MasterGraphEdge('parallel_bar_dip', 'cali_ollie', isCrossBranch: true),
+    MasterGraphEdge('pseudo_planche_pushup', 'ninety_degree_pushup', isCrossBranch: true),
+    MasterGraphEdge('rto_support_hold', 'maltese_hold', isCrossBranch: true),
+    MasterGraphEdge('strict_pullup', 'human_flag_hold', isCrossBranch: true),
+    MasterGraphEdge('strict_pullup', 'tap_swing', isCrossBranch: true),
+    MasterGraphEdge('chest_to_bar_pullup', 'swing_360', isCrossBranch: true),
+    MasterGraphEdge('freestanding_handstand', 'baby_giant', isCrossBranch: true),
+  ];
 
   /// Sinh buổi tập cụ thể gồm 4 động tác xoay quanh bất kỳ nút bài tập nào trên sơ đồ cây.
   static CalisthenicsPresetWorkout buildSessionForExercise(
@@ -1857,6 +2295,8 @@ class VisualTreeTier {
 /// Định nghĩa 1 cây kỹ năng trực quan cho `LeverageRoadmapScreen`.
 class VisualSkillTreeDefinition {
   const VisualSkillTreeDefinition({
+    required this.id,
+    required this.tabLabel,
     required this.pillar,
     required this.title,
     required this.leftBranchLabel,
@@ -1864,9 +2304,33 @@ class VisualSkillTreeDefinition {
     required this.tiers,
   });
 
+  final String id;
+  final String tabLabel;
   final LeveragePillar pillar;
   final String title;
   final String leftBranchLabel;
   final String rightBranchLabel;
   final List<VisualTreeTier> tiers;
+}
+
+/// Nút tọa độ `(col, row)` trên Bản đồ mạng lưới 2D Toàn cảnh.
+class MasterGraphNode {
+  const MasterGraphNode(this.exerciseId, this.col, this.row);
+
+  final String exerciseId;
+  final int col;
+  final int row;
+}
+
+/// Đường nối tiến trình hoặc nối chéo liên nhánh trên Bản đồ 2D Toàn cảnh.
+class MasterGraphEdge {
+  const MasterGraphEdge(
+    this.fromId,
+    this.toId, {
+    this.isCrossBranch = false,
+  });
+
+  final String fromId;
+  final String toId;
+  final bool isCrossBranch;
 }

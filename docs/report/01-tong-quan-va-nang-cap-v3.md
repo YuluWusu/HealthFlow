@@ -13,7 +13,7 @@ Người dùng phổ thông tại Việt Nam thường phải dùng rời rạc 
 | Trụ cột | Chức năng chính | Công nghệ / Dữ liệu cốt lõi |
 |---|---|---|
 | **Sức khỏe** | Ghi nhận cân nặng, BMI châu Á, huyết áp, đường huyết, nhịp tim, giấc ngủ, số bước; đo nhịp tim/HRV qua camera PPG; xuất PDF/CSV | SQLite `v5`, `PpgAnalyzer`, `HealthRuleEngine` (`32` rules), `HealthRagService` (`46` chunks) |
-| **Calisthenics & AI Camera** | `166` bài tập, `16` cây kỹ năng (`12` tĩnh + `4` động, `95` bậc), `13` giáo án, hệ phân hạng đòn bẩy `A`–`H+` (LDI cá nhân hóa), Level Test 4 trụ cột, bấm giờ Arena, nhận diện tư thế 5 bài và đánh giá form Front Lever | `PoseAnalyzer` (Google ML Kit Pose), `front_lever_form.tflite` (`14.424` B), `PoseVoiceCoach` |
+| **Calisthenics & AI Camera** | `178` bài tập, `16` cây kỹ năng (`12` tĩnh + `4` động, `95` bậc), `17` giáo án, sơ đồ cây 5 nhánh & bản đồ 2D liên nhánh, hệ hạng `A`–`H+`, cẩm nang & tính 1RM, nhận diện tư thế 5 bài và đánh giá form Front Lever | `PoseAnalyzer` (Google ML Kit Pose), `front_lever_form.tflite` (`14.424` B), `PoseVoiceCoach` |
 | **Dinh dưỡng Việt** | Thư viện `1.000` món Việt, `63` công thức Smart Meal, `57` nguyên liệu, quét mã vạch Open Food Facts, tra cứu USDA qua proxy, gợi ý tên món từ ảnh | `vn_food_lite0_v1.tflite` (`30` lớp món), ML Kit OCR, `SmartMealPlanner` |
 
 ## 3. Lộ trình nâng cấp từ v2.2.0+8 lên v3.0.0+12

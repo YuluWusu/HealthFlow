@@ -206,6 +206,19 @@ String resolveMovementImage(String slug) {
     'nordic_hamstring_curl': 'good_morning',
     'sissy_squat': 'squat',
     'dragon_squat': 'pistol_squat',
+    // Bài tập bổ trợ chuyên biệt cho bộ Skill Động (Swing, 360, Ollie, Baby Giant, Geinger)
+    'arch_hollow_beat_swing': 'hanging_leg_raise',
+    'hook_grip_hang': 'hanging_leg_raise',
+    'bar_pop_regrip': 'explosive_chest_pullup',
+    'mixed_grip_switch_swing': 'commando_pullup',
+    'ground_jump_360_spin': 'jump_squats',
+    'hip_to_bar_explosive_pull': 'explosive_chest_pullup',
+    'support_cast_push': 'straight_bar_dip',
+    'pbar_plyo_hop': 'parallel_bar_dip',
+    'back_hip_pullover': 'skin_the_cat',
+    'candle_whip_swing': 'hanging_leg_raise',
+    'wrist_catch_absorption': 'explosive_clap_pushup',
+    'supine_hip_whip_core': 'leg_raises',
   };
 
   final resolved =

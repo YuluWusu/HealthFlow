@@ -6,7 +6,6 @@ import '../../design_system/design_system.dart';
 import '../../models/user.dart';
 import '../../services/audio_service.dart';
 import '../../services/workout_reminder_service.dart';
-import '../../screens/calisthenics_skill_screen.dart';
 import '../../screens/custom_workout_screens.dart';
 import '../../widgets/user_avatar.dart';
 
@@ -206,16 +205,6 @@ class WorkoutHeroHeader extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               _HeroCircleBtn(
-                                tooltip: 'Kỷ lục cá nhân',
-                                icon: Icons.emoji_events_rounded,
-                                onTap: () {
-                                  AudioService().playTap();
-                                  HapticFeedback.selectionClick();
-                                  showCalisthenicsPrBoardSheet(context, workout);
-                                },
-                              ),
-                              const SizedBox(width: 6),
-                              _HeroCircleBtn(
                                 tooltip: 'Thư viện động tác',
                                 icon: Icons.search_rounded,
                                 onTap: () {
@@ -243,6 +232,20 @@ class WorkoutHeroHeader extends StatelessWidget {
                                     },
                                   );
                                 },
+                              ),
+                              const SizedBox(width: 6),
+                              Builder(
+                                builder: (btnCtx) => _HeroCircleBtn(
+                                  buttonKey:
+                                      const ValueKey('open_workout_drawer_btn'),
+                                  tooltip: 'Trung tâm công cụ & Cẩm nang',
+                                  icon: Icons.menu_rounded,
+                                  onTap: () {
+                                    AudioService().playTap();
+                                    HapticFeedback.selectionClick();
+                                    Scaffold.of(btnCtx).openEndDrawer();
+                                  },
+                                ),
                               ),
                             ],
                           ),
@@ -353,12 +356,14 @@ class WorkoutHeroHeader extends StatelessWidget {
 
 class _HeroCircleBtn extends StatelessWidget {
   const _HeroCircleBtn({
+    this.buttonKey,
     required this.tooltip,
     required this.icon,
     required this.onTap,
     this.showDot = false,
   });
 
+  final Key? buttonKey;
   final String tooltip;
   final IconData icon;
   final VoidCallback onTap;
@@ -372,6 +377,7 @@ class _HeroCircleBtn extends StatelessWidget {
         color: Colors.white.withValues(alpha: 0.18),
         shape: const CircleBorder(),
         child: InkWell(
+          key: buttonKey,
           onTap: onTap,
           customBorder: const CircleBorder(),
           child: Container(
