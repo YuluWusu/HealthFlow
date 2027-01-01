@@ -37,12 +37,12 @@ Kết quả chạy [dataset_integrity_audit.py](../../tools/experiments/dataset_
 
 | Bộ kiểm thử | Vị trí | Số tệp | Số test tĩnh | Ghi chú chạy runtime |
 |---|---|---:|---:|---|
-| Flutter / Dart unit & widget | `test/*.dart` | `61` | **`561`** | Bao gồm `auth_security_test.dart`, `batch3_data_integrity_test.dart`, `health_coach_engine_test.dart`, `leverage_calisthenics_upgrade_test.dart` |
+| Flutter / Dart unit & widget | `test/*.dart` | `62` | **`580`** | Bao gồm `auth_security_test.dart`, `batch3_data_integrity_test.dart`, `health_coach_engine_test.dart`, `leverage_calisthenics_upgrade_test.dart`, `pose_exercise_catalog_test.dart` |
 | Cloudflare Worker Proxy | `workers/healthflow-api/test/worker.test.ts` | `1` | **`11`** | Gồm RS256 JWKS, `email_not_verified` `403`, prompt isolation, USDA telemetry |
 | Firestore Security Rules | `tests/firestore-rules/firestore.rules.test.mjs` | `1` | **`7`** | Emulator owner-only, cấm field auth/secret, default-deny |
 | Local USDA/Proxy Node | `backend/usda.test.mjs` | `1` | **`2`** | Kiểm tra chuyển tiếp & validation |
 | Web Portal Dinh dưỡng | `web/portal/tests/nutrition.test.mjs` | `1` | **`7`** | Planner, exclusions, shopping savings, Vietnamese search, CSV, OCR parser |
-| **Tổng cộng** | — | **`65`** | **`588`** | **Chưa chạy runtime toàn bộ trên host Windows này** (đã chạy targeted `flutter test` cho cụm Tập luyện) |
+| **Tổng cộng** | — | **`66`** | **`607`** | **Chưa chạy runtime toàn bộ trên host Windows này** (đã chạy targeted `flutter test` cho cụm Tập luyện & Pose Vision) |
 
 ## 5. Giới hạn còn tồn tại và hướng phát triển
 

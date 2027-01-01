@@ -5,6 +5,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../services/audio_service.dart';
+import '../data/pose_exercise_catalog.dart';
 import '../models/pose_metrics.dart';
 
 /// Quyết định lời nhắc giọng nói tách biệt để kiểm chứng độc lập, không phụ thuộc UI hay TTS engine.
@@ -206,18 +207,19 @@ class PoseVoiceCoachService {
       return null;
     }
 
-    // 2. Mốc giữ thế chuẩn (Plank 15s/30s/60s, Front Lever 3s/5s/10s).
+    // 2. Mốc giữ thế chuẩn (các bài giữ cơ bản: 15s/30s/60s, Front Lever: 3s/5s/10s).
     if (exercise.isHoldBased && next.isGoodForm && next.stage == 'HOLD') {
-      final milestones = exercise == PoseExerciseType.plank
-          ? _plankMilestonesSec
-          : _frontLeverMilestonesSec;
+      final isFrontLever = exercise == PoseExerciseType.frontLever;
+      final milestones = isFrontLever
+          ? _frontLeverMilestonesSec
+          : _plankMilestonesSec;
       final sec = next.holdDuration.inSeconds;
       for (final m in milestones) {
         if (sec >= m && !_announcedMilestonesSec.contains(m)) {
           _announcedMilestonesSec.add(m);
-          final text = exercise == PoseExerciseType.plank
-              ? 'Giữ chắc, rất tốt!'
-              : 'Giữ chắc, chuẩn form!';
+          final text = isFrontLever
+              ? 'Giữ chắc, chuẩn form!'
+              : 'Giữ chắc, rất tốt!';
           final cue = VoiceCueDecision(
             key: 'hold_milestone_${exercise.name}_$m',
             text: text,
@@ -285,8 +287,10 @@ class PoseVoiceCoachService {
     _lastFaultSpokenAt[key] = now;
   }
 
-  /// Câu nhắc ngắn gọn dưới 5 từ theo từng lỗi kỹ thuật.
+  /// Câu nhắc ngắn gọn dưới 5 từ theo từng lỗi kỹ thuật (đọc từ Catalog trước).
   static String? phraseForFault(String faultKey) {
+    final fromCatalog = PoseExerciseCatalog.voicePhraseForFault(faultKey);
+    if (fromCatalog != null) return fromCatalog;
     switch (faultKey) {
       case 'pushup_hip':
         return 'Siết bụng, thẳng lưng!';

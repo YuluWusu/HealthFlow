@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 
 /// Các bài tập được hỗ trợ bởi hệ thống nhận diện tư thế thời gian thực (AI Coach).
-/// Tập trung các bài tập căn bản phổ thông (Hít đất, Squat, Kéo xà, Plank) cùng kỹ năng Front Lever.
+/// Gồm 30 bài tập căn bản Calisthenics / Bodyweight (Đẩy, Kéo, Chân, Lõi, Cardio)
+/// cùng kỹ năng Front Lever (model TFLite riêng).
 enum PoseExerciseType {
+  // 5 bài gốc — giữ nguyên thứ tự & định danh để tương thích ngược tuyệt đối.
   pushup(
     id: 'ai_pose_pushup',
     title: 'Hít đất (Push-up)',
@@ -42,6 +44,224 @@ enum PoseExerciseType {
     category: 'Kỹ năng',
     met: 8.8,
     isHoldBased: true,
+  ),
+
+  // Nhóm Đẩy — Push (6 bài mới)
+  inclinePushup(
+    id: 'ai_pose_incline_pushup',
+    title: 'Hít đất tay cao (Incline)',
+    shortLabel: 'Incline Push-up',
+    category: 'Hít đất & Dip (Push)',
+    met: 5.5,
+    isHoldBased: false,
+  ),
+  declinePushup(
+    id: 'ai_pose_decline_pushup',
+    title: 'Hít đất chân cao (Decline)',
+    shortLabel: 'Decline Push-up',
+    category: 'Hít đất & Dip (Push)',
+    met: 8.5,
+    isHoldBased: false,
+  ),
+  diamondPushup(
+    id: 'ai_pose_diamond_pushup',
+    title: 'Hít đất kim cương (Diamond)',
+    shortLabel: 'Diamond Push-up',
+    category: 'Hít đất & Dip (Push)',
+    met: 8.2,
+    isHoldBased: false,
+  ),
+  pikePushup(
+    id: 'ai_pose_pike_pushup',
+    title: 'Hít đất chữ V (Pike)',
+    shortLabel: 'Pike Push-up',
+    category: 'Hít đất & Dip (Push)',
+    met: 7.5,
+    isHoldBased: false,
+  ),
+  parallelBarDips(
+    id: 'ai_pose_parallel_bar_dips',
+    title: 'Xà kép (Parallel Bar Dips)',
+    shortLabel: 'Xà kép (Dips)',
+    category: 'Hít đất & Dip (Push)',
+    met: 8.5,
+    isHoldBased: false,
+  ),
+  benchDips(
+    id: 'ai_pose_bench_dips',
+    title: 'Chống đẩy ghế sau (Bench Dips)',
+    shortLabel: 'Bench Dips',
+    category: 'Hít đất & Dip (Push)',
+    met: 5.8,
+    isHoldBased: false,
+  ),
+
+  // Nhóm Kéo — Pull (4 bài mới)
+  australianPullup(
+    id: 'ai_pose_australian_pullup',
+    title: 'Kéo xà ngang (Australian Pull-up)',
+    shortLabel: 'Australian Pull-up',
+    category: 'Kéo xà (Pull)',
+    met: 6.0,
+    isHoldBased: false,
+  ),
+  deadHang(
+    id: 'ai_pose_dead_hang',
+    title: 'Treo xà giữ tĩnh (Dead Hang)',
+    shortLabel: 'Dead Hang',
+    category: 'Kéo xà (Pull)',
+    met: 3.8,
+    isHoldBased: true,
+  ),
+  flexedArmHang(
+    id: 'ai_pose_flexed_arm_hang',
+    title: 'Treo giữ cằm qua xà (Flexed Hang)',
+    shortLabel: 'Flexed Arm Hang',
+    category: 'Kéo xà (Pull)',
+    met: 6.0,
+    isHoldBased: true,
+  ),
+  negativePullup(
+    id: 'ai_pose_negative_pullup',
+    title: 'Kéo xà hạ chậm (Negative Pull-up)',
+    shortLabel: 'Negative Pull-up',
+    category: 'Kéo xà (Pull)',
+    met: 7.5,
+    isHoldBased: false,
+  ),
+
+  // Nhóm Thân dưới — Legs (6 bài mới)
+  lunges(
+    id: 'ai_pose_lunges',
+    title: 'Chùng chân (Lunges)',
+    shortLabel: 'Lunges',
+    category: 'Tập chân (Legs)',
+    met: 5.8,
+    isHoldBased: false,
+  ),
+  bulgarianSplitSquat(
+    id: 'ai_pose_bulgarian_split_squat',
+    title: 'Squat 1 chân kê cao (Bulgarian)',
+    shortLabel: 'Bulgarian Squat',
+    category: 'Tập chân (Legs)',
+    met: 6.8,
+    isHoldBased: false,
+  ),
+  sumoSquat(
+    id: 'ai_pose_sumo_squat',
+    title: 'Squat chân rộng (Sumo Squat)',
+    shortLabel: 'Sumo Squat',
+    category: 'Tập chân (Legs)',
+    met: 5.5,
+    isHoldBased: false,
+  ),
+  jumpSquat(
+    id: 'ai_pose_jump_squat',
+    title: 'Squat bật nhảy (Jump Squat)',
+    shortLabel: 'Jump Squat',
+    category: 'Tập chân (Legs)',
+    met: 8.5,
+    isHoldBased: false,
+  ),
+  gluteBridge(
+    id: 'ai_pose_glute_bridge',
+    title: 'Nâng hông nằm sàn (Glute Bridge)',
+    shortLabel: 'Glute Bridge',
+    category: 'Tập chân (Legs)',
+    met: 3.8,
+    isHoldBased: false,
+  ),
+  wallSit(
+    id: 'ai_pose_wall_sit',
+    title: 'Ngồi dựa tường (Wall Sit)',
+    shortLabel: 'Wall Sit',
+    category: 'Tập chân (Legs)',
+    met: 4.5,
+    isHoldBased: true,
+  ),
+
+  // Nhóm Cơ lõi — Core (6 bài mới)
+  sidePlank(
+    id: 'ai_pose_side_plank',
+    title: 'Plank nghiêng (Side Plank)',
+    shortLabel: 'Side Plank',
+    category: 'Gập bụng (Core)',
+    met: 4.0,
+    isHoldBased: true,
+  ),
+  hollowBodyHold(
+    id: 'ai_pose_hollow_body_hold',
+    title: 'Gồng bụng thuyền (Hollow Body)',
+    shortLabel: 'Hollow Body',
+    category: 'Gập bụng (Core)',
+    met: 4.5,
+    isHoldBased: true,
+  ),
+  supermanHold(
+    id: 'ai_pose_superman_hold',
+    title: 'Nằm sấp nâng tay chân (Superman)',
+    shortLabel: 'Superman Hold',
+    category: 'Gập bụng (Core)',
+    met: 3.5,
+    isHoldBased: true,
+  ),
+  sitUp(
+    id: 'ai_pose_sit_up',
+    title: 'Gập bụng (Sit-up / Crunch)',
+    shortLabel: 'Sit-up',
+    category: 'Gập bụng (Core)',
+    met: 4.8,
+    isHoldBased: false,
+  ),
+  floorLegRaise(
+    id: 'ai_pose_floor_leg_raise',
+    title: 'Nằm nâng chân (Floor Leg Raise)',
+    shortLabel: 'Leg Raise',
+    category: 'Gập bụng (Core)',
+    met: 4.5,
+    isHoldBased: false,
+  ),
+  hangingLegRaise(
+    id: 'ai_pose_hanging_leg_raise',
+    title: 'Treo xà nâng chân (Hanging Raise)',
+    shortLabel: 'Hanging Raise',
+    category: 'Gập bụng (Core)',
+    met: 6.5,
+    isHoldBased: false,
+  ),
+
+  // Nhóm Cardio & Toàn thân — Conditioning (4 bài mới)
+  jumpingJacks(
+    id: 'ai_pose_jumping_jacks',
+    title: 'Bật nhảy dang tay chân (Jumping Jacks)',
+    shortLabel: 'Jumping Jacks',
+    category: 'Cardio & Toàn thân',
+    met: 8.0,
+    isHoldBased: false,
+  ),
+  mountainClimbers(
+    id: 'ai_pose_mountain_climbers',
+    title: 'Leo núi (Mountain Climbers)',
+    shortLabel: 'Mountain Climbers',
+    category: 'Cardio & Toàn thân',
+    met: 8.0,
+    isHoldBased: false,
+  ),
+  highKnees(
+    id: 'ai_pose_high_knees',
+    title: 'Chạy nâng cao đùi (High Knees)',
+    shortLabel: 'High Knees',
+    category: 'Cardio & Toàn thân',
+    met: 8.2,
+    isHoldBased: false,
+  ),
+  calfRaise(
+    id: 'ai_pose_calf_raise',
+    title: 'Nhón bắp chân (Calf Raise)',
+    shortLabel: 'Calf Raise',
+    category: 'Cardio & Toàn thân',
+    met: 3.5,
+    isHoldBased: false,
   );
 
   const PoseExerciseType({
@@ -83,6 +303,10 @@ class PoseMetrics {
   /// Góc khớp gối đã làm mượt EMA (`0°..180°`), dùng cho bài tập Squat.
   final double kneeAngle;
 
+  /// Nhãn và giá trị của tín hiệu góc/độ nâng chính đang hiển thị trên HUD & khung xương.
+  final String primaryAngleLabel;
+  final double primaryAngleValue;
+
   /// Mã lỗi tư thế chuẩn hóa dùng cho dịch vụ nhắc giọng nói Offline.
   final String? faultKey;
 
@@ -107,6 +331,8 @@ class PoseMetrics {
     required this.bodyLineAngle,
     required this.horizonTiltAngle,
     this.kneeAngle = 0.0,
+    this.primaryAngleLabel = '',
+    this.primaryAngleValue = 0.0,
     this.faultKey,
     required this.features12,
     required this.formStatus,
@@ -141,6 +367,8 @@ class PoseMetrics {
       bodyLineAngle: 0.0,
       horizonTiltAngle: 0.0,
       kneeAngle: 0.0,
+      primaryAngleLabel: '',
+      primaryAngleValue: 0.0,
       faultKey: null,
       features12: zeroFeatures12,
       formStatus: formStatus,
@@ -179,6 +407,8 @@ class PoseMetrics {
     double? bodyLineAngle,
     double? horizonTiltAngle,
     double? kneeAngle,
+    String? primaryAngleLabel,
+    double? primaryAngleValue,
     String? faultKey,
     bool clearFaultKey = false,
     List<double>? features12,
@@ -195,6 +425,8 @@ class PoseMetrics {
       bodyLineAngle: bodyLineAngle ?? this.bodyLineAngle,
       horizonTiltAngle: horizonTiltAngle ?? this.horizonTiltAngle,
       kneeAngle: kneeAngle ?? this.kneeAngle,
+      primaryAngleLabel: primaryAngleLabel ?? this.primaryAngleLabel,
+      primaryAngleValue: primaryAngleValue ?? this.primaryAngleValue,
       faultKey: clearFaultKey ? null : (faultKey ?? this.faultKey),
       features12: features12 ?? this.features12,
       formStatus: formStatus ?? this.formStatus,

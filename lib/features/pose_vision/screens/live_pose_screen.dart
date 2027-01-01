@@ -15,6 +15,8 @@ import '../../../../models/workout.dart';
 import '../../../../services/audio_service.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../../utils/workout_calculator.dart';
+import '../data/pose_exercise_catalog.dart';
+import '../models/pose_exercise_config.dart';
 import '../models/pose_metrics.dart';
 import '../services/form_evaluator.dart';
 import '../services/pose_analyzer.dart';
@@ -31,6 +33,7 @@ class _SkeletonOverlayState {
   final double elbowAngle;
   final double bodyLineAngle;
   final double kneeAngle;
+  final double primaryAngleValue;
   final PoseExerciseType exerciseType;
   final bool preferLeftSide;
 
@@ -42,6 +45,7 @@ class _SkeletonOverlayState {
     required this.elbowAngle,
     required this.bodyLineAngle,
     required this.kneeAngle,
+    this.primaryAngleValue = 0.0,
     required this.exerciseType,
     required this.preferLeftSide,
   });
@@ -54,6 +58,7 @@ class _SkeletonOverlayState {
     elbowAngle: 0.0,
     bodyLineAngle: 0.0,
     kneeAngle: 0.0,
+    primaryAngleValue: 0.0,
     exerciseType: PoseExerciseType.pushup,
     preferLeftSide: true,
   );
@@ -374,6 +379,7 @@ class _LivePoseScreenState extends State<LivePoseScreen>
         elbowAngle: nextMetrics.elbowAngle,
         bodyLineAngle: nextMetrics.bodyLineAngle,
         kneeAngle: nextMetrics.kneeAngle,
+        primaryAngleValue: nextMetrics.primaryAngleValue,
         exerciseType: activeExercise,
         preferLeftSide: _poseAnalyzer.preferLeftSide,
       );
@@ -720,6 +726,7 @@ class _LivePoseScreenState extends State<LivePoseScreen>
                           elbowAngle: overlay.elbowAngle,
                           bodyLineAngle: overlay.bodyLineAngle,
                           kneeAngle: overlay.kneeAngle,
+                          primaryAngleValue: overlay.primaryAngleValue,
                           exerciseType: overlay.exerciseType,
                           preferLeftSide: overlay.preferLeftSide,
                         ),
@@ -851,9 +858,25 @@ class _TopGlassHud extends StatelessWidget {
                 return ValueListenableBuilder<PoseMetrics>(
                   valueListenable: metricsNotifier,
                   builder: (context, metrics, _) {
-                    final angleSummary = exercise == PoseExerciseType.squat
-                        ? 'Gối ${metrics.kneeAngle.round()}° · Nghiêng ${metrics.horizonTiltAngle.round()}°'
-                        : 'Khuỷu ${metrics.elbowAngle.round()}° · Thân ${metrics.bodyLineAngle.round()}°';
+                    final config = PoseExerciseCatalog.configFor(exercise);
+                    final isLiftRatio =
+                        config.primarySignal == PoseMetricSignal.heelLift ||
+                        config.primarySignal == PoseMetricSignal.ankleLift;
+                    final primaryDisplay = isLiftRatio
+                        ? '${(metrics.primaryAngleValue * 100).round()}%'
+                        : '${metrics.primaryAngleValue.round()}°';
+                    final angleLabel = metrics.primaryAngleLabel.isNotEmpty
+                        ? metrics.primaryAngleLabel
+                        : config.primarySignal.shortLabel;
+                    final secondaryDisplay = switch (config.secondarySignal) {
+                      PoseMetricSignal.horizonTilt =>
+                        'Nghiêng ${metrics.horizonTiltAngle.round()}°',
+                      PoseMetricSignal.knee =>
+                        'Gối ${metrics.kneeAngle.round()}°',
+                      _ => 'Thân ${metrics.bodyLineAngle.round()}°',
+                    };
+                    final angleSummary =
+                        '$angleLabel $primaryDisplay · $secondaryDisplay';
                     return Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -879,59 +902,55 @@ class _TopGlassHud extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                physics: const BouncingScrollPhysics(),
-                                child: Row(
-                                  children: [
-                                    for (final type in PoseExerciseType.values)
-                                      Padding(
-                                        padding: const EdgeInsets.only(right: 6),
-                                        child: Material(
-                                          color: Colors.transparent,
-                                          child: InkWell(
-                                            borderRadius: BorderRadius.circular(12),
-                                            onTap: () => onSelectExercise(type),
-                                            child: AnimatedContainer(
-                                              duration: const Duration(
-                                                milliseconds: 180,
-                                              ),
-                                              padding: const EdgeInsets.symmetric(
-                                                vertical: 6,
-                                                horizontal: 11,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: exercise == type
-                                                    ? AppTheme.primary
-                                                    : Colors.white.withValues(
-                                                        alpha: 0.08,
-                                                      ),
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                                border: Border.all(
-                                                  color: exercise == type
-                                                      ? AppTheme.primary
-                                                      : Colors.white.withValues(
-                                                          alpha: 0.08,
-                                                        ),
-                                                ),
-                                              ),
-                                              child: Text(
-                                                type.shortLabel,
-                                                maxLines: 1,
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: exercise == type
-                                                      ? Colors.white
-                                                      : Colors.white70,
-                                                ),
-                                              ),
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  key: const ValueKey('pose_exercise_picker_btn'),
+                                  borderRadius: BorderRadius.circular(12),
+                                  onTap: () => _showExercisePickerSheet(
+                                    context,
+                                    selected: exercise,
+                                    onSelect: onSelectExercise,
+                                  ),
+                                  child: Container(
+                                    height: 34,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 11,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.10,
+                                      ),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.14,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            '${exercise.shortLabel} · ${config.cameraAngle.label}',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: Colors.white,
                                             ),
                                           ),
                                         ),
-                                      ),
-                                  ],
+                                        const SizedBox(width: 4),
+                                        const Icon(
+                                          Icons.keyboard_arrow_down_rounded,
+                                          color: Colors.white70,
+                                          size: 18,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -1177,22 +1196,12 @@ class _FormStatusBadge extends StatelessWidget {
 
   final PoseMetrics metrics;
 
-  static const Set<String> _severeFaultKeys = <String>{
-    'pushup_hip',
-    'squat_lean',
-    'pullup_swing',
-    'plank_hip',
-    'fl_bent_arms',
-    'fl_hip_sag',
-  };
-
   @override
   Widget build(BuildContext context) {
     final isGood = metrics.isGoodForm;
     final isSevereError =
         !isGood &&
-        (metrics.faultKey != null &&
-                _severeFaultKeys.contains(metrics.faultKey) ||
+        (PoseExerciseCatalog.isSevereFault(metrics.faultKey) ||
             metrics.formStatus == 'Cong tay' ||
             metrics.formStatus == 'Không gồng bụng');
 
@@ -1574,6 +1583,333 @@ class _PermissionDeniedView extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Bottom Sheet chọn 31 bài tập Camera (tìm kiếm không dấu + lọc nhóm) ───────
+
+Future<void> _showExercisePickerSheet(
+  BuildContext context, {
+  required PoseExerciseType selected,
+  required ValueChanged<PoseExerciseType> onSelect,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (sheetCtx) {
+      return _PoseExercisePickerSheet(
+        selected: selected,
+        onSelect: (type) {
+          Navigator.of(sheetCtx).pop();
+          onSelect(type);
+        },
+      );
+    },
+  );
+}
+
+class _PoseExercisePickerSheet extends StatefulWidget {
+  const _PoseExercisePickerSheet({
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final PoseExerciseType selected;
+  final ValueChanged<PoseExerciseType> onSelect;
+
+  @override
+  State<_PoseExercisePickerSheet> createState() =>
+      _PoseExercisePickerSheetState();
+}
+
+class _PoseExercisePickerSheetState extends State<_PoseExercisePickerSheet> {
+  final TextEditingController _searchController = TextEditingController();
+  PoseExerciseGroup? _activeGroup;
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  static String _foldVi(String input) {
+    var s = input.toLowerCase();
+    const groups = <String, String>{
+      'a': 'àáạảãâầấậẩẫăằắặẳẵ',
+      'e': 'èéẹẻẽêềếệểễ',
+      'i': 'ìíịỉĩ',
+      'o': 'òóọỏõôồốộổỗơờớợởỡ',
+      'u': 'ùúụủũưừứựửữ',
+      'y': 'ỳýỵỷỹ',
+      'd': 'đ',
+    };
+    groups.forEach((ascii, chars) {
+      for (var i = 0; i < chars.length; i++) {
+        s = s.replaceAll(chars[i], ascii);
+      }
+    });
+    return s;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final baseList = PoseExerciseCatalog.configsForGroup(_activeGroup);
+    final foldedQuery = _foldVi(_query.trim());
+    final filtered = foldedQuery.isEmpty
+        ? baseList
+        : baseList.where((cfg) {
+            final hay = _foldVi(
+              '${cfg.type.title} ${cfg.type.shortLabel} ${cfg.group.label} ${cfg.modeLabel}',
+            );
+            return hay.contains(foldedQuery);
+          }).toList(growable: false);
+
+    return FractionallySizedBox(
+      heightFactor: 0.78,
+      child: Container(
+        decoration: const BoxDecoration(
+          color: Color(0xF50F172A),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(top: BorderSide(color: Color(0x33FFFFFF))),
+        ),
+        child: Column(
+          children: [
+            const SizedBox(height: 10),
+            Container(
+              width: 38,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white24,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Chọn bài tập (${PoseExerciseCatalog.allConfigs.length})',
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (v) => setState(() => _query = v),
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+                decoration: InputDecoration(
+                  hintText: 'Tìm bài tập (VD: dips, lunges, plank...)',
+                  hintStyle: const TextStyle(color: Colors.white54),
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: Colors.white54,
+                    size: 20,
+                  ),
+                  suffixIcon: _query.isEmpty
+                      ? null
+                      : IconButton(
+                          icon: const Icon(
+                            Icons.clear_rounded,
+                            color: Colors.white54,
+                            size: 18,
+                          ),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _query = '');
+                          },
+                        ),
+                  filled: true,
+                  fillColor: Colors.white.withValues(alpha: 0.08),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  _PickerFilterChip(
+                    label:
+                        'Tất cả (${PoseExerciseCatalog.countForGroup(null)})',
+                    selected: _activeGroup == null,
+                    onTap: () => setState(() => _activeGroup = null),
+                  ),
+                  for (final g in PoseExerciseGroup.values) ...[
+                    const SizedBox(width: 6),
+                    _PickerFilterChip(
+                      label:
+                          '${g.label} (${PoseExerciseCatalog.countForGroup(g)})',
+                      selected: _activeGroup == g,
+                      onTap: () => setState(() => _activeGroup = g),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: filtered.isEmpty
+                  ? const Center(
+                      child: Text(
+                        'Không tìm thấy bài tập phù hợp',
+                        style: TextStyle(color: Colors.white60, fontSize: 14),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 7),
+                      itemBuilder: (context, idx) {
+                        final cfg = filtered[idx];
+                        final isSelected = cfg.type == widget.selected;
+                        return InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () => widget.onSelect(cfg.type),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 11,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppTheme.primary.withValues(alpha: 0.24)
+                                  : Colors.white.withValues(alpha: 0.06),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: isSelected
+                                    ? const Color(0xFF6EE7B7)
+                                    : Colors.white.withValues(alpha: 0.08),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        cfg.type.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: isSelected
+                                              ? FontWeight.w800
+                                              : FontWeight.w700,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        '${cfg.group.label} · ${cfg.cameraAngle.label}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          color: Colors.white60,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.10),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    cfg.modeLabel,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF6EE7B7),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PickerFilterChip extends StatelessWidget {
+  const _PickerFilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(11),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected
+              ? AppTheme.primary
+              : Colors.white.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(11),
+          border: Border.all(
+            color: selected
+                ? const Color(0xFF6EE7B7)
+                : Colors.white.withValues(alpha: 0.10),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: selected ? Colors.white : Colors.white70,
           ),
         ),
       ),

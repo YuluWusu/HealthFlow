@@ -3,15 +3,18 @@ import 'dart:ui';
 
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 
+import '../data/pose_exercise_catalog.dart';
+import '../models/pose_exercise_config.dart';
 import '../models/pose_metrics.dart';
 import 'form_evaluator.dart';
+import 'pose_engines.dart';
 
-/// Bộ phân tích sinh cơ học thời gian thực từ kết quả [Pose] của Google ML Kit:
-/// - Port 1-1 hàm trích xuất 12 đặc trưng (`features12`) từ `scripts/pose_features.py`.
-/// - Lọc làm mượt EMA (`alpha = 0.4`) cho các góc khớp hiển thị trên HUD & khung xương.
-/// - Tự động chọn bên cơ thể (trái / phải) có độ tin cậy tổng cao hơn, loại khớp `< 0.5`.
-/// - Đếm Rep Push-up với hysteresis chống nhiễu (`< 85°` tối thiểu 2 frame liên tiếp -> `> 155°`).
-/// - Bấm giờ giữ chuẩn Front Lever dựa trên kết quả phân loại của [FormEvaluator] (TFLite 5 nhãn).
+/// Bộ phân tích sinh cơ học thời gian thực theo kiến trúc **Data-Driven Config**:
+/// - Toàn bộ 30 bài tập cơ bản Calisthenics / Bodyweight được cấu hình trong [PoseExerciseCatalog]
+///   và thực thi qua 3 bộ máy xử lý lõi: [RepEngine], [HoldEngine], [AlternatingEngine].
+/// - Riêng kỹ năng `Front Lever` giữ nguyên mô hình `front_lever_form.tflite` (5 nhãn).
+/// - Giữ nguyên 100% các hàm toán học tĩnh (`computeJointAngleDeg`, `calcNormalizedAngle`,
+///   `computeHorizonTiltDeg`, `extractFeatures12`) để tương thích ngược tuyệt đối.
 class PoseAnalyzer {
   PoseAnalyzer({
     this.emaAlpha = 0.4,
@@ -30,6 +33,7 @@ class PoseAnalyzer {
     _formEvaluator = evaluator;
   }
 
+  // Các hằng số tương thích ngược với bộ kiểm thử hiện có.
   static const double pushupDownThresholdDeg = 85.0;
   static const double pushupUpThresholdDeg = 155.0;
   static const int pushupRequiredDownFrames = 2;
@@ -51,23 +55,16 @@ class PoseAnalyzer {
   static const double frontLeverMaxHorizonTiltDeg = 15.0;
   static const double frontLeverMinConfidence = 0.55;
 
+  final RepEngine _repEngine = RepEngine();
+  final HoldEngine _holdEngine = HoldEngine();
+  final AlternatingEngine _alternatingEngine = AlternatingEngine();
+
   int _reps = 0;
   Duration _holdDuration = Duration.zero;
   String _stage = 'IDLE';
-
-  bool _hasEnteredDownPhase = false;
-  int _consecutiveDownFrames = 0;
   DateTime? _lastFrameTimestamp;
   bool _preferLeftSide = true;
-
-  // Trạng thái cho Squat & Pull-up.
-  double _squatMinKneeDeg = 180.0;
-  DateTime? _shallowSquatWarningUntil;
-  bool _hasReachedPullPeak = false;
-  int _pullConsecutiveUpFrames = 0;
-  bool _pullLeftPeak = false;
-  double _pullMaxElbowSincePeak = 0.0;
-  DateTime? _halfRepWarningUntil;
+  double? _baselineAnkleY;
 
   // Bộ nhớ trạng thái EMA cho các góc hiển thị trên HUD & khung xương.
   final Map<String, double> _emaState = <String, double>{};
@@ -77,22 +74,17 @@ class PoseAnalyzer {
   String get stage => _stage;
   bool get preferLeftSide => _preferLeftSide;
 
-  /// Đặt lại toàn bộ bộ đếm Rep, Hold Timer, trạng thái hysteresis, EMA và bộ đệm Evaluator.
+  /// Đặt lại toàn bộ bộ đếm Rep, Hold Timer, trạng thái engine, EMA và bộ đệm Evaluator.
   void reset() {
     _reps = 0;
     _holdDuration = Duration.zero;
     _stage = 'IDLE';
-    _hasEnteredDownPhase = false;
-    _consecutiveDownFrames = 0;
-    _squatMinKneeDeg = 180.0;
-    _shallowSquatWarningUntil = null;
-    _hasReachedPullPeak = false;
-    _pullConsecutiveUpFrames = 0;
-    _pullLeftPeak = false;
-    _pullMaxElbowSincePeak = 0.0;
-    _halfRepWarningUntil = null;
     _lastFrameTimestamp = null;
+    _baselineAnkleY = null;
     _emaState.clear();
+    _repEngine.reset();
+    _holdEngine.reset();
+    _alternatingEngine.reset();
     _formEvaluator.reset();
   }
 
@@ -138,9 +130,7 @@ class PoseAnalyzer {
     return (math.atan2(dy, dx) * 180.0 / math.pi).clamp(0.0, 90.0);
   }
 
-  /// Port 1-1 `features_from_xy(xy)` trong `scripts/pose_features.py` (12 đặc trưng):
-  /// - `[0..7]`: `[elbowL, elbowR, shoulderL, shoulderR, hipL(sh-hip-ankle), hipR, kneeL, kneeR]` `[0..1]`
-  /// - `[8..11]`: `[torso_tilt_sin, leg_tilt_sin, body_tilt_sin, hip_sag_ratio]` có dấu theo trục Y hướng xuống `[-1..1]`
+  /// Port 1-1 `features_from_xy(xy)` trong `scripts/pose_features.py` (12 đặc trưng).
   static List<double> extractFeatures12(
     Pose pose, {
     double minLikelihood = 0.5,
@@ -307,37 +297,35 @@ class PoseAnalyzer {
     return lm;
   }
 
+  Offset? _validOffset(Pose pose, PoseLandmarkType type) {
+    final lm = _validLandmark(pose, type);
+    return lm == null ? null : Offset(lm.x, lm.y);
+  }
+
   double? _angleFromTypes(
     Pose pose,
     PoseLandmarkType aType,
     PoseLandmarkType bType,
     PoseLandmarkType cType,
   ) {
-    final a = _validLandmark(pose, aType);
-    final b = _validLandmark(pose, bType);
-    final c = _validLandmark(pose, cType);
+    final a = _validOffset(pose, aType);
+    final b = _validOffset(pose, bType);
+    final c = _validOffset(pose, cType);
     if (a == null || b == null || c == null) return null;
-    return computeJointAngleDeg(
-      Offset(a.x, a.y),
-      Offset(b.x, b.y),
-      Offset(c.x, c.y),
-    );
+    return computeJointAngleDeg(a, b, c);
   }
 
   double? _horizonTiltForSide(Pose pose, {required bool left}) {
-    final shoulder = _validLandmark(
+    final shoulder = _validOffset(
       pose,
       left ? PoseLandmarkType.leftShoulder : PoseLandmarkType.rightShoulder,
     );
-    final hip = _validLandmark(
+    final hip = _validOffset(
       pose,
       left ? PoseLandmarkType.leftHip : PoseLandmarkType.rightHip,
     );
     if (shoulder == null || hip == null) return null;
-    return computeHorizonTiltDeg(
-      Offset(shoulder.x, shoulder.y),
-      Offset(hip.x, hip.y),
-    );
+    return computeHorizonTiltDeg(shoulder, hip);
   }
 
   double _sideLikelihoodSum(Pose pose, {required bool left}) {
@@ -365,38 +353,18 @@ class PoseAnalyzer {
     return total;
   }
 
-  /// Phân tích khung hình hiện tại và trả về bản chụp [PoseMetrics] bất biến.
-  PoseMetrics analyze({
-    required Pose? pose,
-    required PoseExerciseType exerciseType,
-    DateTime? timestamp,
-    double fps = 0.0,
-  }) {
-    final now = timestamp ?? DateTime.now();
-    final dt = _computeFrameDelta(now);
+  Duration _computeFrameDelta(DateTime now) {
+    final prev = _lastFrameTimestamp;
+    _lastFrameTimestamp = now;
+    if (prev == null) return Duration.zero;
+    final diffMs = now.difference(prev).inMilliseconds;
+    if (diffMs <= 0) return Duration.zero;
+    // Chặn bước nhảy lớn (> 500ms) khi app vừa resume hoặc treo tạm thời.
+    return Duration(milliseconds: diffMs.clamp(0, 500));
+  }
 
-    if (pose == null || pose.landmarks.isEmpty) {
-      if (exerciseType.isHoldBased && _stage == 'HOLD') {
-        _stage = 'IDLE';
-      }
-      return PoseMetrics(
-        reps: _reps,
-        holdDuration: _holdDuration,
-        stage: _stage,
-        elbowAngle: _emaState['activeElbow'] ?? 0.0,
-        bodyLineAngle: _emaState['activeBodyLine'] ?? 0.0,
-        horizonTiltAngle: _emaState['horizonTilt'] ?? 0.0,
-        kneeAngle: _emaState['activeKnee'] ?? 0.0,
-        faultKey: null,
-        features12: PoseMetrics.zeroFeatures12,
-        formStatus: 'Không thấy người tập — hãy lùi xa camera',
-        isGoodForm: false,
-        formConfidence: 0.0,
-        fps: fps,
-      );
-    }
-
-    // 1. Tính góc sinh cơ học hiển thị (trái / phải) với bộ lọc EMA (alpha = 0.4).
+  /// Trích xuất bản chụp tín hiệu cho frame hiện tại dùng chung cho cả 3 engine lõi.
+  PoseFrameSnapshot buildSnapshot(Pose pose, {required bool useLeft}) {
     final rawLeftElbow = _angleFromTypes(
       pose,
       PoseLandmarkType.leftShoulder,
@@ -408,6 +376,18 @@ class PoseAnalyzer {
       PoseLandmarkType.rightShoulder,
       PoseLandmarkType.rightElbow,
       PoseLandmarkType.rightWrist,
+    );
+    final rawLeftShoulder = _angleFromTypes(
+      pose,
+      PoseLandmarkType.leftHip,
+      PoseLandmarkType.leftShoulder,
+      PoseLandmarkType.leftElbow,
+    );
+    final rawRightShoulder = _angleFromTypes(
+      pose,
+      PoseLandmarkType.rightHip,
+      PoseLandmarkType.rightShoulder,
+      PoseLandmarkType.rightElbow,
     );
     final rawLeftHip = _angleFromTypes(
       pose,
@@ -434,12 +414,16 @@ class PoseAnalyzer {
       PoseLandmarkType.rightAnkle,
     );
 
-    final leftScore = _sideLikelihoodSum(pose, left: true);
-    final rightScore = _sideLikelihoodSum(pose, left: false);
-    final useLeft = leftScore >= rightScore;
-    _preferLeftSide = useLeft;
-
     final rawPrimaryElbow = useLeft ? rawLeftElbow : rawRightElbow;
+    final rawPrimaryShoulder = useLeft
+        ? (rawLeftShoulder ?? rawRightShoulder)
+        : (rawRightShoulder ?? rawLeftShoulder);
+    final rawPrimaryHip = useLeft
+        ? (rawLeftHip ?? rawRightHip)
+        : (rawRightHip ?? rawLeftHip);
+    final rawPrimaryKnee = useLeft
+        ? (rawLeftKnee ?? rawRightKnee)
+        : (rawRightKnee ?? rawLeftKnee);
     final rawPrimaryBodyLine = useLeft
         ? (_angleFromTypes(
                 pose,
@@ -458,42 +442,221 @@ class PoseAnalyzer {
     final rawPrimaryHorizon =
         _horizonTiltForSide(pose, left: useLeft) ??
         _horizonTiltForSide(pose, left: !useLeft);
-    final rawPrimaryKnee = useLeft
-        ? (rawLeftKnee ?? rawRightKnee)
-        : (rawRightKnee ?? rawLeftKnee);
 
-    final hasValidElbow = rawPrimaryElbow != null;
-    final hasValidBody = rawPrimaryBodyLine != null;
-    final hasValidHorizon = rawPrimaryHorizon != null;
-    final hasValidKnee = rawPrimaryKnee != null;
+    final elbow = rawPrimaryElbow != null
+        ? _smooth('activeElbow', rawPrimaryElbow)
+        : null;
+    final shoulder = rawPrimaryShoulder != null
+        ? _smooth('activeShoulder', rawPrimaryShoulder)
+        : null;
+    final hip = rawPrimaryHip != null
+        ? _smooth('activeHip', rawPrimaryHip)
+        : null;
+    final knee = rawPrimaryKnee != null
+        ? _smooth('activeKnee', rawPrimaryKnee)
+        : null;
+    final bodyLine = rawPrimaryBodyLine != null
+        ? _smooth('activeBodyLine', rawPrimaryBodyLine)
+        : null;
+    final horizon = rawPrimaryHorizon != null
+        ? _smooth('horizonTilt', rawPrimaryHorizon)
+        : null;
 
-    final elbowAngle = _smooth('activeElbow', rawPrimaryElbow);
-    final bodyLineAngle = _smooth('activeBodyLine', rawPrimaryBodyLine);
-    final horizonTiltAngle = _smooth('horizonTilt', rawPrimaryHorizon);
-    final kneeAngle = _smooth('activeKnee', rawPrimaryKnee);
+    final pShoulder =
+        _validOffset(
+          pose,
+          useLeft ? PoseLandmarkType.leftShoulder : PoseLandmarkType.rightShoulder,
+        ) ??
+        _validOffset(
+          pose,
+          useLeft ? PoseLandmarkType.rightShoulder : PoseLandmarkType.leftShoulder,
+        );
+    final pElbow =
+        _validOffset(
+          pose,
+          useLeft ? PoseLandmarkType.leftElbow : PoseLandmarkType.rightElbow,
+        ) ??
+        _validOffset(
+          pose,
+          useLeft ? PoseLandmarkType.rightElbow : PoseLandmarkType.leftElbow,
+        );
+    final pWrist =
+        _validOffset(
+          pose,
+          useLeft ? PoseLandmarkType.leftWrist : PoseLandmarkType.rightWrist,
+        ) ??
+        _validOffset(
+          pose,
+          useLeft ? PoseLandmarkType.rightWrist : PoseLandmarkType.leftWrist,
+        );
+    final pHip =
+        _validOffset(
+          pose,
+          useLeft ? PoseLandmarkType.leftHip : PoseLandmarkType.rightHip,
+        ) ??
+        _validOffset(
+          pose,
+          useLeft ? PoseLandmarkType.rightHip : PoseLandmarkType.leftHip,
+        );
+    final pAnkle =
+        _validOffset(
+          pose,
+          useLeft ? PoseLandmarkType.leftAnkle : PoseLandmarkType.rightAnkle,
+        ) ??
+        _validOffset(
+          pose,
+          useLeft ? PoseLandmarkType.rightAnkle : PoseLandmarkType.leftAnkle,
+        );
+    final pHeel =
+        _validOffset(
+          pose,
+          useLeft ? PoseLandmarkType.leftHeel : PoseLandmarkType.rightHeel,
+        ) ??
+        _validOffset(
+          pose,
+          useLeft ? PoseLandmarkType.rightHeel : PoseLandmarkType.leftHeel,
+        );
+    final pFootIndex =
+        _validOffset(
+          pose,
+          useLeft
+              ? PoseLandmarkType.leftFootIndex
+              : PoseLandmarkType.rightFootIndex,
+        ) ??
+        _validOffset(
+          pose,
+          useLeft
+              ? PoseLandmarkType.rightFootIndex
+              : PoseLandmarkType.leftFootIndex,
+        );
 
-    // 2. Trích xuất vector 12 đặc trưng khớp 1-1 với `scripts/pose_features.py`.
-    final features12 = extractFeatures12(pose, minLikelihood: minLikelihood);
+    final hasTorsoVisible =
+        (_validLandmark(pose, PoseLandmarkType.leftShoulder) != null ||
+            _validLandmark(pose, PoseLandmarkType.rightShoulder) != null) &&
+        (_validLandmark(pose, PoseLandmarkType.leftHip) != null ||
+            _validLandmark(pose, PoseLandmarkType.rightHip) != null);
 
-    if (exerciseType == PoseExerciseType.squat) {
-      if (!hasValidKnee && !hasValidHorizon) {
-        return PoseMetrics(
-          reps: _reps,
-          holdDuration: _holdDuration,
-          stage: _stage,
-          elbowAngle: elbowAngle,
-          bodyLineAngle: bodyLineAngle,
-          horizonTiltAngle: horizonTiltAngle,
-          kneeAngle: kneeAngle,
-          faultKey: null,
-          features12: features12,
-          formStatus: 'Đặt camera thấy rõ Hông - Gối - Cổ chân',
-          isGoodForm: false,
-          formConfidence: 0.0,
-          fps: fps,
+    // Ước lượng chiều dài chân để chuẩn hóa độ bật nhảy (Jump Squat) & nhón gót (Calf Raise).
+    double legScale = 1.0;
+    if (pHip != null && pAnkle != null) {
+      final d = (pAnkle - pHip).distance;
+      if (d > 10.0) legScale = d;
+    }
+
+    var ankleLiftRatio = 0.0;
+    if (pAnkle != null) {
+      final prevBase = _baselineAnkleY;
+      if (prevBase == null || pAnkle.dy > prevBase) {
+        _baselineAnkleY = pAnkle.dy;
+      } else {
+        // Bám chậm vị trí mặt sàn để thích ứng khi người tập đổi góc quay nhẹ.
+        _baselineAnkleY = prevBase * 0.992 + pAnkle.dy * 0.008;
+      }
+      if (legScale > 10.0) {
+        ankleLiftRatio = ((_baselineAnkleY! - pAnkle.dy) / legScale).clamp(
+          0.0,
+          1.0,
         );
       }
-    } else if (!hasValidElbow && !hasValidHorizon) {
+    }
+
+    var heelLiftRatio = 0.0;
+    if (pHeel != null && pFootIndex != null) {
+      final footLen = math.max((pHeel - pFootIndex).distance, 12.0);
+      // Trong hệ ảnh Y hướng xuống: gót nhón lên thì `pHeel.dy` nhỏ hơn `pFootIndex.dy`.
+      heelLiftRatio = ((pFootIndex.dy - pHeel.dy) / footLen).clamp(-0.5, 1.0);
+    }
+
+    return PoseFrameSnapshot(
+      elbowAngle: elbow,
+      kneeAngle: knee,
+      hipAngle: hip,
+      bodyLineAngle: bodyLine,
+      shoulderAngle: shoulder,
+      horizonTiltAngle: horizon,
+      leftHipAngle: rawLeftHip,
+      rightHipAngle: rawRightHip,
+      leftKneeAngle: rawLeftKnee,
+      rightKneeAngle: rawRightKnee,
+      nosePos: _validOffset(pose, PoseLandmarkType.nose),
+      primaryShoulderPos: pShoulder,
+      primaryElbowPos: pElbow,
+      primaryWristPos: pWrist,
+      primaryHipPos: pHip,
+      primaryAnklePos: pAnkle,
+      leftWristPos: _validOffset(pose, PoseLandmarkType.leftWrist),
+      rightWristPos: _validOffset(pose, PoseLandmarkType.rightWrist),
+      leftShoulderPos: _validOffset(pose, PoseLandmarkType.leftShoulder),
+      rightShoulderPos: _validOffset(pose, PoseLandmarkType.rightShoulder),
+      leftAnklePos: _validOffset(pose, PoseLandmarkType.leftAnkle),
+      rightAnklePos: _validOffset(pose, PoseLandmarkType.rightAnkle),
+      primaryHeelPos: pHeel,
+      primaryFootIndexPos: pFootIndex,
+      hasTorsoVisible: hasTorsoVisible,
+      ankleLiftRatio: ankleLiftRatio,
+      heelLiftRatio: heelLiftRatio,
+    );
+  }
+
+  /// Phân tích khung hình hiện tại và trả về bản chụp [PoseMetrics] bất biến.
+  PoseMetrics analyze({
+    required Pose? pose,
+    required PoseExerciseType exerciseType,
+    DateTime? timestamp,
+    double fps = 0.0,
+  }) {
+    final now = timestamp ?? DateTime.now();
+    final dt = _computeFrameDelta(now);
+    final config = PoseExerciseCatalog.configFor(exerciseType);
+
+    if (pose == null || pose.landmarks.isEmpty) {
+      if (exerciseType.isHoldBased && _stage == 'HOLD') {
+        _stage = 'IDLE';
+      }
+      return PoseMetrics(
+        reps: _reps,
+        holdDuration: _holdDuration,
+        stage: _stage,
+        elbowAngle: _emaState['activeElbow'] ?? 0.0,
+        bodyLineAngle: _emaState['activeBodyLine'] ?? 0.0,
+        horizonTiltAngle: _emaState['horizonTilt'] ?? 0.0,
+        kneeAngle: _emaState['activeKnee'] ?? 0.0,
+        primaryAngleLabel: config.primarySignal.shortLabel,
+        primaryAngleValue: _displayPrimaryValue(config.primarySignal),
+        faultKey: null,
+        features12: PoseMetrics.zeroFeatures12,
+        formStatus: 'Không thấy người tập — hãy lùi xa camera',
+        isGoodForm: false,
+        formConfidence: 0.0,
+        fps: fps,
+      );
+    }
+
+    final leftScore = _sideLikelihoodSum(pose, left: true);
+    final rightScore = _sideLikelihoodSum(pose, left: false);
+    final useLeft = leftScore >= rightScore;
+    _preferLeftSide = useLeft;
+
+    final snap = buildSnapshot(pose, useLeft: useLeft);
+    final elbowAngle = snap.elbowAngle ?? (_emaState['activeElbow'] ?? 0.0);
+    final bodyLineAngle =
+        snap.bodyLineAngle ?? (_emaState['activeBodyLine'] ?? 0.0);
+    final horizonTiltAngle =
+        snap.horizonTiltAngle ?? (_emaState['horizonTilt'] ?? 0.0);
+    final kneeAngle = snap.kneeAngle ?? (_emaState['activeKnee'] ?? 0.0);
+    final primaryValue =
+        snap.signalValue(config.primarySignal) ??
+        _displayPrimaryValue(config.primarySignal);
+
+    final features12 = extractFeatures12(pose, minLikelihood: minLikelihood);
+
+    // Kiểm tra tối thiểu vùng khớp chính hiển thị trước khi chạy máy trạng thái.
+    final hasPrimary = snap.signalValue(config.primarySignal) != null;
+    final hasSecondary = snap.signalValue(config.secondarySignal) != null;
+    if (config.engineKind != PoseEngineKind.frontLeverModel &&
+        !hasPrimary &&
+        !hasSecondary &&
+        !snap.hasTorsoVisible) {
       if (exerciseType.isHoldBased) {
         _stage = 'IDLE';
       }
@@ -505,148 +668,84 @@ class PoseAnalyzer {
         bodyLineAngle: bodyLineAngle,
         horizonTiltAngle: horizonTiltAngle,
         kneeAngle: kneeAngle,
+        primaryAngleLabel: config.primarySignal.shortLabel,
+        primaryAngleValue: primaryValue,
         faultKey: null,
         features12: features12,
-        formStatus: 'Đặt camera thấy rõ Vai - Khuỷu - Hông',
+        formStatus: config.visibilityHint,
         isGoodForm: false,
         formConfidence: 0.0,
         fps: fps,
       );
     }
 
-    // 3. Thực thi máy trạng thái theo từng bài tập.
-    switch (exerciseType) {
-      case PoseExerciseType.pushup:
-        final modelFeedback = _formEvaluator.evaluate(
-          PoseExerciseType.pushup,
-          features12,
-        );
-        return _evaluatePushup(
-          elbowAngle: elbowAngle,
-          bodyLineAngle: bodyLineAngle,
-          horizonTiltAngle: horizonTiltAngle,
-          kneeAngle: kneeAngle,
-          hasValidElbow: hasValidElbow,
-          hasValidBody: hasValidBody,
-          features12: features12,
-          modelFeedback: modelFeedback,
-          fps: fps,
-        );
-      case PoseExerciseType.squat:
-        return _evaluateSquat(
-          now: now,
-          elbowAngle: elbowAngle,
-          bodyLineAngle: bodyLineAngle,
-          horizonTiltAngle: horizonTiltAngle,
-          kneeAngle: kneeAngle,
-          hasValidKnee: hasValidKnee,
-          hasValidHorizon: hasValidHorizon,
-          features12: features12,
-          fps: fps,
-        );
-      case PoseExerciseType.pullup:
-        return _evaluatePullup(
-          pose: pose,
-          now: now,
-          useLeft: useLeft,
-          elbowAngle: elbowAngle,
-          bodyLineAngle: bodyLineAngle,
-          horizonTiltAngle: horizonTiltAngle,
-          kneeAngle: kneeAngle,
-          hasValidElbow: hasValidElbow,
-          hasValidBody: hasValidBody,
-          hasValidHorizon: hasValidHorizon,
-          features12: features12,
-          fps: fps,
-        );
-      case PoseExerciseType.plank:
-        return _evaluatePlank(
-          pose: pose,
-          elbowAngle: elbowAngle,
-          bodyLineAngle: bodyLineAngle,
-          horizonTiltAngle: horizonTiltAngle,
-          kneeAngle: kneeAngle,
-          hasValidBody: hasValidBody,
-          hasValidHorizon: hasValidHorizon,
-          dt: dt,
-          features12: features12,
-          fps: fps,
-        );
-      case PoseExerciseType.frontLever:
-        return _evaluateFrontLever(
-          pose: pose,
-          elbowAngle: elbowAngle,
-          bodyLineAngle: bodyLineAngle,
-          horizonTiltAngle: horizonTiltAngle,
-          kneeAngle: kneeAngle,
-          hasValidElbow: hasValidElbow,
-          hasValidBody: hasValidBody,
-          hasValidHorizon: hasValidHorizon,
-          dt: dt,
-          features12: features12,
-          fps: fps,
-        );
+    // Luồng riêng cho Front Lever (giữ nguyên TFLite 5 nhãn).
+    if (config.engineKind == PoseEngineKind.frontLeverModel) {
+      return _evaluateFrontLever(
+        pose: pose,
+        elbowAngle: elbowAngle,
+        bodyLineAngle: bodyLineAngle,
+        horizonTiltAngle: horizonTiltAngle,
+        kneeAngle: kneeAngle,
+        hasValidElbow: snap.elbowAngle != null,
+        hasValidBody: snap.bodyLineAngle != null,
+        hasValidHorizon: snap.horizonTiltAngle != null,
+        dt: dt,
+        features12: features12,
+        fps: fps,
+      );
     }
-  }
 
-  Duration _computeFrameDelta(DateTime now) {
-    final prev = _lastFrameTimestamp;
-    _lastFrameTimestamp = now;
-    if (prev == null) return Duration.zero;
-    final diffMs = now.difference(prev).inMilliseconds;
-    if (diffMs <= 0) return Duration.zero;
-    // Chặn bước nhảy lớn (> 500ms) khi app vừa resume hoặc treo tạm thời.
-    return Duration(milliseconds: diffMs.clamp(0, 500));
-  }
+    // 3 bộ máy xử lý lõi cho toàn bộ 30 bài cơ bản.
+    final PoseEngineOutput out = switch (config.engineKind) {
+      PoseEngineKind.rep => _repEngine.process(
+        config: config,
+        frame: snap,
+        now: now,
+      ),
+      PoseEngineKind.hold => _holdEngine.process(
+        config: config,
+        frame: snap,
+        dt: dt,
+      ),
+      PoseEngineKind.alternating => _alternatingEngine.process(
+        config: config,
+        frame: snap,
+      ),
+      PoseEngineKind.frontLeverModel => throw StateError('Handled above'),
+    };
 
-  PoseMetrics _evaluatePushup({
-    required double elbowAngle,
-    required double bodyLineAngle,
-    required double horizonTiltAngle,
-    required double kneeAngle,
-    required bool hasValidElbow,
-    required bool hasValidBody,
-    required List<double> features12,
-    required FormFeedback modelFeedback,
-    required double fps,
-  }) {
-    if (hasValidElbow) {
-      if (elbowAngle < pushupDownThresholdDeg) {
-        _consecutiveDownFrames += 1;
-        if (_consecutiveDownFrames >= pushupRequiredDownFrames) {
-          _hasEnteredDownPhase = true;
-          _stage = 'DOWN';
-        }
-      } else {
-        _consecutiveDownFrames = 0;
-        if (elbowAngle > pushupUpThresholdDeg) {
-          if (_hasEnteredDownPhase) {
-            _reps += 1;
-            _hasEnteredDownPhase = false;
-          }
-          _stage = 'UP';
-        } else if (_stage == 'IDLE') {
-          _stage = 'UP';
-        }
+    _reps = out.reps;
+    _holdDuration = out.holdDuration;
+    _stage = out.stage;
+
+    var isGoodForm = out.isGoodForm;
+    var status = out.formStatus;
+    var faultKey = out.faultKey;
+    var confidence = 0.0;
+
+    // Bảo toàn tích hợp `FormEvaluator` cho Push-up gốc.
+    if (config.usePushupEvaluator) {
+      final modelFeedback = _formEvaluator.evaluate(
+        PoseExerciseType.pushup,
+        features12,
+      );
+      confidence = _formEvaluator is PlaceholderFormEvaluator
+          ? 0.0
+          : modelFeedback.confidence;
+      if (snap.bodyLineAngle != null && snap.bodyLineAngle! < 150.0) {
+        isGoodForm = false;
+        status = 'Võng/nhô hông (${bodyLineAngle.round()}°) — siết chặt bụng';
+        confidence = 0.0;
+        faultKey = 'pushup_hip';
+      } else if (_formEvaluator is! PlaceholderFormEvaluator &&
+          !modelFeedback.isGoodForm) {
+        isGoodForm = false;
+        status = modelFeedback.status;
+      } else if (out.isGoodForm) {
+        isGoodForm = modelFeedback.isGoodForm;
+        status = modelFeedback.status;
       }
-    }
-
-    var isGoodForm = modelFeedback.isGoodForm;
-    var status = modelFeedback.status;
-    var confidence = _formEvaluator is PlaceholderFormEvaluator
-        ? 0.0
-        : modelFeedback.confidence;
-    String? faultKey;
-
-    if (hasValidBody && bodyLineAngle < 150.0) {
-      isGoodForm = false;
-      status = 'Võng/nhô hông (${bodyLineAngle.round()}°) — siết chặt bụng';
-      confidence = 0.0;
-      faultKey = 'pushup_hip';
-    } else if (_formEvaluator is! PlaceholderFormEvaluator &&
-        !modelFeedback.isGoodForm) {
-      isGoodForm = false;
-      status = modelFeedback.status;
     }
 
     return PoseMetrics(
@@ -657,6 +756,8 @@ class PoseAnalyzer {
       bodyLineAngle: bodyLineAngle,
       horizonTiltAngle: horizonTiltAngle,
       kneeAngle: kneeAngle,
+      primaryAngleLabel: config.primarySignal.shortLabel,
+      primaryAngleValue: primaryValue,
       faultKey: faultKey,
       features12: features12,
       formStatus: status,
@@ -666,304 +767,16 @@ class PoseAnalyzer {
     );
   }
 
-  PoseMetrics _evaluateSquat({
-    required DateTime now,
-    required double elbowAngle,
-    required double bodyLineAngle,
-    required double horizonTiltAngle,
-    required double kneeAngle,
-    required bool hasValidKnee,
-    required bool hasValidHorizon,
-    required List<double> features12,
-    required double fps,
-  }) {
-    if (hasValidKnee) {
-      if (kneeAngle < squatAttemptDeg) {
-        _squatMinKneeDeg = math.min(_squatMinKneeDeg, kneeAngle);
-      }
-
-      if (kneeAngle < squatDownThresholdDeg) {
-        _consecutiveDownFrames += 1;
-        if (_consecutiveDownFrames >= squatRequiredDownFrames) {
-          _hasEnteredDownPhase = true;
-          _stage = 'DOWN';
-          _shallowSquatWarningUntil = null;
-        }
-      } else {
-        _consecutiveDownFrames = 0;
-        if (!_hasEnteredDownPhase &&
-            _squatMinKneeDeg < squatAttemptDeg &&
-            kneeAngle > _squatMinKneeDeg + 14.0) {
-          _shallowSquatWarningUntil = now.add(
-            const Duration(milliseconds: 1300),
-          );
-          _squatMinKneeDeg = 180.0;
-        }
-
-        if (kneeAngle > squatUpThresholdDeg) {
-          if (_hasEnteredDownPhase) {
-            _reps += 1;
-            _hasEnteredDownPhase = false;
-            _shallowSquatWarningUntil = null;
-          }
-          _squatMinKneeDeg = 180.0;
-          _stage = 'UP';
-        } else if (_stage == 'IDLE') {
-          _stage = 'UP';
-        }
-      }
-    }
-
-    var isGoodForm = true;
-    var status = _stage == 'DOWN'
-        ? 'Độ sâu tốt (${kneeAngle.round()}°)'
-        : 'Tư thế chuẩn';
-    String? faultKey;
-
-    if (hasValidHorizon && horizonTiltAngle < 45.0) {
-      isGoodForm = false;
-      status = 'Gập lưng sâu — giữ ngực thẳng lên';
-      faultKey = 'squat_lean';
-    } else if (_shallowSquatWarningUntil != null &&
-        now.isBefore(_shallowSquatWarningUntil!)) {
-      isGoodForm = false;
-      status = 'Xuống chưa đủ sâu — hạ hông thấp hơn';
-      faultKey = 'squat_shallow';
-    }
-
-    return PoseMetrics(
-      reps: _reps,
-      holdDuration: _holdDuration,
-      stage: _stage,
-      elbowAngle: elbowAngle,
-      bodyLineAngle: bodyLineAngle,
-      horizonTiltAngle: horizonTiltAngle,
-      kneeAngle: kneeAngle,
-      faultKey: faultKey,
-      features12: features12,
-      formStatus: status,
-      isGoodForm: isGoodForm,
-      formConfidence: 0.0,
-      fps: fps,
-    );
-  }
-
-  PoseMetrics _evaluatePullup({
-    required Pose pose,
-    required DateTime now,
-    required bool useLeft,
-    required double elbowAngle,
-    required double bodyLineAngle,
-    required double horizonTiltAngle,
-    required double kneeAngle,
-    required bool hasValidElbow,
-    required bool hasValidBody,
-    required bool hasValidHorizon,
-    required List<double> features12,
-    required double fps,
-  }) {
-    final nose = _validLandmark(pose, PoseLandmarkType.nose);
-    final wrist =
-        _validLandmark(
-          pose,
-          useLeft ? PoseLandmarkType.leftWrist : PoseLandmarkType.rightWrist,
-        ) ??
-        _validLandmark(
-          pose,
-          useLeft ? PoseLandmarkType.rightWrist : PoseLandmarkType.leftWrist,
-        );
-    final hip =
-        _validLandmark(
-          pose,
-          useLeft ? PoseLandmarkType.leftHip : PoseLandmarkType.rightHip,
-        ) ??
-        _validLandmark(
-          pose,
-          useLeft ? PoseLandmarkType.rightHip : PoseLandmarkType.leftHip,
-        );
-
-    final hasHangOrientation = wrist == null || hip == null || wrist.y < hip.y;
-    final noseAboveWrist =
-        wrist != null &&
-        hip != null &&
-        wrist.y < hip.y &&
-        nose != null &&
-        nose.y <= wrist.y + 12.0;
-
-    final atTop =
-        hasHangOrientation &&
-        ((hasValidElbow && elbowAngle < pullupUpThresholdDeg) ||
-            noseAboveWrist);
-
-    if (atTop) {
-      _pullConsecutiveUpFrames += 1;
-      if (_pullConsecutiveUpFrames >= pullupRequiredUpFrames) {
-        if (_hasReachedPullPeak &&
-            _pullLeftPeak &&
-            _pullMaxElbowSincePeak < pullupDownThresholdDeg) {
-          _halfRepWarningUntil = now.add(const Duration(milliseconds: 1400));
-          _pullLeftPeak = false;
-          _pullMaxElbowSincePeak = elbowAngle;
-        }
-        _hasReachedPullPeak = true;
-        _stage = 'UP';
-      }
-    } else {
-      _pullConsecutiveUpFrames = 0;
-      if (_hasReachedPullPeak && hasValidElbow && elbowAngle > 95.0) {
-        _pullLeftPeak = true;
-        _pullMaxElbowSincePeak = math.max(_pullMaxElbowSincePeak, elbowAngle);
-        if (elbowAngle < 85.0 &&
-            _pullMaxElbowSincePeak < pullupDownThresholdDeg) {
-          _halfRepWarningUntil = now.add(const Duration(milliseconds: 1400));
-        }
-      }
-
-      if (hasValidElbow && elbowAngle > pullupDownThresholdDeg) {
-        if (_hasReachedPullPeak) {
-          _reps += 1;
-          _hasReachedPullPeak = false;
-          _pullLeftPeak = false;
-          _pullMaxElbowSincePeak = 0.0;
-          _halfRepWarningUntil = null;
-        }
-        _stage = 'DOWN';
-      } else if (_stage == 'IDLE') {
-        _stage = 'DOWN';
-      }
-    }
-
-    var isGoodForm = true;
-    var status = _stage == 'UP' ? 'Đỉnh kéo tốt' : 'Tư thế ổn định';
-    String? faultKey;
-
-    if ((hasValidHorizon && horizonTiltAngle < 68.0) ||
-        (hasValidBody && bodyLineAngle < 142.0)) {
-      isGoodForm = false;
-      status = 'Lắc người — giữ thân ổn định';
-      faultKey = 'pullup_swing';
-    } else if (_halfRepWarningUntil != null &&
-        now.isBefore(_halfRepWarningUntil!)) {
-      isGoodForm = false;
-      status = 'Chưa duỗi hết tay (> 155°) ở điểm dưới';
-      faultKey = 'pullup_half_rep';
-    }
-
-    return PoseMetrics(
-      reps: _reps,
-      holdDuration: _holdDuration,
-      stage: _stage,
-      elbowAngle: elbowAngle,
-      bodyLineAngle: bodyLineAngle,
-      horizonTiltAngle: horizonTiltAngle,
-      kneeAngle: kneeAngle,
-      faultKey: faultKey,
-      features12: features12,
-      formStatus: status,
-      isGoodForm: isGoodForm,
-      formConfidence: 0.0,
-      fps: fps,
-    );
-  }
-
-  PoseMetrics _evaluatePlank({
-    required Pose pose,
-    required double elbowAngle,
-    required double bodyLineAngle,
-    required double horizonTiltAngle,
-    required double kneeAngle,
-    required bool hasValidBody,
-    required bool hasValidHorizon,
-    required Duration dt,
-    required List<double> features12,
-    required double fps,
-  }) {
-    final hasTorsoVisible =
-        (_validLandmark(pose, PoseLandmarkType.leftShoulder) != null ||
-            _validLandmark(pose, PoseLandmarkType.rightShoulder) != null) &&
-        (_validLandmark(pose, PoseLandmarkType.leftHip) != null ||
-            _validLandmark(pose, PoseLandmarkType.rightHip) != null);
-
-    if (!hasTorsoVisible) {
-      _stage = 'IDLE';
-      return PoseMetrics(
-        reps: _reps,
-        holdDuration: _holdDuration,
-        stage: _stage,
-        elbowAngle: elbowAngle,
-        bodyLineAngle: bodyLineAngle,
-        horizonTiltAngle: horizonTiltAngle,
-        kneeAngle: kneeAngle,
-        faultKey: null,
-        features12: features12,
-        formStatus: 'Đưa toàn bộ cơ thể vào khung hình',
-        isGoodForm: false,
-        formConfidence: 0.0,
-        fps: fps,
-      );
-    }
-
-    if (hasValidHorizon && horizonTiltAngle > 45.0) {
-      _stage = 'IDLE';
-      return PoseMetrics(
-        reps: _reps,
-        holdDuration: _holdDuration,
-        stage: _stage,
-        elbowAngle: elbowAngle,
-        bodyLineAngle: bodyLineAngle,
-        horizonTiltAngle: horizonTiltAngle,
-        kneeAngle: kneeAngle,
-        faultKey: null,
-        features12: features12,
-        formStatus: 'Vào tư thế Plank nằm ngang để bấm giờ',
-        isGoodForm: false,
-        formConfidence: 0.0,
-        fps: fps,
-      );
-    }
-
-    final badAlignment =
-        !hasValidBody ||
-        bodyLineAngle < plankMinBodyLineDeg ||
-        (hasValidHorizon && horizonTiltAngle > plankMaxHorizonTiltDeg);
-
-    if (badAlignment) {
-      _stage = 'IDLE';
-      return PoseMetrics(
-        reps: _reps,
-        holdDuration: _holdDuration,
-        stage: _stage,
-        elbowAngle: elbowAngle,
-        bodyLineAngle: bodyLineAngle,
-        horizonTiltAngle: horizonTiltAngle,
-        kneeAngle: kneeAngle,
-        faultKey: 'plank_hip',
-        features12: features12,
-        formStatus: 'Võng/nhô hông (${bodyLineAngle.round()}°) — giữ thẳng lưng',
-        isGoodForm: false,
-        formConfidence: 0.0,
-        fps: fps,
-      );
-    }
-
-    _stage = 'HOLD';
-    _holdDuration += dt;
-    return PoseMetrics(
-      reps: _reps,
-      holdDuration: _holdDuration,
-      stage: _stage,
-      elbowAngle: elbowAngle,
-      bodyLineAngle: bodyLineAngle,
-      horizonTiltAngle: horizonTiltAngle,
-      kneeAngle: kneeAngle,
-      faultKey: null,
-      features12: features12,
-      formStatus: 'Chuẩn form Plank',
-      isGoodForm: true,
-      formConfidence: 0.0,
-      fps: fps,
-    );
-  }
+  double _displayPrimaryValue(PoseMetricSignal signal) => switch (signal) {
+    PoseMetricSignal.elbow => _emaState['activeElbow'] ?? 0.0,
+    PoseMetricSignal.knee => _emaState['activeKnee'] ?? 0.0,
+    PoseMetricSignal.hip => _emaState['activeHip'] ?? 0.0,
+    PoseMetricSignal.bodyLine => _emaState['activeBodyLine'] ?? 0.0,
+    PoseMetricSignal.shoulder => _emaState['activeShoulder'] ?? 0.0,
+    PoseMetricSignal.horizonTilt => _emaState['horizonTilt'] ?? 0.0,
+    PoseMetricSignal.ankleLift => 0.0,
+    PoseMetricSignal.heelLift => 0.0,
+  };
 
   PoseMetrics _evaluateFrontLever({
     required Pose pose,
@@ -994,6 +807,8 @@ class PoseAnalyzer {
         bodyLineAngle: bodyLineAngle,
         horizonTiltAngle: horizonTiltAngle,
         kneeAngle: kneeAngle,
+        primaryAngleLabel: 'Khuỷu',
+        primaryAngleValue: elbowAngle,
         faultKey: null,
         features12: features12,
         formStatus: 'Đưa toàn bộ cơ thể vào khung hình',
@@ -1009,8 +824,6 @@ class PoseAnalyzer {
     );
 
     if (_formEvaluator is PlaceholderFormEvaluator) {
-      // Nếu đang cắm PlaceholderFormEvaluator (ví dụ test đơn thuần chưa có TFLite),
-      // kết hợp thêm ngưỡng sinh cơ học để giữ nguyên hành vi an toàn.
       final isHoldingClean =
           hasValidElbow &&
           elbowAngle > frontLeverMinElbowDeg &&
@@ -1030,6 +843,8 @@ class PoseAnalyzer {
           bodyLineAngle: bodyLineAngle,
           horizonTiltAngle: horizonTiltAngle,
           kneeAngle: kneeAngle,
+          primaryAngleLabel: 'Khuỷu',
+          primaryAngleValue: elbowAngle,
           faultKey: null,
           features12: features12,
           formStatus: feedback.status,
@@ -1061,6 +876,8 @@ class PoseAnalyzer {
         bodyLineAngle: bodyLineAngle,
         horizonTiltAngle: horizonTiltAngle,
         kneeAngle: kneeAngle,
+        primaryAngleLabel: 'Khuỷu',
+        primaryAngleValue: elbowAngle,
         faultKey: faultKey,
         features12: features12,
         formStatus: cue,
@@ -1100,6 +917,8 @@ class PoseAnalyzer {
       bodyLineAngle: bodyLineAngle,
       horizonTiltAngle: horizonTiltAngle,
       kneeAngle: kneeAngle,
+      primaryAngleLabel: 'Khuỷu',
+      primaryAngleValue: elbowAngle,
       faultKey: faultKey,
       features12: features12,
       formStatus: feedback.status,

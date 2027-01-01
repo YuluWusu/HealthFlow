@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 
 import '../../../../theme/app_theme.dart';
+import '../data/pose_exercise_catalog.dart';
+import '../models/pose_exercise_config.dart';
 import '../models/pose_metrics.dart';
 
 /// CustomPainter vẽ khung xương chuẩn từng pixel chồng khớp lên `CameraPreview`
@@ -22,6 +24,7 @@ class PosePainter extends CustomPainter {
     required this.bodyLineAngle,
     required this.preferLeftSide,
     this.kneeAngle = 0.0,
+    this.primaryAngleValue = 0.0,
     this.exerciseType = PoseExerciseType.pushup,
   });
 
@@ -34,6 +37,7 @@ class PosePainter extends CustomPainter {
   final double bodyLineAngle;
   final bool preferLeftSide;
   final double kneeAngle;
+  final double primaryAngleValue;
   final PoseExerciseType exerciseType;
 
   static const double highConfidenceThreshold = 0.6;
@@ -230,60 +234,65 @@ class PosePainter extends CustomPainter {
         );
       }
 
-      // 3. Vẽ nhãn số đo góc trực tiếp cạnh khớp khuỷu tay / gối và khớp hông (nếu bật).
+      // 3. Vẽ nhãn số đo góc trực tiếp cạnh khớp chính của bài tập và khớp hông (nếu bật).
       if (showAngles) {
-        if (exerciseType == PoseExerciseType.squat) {
-          final kneeLandmark = pose.landmarks[
+        final primarySignal =
+            PoseExerciseCatalog.configFor(exerciseType).primarySignal;
+        final PoseLandmarkType? primaryLandmarkType = switch (primarySignal) {
+          PoseMetricSignal.knee =>
             preferLeftSide
                 ? PoseLandmarkType.leftKnee
-                : PoseLandmarkType.rightKnee
-          ];
-          if (kneeLandmark != null &&
-              kneeLandmark.likelihood >= 0.5 &&
-              kneeAngle > 0.5) {
-            final pos = _mapPoint(kneeLandmark.x, kneeLandmark.y, size);
-            _drawAngleTag(
-              canvas,
-              size,
-              anchor: pos,
-              label: '${kneeAngle.round()}°',
-              accentColor: const Color(0xFF38BDF8),
-            );
-          }
-        } else {
-          final elbowLandmark = pose.landmarks[
+                : PoseLandmarkType.rightKnee,
+          PoseMetricSignal.hip =>
+            preferLeftSide
+                ? PoseLandmarkType.leftHip
+                : PoseLandmarkType.rightHip,
+          PoseMetricSignal.shoulder =>
+            preferLeftSide
+                ? PoseLandmarkType.leftShoulder
+                : PoseLandmarkType.rightShoulder,
+          PoseMetricSignal.elbow =>
             preferLeftSide
                 ? PoseLandmarkType.leftElbow
-                : PoseLandmarkType.rightElbow
-          ];
-          if (elbowLandmark != null &&
-              elbowLandmark.likelihood >= 0.5 &&
-              elbowAngle > 0.5) {
-            final pos = _mapPoint(elbowLandmark.x, elbowLandmark.y, size);
+                : PoseLandmarkType.rightElbow,
+          _ => null,
+        };
+        final double displayedPrimary = primaryAngleValue > 0.5
+            ? primaryAngleValue
+            : (primarySignal == PoseMetricSignal.knee ? kneeAngle : elbowAngle);
+
+        if (primaryLandmarkType != null && displayedPrimary > 0.5) {
+          final lm = pose.landmarks[primaryLandmarkType];
+          if (lm != null && lm.likelihood >= 0.5) {
+            final pos = _mapPoint(lm.x, lm.y, size);
             _drawAngleTag(
               canvas,
               size,
               anchor: pos,
-              label: '${elbowAngle.round()}°',
+              label: '${displayedPrimary.round()}°',
               accentColor: const Color(0xFF38BDF8),
             );
           }
         }
 
-        final hipLandmark = pose.landmarks[
-          preferLeftSide ? PoseLandmarkType.leftHip : PoseLandmarkType.rightHip
-        ];
-        if (hipLandmark != null &&
-            hipLandmark.likelihood >= 0.5 &&
-            bodyLineAngle > 0.5) {
-          final pos = _mapPoint(hipLandmark.x, hipLandmark.y, size);
-          _drawAngleTag(
-            canvas,
-            size,
-            anchor: pos,
-            label: '${bodyLineAngle.round()}°',
-            accentColor: const Color(0xFFEAA54B),
-          );
+        if (primarySignal != PoseMetricSignal.hip) {
+          final hipLandmark = pose.landmarks[
+            preferLeftSide
+                ? PoseLandmarkType.leftHip
+                : PoseLandmarkType.rightHip
+          ];
+          if (hipLandmark != null &&
+              hipLandmark.likelihood >= 0.5 &&
+              bodyLineAngle > 0.5) {
+            final pos = _mapPoint(hipLandmark.x, hipLandmark.y, size);
+            _drawAngleTag(
+              canvas,
+              size,
+              anchor: pos,
+              label: '${bodyLineAngle.round()}°',
+              accentColor: const Color(0xFFEAA54B),
+            );
+          }
         }
       }
     }
@@ -349,6 +358,7 @@ class PosePainter extends CustomPainter {
         oldDelegate.elbowAngle != elbowAngle ||
         oldDelegate.bodyLineAngle != bodyLineAngle ||
         oldDelegate.kneeAngle != kneeAngle ||
+        oldDelegate.primaryAngleValue != primaryAngleValue ||
         oldDelegate.exerciseType != exerciseType ||
         oldDelegate.preferLeftSide != preferLeftSide;
   }

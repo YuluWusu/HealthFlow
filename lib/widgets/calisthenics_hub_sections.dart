@@ -5,6 +5,8 @@ import '../data/auth_scope.dart';
 import '../data/calisthenics_catalog.dart';
 import '../data/workout_repository.dart';
 import '../design_system/design_system.dart';
+import '../features/pose_vision/data/pose_exercise_catalog.dart';
+import '../features/pose_vision/models/pose_exercise_config.dart';
 import '../features/pose_vision/models/pose_metrics.dart';
 import '../features/pose_vision/screens/live_pose_screen.dart';
 import '../models/calisthenics_models.dart';
@@ -834,18 +836,14 @@ class AiPoseCoachBannerCard extends StatelessWidget {
   }
 
   static IconData _iconForExercise(PoseExerciseType type) {
-    switch (type) {
-      case PoseExerciseType.pushup:
-        return Icons.fitness_center_rounded;
-      case PoseExerciseType.squat:
-        return Icons.accessibility_new_rounded;
-      case PoseExerciseType.pullup:
-        return Icons.sports_gymnastics_rounded;
-      case PoseExerciseType.plank:
-        return Icons.timer_outlined;
-      case PoseExerciseType.frontLever:
-        return Icons.straighten_rounded;
-    }
+    return switch (PoseExerciseCatalog.configFor(type).group) {
+      PoseExerciseGroup.push => Icons.fitness_center_rounded,
+      PoseExerciseGroup.pull => Icons.sports_gymnastics_rounded,
+      PoseExerciseGroup.legs => Icons.accessibility_new_rounded,
+      PoseExerciseGroup.core => Icons.timer_outlined,
+      PoseExerciseGroup.conditioning => Icons.directions_run_rounded,
+      PoseExerciseGroup.skill => Icons.straighten_rounded,
+    };
   }
 
   @override
@@ -951,7 +949,8 @@ class AiPoseCoachBannerCard extends StatelessWidget {
                     physics: const BouncingScrollPhysics(),
                     child: Row(
                       children: [
-                        for (final type in PoseExerciseType.values)
+                        for (final type
+                            in PoseExerciseCatalog.featuredQuickTypes)
                           Padding(
                             padding: const EdgeInsets.only(right: 8),
                             child: _QuickPoseChip(
@@ -960,6 +959,11 @@ class AiPoseCoachBannerCard extends StatelessWidget {
                               onTap: () => _openLivePose(context, initial: type),
                             ),
                           ),
+                        _QuickPoseChip(
+                          icon: Icons.grid_view_rounded,
+                          label: 'Tất cả (${PoseExerciseType.values.length})',
+                          onTap: () => _openLivePose(context),
+                        ),
                       ],
                     ),
                   ),
