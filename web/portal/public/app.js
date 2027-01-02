@@ -4,9 +4,14 @@
   const PAGE_SIZE = 12;
   const THEME_STORAGE_KEY = "healthflow_portal_theme";
   const config = window.HEALTHFLOW_PORTAL_CONFIG || {};
+  const ASSET_BASE = (document.body?.dataset.portalBase || ".").replace(/\/$/, "");
 
   let allExercises = [];
   let visibleCount = PAGE_SIZE;
+
+  function assetPath(relPath) {
+    return `${ASSET_BASE}/${String(relPath).replace(/^\.?\//, "")}`;
+  }
 
   function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
@@ -50,6 +55,7 @@
     const applyTheme = (mode) => {
       root.setAttribute("data-bs-theme", mode);
       btn.textContent = mode === "dark" ? "Giao diện sáng" : "Giao diện tối";
+      btn.setAttribute("aria-pressed", String(mode === "dark"));
     };
 
     try {
@@ -70,7 +76,22 @@
     });
   }
 
+  function initNavCollapse() {
+    const nav = document.getElementById("mainNav");
+    if (!nav) return;
+    nav.addEventListener("click", (event) => {
+      const link = event.target.closest('a[href*="#"]');
+      if (link) {
+        window.bootstrap?.Collapse.getInstance(nav)?.hide();
+      }
+    });
+  }
+
   function initDownloadAndQr() {
+    const apkBtn = document.getElementById("apkDownloadBtn");
+    const qrBox = document.getElementById("qrBox");
+    if (!apkBtn && !qrBox && !document.getElementById("heroVersion")) return;
+
     const version = config.appVersion || "2.2.0+8";
     setText("heroVersion", version);
     setText("apkVersion", version);
@@ -78,26 +99,24 @@
     const repoLink = document.getElementById("repoLink");
     if (config.repositoryUrl && repoLink) repoLink.href = config.repositoryUrl;
 
-    const apkBtn = document.getElementById("apkDownloadBtn");
     const apkBadge = document.getElementById("apkStatusBadge");
     const checksumWrap = document.getElementById("apkChecksumWrap");
 
-    if (typeof config.apkDownloadUrl === "string" && config.apkDownloadUrl.startsWith("https://")) {
+    if (apkBtn && typeof config.apkDownloadUrl === "string" && config.apkDownloadUrl.startsWith("https://")) {
       apkBtn.href = config.apkDownloadUrl;
       apkBtn.classList.remove("disabled");
       apkBtn.removeAttribute("aria-disabled");
       apkBtn.removeAttribute("tabindex");
       apkBtn.textContent = `Tải HealthFlow v${version}`;
-      apkBadge.textContent = "Đã sẵn sàng tải về";
-      if (config.apkSha256) {
+      if (apkBadge) apkBadge.textContent = "Đã sẵn sàng tải về";
+      if (config.apkSha256 && checksumWrap) {
         setText("apkChecksum", config.apkSha256);
         checksumWrap.hidden = false;
       }
     }
 
-    const qrBox = document.getElementById("qrBox");
     const qrTargetUrl = config.downloadPageUrl || config.portalUrl;
-    if (config.qrImagePath && qrTargetUrl && qrTargetUrl.startsWith("https://")) {
+    if (qrBox && config.qrImagePath && qrTargetUrl && qrTargetUrl.startsWith("https://")) {
       qrBox.className = "my-1";
       qrBox.replaceChildren(
         el("img", {
@@ -127,7 +146,7 @@
       el("div", { class: "row g-3 mb-3 align-items-center" }, [
         el("div", { class: "col-sm-4 text-center" }, [
           el("img", {
-            src: `./${exercise.image}`,
+            src: assetPath(exercise.image),
             alt: exercise.name,
             class: "img-fluid rounded-4 p-2",
             style: "max-height:168px;object-fit:contain;background:var(--hf-bg);",
@@ -206,7 +225,7 @@
               }
             },
           }, [
-            el("img", { src: `./${ex.image}`, alt: ex.name, class: "card-img-top hf-exercise-thumb", loading: "lazy" }),
+            el("img", { src: assetPath(ex.image), alt: ex.name, class: "card-img-top hf-exercise-thumb", loading: "lazy" }),
             el("div", { class: "p-3 d-flex flex-column flex-grow-1" }, [
               el("div", { class: "d-flex justify-content-between align-items-center gap-2 mb-2" }, [
                 el("span", { class: "hf-mini-badge hf-badge-blue", text: ex.muscleGroup }),
@@ -386,60 +405,97 @@
     return res.json();
   }
 
-  async function init() {
-    initThemeToggle();
-    initDownloadAndQr();
+  function applyCatalogSummary(summary) {
+    setText("statExercises", summary.totalExercises);
+    setText("statSkillTrees", summary.staticSkillCount + summary.dynamicSkillCount);
+    setText("statSteps", summary.totalProgressionSteps);
+    setText("statPresets", summary.basicWorkoutCount + summary.supplementaryWorkoutCount);
+  }
+
+  function initExercisesExplorer(catalog) {
+    if (!document.getElementById("exerciseGrid")) return;
+
+    allExercises = catalog.exercises;
+    const muscleFilter = document.getElementById("muscleFilter");
+    Object.keys(catalog.summary.muscleGroupCounts).forEach((group) => {
+      muscleFilter.appendChild(el("option", { value: group, text: `${group} (${catalog.summary.muscleGroupCounts[group]})` }));
+    });
+
+    const resetAndRender = () => {
+      visibleCount = PAGE_SIZE;
+      renderExerciseGrid();
+    };
+    document.getElementById("searchInput").addEventListener("input", resetAndRender);
+    muscleFilter.addEventListener("change", resetAndRender);
+    document.getElementById("difficultyFilter").addEventListener("change", resetAndRender);
+    document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      muscleFilter.value = "all";
+      document.getElementById("difficultyFilter").value = "all";
+      resetAndRender();
+    });
+    document.getElementById("showMoreBtn").addEventListener("click", () => {
+      visibleCount += PAGE_SIZE;
+      renderExerciseGrid();
+    });
+
+    renderExerciseGrid();
+  }
+
+  function initProgressionsPage(catalog) {
+    if (!document.getElementById("staticSkillsAccordion")) return;
+
+    renderSkillTrees("staticSkillsAccordion", catalog.staticSkillTrees);
+    renderSkillTrees("dynamicSkillsAccordion", catalog.dynamicSkillTrees);
+    renderWorkouts("basicWorkoutsGrid", catalog.basicWorkouts, "hf-badge-green");
+    renderWorkouts("suppWorkoutsGrid", catalog.supplementaryWorkouts, "hf-badge-blue");
+  }
+
+  async function initCatalogPages() {
+    const needsCatalog =
+      document.getElementById("statExercises") ||
+      document.getElementById("exerciseGrid") ||
+      document.getElementById("staticSkillsAccordion");
+    if (!needsCatalog) return;
 
     try {
-      const [catalog, ppg, sus, poseSpec] = await Promise.all([
-        loadJson("./data/calisthenics_catalog.json"),
-        loadJson("./data/experiments/ppg_metrics.json"),
-        loadJson("./data/experiments/sus_results.json"),
-        loadJson("./data/experiments/pose_spec.json"),
+      const catalog = await loadJson(assetPath("data/calisthenics_catalog.json"));
+      applyCatalogSummary(catalog.summary);
+      initExercisesExplorer(catalog);
+      initProgressionsPage(catalog);
+    } catch (err) {
+      console.error("Failed to load HealthFlow catalog data:", err);
+      setText("catalogCount", "Chưa tải được dữ liệu bài tập. Vui lòng tải lại trang.");
+    }
+  }
+
+  async function initTechPage() {
+    const needsTech =
+      document.getElementById("susSummary") ||
+      document.getElementById("poseSpecContainer") ||
+      document.getElementById("ppgTableBody");
+    if (!needsTech) return;
+
+    try {
+      const [ppg, sus, poseSpec] = await Promise.all([
+        loadJson(assetPath("data/experiments/ppg_metrics.json")),
+        loadJson(assetPath("data/experiments/sus_results.json")),
+        loadJson(assetPath("data/experiments/pose_spec.json")),
       ]);
-
-      const s = catalog.summary;
-      setText("statExercises", s.totalExercises);
-      setText("statSkillTrees", s.staticSkillCount + s.dynamicSkillCount);
-      setText("statSteps", s.totalProgressionSteps);
-      setText("statPresets", s.basicWorkoutCount + s.supplementaryWorkoutCount);
-
-      allExercises = catalog.exercises;
-      const muscleFilter = document.getElementById("muscleFilter");
-      Object.keys(s.muscleGroupCounts).forEach((group) => {
-        muscleFilter.appendChild(el("option", { value: group, text: `${group} (${s.muscleGroupCounts[group]})` }));
-      });
-
-      const resetAndRender = () => {
-        visibleCount = PAGE_SIZE;
-        renderExerciseGrid();
-      };
-      document.getElementById("searchInput").addEventListener("input", resetAndRender);
-      muscleFilter.addEventListener("change", resetAndRender);
-      document.getElementById("difficultyFilter").addEventListener("change", resetAndRender);
-      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
-        document.getElementById("searchInput").value = "";
-        muscleFilter.value = "all";
-        document.getElementById("difficultyFilter").value = "all";
-        resetAndRender();
-      });
-      document.getElementById("showMoreBtn").addEventListener("click", () => {
-        visibleCount += PAGE_SIZE;
-        renderExerciseGrid();
-      });
-
-      renderExerciseGrid();
-      renderSkillTrees("staticSkillsAccordion", catalog.staticSkillTrees);
-      renderSkillTrees("dynamicSkillsAccordion", catalog.dynamicSkillTrees);
-      renderWorkouts("basicWorkoutsGrid", catalog.basicWorkouts, "hf-badge-green");
-      renderWorkouts("suppWorkoutsGrid", catalog.supplementaryWorkouts, "hf-badge-blue");
       renderSusSummary(sus);
       renderPoseSpec(poseSpec);
       renderPpgSection(ppg);
     } catch (err) {
-      console.error("Failed to load HealthFlow portal data:", err);
-      setText("catalogCount", "Chưa tải được dữ liệu bài tập. Vui lòng tải lại trang.");
+      console.error("Failed to load HealthFlow experiment data:", err);
+      setText("poseSpecContainer", "Chưa tải được thông số kỹ thuật. Vui lòng tải lại trang.");
     }
+  }
+
+  async function init() {
+    initThemeToggle();
+    initNavCollapse();
+    initDownloadAndQr();
+    await Promise.all([initCatalogPages(), initTechPage()]);
   }
 
   document.addEventListener("DOMContentLoaded", init);
