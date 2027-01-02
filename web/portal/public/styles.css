@@ -128,6 +128,15 @@ body {
   background-color: var(--hf-green-tint);
 }
 
+.hf-navbar .nav-link[aria-current="page"] {
+  color: var(--hf-primary-dark);
+  background-color: var(--hf-green-tint);
+}
+
+[data-bs-theme="dark"] .hf-navbar .nav-link[aria-current="page"] {
+  color: #85dfb4;
+}
+
 /* Buttons */
 .hf-btn-primary {
   background-color: var(--hf-primary);
@@ -212,6 +221,10 @@ body {
 .hf-hero {
   background: var(--hf-hero-grad);
   padding: 4.25rem 0 3.5rem;
+}
+
+.hf-subhero {
+  padding: 3rem 0 2.5rem;
 }
 
 .hf-hero-title {
@@ -640,6 +653,10 @@ body {
 @media (max-width: 991.98px) {
   .hf-hero {
     padding: 3rem 0 2.5rem;
+  }
+
+  .hf-subhero {
+    padding: 2.25rem 0 2rem;
   }
 
   .hf-collage-main {
