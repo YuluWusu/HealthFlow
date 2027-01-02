@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lộ trình Skill · HealthFlow</title>
+  <meta name="description" content="Lộ trình 11 cây kỹ năng Calisthenics và các giáo án tập luyện soạn sẵn trên HealthFlow." />
+  <link rel="icon" type="image/png" href="../images/brand/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body data-portal-base="..">
+  <nav class="navbar navbar-expand-xl sticky-top hf-navbar">
+    <div class="container">
+      <a class="navbar-brand hf-brand d-flex align-items-center gap-2" href="../">
+        <img src="../images/brand/logo.png" alt="Logo HealthFlow" class="hf-logo" width="38" height="38" />
+        <span>HealthFlow</span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu điều hướng">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-xl-0 gap-xl-1">
+          <li class="nav-item"><a class="nav-link" href="../">Trang chủ</a></li>
+          <li class="nav-item"><a class="nav-link" href="../health/">Sức khỏe</a></li>
+          <li class="nav-item"><a class="nav-link" href="../nutrition/">Dinh dưỡng</a></li>
+          <li class="nav-item"><a class="nav-link" href="../exercises/">Bài tập</a></li>
+          <li class="nav-item"><a class="nav-link" href="./" aria-current="page">Lộ trình Skill</a></li>
+          <li class="nav-item"><a class="nav-link" href="../tech/">Công nghệ</a></li>
+          <li class="nav-item"><a class="nav-link" href="../#download">Tải ứng dụng</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          <button id="themeToggle" class="btn btn-sm hf-btn-ghost" type="button" aria-label="Đổi giao diện sáng hoặc tối">
+            Giao diện tối
+          </button>
+          <a class="btn btn-sm hf-btn-primary px-3" href="../#download">Tải APK</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header id="top" class="hf-hero hf-subhero">
+    <div class="container">
+      <div class="hf-section-head">
+        <span class="hf-kicker">Lộ trình rõ ràng</span>
+        <h1 class="hf-hero-title mt-2 mb-3">Từ bài tập đầu tiên đến <span class="hf-accent-text">kỹ năng nâng cao</span></h1>
+        <p class="hf-hero-lead mb-4">
+          <strong id="statSteps">66</strong> bậc tiến triển trải đều trên 7 kỹ năng giữ tĩnh, 4 kỹ năng động và
+          <strong id="statPresets">9</strong> giáo án soạn sẵn để bạn bắt đầu tập ngay.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a class="btn hf-btn-primary btn-lg px-4" href="../exercises/">Khám phá thư viện bài tập</a>
+          <a class="btn hf-btn-soft btn-lg px-4" href="../#download">Tải ứng dụng</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="progressions" class="hf-section">
+      <div class="container">
+        <ul class="nav nav-pills hf-pills mb-4 gap-2" id="progressionTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-static-btn" data-bs-toggle="pill" data-bs-target="#tab-static" type="button" role="tab">Kỹ năng tĩnh</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-dynamic-btn" data-bs-toggle="pill" data-bs-target="#tab-dynamic" type="button" role="tab">Kỹ năng động</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-basic-btn" data-bs-toggle="pill" data-bs-target="#tab-basic" type="button" role="tab">Giáo án cơ bản</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-supp-btn" data-bs-toggle="pill" data-bs-target="#tab-supp" type="button" role="tab">Bài tập bổ trợ</button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="tab-static" role="tabpanel">
+            <div class="accordion hf-accordion" id="staticSkillsAccordion"></div>
+          </div>
+          <div class="tab-pane fade" id="tab-dynamic" role="tabpanel">
+            <div class="accordion hf-accordion" id="dynamicSkillsAccordion"></div>
+          </div>
+          <div class="tab-pane fade" id="tab-basic" role="tabpanel">
+            <div class="row g-3" id="basicWorkoutsGrid"></div>
+          </div>
+          <div class="tab-pane fade" id="tab-supp" role="tabpanel">
+            <div class="row g-3" id="suppWorkoutsGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hf-footer">
+    <div class="container">
+      <div class="row g-4 align-items-center">
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-3">
+            <img src="../images/brand/logo.png" alt="Logo HealthFlow" width="40" height="40" class="hf-logo" />
+            <div>
+              <div class="fw-bold">HealthFlow</div>
+              <div class="small hf-muted">Đồng hành cùng CLB HUIT Calisthenics · SSIIC 2026</div>
+            </div>
+            <img src="../images/brand/huit_logo.png" alt="Logo HUIT Calisthenics Club" width="38" height="38" class="hf-club-logo ms-2" />
+          </div>
+        </div>
+        <div class="col-md-6 text-md-end small hf-muted">
+          Thông tin sức khỏe trong ứng dụng mang tính tham khảo giáo dục, không thay thế tư vấn bác sĩ.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>

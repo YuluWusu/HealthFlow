@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Công nghệ · HealthFlow</title>
+  <meta name="description" content="Kiến trúc AI trên thiết bị, đo nhịp tim qua camera PPG và thông số kiểm thử hồi quy của HealthFlow." />
+  <link rel="icon" type="image/png" href="../images/brand/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body data-portal-base="..">
+  <nav class="navbar navbar-expand-xl sticky-top hf-navbar">
+    <div class="container">
+      <a class="navbar-brand hf-brand d-flex align-items-center gap-2" href="../">
+        <img src="../images/brand/logo.png" alt="Logo HealthFlow" class="hf-logo" width="38" height="38" />
+        <span>HealthFlow</span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu điều hướng">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-xl-0 gap-xl-1">
+          <li class="nav-item"><a class="nav-link" href="../">Trang chủ</a></li>
+          <li class="nav-item"><a class="nav-link" href="../health/">Sức khỏe</a></li>
+          <li class="nav-item"><a class="nav-link" href="../nutrition/">Dinh dưỡng</a></li>
+          <li class="nav-item"><a class="nav-link" href="../exercises/">Bài tập</a></li>
+          <li class="nav-item"><a class="nav-link" href="../progressions/">Lộ trình Skill</a></li>
+          <li class="nav-item"><a class="nav-link" href="./" aria-current="page">Công nghệ</a></li>
+          <li class="nav-item"><a class="nav-link" href="../#download">Tải ứng dụng</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          <button id="themeToggle" class="btn btn-sm hf-btn-ghost" type="button" aria-label="Đổi giao diện sáng hoặc tối">
+            Giao diện tối
+          </button>
+          <a class="btn btn-sm hf-btn-primary px-3" href="../#download">Tải APK</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header id="top" class="hf-hero hf-subhero">
+    <div class="container">
+      <div class="hf-section-head">
+        <span class="hf-kicker">Công nghệ đằng sau trải nghiệm</span>
+        <h1 class="hf-hero-title mt-2 mb-3">Riêng tư, nhanh chóng và <span class="hf-accent-text">có cơ sở rõ ràng</span></h1>
+        <p class="hf-hero-lead mb-4">
+          AI xử lý ngay trên điện thoại để phản hồi tức thì và giữ dữ liệu cá nhân luôn nằm trong tay bạn.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a class="btn hf-btn-primary btn-lg px-4" href="../health/#thuat-toan">Xem thuật toán Sức khỏe</a>
+          <a class="btn hf-btn-soft btn-lg px-4" href="../#download">Tải ứng dụng</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="tech" class="hf-section hf-section-alt">
+      <div class="container">
+        <div class="row g-4 mb-4">
+          <div class="col-md-4">
+            <div class="hf-card p-4 h-100">
+              <div class="hf-mini-badge hf-badge-purple mb-3">On-device AI</div>
+              <h2 class="h5 fw-bold mb-2">Huấn luyện viên thị giác tức thì</h2>
+              <p class="hf-muted small mb-0">
+                Kết hợp Google ML Kit Pose Detection với mô hình TFLite 14 KB để nhận diện góc khớp và đánh giá form Front Lever ngay trên máy - không gửi video lên máy chủ.
+              </p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="hf-card p-4 h-100">
+              <div class="hf-mini-badge hf-badge-pink mb-3">Camera PPG</div>
+              <h2 class="h5 fw-bold mb-2">Đo nhịp tim &amp; HRV dễ dàng</h2>
+              <p class="hf-muted small mb-0">
+                Lọc nhiễu tín hiệu quang học và tự động kiểm tra độ ổn định trước khi trả kết quả, giúp bạn theo dõi nhịp nghỉ thuận tiện mỗi ngày.
+              </p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="hf-card p-4 h-100">
+              <div class="hf-mini-badge hf-badge-green mb-3">Offline-first</div>
+              <h2 class="h5 fw-bold mb-2">Đánh giá trải nghiệm thực tế</h2>
+              <div id="susSummary" class="hf-muted small mb-0">
+                Đang tổng hợp khảo sát người dùng thực tế (SUS) cho bản ra mắt.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details class="hf-card hf-details">
+          <summary class="hf-details-summary">
+            <span>Thông số kỹ thuật &amp; kiểm thử hồi quy (dành cho nhà phát triển và ban giám khảo)</span>
+            <span class="hf-details-hint">Mở chi tiết</span>
+          </summary>
+          <div class="p-4 pt-2 border-top hf-border-subtle">
+            <div class="row g-4">
+              <div class="col-lg-5">
+                <h3 class="h6 fw-bold mb-3">Đặc tả Pose &amp; Front Lever TFLite</h3>
+                <div id="poseSpecContainer" class="small hf-muted">Đang tải thông số...</div>
+              </div>
+              <div class="col-lg-7">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                  <h3 class="h6 fw-bold mb-0">Kiểm thử hồi quy thuật toán PPG</h3>
+                  <span class="hf-mini-badge hf-badge-orange" id="ppgLabel">Kịch bản tín hiệu giả lập</span>
+                </div>
+                <p class="small hf-muted mb-3">
+                  Biểu đồ thể hiện biên sai số cho phép trong bộ unit test của thuật toán PPG (không phải kết quả đo camera trên người thật).
+                </p>
+                <div id="ppgChart" class="hf-svg-chart mb-3" aria-label="Biểu đồ biên sai số unit test PPG"></div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle mb-0 hf-table">
+                    <thead>
+                      <tr>
+                        <th>Kịch bản</th>
+                        <th>BPM</th>
+                        <th>Sai số tối đa</th>
+                        <th>Thời lượng</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ppgTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hf-footer">
+    <div class="container">
+      <div class="row g-4 align-items-center">
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-3">
+            <img src="../images/brand/logo.png" alt="Logo HealthFlow" width="40" height="40" class="hf-logo" />
+            <div>
+              <div class="fw-bold">HealthFlow</div>
+              <div class="small hf-muted">Đồng hành cùng CLB HUIT Calisthenics · SSIIC 2026</div>
+            </div>
+            <img src="../images/brand/huit_logo.png" alt="Logo HUIT Calisthenics Club" width="38" height="38" class="hf-club-logo ms-2" />
+          </div>
+        </div>
+        <div class="col-md-6 text-md-end small hf-muted">
+          Thông tin sức khỏe trong ứng dụng mang tính tham khảo giáo dục, không thay thế tư vấn bác sĩ.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>
