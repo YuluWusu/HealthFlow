@@ -70,43 +70,41 @@
     });
   }
 
+  function isHttpsUrl(value) {
+    return typeof value === "string" && value.startsWith("https://");
+  }
+
   function initDownloadAndQr() {
     const version = config.appVersion || "2.2.0+8";
     setText("heroVersion", version);
-    setText("apkVersion", version);
 
     const repoLink = document.getElementById("repoLink");
     if (config.repositoryUrl && repoLink) repoLink.href = config.repositoryUrl;
 
     const apkBtn = document.getElementById("apkDownloadBtn");
     const apkBadge = document.getElementById("apkStatusBadge");
-    const checksumWrap = document.getElementById("apkChecksumWrap");
 
-    if (typeof config.apkDownloadUrl === "string" && config.apkDownloadUrl.startsWith("https://")) {
+    if (apkBtn && isHttpsUrl(config.apkDownloadUrl)) {
       apkBtn.href = config.apkDownloadUrl;
       apkBtn.classList.remove("disabled");
       apkBtn.removeAttribute("aria-disabled");
       apkBtn.removeAttribute("tabindex");
-      apkBtn.textContent = `Tải HealthFlow v${version}`;
-      apkBadge.textContent = "Đã sẵn sàng tải về";
-      if (config.apkSha256) {
-        setText("apkChecksum", config.apkSha256);
-        checksumWrap.hidden = false;
-      }
+      apkBtn.textContent = "Tải HealthFlow miễn phí";
+      if (apkBadge) apkBadge.textContent = "Miễn phí cho điện thoại";
     }
 
     const qrBox = document.getElementById("qrBox");
     const qrTargetUrl = config.downloadPageUrl || config.portalUrl;
-    if (config.qrImagePath && qrTargetUrl && qrTargetUrl.startsWith("https://")) {
+    if (qrBox && config.qrImagePath && isHttpsUrl(qrTargetUrl)) {
       qrBox.className = "my-1";
       qrBox.replaceChildren(
         el("img", {
           src: config.qrImagePath,
-          alt: `Mã QR tự động tải HealthFlow (${qrTargetUrl})`,
+          alt: "Mã QR tải ứng dụng HealthFlow",
           class: "hf-qr-image",
         }),
       );
-      setText("qrCaption", "Quét mã để tự động tải theo thiết bị");
+      setText("qrCaption", "Quét mã QR để tải ngay về điện thoại");
     }
   }
 
