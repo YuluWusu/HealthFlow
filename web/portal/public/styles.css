@@ -584,13 +584,14 @@ body {
   max-width: 34rem;
 }
 
-.hf-banner-hash {
-  color: rgba(255, 255, 255, 0.82);
-  word-break: break-all;
-}
-
-.hf-banner-hash code {
+.hf-banner-perks li {
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 600;
 }
 
 .hf-qr-card {
